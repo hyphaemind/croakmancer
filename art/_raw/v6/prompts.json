@@ -1,0 +1,172 @@
+{
+ "reference": "art/_raw/v3b/hall_1.png",
+ "model": "nano-banana-pro",
+ "tool": "image_to_image",
+ "prompts": {
+  "BG1a": "full frame night sky only: deep purple and emerald night sky full of small stars, a soft pale green aurora ribbon, thin moonlit clouds, no ground, no buildings, calm and darker toward the center. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG1b": "the back wall of a grand gothic wizard citadel hall, three tall pointed arch windows with emerald and gold stained glass borders and carved stone tracery, the open window panes are flat pure magenta, hanging emerald and gold banners between the windows with plain unmarked cloth, carved stone arches and columns, warm candlelight on the stone, darker toward the center. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border. Every area that is not part of this layer is flat solid pure magenta (#FF00FF) with no gradient, so it can be keyed out.",
+  "BG1c": "the middle ground of a wizard citadel hall: tall dark carved wooden bookshelves packed with old leather books on the left third and the right third, a few floating lit candles near the shelves, the middle third of the image is empty. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border. Every area that is not part of this layer is flat solid pure magenta (#FF00FF) with no gradient, so it can be keyed out.",
+  "BG1d": "a long carved stone balustrade running across the bottom of the image, a bubbling brass cauldron glowing green at the far left and a gold brazier with warm flames at the far right, seen from slightly above, the upper two thirds are empty. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border. Every area that is not part of this layer is flat solid pure magenta (#FF00FF) with no gradient, so it can be keyed out.",
+  "BG1e": "foreground framing elements only at the extreme left and right edges: tall lit candles in black iron candlesticks and hanging emerald velvet banners with gold trim, close to the camera, slightly soft focus, the center of the image is empty. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border. Every area that is not part of this layer is flat solid pure magenta (#FF00FF) with no gradient, so it can be keyed out.",
+  "BG2a": "full frame night sky only: a huge glowing pale green moon low over a misty horizon, deep purple night sky with stars and thin clouds, no ground, darker toward the center. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG2b": "a far distant hill with a single tall crooked wizard tower leaning to one side, a few warm lit windows, mist around its base, small and far away, placed slightly right of center, the sky behind it is flat pure magenta. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border. Every area that is not part of this layer is flat solid pure magenta (#FF00FF) with no gradient, so it can be keyed out.",
+  "BG2c": "twisted gnarled swamp trees with hanging moss and a few fireflies on the left third and the right third of the image, dark silhouettes with green moonlight rim light, the middle third is empty. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border. Every area that is not part of this layer is flat solid pure magenta (#FF00FF) with no gradient, so it can be keyed out.",
+  "BG2d": "dark still swamp pond water across the bottom third of the image with giant round lily pads and pale glowing lily flowers, silver moonlight reflections on the water, everything above the water line is empty. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border. Every area that is not part of this layer is flat solid pure magenta (#FF00FF) with no gradient, so it can be keyed out.",
+  "BG2e": "foreground tall reeds and cattails at the extreme left and right edges only, dark silhouettes with green rim light, close to the camera, slightly soft focus, the center of the image is empty. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border. Every area that is not part of this layer is flat solid pure magenta (#FF00FF) with no gradient, so it can be keyed out.",
+  "BG2red": "full frame stormy sky only: blood red and deep crimson storm clouds swirling, jagged bright lightning bolts, a huge dim moon half hidden behind the clouds, no ground, darker toward the center. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border.",
+  "G3": "the great carved double doors of a gothic wizard citadel hall at night, the doors slightly open, bright emerald green magic light spilling through the crack between the doors and across stone steps, a stone statue of a crowned toad silhouette carved above the doors, towering stone arches, epic and mysterious, symmetrical composition with the doors centered. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no text, no letters, no runes, no watermark, no frame, no border."
+ },
+ "plan": [
+  [
+   "BG1a",
+   "16:9"
+  ],
+  [
+   "BG1a",
+   "9:16"
+  ],
+  [
+   "BG1b",
+   "16:9"
+  ],
+  [
+   "BG1b",
+   "9:16"
+  ],
+  [
+   "BG1c",
+   "16:9"
+  ],
+  [
+   "BG1d",
+   "16:9"
+  ],
+  [
+   "BG1e",
+   "16:9"
+  ],
+  [
+   "BG2a",
+   "16:9"
+  ],
+  [
+   "BG2a",
+   "9:16"
+  ],
+  [
+   "BG2b",
+   "16:9"
+  ],
+  [
+   "BG2b",
+   "9:16"
+  ],
+  [
+   "BG2c",
+   "16:9"
+  ],
+  [
+   "BG2d",
+   "16:9"
+  ],
+  [
+   "BG2e",
+   "16:9"
+  ],
+  [
+   "BG2red",
+   "16:9"
+  ],
+  [
+   "BG2red",
+   "9:16"
+  ],
+  [
+   "G3",
+   "16:9"
+  ],
+  [
+   "G3",
+   "9:16"
+  ]
+ ],
+ "prompts_v2": {
+  "BG1plate": "a grand gothic wizard citadel hall interior: tall dark carved wooden bookshelves packed with old books along both sides, a few floating lit candles, tall pointed windows glowing with moonlight high on the walls, a towering dark pointed stone arch in the center, symmetrical, the center calm and darker. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG1a": "full frame night sky only: deep purple and emerald night sky full of small stars, a soft pale green aurora ribbon, thin moonlit clouds, no ground, no buildings, calm and darker toward the center. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG1d": "a single isolated element: a short carved grey stone balustrade segment with a bubbling brass cauldron glowing green standing on it, green steam rising, seen from slightly above, on a plain background. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG2plate": "a misty night swamp landscape: a single tall crooked wizard tower with a few warm lit windows on a distant hill far away in the center, twisted gnarled swamp trees with hanging moss framing the left and right sides, a few fireflies, dark still water in the foreground, pale green moonlight, the center calm and darker. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG2a": "full frame night sky only: a huge glowing pale green moon low over a misty horizon, deep purple night sky with stars and thin clouds, no ground, darker toward the center. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG2d": "a single isolated element: a cluster of giant round lily pads with pale glowing lily flowers floating on a small patch of dark water, seen from slightly above, on a plain background. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG2e": "a single isolated element: a clump of tall dark reeds and cattails with green moonlight rim light, close to the camera, on a plain background. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "BG2red": "full frame stormy sky only: blood red and deep crimson storm clouds swirling, jagged bright lightning bolts, a huge dim moon half hidden behind the clouds, no ground, darker toward the center. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "G3": "the great carved double doors of a gothic wizard citadel hall at night, the doors slightly open, bright emerald green magic light spilling through the crack between the doors and across stone steps, a stone statue of a crowned toad carved above the doors, towering stone arches, epic and mysterious, symmetrical composition with the doors centered. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border."
+ },
+ "plan_v2": [
+  [
+   "BG1plate",
+   "9:16",
+   false
+  ],
+  [
+   "BG1a",
+   "9:16",
+   false
+  ],
+  [
+   "BG1d",
+   "16:9",
+   true
+  ],
+  [
+   "BG2plate",
+   "16:9",
+   false
+  ],
+  [
+   "BG2plate",
+   "9:16",
+   false
+  ],
+  [
+   "BG2a",
+   "16:9",
+   false
+  ],
+  [
+   "BG2a",
+   "9:16",
+   false
+  ],
+  [
+   "BG2d",
+   "16:9",
+   true
+  ],
+  [
+   "BG2e",
+   "9:16",
+   true
+  ],
+  [
+   "BG2red",
+   "16:9",
+   false
+  ],
+  [
+   "BG2red",
+   "9:16",
+   false
+  ],
+  [
+   "G3",
+   "16:9",
+   false
+  ],
+  [
+   "G3",
+   "9:16",
+   false
+  ]
+ ],
+ "notes": "Takes 1-2 (BG1a_L sky, BG1c_L hall) used the first prompt set; the magenta-key instruction was ignored (the model painted a full scene with a magenta border), so layered elements now use remove_background and full plates are split in code."
+}

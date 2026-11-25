@@ -1,0 +1,57 @@
+# Croakmancer · Fase 5: fondos, ambiente y carga
+
+## Entrega y reconstrucción
+
+A partir de `art/_raw/v6/`, sin nuevas generaciones. PNG RGBA 1× a 1920×1080 y 1080×1920: planos `BG1a`–`BG1e`, `BG2a`–`BG2e` y `BG2-red`, con mapas `_glow` aditivos. G3 está en `art/branding/G3_loading*.png`, con variantes de orientación y emisión. Las composiciones y el vídeo están en `art/backgrounds/`; `phase5_review.jpg` y `parallax_review.jpg` reúnen las vistas de inspección.
+
+Desde la raíz del repositorio, con Pillow, numpy, Node, Edge y FFmpeg/ffprobe:
+
+```sh
+'C:/Users/Garza/hyphaemind/.venv-art/Scripts/python.exe' -B art/backgrounds/build_backgrounds.py
+'C:/Users/Garza/hyphaemind/.venv-art/Scripts/python.exe' -B art/backgrounds/build_backgrounds.py --verify-only
+```
+
+`--stills-only` omite el vídeo. Se pueden ajustar `CHROMIUM_PATH`, `FFMPEG_BIN` y `NODE`. Las tomas, el portal y los símbolos son fuentes de solo lectura. No se modificó `art/citadel/`.
+
+## Separación de planos
+
+| Plano | Fuente y retoque |
+| --- | --- |
+| BG1a | Aurora por los ventanales. Tomas independientes para cada formato; emisión suave de la aurora. |
+| BG1b | Pared, ojivas, faroles y paños distantes. La toma horizontal se recorta a `(43, 20, 1333, 748)` para retirar el magenta. Se libera el vidrio claro por polígonos, luminancia y diferencia de canales fríos; quedan los parteluces y una transición suave. Los paños pequeños se tomaron de la tela del primer plano. |
+| BG1c | Estanterías laterales y velas del plano medio. Polígonos trazados sobre una retícula normalizada, con bordes suavizados en las uniones con la pared. Las llamas puntuales del montaje reciben animación y emisión separadas. |
+| BG1d | Dos calderos con segmentos de balaustrada de la misma toma recortada; reflejo del segundo con cambios de escala, posición y color. La luz verde va en su propio mapa. |
+| BG1e | Una vela con estandarte por borde; se descartó por completo el lado derecho de la toma removida. La copia reflejada es más pequeña, oscura y baja. Glows cálidos localizados. |
+| BG2a | Cielo y luna reencuadrada hacia arriba para leerse encima del tablero, con picos de luz contenidos y glow propio. |
+| BG2b | Torre, orilla lejana y reflejo de agua del plato. Se transparenta el cielo por encima de la bruma protegiendo la silueta de la torre por zonas y contraste. Glow para las ventanas y las luciérnagas pintadas cercanas a la orilla. |
+| BG2c | Árboles retorcidos y raíces laterales: envolvente, núcleos de tronco y máscara de luminancia para conservar las ramas oscuras sin arrastrar el cielo del plato. Glow localizado de las luciérnagas pintadas en este plano. |
+| BG2d | Nenúfares gigantes, flores y velas sobre el agua del plano `b`. Limpieza por alfa y supresión de la antigua base azul; luces cálidas separadas. |
+| BG2e | Juncos en ambos bordes. Se recortó la base con velas antes de suavizar el alfa; plano opuesto reflejado con cambios de altura, exposición y tinte. |
+| BG2-red | Tormenta roja del nivel 3. Reemplaza solo a `BG2a`; el montaje aplica una gradación rojiza a los planos intermedios y pone la lluvia detrás del portal. Los rayos del cielo son estáticos. |
+| G3 | Puertas de carga y estatua de sapo coronado; encuadre y viñeta sin texto. Mapa combinado de la luz verde de la grieta y la luz cálida de los faroles. |
+
+Debajo de las estanterías y los árboles se rellenaron las franjas que podrían descubrirse entre `b` y `c` mediante extensión multiescala de los colores vecinos válidos. No se desenfocó la silueta retirada sobre su propio hueco. El cielo del demo lleva sobreencuadre y los otros planos extienden el último texel en el borde del encuadre. En unidades de un lienzo horizontal 1×, la deriva horizontal máxima de `a` a `e` es ±2, ±4, ±7, ±11 y ±16 px; la vertical es el 55% de cada amplitud. El MP4 escala estas unidades a 1280×720 (como máximo ±11 px horizontales y ±6 px verticales). No usar amplitudes mayores sin pintar las zonas ocultas.
+
+## Ambiente y tablero
+
+`art/ambient/ambient.json`: cada bucle tiene 24 fotogramas a 12 fps (2 s), atlas de 4×6, orden por filas, semilla fija y modo de mezcla. AMB1: polvo; AMB2: luciérnagas con mapa de emisión; AMB3: llama con emisión; AMB4: haces aditivos; AMB5: niebla repetible en X; AMB6: siluetas de sapos con trayectorias cíclicas y entradas y salidas graduales. Se comprobó la identidad del fotograma de fase 0 con el de fase 1 y que los 24 fotogramas de cada ciclo fueran distintos.
+
+El tablero usa el PNG real `board_mockup_grid.png` sin escalar los símbolos, en `[576,258,768,640]` horizontal y `[156,655,768,640]` vertical (x, y, ancho, alto). Se compuso con el SVG original de `buildGate('a',5)`, renderizado en Edge sobre fondo transparente, y la figura `board-throne_1.webp`. No se reutilizó la captura de la sala anterior ni se renderizó la interfaz completa: no hay HUD, títulos ni textos; el nivel 3 sigue siendo una maqueta comparativa de 6×5, no la UI final de 6×7. El sustrato de las celdas se graduó sin oscurecer los brillos principales de los símbolos.
+
+## Verificación
+
+Se abrieron y decodificaron los 60 PNG, con comprobación de dimensiones, modo RGBA y alfa no vacío. No se detectaron píxeles de magenta intenso con alfa visible en BG1. Se revisaron las composiciones y los fotogramas decodificados a 0,90; 2,90; 4,00; 5,00; 6,30 y 7,00 s. En la última pasada se redujo el halo de la luna, se variaron escala/tinte/posición de las copias reflejadas y se reforzó el contraluz de los sapos. En la imagen fija de nivel 3 siguen siendo un detalle ambiental, más legible a tamaño nativo que en miniatura.
+
+Luma Rec. 709 sobre RGB sRGB (0–255). El anillo es el rectángulo de carretes dilatado 126 px en horizontal y 107 px en vertical, menos el interior. En ambas orientaciones, el reel es más oscuro que el anillo, incluso con los símbolos incluidos:
+
+| Escena | Fondo sin UI H: reel / anillo | Composición H: reel / anillo | Fondo sin UI V: reel / anillo | Composición V: reel / anillo |
+| --- | ---: | ---: | ---: | ---: |
+| Base | 32,16 / 47,19 | 45,54 / 48,40 | 45,91 / 46,99 | 45,54 / 49,53 |
+| Bonus | 62,81 / 79,20 | 45,54 / 75,39 | 49,52 / 68,91 | 45,54 / 66,94 |
+| Bonus nivel 3 | 42,08 / 57,43 | 45,54 / 59,59 | 36,38 / 46,01 | 45,54 / 49,66 |
+
+`ffprobe`: H.264, 1280×720, `yuv420p`, 30 fps, 240 fotogramas, 8,000 s. Fundido centrado en el segundo 4. El mayor cambio de luma media entre fotogramas consecutivos fue 0,75/255; esto detecta saltos globales, no sustituye una prueba fotosensible certificada.
+
+## Límites del retoque
+
+El repintado de esta entrega es por código: máscaras dibujadas como polígonos, clave de color, continuidad aproximada detrás de las siluetas, limpieza de alfa, reencuadre, viñeta, color y emisión. No sustituye un repintado artístico. Para un desplazamiento mayor, un artista debe reconstruir la mampostería y los fondos tras las librerías, así como las ramas y orillas ocultas. Las versiones entregadas son **1×** con Lanczos y un enfoque leve; no hubo un escalador IA disponible para esta entrega y no se incluyen maestros **2×** ni una fuente PSD por capas. No se simuló un maestro ampliando a 3840 px.

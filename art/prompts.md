@@ -306,3 +306,13 @@ Friendliest face, sign fully blank and level for the engine multiplier text.
 ```text
 a small cheerful bright green toad standing upright on its hind legs, holding a blank wooden sign above its head with both front feet, the sign is a plain wooden board with nothing on it, glossy wet green skin, big friendly eyes, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.
 ```
+
+## Phase 5: backgrounds, G3 loading screen (art/_raw/v6)
+
+Tool: Meshy image-to-image, nano-banana-pro, style reference `art/_raw/v3b/hall_1.png` (rendering style only). 16 takes, 144 credits; every prompt, task ID and sha256 is in `art/_raw/v6/jobs.json`, and both prompt sets are in `art/_raw/v6/prompts.json`.
+
+- First set asked for each parallax layer on flat magenta for keying. The model ignored it (BG1c came back as a full hall with a magenta border), so the second set asks for full plates (BG1plate, BG2plate) that are split into layers b and c in code, skies as separate full frames, and isolated elements (BG1d cauldron on balustrade, BG1e candle and banner, BG2d lily pads, BG2e reeds) with background removal.
+- Shared tail: hand-painted epic fantasy environment, emerald and gold with deep night purple, darker and less saturated than the symbols, no characters, people, animals, text, letters, runes, watermark, frame or border.
+- Known take defects handled in code: BG1e right side erased by the remover (left element mirrored with variation); BG2e has candles at the reed base (cropped).
+- Brief deviation: BG1d asks for the judges table and cauldrons; the take is a cauldron on a balustrade segment, no table.
+

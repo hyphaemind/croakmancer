@@ -110,3 +110,24 @@ Checked by the parent on the exported files: every PSD reopened with psd-tools r
 | T Hex Toad | Pass | Pass, sign blank for the engine text | Pass | Win lift is a modest hop |
 
 Code paint-over and code animation are not a human paint-over or a Spine rig; hidden areas behind cut parts (Ignatia's bucket, Grimsby's chair) still need an artist.
+
+## Phase 5: backgrounds, ambient and G3
+
+Full detail in `art/backgrounds/BACKGROUNDS_QA.md`. Checked by the orchestrator, not only the build agent:
+
+- 46 background PNGs at 1920x1080 and 1080x1920 plus 4 G3 PNGs: sizes match (script check), no strong magenta with visible alpha in any BG layer.
+- `art/ambient/`: 8 PNG atlases (AMB1 to AMB6 plus 2 glow maps) and `ambient.json` with frame size, 24 frames, 12 fps, loop, blend mode and seed per loop.
+- `parallax_preview.mp4`: 1280x720, 30 fps, 240 frames (ffprobe count).
+- Reel rect mean luma below the surrounding ring in all three landscape composites: base 45.0 vs 54.2, bonus 45.0 vs 68.2, stage 3 45.0 vs 56.8.
+- Visual review of the composites, G3 and four video frames: layered read works, no tearing or flashes seen.
+
+| Asset | Result | Note |
+| --- | --- | --- |
+| BG1 hall | Pass | Cauldron balustrades sit tight against the board's lower corners; BG1d is not the brief's judges table |
+| BG2 swamp | Pass | The moon sits mostly behind the portal arch in the composite |
+| BG2-red | Pass | Lightning is static; animate it in the VFX phase |
+| G3 | Pass | No text; glow map for the door light and lamps |
+| AMB1 to AMB6 | Pass | Procedural and seeded; toad rain reads small at thumbnail size |
+
+Not delivered: 2x masters and layered PSD sources for backgrounds (no AI upscaler; plain upscaling would fake detail). Hidden areas behind shelves and trees are code fills, safe only for the documented parallax offsets (up to 16 px at 1x on layer e).
+
