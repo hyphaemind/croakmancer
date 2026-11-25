@@ -339,27 +339,28 @@ FX={
 SEED=50842
 
 
-def rain_toad(draw,x,y,r,u,a):
+def rain_toad(draw,x,y,r,u,a,scale=1):
     # Backlit falling silhouette: eyes above a squat body, limbs at different heights.
-    a=int(a); c=(23,15,25,a); rim=(201,126,144,int(a*.80)); width=max(1,round(r*.26))
+    a=int(a); c=(23,15,25,a); rim=(201,126,144,int(a*.80)); width=max(1,round(r/scale*.26)*scale)
     draw.line((x-r*.62,y+r*.29,x-r*1.22,y-r*.12,x-r*1.47,y-r*.53),fill=rim,width=width)
-    draw.line((x+r*.59,y+r*.33,x+r*1.19,y-r*.09,x+r*1.41,y-r*.48),fill=c,width=width+1)
+    draw.line((x+r*.59,y+r*.33,x+r*1.19,y-r*.09,x+r*1.41,y-r*.48),fill=c,width=width+scale)
     for side in (-1,1):
         sx=x+side*r
-        draw.ellipse((sx-r*.36,y+r*.34,sx+r*.36,y+r*.86),fill=c,outline=rim,width=1)
+        draw.ellipse((sx-r*.36,y+r*.34,sx+r*.36,y+r*.86),fill=c,outline=rim,width=scale)
         tx=x+side*r*1.33; ty=y+r*(1.00+.14*u*side)
         draw.line((sx,y+r*.72,tx,ty),fill=rim,width=width)
         for j in (0,1,2):
-            draw.line((tx,ty,tx+side*r*(.32+j*.08),ty+r*(.22-j*.22)),fill=rim,width=1)
-    draw.ellipse((x-r*.84,y-r*.64,x+r*.84,y+r*.84),fill=c,outline=rim,width=1)
+            draw.line((tx,ty,tx+side*r*(.32+j*.08),ty+r*(.22-j*.22)),fill=rim,width=scale)
+    draw.ellipse((x-r*.84,y-r*.64,x+r*.84,y+r*.84),fill=c,outline=rim,width=scale)
     for side in (-1,1):
         X=x+side*r*.50
-        draw.ellipse((X-r*.29,y-r*.91,X+r*.29,y-r*.38),fill=c,outline=rim,width=1)
-    draw.arc((x-r*.53,y-r*.40,x+r*.53,y+r*.17),4,165,fill=rim,width=1)
+        draw.ellipse((X-r*.29,y-r*.91,X+r*.29,y-r*.38),fill=c,outline=rim,width=scale)
+    draw.arc((x-r*.53,y-r*.40,x+r*.53,y+r*.17),4,165,fill=rim,width=scale)
 
 
-def ambient_frame(key,i):
-    name,s,_=FX[key]; w,h=s; t=i/FRAMES; z=t*math.tau
+def ambient_frame(key,i,scale=1):
+    _,(w,h),_=FX[key]; w,h=w*scale,h*scale; s=(w,h)
+    t=i/FRAMES; z=t*math.tau
     rng=np.random.default_rng(SEED+int(key[-1])); y,x=coords(s)
     if key=='AMB1' or key=='AMB2' or key=='AMB6':
         im=blank((w*2,h*2)); d=ImageDraw.Draw(im)
@@ -375,16 +376,16 @@ def ambient_frame(key,i):
                 Y=(y0+t*(1+int(speed>.84)))%1
                 X=.03+x0*.94+(Y-.5)*(.12 if side>.28 else -.10)
                 a=float(smooth(Y,.00,.09)*(1-smooth(Y,.88,1))*smooth(X,0,.08)*(1-smooth(X,.92,1)))*(.61+r*.38)
-                rain_toad(d,X*w*2,Y*h*2,5.6+8.3*r,math.sin(Z),245*a)
+                rain_toad(d,X*w*2,Y*h*2,(5.6+8.3*r)*scale,math.sin(Z),245*a,scale)
                 continue
             a*=float(smooth(X,.0,.09)*(1-smooth(X,.91,1))*smooth(Y,.0,.07)*(1-smooth(Y,.92,1)))
             X*=w*2; Y*=h*2
-            R=.55+r*1.75 if key=='AMB1' else 1.1+r*2.06
+            R=(.55+r*1.75 if key=='AMB1' else 1.1+r*2.06)*scale
             C=(238,201,139) if key=='AMB1' else (202,255,121)
             d.ellipse((X-R,Y-R,X+R,Y+R),C+(round(a*(105 if key=='AMB1' else 246)),))
         im=im.resize(s,Image.Resampling.LANCZOS)
         if key=='AMB2':
-            aura=Image.new('RGBA',s,(156,226,68)); aura.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(2.45)).point([min(255,v*2) for v in range(256)]))
+            aura=Image.new('RGBA',s,(156,226,68)); aura.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(2.45*scale)).point([min(255,v*2) for v in range(256)]))
             aura.alpha_composite(im); return aura
         return im
     if key=='AMB3':
@@ -412,24 +413,35 @@ def ambient_frame(key,i):
     rgb=Image.new('RGBA',s,(137,183,167)); rgb.putalpha(image(a)); return rgb
 
 
+def ambient_atlas(key, scale=1):
+    name,(w,h),blend = FX[key]; w,h = w*scale,h*scale
+    frames = [ambient_frame(key,i,scale) for i in range(FRAMES)]
+    assert frames[0].tobytes() == ambient_frame(key,FRAMES,scale).tobytes()
+    assert len({im.tobytes() for im in frames}) == FRAMES
+    sheet = blank((w*4,h*6))
+    assert max(sheet.size) <= 4096
+    for i,im in enumerate(frames): sheet.paste(im,(i%4*w,i//4*h))
+    suffix = '_2x' if scale == 2 else ''
+    file=f'{key}_{name}{suffix}.png'; sheet.save(AMB/file)
+    meta={'texture':file,'frameSize':[w,h],'columns':4,'rows':6,'frameCount':FRAMES,'fps':FPS,
+          'loop':True,'duration':FRAMES/FPS,'blendMode':blend,'frameOrder':'left-to-right, top-to-bottom',
+          'tileX':key=='AMB5','seed':SEED+int(key[-1]),'emissive':key in ('AMB2','AMB3','AMB4')}
+    if key in ('AMB2','AMB3'):
+        out=blank(sheet.size)
+        for i,im in enumerate(frames):
+            cell=Image.new('RGBA',(w,h),(183,255,101) if key=='AMB2' else (255,163,72))
+            cell.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(1.9*scale)))
+            out.paste(cell,(i%4*w,i//4*h))
+        file=f'{key}_{name}_glow{suffix}.png'; out.save(AMB/file)
+        meta['glowTexture']=file; meta['glowBlendMode']='add'
+    return frames,meta
+
+
 def ambient():
     AMB.mkdir(exist_ok=True); images={}; meta={}
-    for key,(name,(w,h),blend) in FX.items():
-        frames=[ambient_frame(key,i) for i in range(FRAMES)]; images[key]=frames
-        assert frames[0].tobytes()==ambient_frame(key,FRAMES).tobytes()
-        sheet=blank((w*4,h*6))
-        for i,im in enumerate(frames): sheet.paste(im,(i%4*w,i//4*h))
-        file=f'{key}_{name}.png'; sheet.save(AMB/file)
-        meta[key]={'texture':file,'frameSize':[w,h],'columns':4,'rows':6,'frameCount':FRAMES,'fps':FPS,
-                   'loop':True,'duration':FRAMES/FPS,'blendMode':blend,'frameOrder':'left-to-right, top-to-bottom',
-                   'tileX':key=='AMB5','seed':SEED+int(key[-1]),'emissive':key in ('AMB2','AMB3','AMB4')}
-        if key in ('AMB2','AMB3'):
-            out=blank(sheet.size)
-            for i,im in enumerate(frames):
-                cell=Image.new('RGBA',(w,h),(183,255,101) if key=='AMB2' else (255,163,72))
-                cell.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(1.9)))
-                out.paste(cell,(i%4*w,i//4*h))
-            file=f'{key}_{name}_glow.png'; out.save(AMB/file); meta[key]['glowTexture']=file; meta[key]['glowBlendMode']='add'
+    for key in FX:
+        images[key],meta[key] = ambient_atlas(key,scale=1)
+        _,meta[key]['scale2x'] = ambient_atlas(key,scale=2)
     (AMB/'ambient.json').write_text(json.dumps(meta,indent=2)+'\n',encoding='utf8')
     return images
 
@@ -636,6 +648,14 @@ def verify(fx=None, inspect_video=True):
         w,h=item['frameSize']; s=(w*item['columns'],h*item['rows']); assert max(s)<=2048
         expected[AMB/item['texture']]=s
         if 'glowTexture' in item: expected[AMB/item['glowTexture']]=s
+        high=item['scale2x']; w2,h2=high['frameSize']
+        assert (w2,h2)==(2*w,2*h)
+        assert all(high[k]==v for k,v in item.items() if k not in ('scale2x','frameSize','texture','glowTexture'))
+        high_size=(w2*high['columns'],h2*high['rows']); assert max(high_size)<=4096
+        for field in ('texture','glowTexture'):
+            if field in item:
+                assert high[field]==Path(item[field]).stem+'_2x.png'
+                expected[AMB/high[field]]=high_size
         seq=fx[key] if fx is not None else [ambient_frame(key,i) for i in range(FRAMES)]
         assert seq[0].tobytes()==ambient_frame(key,FRAMES).tobytes()
         assert len({im.tobytes() for im in seq})==FRAMES
@@ -721,7 +741,10 @@ def reviews(with_video=True):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--stills-only',action='store_true'); p.add_argument('--verify-only',action='store_true'); args=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--stills-only',action='store_true'); p.add_argument('--verify-only',action='store_true')
+    p.add_argument('--ambient-only',action='store_true',help='rebuild 1x and 2x ambient atlases and metadata only'); args=p.parse_args()
+    if args.ambient_only:
+        ambient(); return
     if args.verify_only:
         verify(inspect_video=not args.stills_only); return
     frame=gate(); fx=ambient(); loading(); landscape=board_l=board_video=None

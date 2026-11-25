@@ -94,7 +94,7 @@ def inventory():
         dims = dict(AMB3=(256,384),AMB5=(1536,576)).get(id,(1536,1296))
         base = f'art/ambient/{id}_{stem}'
         p = pair(base,dims)
-        if id in ('AMB2','AMB3'): p += [dict(path=base+'_glow.png',size=dims,scale='1x',kind='glow',alpha='cutout')]
+        if id in ('AMB2','AMB3'): p += pair(base+'_glow',dims,kind='glow')
         glow = 'the native texture is itself the additive light layer' if id == 'AMB4' else 'separate native emission' if id in ('AMB2','AMB3') else 'not applicable'
         add(id,p,[('art/backgrounds/build_backgrounds.py','procedural')],[('prompts',id)],['art/ambient/ambient.json'],glow,'ambient')
 
@@ -138,12 +138,12 @@ def inventory():
     for id,n in XS.items():
         stem=f'art/vfx/{id}_{n}'
         sz=VFX_ATLASES[id]
-        p=pair(stem+'_flipbook',sz)+[dict(path=stem+'_glow_add.png',size=sz,scale='1x',kind='glow',alpha='cutout')]
+        p=pair(stem+'_flipbook',sz)+pair(stem+'_glow_add',sz,kind='glow')
         add(id,p,[('art/vfx/build_vfx.py','procedural')],[('prompts',id)],[stem+'.json',stem+'_preview.mp4'],'separate native emission','vfx')
     p=[]
     for n in PARTICLES:
         stem='art/vfx/particles/'+n
-        p += pair(stem,(64,64))+[dict(path=stem+'_glow_add.png',size=(64,64),scale='1x',kind='glow',alpha='cutout')]
+        p += pair(stem,(64,64))+pair(stem+'_glow_add',(64,64),kind='glow')
     add('particles',p,[('art/vfx/build_vfx.py','procedural')],[('prompts','particles')],glow='separate native emission')
     ids = list(SYMBOLS)+BGS+list(AMBS)+['F1','W1','P1','M1','U1','U2','B1','B2','G1','G2','G3']+list(XS)+['particles']
     assert len(ids)==len(set(ids))==len(rows)==47

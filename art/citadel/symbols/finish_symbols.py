@@ -300,6 +300,7 @@ class Symbol:
         self.sparkles = [(self.spark_rng.uniform(0,math.tau),self.spark_rng.uniform(0,1),self.spark_rng.uniform(.63,1.0),self.spark_rng.uniform(.5,1.3)) for _ in range(44 if key=='S' else 23)]
         self.cover = self.body = None
         if key=='S':
+            self.cutout = self.master
             self.raw = scatter_rim(self.raw)
             self.book = self.register(self.raw)
             self.flame = self.glow
@@ -655,7 +656,110 @@ def measure_edge(im,navy):
     return {'sample_pixels':int(ds.size),'mean_rgb_distance_to_navy':round(float(ds.mean()),2),'p05_rgb_distance_to_navy':round(float(np.percentile(ds,5)),2),'fraction_within_20_rgb_units':round(float(np.mean(ds<=20)),4)}
 
 
+def scatter_psd_passes(sym):
+    # Pillow rounds source-over alpha; psd-tools quantizes fractional coverage by
+    # truncation. Choose the nearest editable layer alpha codes that reproduce
+    # the approved composite in an 8-bit PSD, only in the overlap.
+    from psd_tools.composite.utils import union
+
+    back = np.asarray(sym.aura).copy()
+    front = np.asarray(sym.cutout).copy()
+    rim = np.asarray(sym.book).copy()
+    ref = np.asarray(sym.master)
+    b,f = back[...,3],front[...,3]
+    values = np.arange(256,dtype=np.float32)/255
+    cover = 255*union(values[:,None],values[None,:])
+    trunc = np.where(cover >= 255*(1-np.finfo(np.float32).eps),255,cover).astype(np.uint8)
+    changed = trunc[b,f] != ref[...,3]
+    pairs = np.unique(np.stack((b[changed],f[changed],ref[...,3][changed]),axis=1),axis=0)
+    lut_b,lut_f = [a.astype(np.uint8) for a in np.indices((256,256))]
+    for target in np.unique(pairs[:,2]):
+        c = pairs[pairs[:,2] == target,:2].astype(np.int32)
+        # Never introduce a new silhouette pixel in either layer.
+        a = np.argwhere((trunc==target)&(lut_b>0)&(lut_f>0))
+        best = a[np.argmin(np.sum((c[:,None,:]-a[None,:,:])**2,axis=2),axis=1)]
+        lut_b[c[:,0],c[:,1]],lut_f[c[:,0],c[:,1]] = best.T
+    bb,ff = lut_b[b[changed],f[changed]],lut_f[b[changed],f[changed]]
+    b[changed],f[changed] = bb,ff
+
+    # Rebalance the stronger contributor to restore the approved overlap
+    # color. If a channel hits its gamut limit, solve the residual in the other.
+    fw = ff.astype(np.float64)/255
+    bw = bb.astype(np.float64)/255*(1-fw)
+    goal = ref[changed,:3]*(fw+bw)[:,None]
+    for stronger in (True,False):
+        for dest,w,other,ow in ((rim,fw,back,bw),(back,bw,rim,fw)):
+            rgb,other_rgb = dest[changed,:3],other[changed,:3]
+            dominant = w >= ow if dest is rim else w > ow
+            wanted = goal - other_rgb*ow[:,None]
+            use = np.broadcast_to(dominant[:,None],rgb.shape) if stronger else (
+                ((~dominant)&(w>0))[:,None] & (np.abs(wanted-rgb*w[:,None]) > .5001*w[:,None]+.5001*ow[:,None]))
+            corrected = np.rint(wanted/np.maximum(w[:,None],1e-12)).clip(0,255)
+            rgb[use] = corrected[use]
+            dest[changed,:3] = rgb
+    rim[...,3] = np.where(f>0,255,0)
+    return tuple(Image.fromarray(p) for p in (back,front,rim))
+
+
+def write_psd(sym):
+    from psd_tools import PSDImage
+    from psd_tools.api.layers import PixelLayer
+    from psd_tools.api.numpy_io import encode_image_data
+    from psd_tools.constants import BlendMode, Compression
+
+    doc = PSDImage.new('RGBA', SIZE, compression=Compression.ZIP)
+
+    def put(name, image, *, visible=True, blend=BlendMode.NORMAL, clipping=False):
+        box = image.getchannel('A').getbbox()
+        assert box, name
+        layer = PixelLayer.frompil(image.crop(box), doc, name=name, left=box[0], top=box[1],
+                                   compression=Compression.ZIP)
+        layer.blend_mode = blend
+        layer.visible = visible
+        layer.clipping = clipping
+
+    if sym.key == 'S':
+        back,front,rim = scatter_psd_passes(sym)
+        put('Radiant backplate', back)
+        put('Object cutout', front)
+        # Use the registered relight as a clipped pass: the existing rim is
+        # painted into source RGB before resampling, not over transparent air.
+        put('Rim and reflected light', rim, clipping=True)
+    else:
+        put('Object cutout', sym.master)
+    if sym.key == 'L5':
+        put('Inner light (win only)', sym.cracks, visible=False, blend=BlendMode.LINEAR_DODGE)
+    put('Glow (linear dodge)', sym.glow, visible=False, blend=BlendMode.LINEAR_DODGE)
+
+    path = HERE / f'{sym.stem}.psd'
+    # A negative count marks the merged image's fourth channel as transparency.
+    info = doc._record.layer_and_mask_information.layer_info
+    info.layer_count = -abs(info.layer_count)
+    # Write the approved alpha to the compatibility preview too. PSD stores
+    # that preview white-matted, so test its displayed color separately from
+    # the straight RGB of the recomposed layers.
+    channels = np.asarray(sym.master,dtype=np.float32)/255
+    record = doc._record
+    record.image_data.set_data(encode_image_data(doc,channels[...,:3],channels[...,3:]),record.header)
+    doc._updated = False  # do not regenerate the already-encoded compatibility preview
+    doc.save(path)
+    checked = PSDImage.open(path)
+    ref = np.asarray(sym.master, dtype=np.int16)
+    pixels = np.asarray(checked.composite(force=True).convert('RGBA'), dtype=np.int16).copy()
+    # The compositor leaves its backdrop RGB in fully transparent pixels.
+    pixels[pixels[...,3] == 0,:3] = 0
+    diff = np.abs(pixels - ref)
+    rgb, alpha = int(diff[..., :3].max()), int(diff[..., 3].max())
+    preview = np.asarray(checked.topil().convert('RGBA'),dtype=np.int16)
+    assert np.array_equal(preview[...,3],ref[...,3]),path
+    assert np.max(np.abs(preview[...,:3]-ref[...,:3])*ref[...,3:]/255) <= 1,(path,'matte')
+    assert checked.size == SIZE and checked[-1].blend_mode == BlendMode.LINEAR_DODGE
+    assert not checked[-1].visible and rgb <= 1 and alpha == 0, (path, rgb, alpha)
+    print(f'{path.name}: RGB max error {rgb}/255, alpha max error {alpha}', flush=True)
+
+
 def write_exports(sym):
+    write_psd(sym)
     sizes={1024:sym.master,256:resize(sym.master,(256,256)),128:resize(sym.master,(128,128))}
     stats={}
     for n,im in sizes.items():

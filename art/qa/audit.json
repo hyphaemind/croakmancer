@@ -4,28 +4,7 @@
   "density_basis": "Explicit brief dimensions where given. AMB/VFX/particles take documented native production sheets as 1x because no pixel dimensions are specified; a missing independent 2x is a strict delivery failure, not an invitation to upscale.",
   "fringe_basis": "Compare the observed edge to nearby stronger-alpha color on two mattes.\n\nDeterministic row-major sample of alpha 32..223 (max 4096), requiring a\nnearby reference (alpha >=224; 1..6 px radius). Estimate gray matte\ncontamination only when the observed RGB is compatible with mixing toward\nblack/white. This is a triage heuristic, not a ground-truth de-matting test.\nIntentional highlights, soft glows, colored mattes and nonlocal color changes\nrequire inspection. Alpha-flat exports are explicitly recorded, not scored.\n",
   "total": 47,
-  "failures": [
-    "L1",
-    "L2",
-    "L3",
-    "L4",
-    "L5",
-    "S",
-    "T",
-    "AMB1",
-    "AMB2",
-    "AMB3",
-    "AMB4",
-    "AMB5",
-    "AMB6",
-    "X1",
-    "X2",
-    "X3",
-    "X4",
-    "X5",
-    "X6",
-    "particles"
-  ],
+  "failures": [],
   "assets": {
     "H1": {
       "status": {
@@ -913,7 +892,7 @@
     },
     "L1": {
       "status": {
-        "size_source": "Fail",
+        "size_source": "Pass",
         "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
@@ -1024,10 +1003,16 @@
         {
           "path": "art/citadel/symbols/L1_crimson_flask.psd",
           "kind": "PSD",
-          "present": false,
-          "status": "Fail",
-          "issues": [
-            "missing source"
+          "present": true,
+          "status": "Pass",
+          "issues": [],
+          "size": [
+            1024,
+            1024
+          ],
+          "layers": [
+            "Object cutout",
+            "Glow (linear dodge)"
           ]
         }
       ],
@@ -1052,7 +1037,7 @@
     },
     "L2": {
       "status": {
-        "size_source": "Fail",
+        "size_source": "Pass",
         "rgba_alpha": "Pass with note",
         "glow": "Pass with note",
         "provenance": "Pass"
@@ -1163,10 +1148,16 @@
         {
           "path": "art/citadel/symbols/L2_eye_flask.psd",
           "kind": "PSD",
-          "present": false,
-          "status": "Fail",
-          "issues": [
-            "missing source"
+          "present": true,
+          "status": "Pass",
+          "issues": [],
+          "size": [
+            1024,
+            1024
+          ],
+          "layers": [
+            "Object cutout",
+            "Glow (linear dodge)"
           ]
         }
       ],
@@ -1189,7 +1180,7 @@
     },
     "L3": {
       "status": {
-        "size_source": "Fail",
+        "size_source": "Pass",
         "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
@@ -1300,10 +1291,16 @@
         {
           "path": "art/citadel/symbols/L3_skull_bottle.psd",
           "kind": "PSD",
-          "present": false,
-          "status": "Fail",
-          "issues": [
-            "missing source"
+          "present": true,
+          "status": "Pass",
+          "issues": [],
+          "size": [
+            1024,
+            1024
+          ],
+          "layers": [
+            "Object cutout",
+            "Glow (linear dodge)"
           ]
         }
       ],
@@ -1326,7 +1323,7 @@
     },
     "L4": {
       "status": {
-        "size_source": "Fail",
+        "size_source": "Pass",
         "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
@@ -1437,10 +1434,16 @@
         {
           "path": "art/citadel/symbols/L4_sealed_scroll.psd",
           "kind": "PSD",
-          "present": false,
-          "status": "Fail",
-          "issues": [
-            "missing source"
+          "present": true,
+          "status": "Pass",
+          "issues": [],
+          "size": [
+            1024,
+            1024
+          ],
+          "layers": [
+            "Object cutout",
+            "Glow (linear dodge)"
           ]
         }
       ],
@@ -1463,7 +1466,7 @@
     },
     "L5": {
       "status": {
-        "size_source": "Fail",
+        "size_source": "Pass",
         "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
@@ -1574,10 +1577,17 @@
         {
           "path": "art/citadel/symbols/L5_spiral_tablet.psd",
           "kind": "PSD",
-          "present": false,
-          "status": "Fail",
-          "issues": [
-            "missing source"
+          "present": true,
+          "status": "Pass",
+          "issues": [],
+          "size": [
+            1024,
+            1024
+          ],
+          "layers": [
+            "Object cutout",
+            "Inner light (win only)",
+            "Glow (linear dodge)"
           ]
         }
       ],
@@ -1600,7 +1610,7 @@
     },
     "S": {
       "status": {
-        "size_source": "Fail",
+        "size_source": "Pass",
         "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
@@ -1722,10 +1732,18 @@
         {
           "path": "art/citadel/symbols/S_hexbook.psd",
           "kind": "PSD",
-          "present": false,
-          "status": "Fail",
-          "issues": [
-            "missing source"
+          "present": true,
+          "status": "Pass",
+          "issues": [],
+          "size": [
+            1024,
+            1024
+          ],
+          "layers": [
+            "Radiant backplate",
+            "Object cutout",
+            "Rim and reflected light",
+            "Glow (linear dodge)"
           ]
         }
       ],
@@ -1750,7 +1768,7 @@
     },
     "T": {
       "status": {
-        "size_source": "Fail",
+        "size_source": "Pass",
         "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
@@ -1861,10 +1879,16 @@
         {
           "path": "art/citadel/symbols/T_hex_toad.psd",
           "kind": "PSD",
-          "present": false,
-          "status": "Fail",
-          "issues": [
-            "missing source"
+          "present": true,
+          "status": "Pass",
+          "issues": [],
+          "size": [
+            1024,
+            1024
+          ],
+          "layers": [
+            "Object cutout",
+            "Glow (linear dodge)"
           ]
         }
       ],
@@ -5751,8 +5775,8 @@
     },
     "AMB1": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
       },
@@ -5792,10 +5816,22 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            3072,
+            2592
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            134
+          ],
+          "edge_probe": {
+            "eligible": 7718,
+            "sampled": 3859,
+            "reference_pairs": 0
+          }
         }
       ],
       "sources": [
@@ -5835,15 +5871,33 @@
           "frameOrder": "left-to-right, top-to-bottom",
           "tileX": false,
           "seed": 50843,
-          "emissive": false
+          "emissive": false,
+          "scale2x": {
+            "texture": "AMB1_dust_2x.png",
+            "frameSize": [
+              768,
+              432
+            ],
+            "columns": 4,
+            "rows": 6,
+            "frameCount": 24,
+            "fps": 12,
+            "loop": true,
+            "duration": 2.0,
+            "blendMode": "alpha",
+            "frameOrder": "left-to-right, top-to-bottom",
+            "tileX": false,
+            "seed": 50843,
+            "emissive": false
+          }
         }
       },
       "glow_basis": "not applicable"
     },
     "AMB2": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass",
         "provenance": "Pass"
       },
@@ -5894,10 +5948,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            3072,
+            2592
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 18715,
+            "sampled": 3743,
+            "reference_pairs": 1891,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 11.33,
+              "p95_visible_linear_luma_delta": 0.0184,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 11.33,
+              "p95_visible_linear_luma_delta": 0.0666,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
         },
         {
           "path": "art/ambient/AMB2_fireflies_glow.png",
@@ -5922,6 +5999,32 @@
           "edge_probe": {
             "eligible": 8149,
             "sampled": 4075,
+            "reference_pairs": 0
+          }
+        },
+        {
+          "path": "art/ambient/AMB2_fireflies_glow_2x.png",
+          "size": [
+            3072,
+            2592
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            3072,
+            2592
+          ],
+          "alpha_range": [
+            0,
+            144
+          ],
+          "edge_probe": {
+            "eligible": 23487,
+            "sampled": 3915,
             "reference_pairs": 0
           }
         }
@@ -5965,15 +6068,35 @@
           "seed": 50844,
           "emissive": true,
           "glowTexture": "AMB2_fireflies_glow.png",
-          "glowBlendMode": "add"
+          "glowBlendMode": "add",
+          "scale2x": {
+            "texture": "AMB2_fireflies_2x.png",
+            "frameSize": [
+              768,
+              432
+            ],
+            "columns": 4,
+            "rows": 6,
+            "frameCount": 24,
+            "fps": 12,
+            "loop": true,
+            "duration": 2.0,
+            "blendMode": "add",
+            "frameOrder": "left-to-right, top-to-bottom",
+            "tileX": false,
+            "seed": 50844,
+            "emissive": true,
+            "glowTexture": "AMB2_fireflies_glow_2x.png",
+            "glowBlendMode": "add"
+          }
         }
       },
       "glow_basis": "separate native emission"
     },
     "AMB3": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass",
         "provenance": "Pass"
       },
@@ -6024,10 +6147,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            512,
+            768
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            228
+          ],
+          "edge_probe": {
+            "eligible": 41451,
+            "sampled": 3769,
+            "reference_pairs": 2011,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 13.25,
+              "p95_visible_linear_luma_delta": 0.0266,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 13.25,
+              "p95_visible_linear_luma_delta": 0.0685,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
         },
         {
           "path": "art/ambient/AMB3_flame_glow.png",
@@ -6053,6 +6199,43 @@
             "eligible": 15465,
             "sampled": 3867,
             "reference_pairs": 2414,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 0.0,
+              "p95_visible_linear_luma_delta": 0.0,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 0.0,
+              "p95_visible_linear_luma_delta": 0.0,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/ambient/AMB3_flame_glow_2x.png",
+          "size": [
+            512,
+            768
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            512,
+            768
+          ],
+          "alpha_range": [
+            0,
+            228
+          ],
+          "edge_probe": {
+            "eligible": 62537,
+            "sampled": 3909,
+            "reference_pairs": 1089,
             "dark_matte": {
               "p95_visible_rgb_rms": 0.0,
               "p95_visible_linear_luma_delta": 0.0,
@@ -6106,15 +6289,35 @@
           "seed": 50845,
           "emissive": true,
           "glowTexture": "AMB3_flame_glow.png",
-          "glowBlendMode": "add"
+          "glowBlendMode": "add",
+          "scale2x": {
+            "texture": "AMB3_flame_2x.png",
+            "frameSize": [
+              128,
+              128
+            ],
+            "columns": 4,
+            "rows": 6,
+            "frameCount": 24,
+            "fps": 12,
+            "loop": true,
+            "duration": 2.0,
+            "blendMode": "alpha",
+            "frameOrder": "left-to-right, top-to-bottom",
+            "tileX": false,
+            "seed": 50845,
+            "emissive": true,
+            "glowTexture": "AMB3_flame_glow_2x.png",
+            "glowBlendMode": "add"
+          }
         }
       },
       "glow_basis": "separate native emission"
     },
     "AMB4": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
       },
@@ -6153,10 +6356,21 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            3072,
+            2592
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            28
+          ],
+          "edge_probe": {
+            "eligible": 0,
+            "reference_pairs": 0
+          }
         }
       ],
       "sources": [
@@ -6196,15 +6410,33 @@
           "frameOrder": "left-to-right, top-to-bottom",
           "tileX": false,
           "seed": 50846,
-          "emissive": true
+          "emissive": true,
+          "scale2x": {
+            "texture": "AMB4_shafts_2x.png",
+            "frameSize": [
+              768,
+              432
+            ],
+            "columns": 4,
+            "rows": 6,
+            "frameCount": 24,
+            "fps": 12,
+            "loop": true,
+            "duration": 2.0,
+            "blendMode": "add",
+            "frameOrder": "left-to-right, top-to-bottom",
+            "tileX": false,
+            "seed": 50846,
+            "emissive": true
+          }
         }
       },
       "glow_basis": "the native texture is itself the additive light layer"
     },
     "AMB5": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
       },
@@ -6243,10 +6475,21 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            3072,
+            1152
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            20
+          ],
+          "edge_probe": {
+            "eligible": 0,
+            "reference_pairs": 0
+          }
         }
       ],
       "sources": [
@@ -6286,15 +6529,33 @@
           "frameOrder": "left-to-right, top-to-bottom",
           "tileX": true,
           "seed": 50847,
-          "emissive": false
+          "emissive": false,
+          "scale2x": {
+            "texture": "AMB5_fog_strip_2x.png",
+            "frameSize": [
+              768,
+              192
+            ],
+            "columns": 4,
+            "rows": 6,
+            "frameCount": 24,
+            "fps": 12,
+            "loop": true,
+            "duration": 2.0,
+            "blendMode": "alpha",
+            "frameOrder": "left-to-right, top-to-bottom",
+            "tileX": true,
+            "seed": 50847,
+            "emissive": false
+          }
         }
       },
       "glow_basis": "not applicable"
     },
     "AMB6": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass with note",
         "provenance": "Pass"
       },
@@ -6345,10 +6606,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            3072,
+            2592
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 126512,
+            "sampled": 4082,
+            "reference_pairs": 654,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 105.31,
+              "p95_visible_linear_luma_delta": 0.16,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 105.31,
+              "p95_visible_linear_luma_delta": 0.3473,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
         }
       ],
       "sources": [
@@ -6388,7 +6672,25 @@
           "frameOrder": "left-to-right, top-to-bottom",
           "tileX": false,
           "seed": 50848,
-          "emissive": false
+          "emissive": false,
+          "scale2x": {
+            "texture": "AMB6_toad_rain_2x.png",
+            "frameSize": [
+              768,
+              432
+            ],
+            "columns": 4,
+            "rows": 6,
+            "frameCount": 24,
+            "fps": 12,
+            "loop": true,
+            "duration": 2.0,
+            "blendMode": "alpha",
+            "frameOrder": "left-to-right, top-to-bottom",
+            "tileX": false,
+            "seed": 50848,
+            "emissive": false
+          }
         }
       },
       "glow_basis": "not applicable"
@@ -10891,8 +11193,8 @@
     },
     "X1": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass",
         "provenance": "Pass"
       },
@@ -10943,10 +11245,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            4096,
+            4096
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 498471,
+            "sampled": 4086,
+            "reference_pairs": 1261,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 26.27,
+              "p95_visible_linear_luma_delta": 0.0804,
+              "suspected_fraction": 0.0016
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 26.27,
+              "p95_visible_linear_luma_delta": 0.1601,
+              "suspected_fraction": 0.0056
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/X1_fireball_glow_add.png",
@@ -10980,6 +11305,43 @@
             "light_matte": {
               "p95_visible_rgb_rms": 9.1,
               "p95_visible_linear_luma_delta": 0.0661,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/vfx/X1_fireball_glow_add_2x.png",
+          "size": [
+            4096,
+            4096
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            4096,
+            4096
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 1041296,
+            "sampled": 4084,
+            "reference_pairs": 453,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 9.04,
+              "p95_visible_linear_luma_delta": 0.0262,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 9.04,
+              "p95_visible_linear_luma_delta": 0.065,
               "suspected_fraction": 0.0
             },
             "review": false
@@ -11033,8 +11395,8 @@
     },
     "X2": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass",
         "provenance": "Pass"
       },
@@ -11085,10 +11447,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            4096,
+            2048
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 1702349,
+            "sampled": 4093,
+            "reference_pairs": 375,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 70.83,
+              "p95_visible_linear_luma_delta": 0.2005,
+              "suspected_fraction": 0.008
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 70.83,
+              "p95_visible_linear_luma_delta": 0.4043,
+              "suspected_fraction": 0.0053
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/X2_transmute_wave_glow_add.png",
@@ -11122,6 +11507,43 @@
             "light_matte": {
               "p95_visible_rgb_rms": 14.6,
               "p95_visible_linear_luma_delta": 0.0898,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/vfx/X2_transmute_wave_glow_add_2x.png",
+          "size": [
+            4096,
+            2048
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            4096,
+            2048
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 848176,
+            "sampled": 4078,
+            "reference_pairs": 408,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 13.98,
+              "p95_visible_linear_luma_delta": 0.0212,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 13.98,
+              "p95_visible_linear_luma_delta": 0.0854,
               "suspected_fraction": 0.0
             },
             "review": false
@@ -11175,7 +11597,7 @@
     },
     "X3": {
       "status": {
-        "size_source": "Fail",
+        "size_source": "Pass with note",
         "rgba_alpha": "Pass with note",
         "glow": "Pass",
         "provenance": "Pass"
@@ -11227,10 +11649,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            4096,
+            2048
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            246
+          ],
+          "edge_probe": {
+            "eligible": 378546,
+            "sampled": 4071,
+            "reference_pairs": 340,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 42.49,
+              "p95_visible_linear_luma_delta": 0.1612,
+              "suspected_fraction": 0.0559
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 42.49,
+              "p95_visible_linear_luma_delta": 0.2244,
+              "suspected_fraction": 0.1088
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/X3_smoke_ring_glow_add.png",
@@ -11255,6 +11700,32 @@
           "edge_probe": {
             "eligible": 1824,
             "sampled": 1824,
+            "reference_pairs": 0
+          }
+        },
+        {
+          "path": "art/vfx/X3_smoke_ring_glow_add_2x.png",
+          "size": [
+            4096,
+            2048
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            4096,
+            2048
+          ],
+          "alpha_range": [
+            0,
+            41
+          ],
+          "edge_probe": {
+            "eligible": 7185,
+            "sampled": 3593,
             "reference_pairs": 0
           }
         }
@@ -11306,8 +11777,8 @@
     },
     "X4": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass",
         "provenance": "Pass"
       },
@@ -11358,10 +11829,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            4096,
+            4096
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 215578,
+            "sampled": 4068,
+            "reference_pairs": 925,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 48.74,
+              "p95_visible_linear_luma_delta": 0.1837,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 48.74,
+              "p95_visible_linear_luma_delta": 0.2956,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/X4_lightning_bolt_glow_add.png",
@@ -11395,6 +11889,43 @@
             "light_matte": {
               "p95_visible_rgb_rms": 11.75,
               "p95_visible_linear_luma_delta": 0.0945,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/vfx/X4_lightning_bolt_glow_add_2x.png",
+          "size": [
+            4096,
+            4096
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            4096,
+            4096
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 728916,
+            "sampled": 4096,
+            "reference_pairs": 260,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 13.78,
+              "p95_visible_linear_luma_delta": 0.0379,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 13.78,
+              "p95_visible_linear_luma_delta": 0.0951,
               "suspected_fraction": 0.0
             },
             "review": false
@@ -11448,8 +11979,8 @@
     },
     "X5": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass",
         "provenance": "Pass"
       },
@@ -11500,10 +12031,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            2048,
+            2048
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 174329,
+            "sampled": 4055,
+            "reference_pairs": 1386,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 59.28,
+              "p95_visible_linear_luma_delta": 0.1988,
+              "suspected_fraction": 0.0404
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 59.28,
+              "p95_visible_linear_luma_delta": 0.3273,
+              "suspected_fraction": 0.0202
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/X5_splash_glow_add.png",
@@ -11537,6 +12091,43 @@
             "light_matte": {
               "p95_visible_rgb_rms": 16.3,
               "p95_visible_linear_luma_delta": 0.029,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/vfx/X5_splash_glow_add_2x.png",
+          "size": [
+            2048,
+            2048
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            2048,
+            2048
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 135696,
+            "sampled": 3992,
+            "reference_pairs": 216,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 17.37,
+              "p95_visible_linear_luma_delta": 0.0081,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 17.37,
+              "p95_visible_linear_luma_delta": 0.0329,
               "suspected_fraction": 0.0
             },
             "review": false
@@ -11590,8 +12181,8 @@
     },
     "X6": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass",
         "provenance": "Pass"
       },
@@ -11642,10 +12233,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            2048,
+            2048
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 25512,
+            "sampled": 3645,
+            "reference_pairs": 1433,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 31.38,
+              "p95_visible_linear_luma_delta": 0.1001,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 31.38,
+              "p95_visible_linear_luma_delta": 0.1453,
+              "suspected_fraction": 0.0119
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/X6_win_sparkle_burst_glow_add.png",
@@ -11679,6 +12293,43 @@
             "light_matte": {
               "p95_visible_rgb_rms": 18.0,
               "p95_visible_linear_luma_delta": 0.1189,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/vfx/X6_win_sparkle_burst_glow_add_2x.png",
+          "size": [
+            2048,
+            2048
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            2048,
+            2048
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 80656,
+            "sampled": 4033,
+            "reference_pairs": 842,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 19.51,
+              "p95_visible_linear_luma_delta": 0.0648,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 19.51,
+              "p95_visible_linear_luma_delta": 0.1315,
               "suspected_fraction": 0.0
             },
             "review": false
@@ -11732,8 +12383,8 @@
     },
     "particles": {
       "status": {
-        "size_source": "Fail",
-        "rgba_alpha": "Pass with note",
+        "size_source": "Pass with note",
+        "rgba_alpha": "Pass",
         "glow": "Pass",
         "provenance": "Pass"
       },
@@ -11784,10 +12435,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            128,
+            128
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 108,
+            "sampled": 108,
+            "reference_pairs": 106,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 5.9,
+              "p95_visible_linear_luma_delta": 0.0281,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 5.9,
+              "p95_visible_linear_luma_delta": 0.0387,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/particles/sparks_glow_add.png",
@@ -11821,6 +12495,43 @@
             "light_matte": {
               "p95_visible_rgb_rms": 3.15,
               "p95_visible_linear_luma_delta": 0.023,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/vfx/particles/sparks_glow_add_2x.png",
+          "size": [
+            128,
+            128
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            128,
+            128
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 462,
+            "sampled": 462,
+            "reference_pairs": 459,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 2.43,
+              "p95_visible_linear_luma_delta": 0.0077,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 2.43,
+              "p95_visible_linear_luma_delta": 0.0163,
               "suspected_fraction": 0.0
             },
             "review": false
@@ -11872,10 +12583,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            128,
+            128
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 401,
+            "sampled": 401,
+            "reference_pairs": 396,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 38.07,
+              "p95_visible_linear_luma_delta": 0.0994,
+              "suspected_fraction": 0.0076
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 38.07,
+              "p95_visible_linear_luma_delta": 0.2765,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/particles/embers_glow_add.png",
@@ -11900,6 +12634,32 @@
           "edge_probe": {
             "eligible": 696,
             "sampled": 696,
+            "reference_pairs": 0
+          }
+        },
+        {
+          "path": "art/vfx/particles/embers_glow_add_2x.png",
+          "size": [
+            128,
+            128
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            128,
+            128
+          ],
+          "alpha_range": [
+            0,
+            138
+          ],
+          "edge_probe": {
+            "eligible": 2777,
+            "sampled": 2777,
             "reference_pairs": 0
           }
         },
@@ -11949,10 +12709,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            128,
+            128
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 83,
+            "sampled": 83,
+            "reference_pairs": 83,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 3.67,
+              "p95_visible_linear_luma_delta": 0.0083,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 3.67,
+              "p95_visible_linear_luma_delta": 0.0189,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/particles/droplets_glow_add.png",
@@ -11986,6 +12769,43 @@
             "light_matte": {
               "p95_visible_rgb_rms": 26.81,
               "p95_visible_linear_luma_delta": 0.0475,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/vfx/particles/droplets_glow_add_2x.png",
+          "size": [
+            128,
+            128
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            128,
+            128
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 431,
+            "sampled": 431,
+            "reference_pairs": 296,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 24.83,
+              "p95_visible_linear_luma_delta": 0.014,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 24.83,
+              "p95_visible_linear_luma_delta": 0.0437,
               "suspected_fraction": 0.0
             },
             "review": false
@@ -12037,10 +12857,33 @@
           "scale": "2x",
           "kind": "color",
           "alpha": "cutout",
-          "issues": [
-            "missing"
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            128,
+            128
           ],
-          "exists": false
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 129,
+            "sampled": 129,
+            "reference_pairs": 125,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 8.68,
+              "p95_visible_linear_luma_delta": 0.0409,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 8.68,
+              "p95_visible_linear_luma_delta": 0.0725,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
         },
         {
           "path": "art/vfx/particles/stars_glow_add.png",
@@ -12074,6 +12917,43 @@
             "light_matte": {
               "p95_visible_rgb_rms": 2.65,
               "p95_visible_linear_luma_delta": 0.0229,
+              "suspected_fraction": 0.0
+            },
+            "review": false
+          }
+        },
+        {
+          "path": "art/vfx/particles/stars_glow_add_2x.png",
+          "size": [
+            128,
+            128
+          ],
+          "scale": "2x",
+          "kind": "glow",
+          "alpha": "cutout",
+          "issues": [],
+          "exists": true,
+          "mode": "RGBA",
+          "actual_size": [
+            128,
+            128
+          ],
+          "alpha_range": [
+            0,
+            255
+          ],
+          "edge_probe": {
+            "eligible": 1241,
+            "sampled": 1241,
+            "reference_pairs": 717,
+            "dark_matte": {
+              "p95_visible_rgb_rms": 2.03,
+              "p95_visible_linear_luma_delta": 0.006,
+              "suspected_fraction": 0.0
+            },
+            "light_matte": {
+              "p95_visible_rgb_rms": 2.03,
+              "p95_visible_linear_luma_delta": 0.0166,
               "suspected_fraction": 0.0
             },
             "review": false

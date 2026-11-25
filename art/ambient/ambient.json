@@ -15,7 +15,25 @@
     "frameOrder": "left-to-right, top-to-bottom",
     "tileX": false,
     "seed": 50843,
-    "emissive": false
+    "emissive": false,
+    "scale2x": {
+      "texture": "AMB1_dust_2x.png",
+      "frameSize": [
+        768,
+        432
+      ],
+      "columns": 4,
+      "rows": 6,
+      "frameCount": 24,
+      "fps": 12,
+      "loop": true,
+      "duration": 2.0,
+      "blendMode": "alpha",
+      "frameOrder": "left-to-right, top-to-bottom",
+      "tileX": false,
+      "seed": 50843,
+      "emissive": false
+    }
   },
   "AMB2": {
     "texture": "AMB2_fireflies.png",
@@ -35,7 +53,27 @@
     "seed": 50844,
     "emissive": true,
     "glowTexture": "AMB2_fireflies_glow.png",
-    "glowBlendMode": "add"
+    "glowBlendMode": "add",
+    "scale2x": {
+      "texture": "AMB2_fireflies_2x.png",
+      "frameSize": [
+        768,
+        432
+      ],
+      "columns": 4,
+      "rows": 6,
+      "frameCount": 24,
+      "fps": 12,
+      "loop": true,
+      "duration": 2.0,
+      "blendMode": "add",
+      "frameOrder": "left-to-right, top-to-bottom",
+      "tileX": false,
+      "seed": 50844,
+      "emissive": true,
+      "glowTexture": "AMB2_fireflies_glow_2x.png",
+      "glowBlendMode": "add"
+    }
   },
   "AMB3": {
     "texture": "AMB3_flame.png",
@@ -55,7 +93,27 @@
     "seed": 50845,
     "emissive": true,
     "glowTexture": "AMB3_flame_glow.png",
-    "glowBlendMode": "add"
+    "glowBlendMode": "add",
+    "scale2x": {
+      "texture": "AMB3_flame_2x.png",
+      "frameSize": [
+        128,
+        128
+      ],
+      "columns": 4,
+      "rows": 6,
+      "frameCount": 24,
+      "fps": 12,
+      "loop": true,
+      "duration": 2.0,
+      "blendMode": "alpha",
+      "frameOrder": "left-to-right, top-to-bottom",
+      "tileX": false,
+      "seed": 50845,
+      "emissive": true,
+      "glowTexture": "AMB3_flame_glow_2x.png",
+      "glowBlendMode": "add"
+    }
   },
   "AMB4": {
     "texture": "AMB4_shafts.png",
@@ -73,7 +131,25 @@
     "frameOrder": "left-to-right, top-to-bottom",
     "tileX": false,
     "seed": 50846,
-    "emissive": true
+    "emissive": true,
+    "scale2x": {
+      "texture": "AMB4_shafts_2x.png",
+      "frameSize": [
+        768,
+        432
+      ],
+      "columns": 4,
+      "rows": 6,
+      "frameCount": 24,
+      "fps": 12,
+      "loop": true,
+      "duration": 2.0,
+      "blendMode": "add",
+      "frameOrder": "left-to-right, top-to-bottom",
+      "tileX": false,
+      "seed": 50846,
+      "emissive": true
+    }
   },
   "AMB5": {
     "texture": "AMB5_fog_strip.png",
@@ -91,7 +167,25 @@
     "frameOrder": "left-to-right, top-to-bottom",
     "tileX": true,
     "seed": 50847,
-    "emissive": false
+    "emissive": false,
+    "scale2x": {
+      "texture": "AMB5_fog_strip_2x.png",
+      "frameSize": [
+        768,
+        192
+      ],
+      "columns": 4,
+      "rows": 6,
+      "frameCount": 24,
+      "fps": 12,
+      "loop": true,
+      "duration": 2.0,
+      "blendMode": "alpha",
+      "frameOrder": "left-to-right, top-to-bottom",
+      "tileX": true,
+      "seed": 50847,
+      "emissive": false
+    }
   },
   "AMB6": {
     "texture": "AMB6_toad_rain.png",
@@ -109,6 +203,24 @@
     "frameOrder": "left-to-right, top-to-bottom",
     "tileX": false,
     "seed": 50848,
-    "emissive": false
+    "emissive": false,
+    "scale2x": {
+      "texture": "AMB6_toad_rain_2x.png",
+      "frameSize": [
+        768,
+        432
+      ],
+      "columns": 4,
+      "rows": 6,
+      "frameCount": 24,
+      "fps": 12,
+      "loop": true,
+      "duration": 2.0,
+      "blendMode": "alpha",
+      "frameOrder": "left-to-right, top-to-bottom",
+      "tileX": false,
+      "seed": 50848,
+      "emissive": false
+    }
   }
 }

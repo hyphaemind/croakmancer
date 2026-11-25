@@ -6,6 +6,7 @@ All coordinates in preview code are for the supplied 1280x720 board plate.
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
 import json
 import math as m
 from pathlib import Path
@@ -17,7 +18,6 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent
 BOARD = ROOT.parent / 'citadel' / 'symbols' / 'board_mockup_6x5.png'
 N, FPS = 256, 30
-X, Y = np.meshgrid(np.arange(N, dtype=np.float32)+.5, np.arange(N, dtype=np.float32)+.5)
 RES = Image.Resampling.LANCZOS
 SPECS = {
     'X1_fireball': (36, (.66,.50), 375, (4,15,27,34), 'spellCast:fireball'),
@@ -49,17 +49,23 @@ def gauss(q):
     return np.exp(-np.minimum(14, q*q))
 
 
-def bell(cx, cy, rx, ry):
-    return gauss(np.hypot((X-cx)/rx,(Y-cy)/ry))
-
-
 def noise_field(seed, dim):
     return np.random.default_rng(seed).random((dim,dim), dtype=np.float32)
 
 
 FIELDS = [noise_field(1901+i*103, 64) for i in range(7)]
 GRAIN = np.random.default_rng(7221).uniform(-.49,.49,(N,N)).astype(np.float32)
-EDGE = smooth(np.minimum(np.minimum(X,Y), np.minimum(N-X,N-Y))/8-.45)
+
+
+@lru_cache(maxsize=3)
+def raster(scale):
+    # Coordinates are always in the original 256-unit square. The seeded
+    # shading fields and dither cells stay anchored to those design units.
+    coord = (np.arange(round(N*scale), dtype=np.float32)+.5)/scale
+    x,y = np.meshgrid(coord,coord)
+    edge = smooth(np.minimum(np.minimum(x,y), np.minimum(N-x,N-y))/8-.45)
+    ix = coord.astype(int)
+    return x,y,edge,GRAIN[np.ix_(ix,ix)]
 
 
 def noise(x, y, i):
@@ -85,10 +91,16 @@ def pal(v, colors):
 
 
 class Paint:
-    def __init__(self):
-        self.rgb = np.zeros((N,N,3), dtype=np.float32)  # premult only while painting
-        self.alpha = np.zeros((N,N), dtype=np.float32)
+    def __init__(self, scale=1):
+        self.scale = scale
+        self.size = round(N*scale)
+        self.x,self.y,self.edge,self.grain = raster(scale)
+        self.rgb = np.zeros((self.size,self.size,3), dtype=np.float32)  # premult only while painting
+        self.alpha = np.zeros((self.size,self.size), dtype=np.float32)
         self.light = np.zeros_like(self.rgb)  # accumulated emission (RGB energy)
+
+    def bell(self, cx, cy, rx, ry):
+        return gauss(np.hypot((self.x-cx)/rx,(self.y-cy)/ry))
 
     def coat(self, color, opacity):
         a = np.asarray(clip(opacity),dtype=np.float32)
@@ -100,14 +112,15 @@ class Paint:
 
     def mark(self, pts, color, opacity, emit=None, line=0):
         # Subpixel paths: supersample only their bounding box, not the whole sheet.
-        a = np.asarray(pts)
+        a = np.asarray(pts)*self.scale
+        line *= self.scale
         x0,y0 = np.maximum(0,np.floor(a.min(axis=0)-4-line)).astype(int)
-        x1,y1 = np.minimum(N,np.ceil(a.max(axis=0)+4+line)).astype(int)
+        x1,y1 = np.minimum(self.size,np.ceil(a.max(axis=0)+4+line)).astype(int)
         if x1<=x0 or y1<=y0 or opacity<=0:
             return
         mask = Image.new('L', ((x1-x0)*3,(y1-y0)*3))
         d = ImageDraw.Draw(mask)
-        p = [(float(x-x0)*3,float(y-y0)*3) for x,y in pts]
+        p = [(float(x-x0)*3,float(y-y0)*3) for x,y in a]
         if line:
             d.line(p,fill=255,width=max(1,round(line*3)),joint='curve')
         else:
@@ -124,29 +137,29 @@ class Paint:
             self.light[sl] += a[...,None]*np.array(emit)
 
     def finish(self, strength=1.):
-        base = pack(self.rgb,self.alpha,strength)
+        base = pack(self.rgb,self.alpha,strength,self.edge,self.grain,max(1,round(self.scale)))
         # Normalizing emission by peak channel makes alpha carry energy and RGB
         # carry chroma; a nearly transparent fiery pixel retains orange, not black.
         strongest = self.light.max(axis=-1)
-        glow = pack(self.light, strongest/255, strength)
+        glow = pack(self.light,strongest/255,strength,self.edge,self.grain,max(1,round(self.scale)))
         return base,glow
 
 
-def pack(premult,alpha,strength):
+def pack(premult,alpha,strength,edge,grain,pixel_scale):
     rgb = np.divide(premult,np.maximum(alpha[...,None],1e-6))
-    aa = clip(alpha)*EDGE*strength
-    a8 = np.clip(np.floor(aa*255+.5+GRAIN*.8),0,255).astype('uint8')
+    aa = clip(alpha)*edge*strength
+    a8 = np.clip(np.floor(aa*255+.5+grain*.8),0,255).astype('uint8')
     # Two pixels of true straight-color dilation for bilinear atlas edges.
     valid = a8>0
     rgb[~valid]=0
-    for _ in range(2):
+    for _ in range(2*pixel_scale):
         old = valid.copy(); src = rgb.copy()
         for direction,axis in ((1,0),(-1,0),(1,1),(-1,1)):
             fill = ~valid & np.roll(old,direction,axis)
             rgb[fill] = np.roll(src,direction,axis)[fill]
             valid |= fill
     rgba = np.dstack((np.clip(np.rint(rgb),0,255).astype('uint8'),a8))
-    rgba[:1]=rgba[-1:]=rgba[:,:1]=rgba[:,-1:]=0
+    rgba[:pixel_scale]=rgba[-pixel_scale:]=rgba[:,:pixel_scale]=rgba[:,-pixel_scale:]=0
     return Image.fromarray(rgba)
 
 
@@ -180,8 +193,8 @@ def drop(p,x,y,rx,ry,angle,opacity):
     p.mark(outline([(-.65,.16),(-.31,-.32),(.01,-.49),(.04,-.25),(-.42,.16),(-.54,.42)]),(206,247,179),opacity*.96,(128,160,94))
 
 
-def fire(t):
-    p=Paint()
+def fire(t,scale=1):
+    p=Paint(scale); X,Y=p.x,p.y
     cy=128+3*m.sin(t*9)
     u=X-170; v=Y-cy
     tail=clip(-u/132)
@@ -193,13 +206,13 @@ def fire(t):
     veil=np.minimum(head,np.where(u<0,wake+1.8*ramp(-u,112,143),3))
     wis=(n-.5)*(.50+tail*1.13)
     body=1-ramp(veil+wis,.62,1.2)
-    plume=bell(139,cy+3,66,31)*(1-ramp(X,182,222))*(.60+.40*n)
+    plume=p.bell(139,cy+3,66,31)*(1-ramp(X,182,222))*(.60+.40*n)
     p.coat((89,37,56),plume*.31)
     val=clip(1.09-veil*.53-tail*.67+(n-.5)*.93+.10*np.sin(vv*.32+u*.14+2*n+t*11))
     p.coat(pal(val,[(88,27,50),(155,45,36),(222,67,25),(255,128,33),(255,192,62),(255,237,136),(255,251,200)]),body*.99)
-    seam=gauss((vv+6-8*np.sin(u*.085+t*12))/(2.7+tail*2))*bell(138,cy-5,54,26)*(0.41+0.59*n)
+    seam=gauss((vv+6-8*np.sin(u*.085+t*12))/(2.7+tail*2))*p.bell(138,cy-5,54,26)*(0.41+0.59*n)
     p.coat((255,235,129),seam*.73)
-    p.glow((255,109,24),bell(165,cy,47,40)*.35+plume*.24)
+    p.glow((255,109,24),p.bell(165,cy,47,40)*.35+plume*.24)
     p.glow((255,181,65),body*ramp(val,.43,.98)*.27)
     rng=np.random.default_rng(502)
     for i in range(42):
@@ -211,8 +224,8 @@ def fire(t):
     return p.finish(env(t,0,.055,.79,1))
 
 
-def transmute(t):
-    p=Paint(); cx=133
+def transmute(t,scale=1):
+    p=Paint(scale); X,Y=p.x,p.y; cx=133
     v=(Y-128)/94
     curve=cx+26*(1-v*v)+10*np.sin(v*3.1+t*6)
     q=X-curve
@@ -261,8 +274,8 @@ def torus_normal(u,v,rc,z_bulge):
     return nx/norm,ny/norm,z_bulge/norm
 
 
-def smoke(t):
-    p=Paint()
+def smoke(t,scale=1):
+    p=Paint(scale); X,Y=p.x,p.y
     # Droop (sad dip) before the ring rises; puffs out of the wand cell and
     # climbs while slowly widening, then thins and frays apart at the end.
     sag=9*np.exp(-((t-.09)/.1)**2)
@@ -312,7 +325,7 @@ def smoke(t):
     p.coat(shade,clip(body)*.97)
     # Darker core underside: the lower-inner wall seen through the hole
     # stays in shadow, so the hole reads as a hole in a volume, not a hollow.
-    underside=bell(cx,cy+ring_r*squash*.38,ring_r*.62,ring_r*squash*.46)
+    underside=p.bell(cx,cy+ring_r*squash*.38,ring_r*.62,ring_r*squash*.46)
     under_mask=underside*clip(v/(ring_r*squash*.5+1e-6))*(1-thin*.35)
     p.coat((12,9,18),clip(under_mask)*.62*(1-thin*.45))
     # Soft lilac rim light, top-left only, riding the outer edge of the shell.
@@ -326,7 +339,7 @@ def smoke(t):
     for i in range(9):
         an,d,e=rng.random(3); an*=m.tau
         x=cx+m.cos(an)*(ring_r+5*d+10*t); y=cy+m.sin(an)*(ring_r*squash+2+7*t)-9*t
-        q=bell(x,y,2.6+6*thin*d,1.8+4*thin*e)
+        q=p.bell(x,y,2.6+6*thin*d,1.8+4*thin*e)
         p.coat((150,140,170),q*thin*(.10+.16*e)*ramp(an2,.15,.6))
     return p.finish(env(t,0,.1,.62,1))
 
@@ -366,18 +379,18 @@ def trace(p,points,progress,width,opacity,colors):
     p.mark(pts,colors[2],opacity, line=width*.76)
 
 
-def lightning(t):
-    p=Paint(); timing=t*59
+def lightning(t,scale=1):
+    p=Paint(scale); X,Y=p.x,p.y; timing=t*59
     charge=env(t,0,.085,.15,.24)
     down=float(ramp(timing,8,12))
     # One fast strike. The rest is a single monotone decay, with slow particles.
     live=float(ramp(timing,10.5,13.4))*m.exp(-max(0,timing-14)/6.3)
     tail=float(ramp(timing,12,14))*(1-float(ramp(timing,24,55)))
-    p.glow((128,67,224),bell(121,62,49,37)*charge*.30)
-    p.coat((134,86,188),bell(126,27,49,10)*charge*.12)
-    p.glow((104,173,255),bell(125,110,46,91)*live*.35)
-    p.glow((70,218,165),bell(127,212,62,25)*live*.46)
-    p.glow((153,191,238),bell(126,211,14,11)*live*.56)
+    p.glow((128,67,224),p.bell(121,62,49,37)*charge*.30)
+    p.coat((134,86,188),p.bell(126,27,49,10)*charge*.12)
+    p.glow((104,173,255),p.bell(125,110,46,91)*live*.35)
+    p.glow((70,218,165),p.bell(127,212,62,25)*live*.46)
+    p.glow((153,191,238),p.bell(126,211,14,11)*live*.56)
     leader = env(timing,7,8.8,10.5,13)
     if leader:
         trace(p,TRUNK,down,.87,leader*.65,((95,65,166),(166,134,247),(218,199,249)))
@@ -388,7 +401,7 @@ def lightning(t):
         u=(X-128); v=Y-212
         radius=9+71*ramp(timing,11,35)
         wav=gauss((np.hypot(u,v*3.4)-radius)/2.55)*(.35+.65*noise(X*.12,Y*.27-t*3,2))
-        wav*=bell(128,211,97,33)
+        wav*=p.bell(128,211,97,33)
         p.coat((94,210,164),wav*tail*.51)
         p.glow((64,232,190),wav*tail*.42)
     rng=np.random.default_rng(9391)
@@ -401,8 +414,8 @@ def lightning(t):
     return p.finish(env(t,0,.06,.92,1))
 
 
-def splash(t):
-    p=Paint(); cx,cy=128,157
+def splash(t,scale=1):
+    p=Paint(scale); X,Y=p.x,p.y; cx,cy=128,157
     n=marble(X,Y*.79-t*94,t*4)
     x,y=X-cx,Y-cy
     radius=10+92*ramp(t,0,.96)
@@ -452,12 +465,12 @@ def splash(t):
     return p.finish(env(t,0,.055,.83,1))
 
 
-def win(t):
-    p=Paint(); age=float(ramp(t,0,1))**.57
+def win(t,scale=1):
+    p=Paint(scale); X,Y=p.x,p.y; age=float(ramp(t,0,1))**.57
     hot=env(t,0,.18,.30,.66)
     n=marble(X,Y,t*3)
-    p.glow((255,169,46),bell(128,128,33+22*t,34+14*t)*hot*.47)
-    p.glow((255,231,139),bell(128,128,13+9*t,14+8*t)*hot*.59)
+    p.glow((255,169,46),p.bell(128,128,33+22*t,34+14*t)*hot*.47)
+    p.glow((255,231,139),p.bell(128,128,13+9*t,14+8*t)*hot*.59)
     q=np.hypot(X-128,(Y-128)*1.12)
     arc=gauss((q-8-62*age)/(1.4+2.4*(1-t)))*ramp(n,.28,.66)
     p.coat((241,182,78),arc*env(t,.06,.19,.27,.67)*.51)
@@ -479,23 +492,25 @@ def win(t):
 RENDERERS = dict(zip(SPECS,(fire,transmute,smoke,lightning,splash,win)))
 
 
-def sprite(kind):
-    p=Paint()
+def sprite(kind,scale=1):
+    # Preserve the original 4x AA footprint at each density. Never sample the
+    # finished 64 px texture to create its 128 px counterpart.
+    p=Paint(scale); X,Y=p.x,p.y
     if kind=='sparks':
         diamond(p,128,128,99,24,-.32,.99,(245,151,59),True)
-        p.glow((255,159,66),bell(132,126,42,16)*.52)
+        p.glow((255,159,66),p.bell(132,126,42,16)*.52)
     elif kind=='embers':
         n=marble(X,Y,0)
         f=np.hypot((X-128+.36*(Y-128))/31,(Y-128)/30)+(n-.5)*.66
         p.coat(pal(clip(.94-.53*f+(n-.5)*1.03),[(86,29,39),(145,47,37),(221,81,29),(255,184,66),(255,240,138)]),1-ramp(f,.64,1.09))
-        p.glow((255,99,21),bell(128,128,50,48)*.54)
+        p.glow((255,99,21),p.bell(128,128,50,48)*.54)
     elif kind=='droplets':
         drop(p,128,128,31,39,-.30,1)
-        p.glow((83,197,131),bell(122,122,37,40)*.22)
+        p.glow((83,197,131),p.bell(122,122,37,40)*.22)
     else:
         star(p,128,128,56,-.11,1)
-        p.glow((255,195,81),bell(128,128,35,35)*.54)
-    return [im.resize((64,64),RES) for im in p.finish()]
+        p.glow((255,195,81),p.bell(128,128,35,35)*.54)
+    return [im.resize((64*scale,64*scale),RES) for im in p.finish()]
 
 
 # Board plate at 1280: 6x5 cells, 128 px master, 128*2/3 here.
@@ -679,21 +694,41 @@ def atlas_grid(count):
     return cols,rows
 
 
-def payload(key,count,pivot,px,event,cols,rows):
+def payload(key,count,pivot,px,event,cols,rows,scale=1):
+    n=N*scale
+    suffix='_2x' if scale==2 else ''
     return {
         'id':key.split('_')[0], 'event':event, 'fps':FPS, 'frameCount':count, 'durationSeconds': count/FPS, 'loop':False,
-        'frameSize':{'width':N,'height':N}, 'atlasSize':{'width':cols*N,'height':rows*N}, 'columns':cols,'rows':rows,
+        'frameSize':{'width':n,'height':n}, 'atlasSize':{'width':cols*n,'height':rows*n}, 'columns':cols,'rows':rows,
         'frameOrder':'row-major, left-to-right, top-to-bottom','pivot':{'x':pivot[0],'y':pivot[1],'units':'normalized top-left origin'},
         'blendModes':{'color':'normal','glow':'additive (srcAlpha, one)'}, 'textureAlpha':'straight',
-        'atlases':{'color':key+'_flipbook.png','glow':key+'_glow_add.png'},
-        'sampling':{'filter':'linear','mipmaps':False,'tileGutterPixels':3},
-        'recommendedScale':{'multiplierAt1920x1080':px/N,'frameWidthAt1920x1080':px,'frameWidthIn128pxCells':px/128},
-        'frames':[{'x':(i%cols)*N,'y':(i//cols)*N,'w':N,'h':N} for i in range(count)]
+        'atlases':{'color':key+'_flipbook'+suffix+'.png','glow':key+'_glow_add'+suffix+'.png'},
+        'sampling':{'filter':'linear','mipmaps':False,'tileGutterPixels':3*scale},
+        'recommendedScale':{'multiplierAt1920x1080':px/n,'frameWidthAt1920x1080':px,'frameWidthIn128pxCells':px/128},
+        'frames':[{'x':(i%cols)*n,'y':(i//cols)*n,'w':n,'h':n} for i in range(count)]
     }
 
 
 def save_json(path,data):
     path.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
+
+
+def render_atlases(key,count,cols,rows,scale=1,preview=None):
+    n=N*scale
+    size=cols*n,rows*n
+    assert max(size)<=4096
+    color=Image.new('RGBA',size)
+    emit=Image.new('RGBA',size)
+    for i in range(count):
+        t=i/(count-1)
+        body,glow=RENDERERS[key](t,scale)
+        xy=((i%cols)*n,(i//cols)*n)
+        color.paste(body,xy); emit.paste(glow,xy)
+        if preview is not None:
+            preview(t,body,glow)
+    suffix='_2x' if scale==2 else ''
+    color.save(ROOT/(key+'_flipbook'+suffix+'.png'),compress_level=6)
+    emit.save(ROOT/(key+'_glow_add'+suffix+'.png'),compress_level=6)
 
 
 def build(ffmpeg):
@@ -704,31 +739,29 @@ def build(ffmpeg):
     for key,(count,pivot,px,keys,event) in SPECS.items():
         print('render',key,count,flush=True)
         cols,rows=atlas_grid(count)
-        color=Image.new('RGBA',(cols*N,rows*N))
-        emit=Image.new('RGBA',color.size)
         pending=cache_dir()/(key+'.mp4')
         proc=mp4_writer(ffmpeg,pending)
         try:
-            for i in range(count):
-                t=i/(count-1)
-                body,glow=RENDERERS[key](t)
-                xy=((i%cols)*N,(i//cols)*N)
-                color.paste(body,xy); emit.paste(glow,xy)
+            def preview(t,body,glow):
                 scene=composite(key,t,board,ctx,body,glow)
                 proc.stdin.write(scene.tobytes())
+            render_atlases(key,count,cols,rows,preview=preview)
         finally:
             proc.stdin.close()
             rc=proc.wait()
         if rc:
             raise RuntimeError(f'FFmpeg failed ({rc}): {key}')
         pending.replace(ROOT/(key+'_preview.mp4'))
-        color.save(ROOT/(key+'_flipbook.png'),compress_level=6)
-        emit.save(ROOT/(key+'_glow_add.png'),compress_level=6)
-        save_json(ROOT/(key+'.json'),payload(key,count,pivot,px,event,cols,rows))
+        render_atlases(key,count,cols,rows,scale=2)
+        meta=payload(key,count,pivot,px,event,cols,rows)
+        meta['scale2x']=payload(key,count,pivot,px,event,cols,rows,scale=2)
+        save_json(ROOT/(key+'.json'),meta)
     path=ROOT/'particles'; path.mkdir(exist_ok=True)
-    for kind in ('sparks','embers','droplets','stars'):
-        a,b=sprite(kind)
-        a.save(path/(kind+'.png')); b.save(path/(kind+'_glow_add.png'))
+    for scale in (1,2):
+        suffix='_2x' if scale==2 else ''
+        for kind in ('sparks','embers','droplets','stars'):
+            a,b=sprite(kind,scale)
+            a.save(path/(kind+suffix+'.png')); b.save(path/(kind+'_glow_add'+suffix+'.png'))
 
 
 def decoded(ffmpeg,key,frames):
@@ -815,22 +848,27 @@ def verify(ffmpeg,ffprobe):
     for key,(count,pivot,px,keys,event) in SPECS.items():
         cols,rows=atlas_grid(count)
         meta=json.loads((ROOT/(key+'.json')).read_text(encoding='utf-8'))
+        assert meta.pop('scale2x')==payload(key,count,pivot,px,event,cols,rows,scale=2),key
         assert meta==payload(key,count,pivot,px,event,cols,rows),key
-        for suffix in ('_flipbook.png','_glow_add.png'):
-            with Image.open(ROOT/(key+suffix)) as im:
-                assert im.mode=='RGBA' and im.size==(cols*N,rows*N)
-                data=np.asarray(im)
-                maxima=[]
-                for i in range(cols*rows):
-                    x,y=i%cols*N,i//cols*N
-                    tile=data[y:y+N,x:x+N]; a=tile[:,:,3]
-                    assert not a[:3].any() and not a[-3:].any() and not a[:,:3].any() and not a[:,-3:].any(),(key,i)
-                    peak=int(a.max()); maxima.append(peak)
-                    if i in (0,count-1) or i>=count:
-                        assert not peak and not tile.any(),(key,suffix,i)
-                    if suffix=='_glow_add.png' and peak:
-                        assert np.min(tile[:,:,:3][a>0].max(axis=1))>=254, (key,suffix,i)
-                assert max(maxima)>9,(key,suffix,max(maxima))
+        for scale in (1,2):
+            n,gutter=N*scale,3*scale
+            assert max(cols*n,rows*n)<=4096
+            suffix='_2x' if scale==2 else ''
+            for kind in ('_flipbook','_glow_add'):
+                with Image.open(ROOT/(key+kind+suffix+'.png')) as im:
+                    assert im.mode=='RGBA' and im.size==(cols*n,rows*n)
+                    data=np.asarray(im)
+                    maxima=[]
+                    for i in range(cols*rows):
+                        x,y=i%cols*n,i//cols*n
+                        tile=data[y:y+n,x:x+n]; a=tile[:,:,3]
+                        assert not a[:gutter].any() and not a[-gutter:].any() and not a[:,:gutter].any() and not a[:,-gutter:].any(),(key,i)
+                        peak=int(a.max()); maxima.append(peak)
+                        if i in (0,count-1) or i>=count:
+                            assert not peak and not tile.any(),(key,suffix,i)
+                        if kind=='_glow_add' and peak:
+                            assert np.min(tile[:,:,:3][a>0].max(axis=1))>=254, (key,suffix,i)
+                    assert max(maxima)>9,(key,suffix,max(maxima))
         out=sp.check_output([ffprobe,'-v','error','-select_streams','v:0','-count_frames','-show_entries','stream=codec_name,width,height,avg_frame_rate,nb_read_frames,duration,pix_fmt','-of','json',str(ROOT/(key+'_preview.mp4'))])
         stream=json.loads(out)['streams'][0]
         assert (stream['width'],stream['height'],stream['avg_frame_rate'],int(stream['nb_read_frames']),stream['codec_name'],stream['pix_fmt'])==(1280,720,'30/1',count,'h264','yuv420p'),stream
@@ -838,12 +876,13 @@ def verify(ffmpeg,ffprobe):
         print(key,f'{cols*N}x{rows*N}',f"{stream['nb_read_frames']} frames / {stream['duration']} s",flush=True)
     for p in sorted((ROOT/'particles').glob('*.png')):
         with Image.open(p) as a:
-            assert a.mode=='RGBA' and a.size==(64,64) and a.getchannel('A').getbbox(),p
-    assert len(list((ROOT/'particles').glob('*.png')))==8
+            n=128 if p.name.endswith('_2x.png') else 64
+            assert a.mode=='RGBA' and a.size==(n,n) and a.getchannel('A').getbbox(),p
+    assert len(list((ROOT/'particles').glob('*.png')))==16
     verify_lightning(ffmpeg)
     bulk=sum(p.stat().st_size for p in ROOT.rglob('*') if p.is_file() and not {'_frames','__pycache__'}.intersection(p.relative_to(ROOT).parts))
     assert bulk<60_000_000,bulk
-    print(f'Verified 12 atlases, 6 previews, 6 metadata files and 8 particle maps; {bulk:,} deliverable bytes.')
+    print(f'Verified 24 atlases, 6 previews, 6 metadata files and 16 particle maps; {bulk:,} deliverable bytes.')
 
 
 def main():

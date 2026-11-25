@@ -95,5 +95,104 @@
       "w": 256,
       "h": 256
     }
-  ]
+  ],
+  "scale2x": {
+    "id": "X6",
+    "event": "tumble",
+    "fps": 30,
+    "frameCount": 9,
+    "durationSeconds": 0.3,
+    "loop": false,
+    "frameSize": {
+      "width": 512,
+      "height": 512
+    },
+    "atlasSize": {
+      "width": 2048,
+      "height": 2048
+    },
+    "columns": 4,
+    "rows": 4,
+    "frameOrder": "row-major, left-to-right, top-to-bottom",
+    "pivot": {
+      "x": 0.5,
+      "y": 0.5,
+      "units": "normalized top-left origin"
+    },
+    "blendModes": {
+      "color": "normal",
+      "glow": "additive (srcAlpha, one)"
+    },
+    "textureAlpha": "straight",
+    "atlases": {
+      "color": "X6_win_sparkle_burst_flipbook_2x.png",
+      "glow": "X6_win_sparkle_burst_glow_add_2x.png"
+    },
+    "sampling": {
+      "filter": "linear",
+      "mipmaps": false,
+      "tileGutterPixels": 6
+    },
+    "recommendedScale": {
+      "multiplierAt1920x1080": 0.419921875,
+      "frameWidthAt1920x1080": 215,
+      "frameWidthIn128pxCells": 1.6796875
+    },
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "x": 1536,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "x": 1024,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "x": 1536,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      {
+        "x": 0,
+        "y": 1024,
+        "w": 512,
+        "h": 512
+      }
+    ]
+  }
 }

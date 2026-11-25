@@ -61,3 +61,7 @@ Verificación: `ffprobe` confirma 18 fotogramas a 30 fps (0,60 s) sin cambios en
 ## Pendiente de artista e integración
 
 No hubo repintado manual ni validación dentro del juego. Para el acabado final, pintar a mano variaciones de las lenguas del fuego y de las crestas del agua, revisar la lectura del humo en el tablero móvil y probar el brillo sobre las variantes del pantano. En motor, usar los símbolos y celdas del evento (no los de la muestra), sincronizar varita, salto del sapo, contador, expansión de rodillos y sonido, y ajustar el modo de movimiento reducido para eliminar el destello. Validar la composición y la luminancia de la escena completa en móvil y escritorio, sobre todo si se superponen celebraciones.
+
+## Maestros 2× nativos
+
+X1 a X6 tienen atlas de color y emisión `*_2x.png`, con celdas de 512×512 en la misma rejilla, de hasta 4096×4096. Cada entrada `scale2x` incluye nombres de atlas, rectángulos, margen, tamaño y los mismos pivotes, órdenes, fotogramas y 30 fps. Las cuatro partículas y sus mapas de emisión se vuelven a dibujar a 128×128. El ruido y las trayectorias usan las mismas semillas y unidades relativas; la geometría se rasteriza de nuevo, sin ampliar los PNG 1×. Se decodificaron y comprobaron ambas densidades; los 12 atlas 1×, 8 mapas de partículas 1×, 6 MP4 y la hoja QA regenerados conservaron sus SHA-256. La comparación del fotograma 05 de X5 muestra la misma corona con bordes, espuma y gotas más definidos en 2×.
