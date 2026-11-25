@@ -1,0 +1,23 @@
+# Secrets: never commit credentials of any kind
+.env
+.env.*
+*.pem
+*.key
+*token*
+*credentials*
+secrets/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build output
+node_modules/
+dist/
+build/
+.svelte-kit/
+__pycache__/
+*.pyc
+.venv/
