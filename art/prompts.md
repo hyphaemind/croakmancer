@@ -113,3 +113,33 @@ Review notes (vision, full size and phone size):
 - **SF-C cel-shaded:** punchy and very readable at phone size, but the rune stone is a plain letter
   R (counts as text), the background banners carry letter-like runes, and the spellbook teeth are
   not visible.
+
+## Phase 2: H1 Archmage Croaksworth (direction C, s250)
+
+Approval: user chose direction C ("Go with c"); parameter not named, s250 used (see
+`art/_anchor/approved_direction.md`).
+
+Generation (Meshy nano-banana-pro, 4 candidates, best of 4): v1 = SF-C H1; v2, v3, v4 new prompts
+that push the crown fully over one eye, the deadpan stare and "No letters, no runes, no symbols"
+(27 credits). Task IDs in `art/_raw/meshy_tasks.json`, files `art/_raw/H1/`. **Pick: v4** (round
+ornate gold frame with green gems, crown slid over his right eye, open eye blank with a small pupil,
+sash and medal, clean outlines). v4 prompt:
+
+```
+premium slot game symbol, an ordinary fat brown toad who is the king, sitting stiff and dignified, glossy warty skin with a wet sheen, a heavy gold crown far too big for him tilted down over his left eye, his right eye wide open, perfectly blank and unblinking with a tiny pupil, a red velvet official sash with a gold medal, framed on an ornate gold backplate with carved filigree and two small green gems, warm key light from the top left, cool blue rim light, sharp highlight on the crown, bold graphic cel-shaded illustration, clean confident linework, two-tone shading with crisp shadow shapes, punchy saturated colors, strong rim light, crisp clean edges, bust portrait, head and shoulders, three-quarter view, centered, plain solid dark navy background. No letters, no runes, no symbols, no pixel art, no photo, no blur, no muddy colors, no text, no watermark, no logo, no baby proportions, no gore, no horror.
+```
+
+Paint-over (`art/_src/h1_pipeline.py`, all edits in code, logged here): clean cutout (navy removed
+only where connected to the border); saturation +10 percent and contrast +6 percent so brown and
+gold separate from the background and the other symbols; unsharp mask for crisp edges; the pupil
+painted out and repainted smaller (radius 9 to 7 px at 1024) and slightly off-centre with a new
+catchlight, for the blank stare; painted eyelids (half and closed: skin tones sampled around the
+eye, cel shadow band, lit stripe, 13 px ink edge, crease, wet highlight) after the first version
+read as a pasted disc; painted crown glint; glow layer from the crown's hottest gold and the gems.
+Not done by a human: the brief notes that purely AI-generated images are not copyrightable in the
+US; these code edits are real changes, but a human artist's paint-over is still recommended before
+release.
+
+Animations: idle 3 s (still, one glint pass), max win 3 s (slow blink, hold, gold explosion). The
+first explosion drew coins over the face; rebuilt so rays and coins sit behind the symbol and only
+sparkles outside the frame are in front. Rig plan: `art/spine/H1_croaksworth/RIG_PLAN.md`.
