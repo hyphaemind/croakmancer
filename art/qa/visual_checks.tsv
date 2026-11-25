@@ -1,0 +1,48 @@
+# Visual columns: Read Key/Glow Artifacts Color Adult Rig/Parallax NoText Style; P Pass, N Pass with note, F Fail. N includes N/A. Values are tab-separated; weakness at right.
+H1	PPPNPNPP	Heavy shadow compresses the stacked hands and scepter into the small gold sill; emerald overlaps L3/T, but crown and bust separate them.
+H2	PPPPPNPP	Bucket flames compete with the face and obscure the top rim; cool hair edge and adult profile still read.
+H3	PPNNPNPP	The chair and gripping fingers merge in shadow; silver frame separates the muted green portrait from H1/L3.
+H4	PPNPPNPP	Tiny mushrooms merge into beard texture at 128 px; the warm face and bronze frame survive.
+H5	PPPPPNPP	Fine rain disappears at thumbnail size; the dark cloud and cyan wash do the reading.
+L1	PPPPNNPP	The dark red interior goes nearly flat in the neck; the bright glass outline preserves the flask shape.
+L2	PPPNNNPP	The iris looks like a whirlpool at 128 px; cyan overlaps L5, but teardrop versus square separates them.
+L3	PPPNNNPP	The glass skull can be mistaken for reflections; emerald overlap with H1/T is buffered by the boxy silhouette.
+L4	PPPPNNPP	Gold ribbons fall into the pale paper's bright edge; the scarlet seal holds the focal point.
+L5	PPPNNNPP	Edge chips are fine and the cyan overlaps L2; the footprint and large spiral resolve it.
+S	PPPPNNPP	The backlit purple corona slightly buries the teeth, but it reads as the brightest and most important symbol.
+T	PPPNNNPP	Small round frog can read as cute and fingers are tiny; its age is not provable from a stylized toad. The board is visibly blank.
+BG1a	NNPNNNPP	Window silhouette and dark reel center work; portrait center masonry is very low contrast.
+BG1b	NNPNNNPP	Thin isolated posts almost disappear when seen without the other depth planes.
+BG1c	NNPNNNPP	Shelf and banner join reads dense at thumbnail size; clean enough in the composite.
+BG1d	NNPNNNPP	The low contrast cauldron/table collapses into a narrow cloth stripe at a glance.
+BG1e	NNPNNNPP	Repeated slim candle posts are easy to miss in isolation; golden glow reads in context.
+BG2a	NNPNNNPP	The moon is small in landscape despite the brief's huge-moon direction; portrait reads larger.
+BG2b	NNPNNNPP	Distant tower tip is faint and almost reads as a stack of floating lights.
+BG2c	NNPNNNPP	Thin branch tips disappear into the tree silhouette at reduced size.
+BG2d	NNPNNNPP	Bright points on the pads can dominate a very shallow slice of pond; soft cutout merits matte inspection.
+BG2e	NNPNNNPP	Reed cuts are intentionally dark but nearly invisible in isolation; soft edge merits matte inspection.
+BG2-red	PNPNNNPP	Lightning is punchy; tangled near-white forks can compete with the frame outside the dark center.
+AMB1	NNPNNNPP	Individual brown motes are almost lost on a dark matte. Subtle by design.
+AMB2	PNPNNNPP	Green glints read as firefly pairs but do not have spatial falloff until composited.
+AMB3	PNPNNNPP	At small sizes the flame reads as an oval ember rather than a pointed tongue.
+AMB4	NNPNNNPP	Two very faint broad diagonal shafts; no lit surface is part of this layer.
+AMB5	NNPNNNPP	Fog almost disappears on dark; no tiled seam is visible from this one pose, which does not prove motion continuity.
+AMB6	NNPNNNPP	Falling toads are tiny and read as strokes at contact-sheet scale; not human portraits.
+F1	PPNNNNPP	The 32 px corners read; tightly packed gold ornament and rail junctions warrant a native-scale look.
+W1	PNNNNPPP	Four colored icons read apart; smoke looks like a glowing flower, and the pointer/rim sits close to the border.
+P1	NNPNNNPP	Basin ripples are barely visible in the dark center; keeps the number area calm.
+M1	NNPNNNPP	The unlit pip and plain frame are subdued, but the green charged state separates clearly.
+U1	NNPNNNPP	The corner inlay is tiny, and its role overlaps M1/P1 when isolated.
+U2	PNPNNNPP	Pressed is darker; the 2 px displacement is subtle and would be easier to confirm in a live interaction.
+B1	PNNNNNPP	Falling toads can read as green gems when small; the empty top third and saturated reel strip remain distinct.
+B2	PNNNNNPP	Very angular green lightning resembles a graphic zigzag and the sky-to-storm blend is soft.
+G1	PPNNNNPP	Crossed wand tips and crown are dense near the face; the gold banner itself is blank. The approved logo is separate.
+G2	PNNNNPPP	Curl-to-rail joins are busy; rainbow is visibly multicolor but the small red area is weak next to blue/violet.
+G3	PPPNNNPP	The spill and doors read immediately, but the crest above them is hard to identify in portrait.
+X1	PNPNNNPP	Core approaches white and fine trails merge at small sizes; silhouette still reads as fireball.
+X2	PNPNNNPP	Leading edge reads well; violet material left of it becomes a low-contrast haze.
+X3	NNNNNNPN	Continuous ring is visible, but rounded repeating tufts still suggest beads/a wreath at board scale rather than loose smoke.
+X4	PNPNNNPP	Thin blue side forks and green impact ring fade quickly; the later samples are intentionally faint.
+X5	PNPNNNPP	Water crown is strong in the peak pose; later droplets become small green chips.
+X6	PNPNNNPP	The brightest four-point glints dominate and other warm sparks vanish early at reel scale.
+particles	PNPNNNPP	Spark versus ember shape is clear in isolation but the two warm sprites may merge with dense emissions.

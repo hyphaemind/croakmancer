@@ -323,3 +323,32 @@ Tool: Meshy image-to-image, nano-banana-pro, style reference `art/citadel/H1_wis
 - Shared tail: premium hand-painted fantasy slot UI asset, emerald and gold with deep night purple, no people, text, letters, numbers, runes or watermark.
 - Not generated: the four W1 icons, B1, B2, G1 and G2. The Hermes per-chat Meshy spend limit (200 credits) blocked them; they are listed under `blocked_by_spend_limit`.
 - W1: background removal wrongly erased three of the four enamel fields; they are rebuilt in code. The fireball, swirl and smoke icons are code placeholders; the toad icon is cut from `T_hex_toad.png`.
+
+## Phase 8 provenance addendum
+
+The entries above preserve the history of each batch. The ledger below records the final picks and supersedes interim notes about missing takes. Credits are the sums of `consumed_credits` in the local job records, not account charges verified with Meshy. Prompts, parameters, credited usage and task IDs are in the cited records; a null seed means the provider did not return it.
+
+### v3b: Citadel casting and environment auditions
+
+Meshy, `nano-banana-pro`; original casting and scene generations without external image references. `art/_raw/v3b/jobs.json` has 17 takes and 153 credits. H1 alternatives picked for the audition: `H1_stoic_1.png`, `H1_wise_2.png`, `H1_imperious_4.png`; final H1 is `H1_wise_2.png`. The finish logs the common frame, keyed alpha and registered isolation work above; `hall_1.png` went on to be the style reference for v6, not the final BG1 plate.
+
+### v4 and v5: Court, low symbols and specials
+
+Meshy image-to-image, `nano-banana-pro`, reference `art/citadel/H1_wise.png`. v4: `art/_raw/v4/jobs.json` and `prompts.json`, 17 takes, 153 credits; H2/H3/H4/H5 picks 5/2/2/2. v5: `art/_raw/v5/jobs.json` and `prompts.json`, 20 takes, 180 credits; L1/L2/L3/L4/L5/S/T picks 1/1/1/1/2/1/3. The code refinements above and in `citadel/symbols/SYMBOLS_QA.md` cover the key, support clearances, glass/reflection cleanup, restrained glow and text-free T sign; S was subsequently promoted with a violet/teal crown behind the silhouette.
+
+### v6 follow-up: Coherent Citadel hall and final landscape picks
+
+Meshy image-to-image, `nano-banana-pro`, style reference `art/_raw/v3b/hall_1.png`. `art/_raw/v6/jobs.json` adds `BG1table_L.png`, `BG1coherent_L.png` and `BG1coherent_P.png` at 9 credits each, 27 additional credits (19 takes, 171 credits total). `art/_raw/v6/prompts_coherent.txt` and the final job prompts document the single-camera correction. Picks are the two `BG1coherent_*` takes for all BG1 planes; `BG1table_L` is not a production plate. BG1d is now the table/cauldron region cut from the coherent view, not the earlier isolated balustrade. BG2 uses `BG2a_L/P` for sky, `BG2plate_L/P` for tower/tree planes, `BG2d_L` for lily pads, `BG2e_P` for reeds, and `BG2red_L/P` for stage 3. G3 uses `G3_L/P`. `backgrounds/build_backgrounds.py` and `backgrounds/build_2x.py` apply masks, occlusion fills, dark center grading, glow and parity between orientations; the 2x plates use local Real-ESRGAN `realesrgan-x4plus`, not a further Meshy batch.
+
+### v7 batch 2: Buy cards, emblem, big win and painted wheel icons
+
+Meshy image-to-image, `nano-banana-pro`, reference `art/citadel/H1_wise.png`. `art/_raw/v7/jobs.json` and `prompts.json` are the prompt records. First batch: six takes, 60 credits. Second batch: seven selected takes, 63 credits (`B1.png`, `B2.png`, `G1.png`, `G2.png`, `W1i_fire.png`, `W1i_swirl.png`, `W1i_smoke.png`). v7 total: 13 takes, 123 credits. The three painted wheel icons supersede the placeholders; the toad is still cut from the v5 T pick. `ui/phase6_painted.py` and `ui/UI_QA.md` record alpha cleanup, shared painted frame adaptation, B2 sky blend, the four G2 tier grades including the revised full-spectrum rainbow, and layered additive emission. G1 is text-free; the approved stacked wordmark is a separate, code-built asset. M1 frame adapts U1 and the charged/empty pips use the M1 pick; P1/U1/U2/F1 continue to use their first-batch picks.
+
+### v8: Premium hidden-area plates
+
+Meshy image-to-image, `nano-banana-pro`; exact references and prompts in `art/_raw/v8/jobs.json`. Five 9-credit jobs, 45 credits. All five `H1_behind.png` through `H5_behind.png` are selected to supply occluded material. H1 uses `art/citadel/H1_wise.png`; H2-H5 use the v4 picks in the order above. The edits remove occluding moving parts while asking to leave the approved pose and camera unchanged. `citadel/premiums/hidden_plate_h1.py` and `hidden_plates.py` register, blend and confine the regenerated pixels to the reveal regions; the originals remain the visible rest pose. See each production folder's `_hidden_plate_meta.json` and `BUILD_RIG_QA.md`, including H1 in `citadel/wise-production/`. This is generated material with code compositing, not manual paint-over.
+
+### Procedural assets (no generator job, no provider credits)
+
+- `AMB1` dust, `AMB2` fireflies, `AMB3` candle flame, `AMB4` additive shafts, `AMB5` tiled fog, `AMB6` stage-3 toad rain: `backgrounds/build_backgrounds.py`, with deterministic seed and playback settings in `ambient/ambient.json`. The shipped picks are those native sheets; fireflies/flame have separate emission and shafts are additive by design.
+- `X1` fireball, `X2` transmute wave, `X3` smoke ring, `X4` lightning, `X5` splash, `X6` sparkle burst and `particles` (sparks, embers, droplets, stars): `vfx/build_vfx.py`, original code with project palette and no external generator image reference. The shipped picks are the final atlas color/additive pairs and native particles; see `vfx/VFX_QA.md` and per-effect JSON for the deterministic build and handoff. No human paint-over is claimed.
