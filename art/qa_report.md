@@ -145,3 +145,9 @@ Full detail in `art/ui/UI_QA.md`; insets in `art/ui/slices.json`. Built by `art/
 | W1 Hex Wheel | Pass with note | Rig and spin (spin up, ticks, overshoot, settle, flare) work; three of four icons are code placeholders |
 
 Not yet made: B1 and B2 buy cards, G1 emblem, G2 big win banner (Meshy spend limit). Text in the proof sheets is proof-only, never baked into assets.
+
+## Logo
+
+| Asset | Result | Weakest detail |
+| --- | --- | --- |
+| CROAKMANCER C Carved Banner, stacked (chosen) | Pass | The crest detail softens at the 150 px lobby tile; the name stays legible |

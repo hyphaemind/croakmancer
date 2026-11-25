@@ -3,7 +3,7 @@
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
 H=Path(__file__).resolve().parent; O=H/'out'; C=H.parent.parent/'citadel'
-OPTS=[('A_royal_capitals','A  Royal Capitals'),('B_gothic_charter','B  Gothic Charter'),('C_carved_banner','C  Carved Banner')]
+OPTS=[('A_royal_capitals','A  Royal Capitals'),('B_gothic_charter','B  Gothic Charter'),('C_carved_banner','C  Carved Banner'),('C_carved_banner_stacked','C  Carved Banner, stacked (chosen)')]
 def trim(im,pad=36):
     b=im.getchannel('A').point(lambda a:255 if a>8 else 0).getbbox(); im=im.crop(b)
     out=Image.new('RGBA',(im.width+2*pad,im.height+2*pad)); out.alpha_composite(im,(pad,pad)); return out

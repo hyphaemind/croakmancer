@@ -44,3 +44,7 @@ Deliberately not renamed:
 - Engine event names in the brief (`spellCast`, `toadDrop`, `toadToPond`, `meterCharge`): code identifiers, not player-facing.
 - Lowercase scenery words (the swamp pond with lily pads, background toad rain during Toadpocalypse) and the joke "a possible Archmage candidate".
 - `art/spine/citadel-motion/` (animation overhaul in progress): its scene names are renamed when that pass is committed.
+
+## Logo decision
+
+The user chose direction C, Carved Banner, as designed: the original crest with the frog unchanged, hung above the CROAKMANCER banner instead of breaking into its top edge. Master: `art/branding/wordmark/CROAKMANCER_C_carved_banner_stacked.png`, with `_dark`, `_light` and `_tile300` previews; source `build_wordmarks.mjs` (`optionCStacked`). The G1 emblem (`art/branding/G1_emblem*`) stays a separate brief asset and is not part of the logo. An attempt that merged the wordmark with G1 was rejected and archived in `art/_v2_rejected/branding/logo_merged_with_G1/`. A and B remain as alternates.

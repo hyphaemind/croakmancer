@@ -81,6 +81,21 @@ function optionC() {
   <image href="${crest}" x="690" y="192" width="220" height="234"/>`);
 }
 
+// C stacked (user pick, 2026-11-25): the same carved banner, hung fully below a larger crest.
+function optionCStacked() {
+  const s = 128, dy = -30;
+  return svg(1600, 700, `
+  <image href="${crest}" x="640" y="20" width="320" height="340"/>
+  <g transform="translate(0 ${dy})">
+  <g stroke="#0b1510" stroke-width="10" stroke-linejoin="round">
+    <path d="M40 500 L170 450 L170 640 L40 690 L92 596 Z" fill="#073326"/>
+    <path d="M1560 500 L1430 450 L1430 640 L1560 690 L1508 596 Z" fill="#073326"/>
+    <path d="M140 430 Q800 380 1460 430 L1460 640 Q800 590 140 640 Z" fill="url(#ribbon)"/></g>
+  <path d="M156 446 Q800 397 1444 446 M156 624 Q800 575 1444 624" fill="none" stroke="url(#gold)" stroke-width="8"/>
+  ${gilded(`font-family="Uncial Antiqua" font-size="${s}" x="800" y="566" text-anchor="middle" letter-spacing="2"`, NAME, s)}
+  </g>`);
+}
+
 // Text-free emblem: the crest over crossed wands with an empty banner (brief asset G1).
 function emblem() {
   return svg(512, 512, `
@@ -99,6 +114,6 @@ function render(source, file, width) {
   const r = new Resvg(source, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Cinzel Decorative' }, fitTo: width ? { mode: 'width', value: width } : { mode: 'original' } });
   const png = r.render().asPng(); writeFileSync(join(out, file), png); return png.length;
 }
-const options = { A_royal_capitals: optionA(), B_gothic_charter: optionB(), C_carved_banner: optionC() };
+const options = { A_royal_capitals: optionA(), B_gothic_charter: optionB(), C_carved_banner: optionC(), C_carved_banner_stacked: optionCStacked() };
 for (const [k, s] of Object.entries(options)) { writeFileSync(join(out, `CROAKMANCER_${k}.svg`), s); console.log(k, render(s, `CROAKMANCER_${k}.png`)); }
 const e = emblem(); writeFileSync(join(out, 'CROAKMANCER_emblem_textfree.svg'), e); console.log('emblem', render(e, 'CROAKMANCER_emblem_textfree_512.png'));
