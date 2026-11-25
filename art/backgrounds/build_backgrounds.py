@@ -24,15 +24,34 @@ SIZE = {'L': (1920, 1080), 'P': (1080, 1920)}
 PREVIEW_FRAMES = round(hexhour.TOTAL * 30)
 RECT = {'L': (576, 258, 768, 640), 'P': (156, 655, 768, 640)}
 SCENES = {'base': ('BG1a','BG1b','BG1c','BG1d','BG1e'), 'bonus': ('BG2a','BG2b','BG2c','BG2d','BG2e'), 'bonus_stage3': ('BG2-red','BG2b','BG2c','BG2d','BG2e')}
-# Fractional coordinates on the corrected sources (after the hall border crop).
-HALL = {
- 'L': [[(0,0),(.105,0),(.255,.235),(.345,.385),(.36,.57),(.363,1),(0,1)],
-       [(1,0),(.895,0),(.74,.255),(.665,.405),(.65,.58),(.645,1),(1,1)]],
- 'P': [[(0,.34),(.19,.445),(.34,.56),(.40,.68),(.40,.925),(0,1)],
-       [(1,.32),(.82,.45),(.67,.56),(.61,.69),(.60,.925),(1,1)]]}
-PANES = {
- 'L': [[(.199,0),(.273,0),(.300,.205),(.26,.167),(.207,.085)],[(.741,0),(.817,0),(.814,.08),(.75,.182),(.716,.24)]],
- 'P': [[(0,0),(.096,0),(.071,.104),(0,.228)],[(.916,0),(1,0),(1,.24),(.957,.195)],[(.156,.248),(.20,.17),(.246,.208),(.256,.467),(.18,.443)],[(.759,.219),(.811,.177),(.842,.267),(.835,.462),(.766,.482)]]}
+# Fractional coordinates on the single coherent hall plate (BG1coherent_<view>).
+# VAULT: ceiling ribs plus the two near interior columns framing the apse.
+# SHELF: side bookshelves and the wall banners, each a near pair and a far pair.
+# TABLE: judges table, cloth and both cauldrons. CANDLE_STAND: the two edge stands.
+VAULT = {
+ 'L': [[(0,0),(1,0),(1,.225),(.735,.065),(.645,.028),(.5,.012),(.355,.028),(.265,.065),(0,.225)],
+       [(.258,0),(.293,0),(.293,.76),(.258,.76)],[(.707,0),(.742,0),(.742,.76),(.707,.76)]],
+ 'P': [[(0,0),(1,0),(1,.115),(.77,.045),(.64,.02),(.5,.01),(.36,.02),(.23,.045),(0,.115)],
+       [(.228,0),(.277,0),(.277,.46),(.228,.46)],[(.723,0),(.772,0),(.772,.46),(.723,.46)]]}
+SHELF = {
+ 'L': [[(.127,.182),(.283,.182),(.283,.80),(.127,.80)],[(.293,.30),(.357,.30),(.357,.755),(.293,.755)],
+       [(.113,.02),(.218,.02),(.218,.51),(.113,.51)],[(.285,.295),(.358,.295),(.358,.52),(.285,.52)],
+       [(.717,.182),(.873,.182),(.873,.80),(.717,.80)],[(.643,.30),(.707,.30),(.707,.755),(.643,.755)],
+       [(.782,.02),(.887,.02),(.887,.51),(.782,.51)],[(.642,.295),(.715,.295),(.715,.52),(.642,.52)]],
+ 'P': [[(0,.26),(.187,.26),(.187,.70),(0,.70)],[(.238,.37),(.33,.37),(.33,.665),(.238,.665)],
+       [(0,.03),(.135,.03),(.135,.44),(0,.44)],[(.238,.165),(.33,.165),(.33,.44),(.238,.44)],
+       [(.813,.26),(1,.26),(1,.70),(.813,.70)],[(.67,.37),(.762,.37),(.762,.665),(.67,.665)],
+       [(.865,.03),(1,.03),(1,.44),(.865,.44)],[(.67,.165),(.762,.165),(.762,.44),(.67,.44)]]}
+TABLE = {'L': [[(.127,.735),(.878,.735),(.878,1),(.127,1)]], 'P': [[(0,.70),(1,.70),(1,.905),(0,.905)]]}
+CANDLE_STAND = {
+ 'L': [[(0,.50),(.077,.50),(.077,1),(0,1)],[(.923,.50),(1,.50),(1,1),(.923,1)]],
+ 'P': [[(0,.68),(.09,.68),(.09,1),(0,1)],[(.91,.68),(1,.68),(1,1),(.91,1)]]}
+# Flame cores at the tips of the two edge candle stands, for cauldron/table glow
+# and the matching particle overlay in scene_frame.
+CANDLE_FLAME = {'L': [(.045,.566),(.955,.566)], 'P': [(.0495,.716),(.951,.716)]}
+# Base scene drift amplitudes (1x-canvas px); shallower than the bonus swamp
+# because the new coherent hall plate has thin column/banner strips to feather.
+AMPLITUDE = {'base': (1,2,3,5,7)}
 TREES = {
  'L': [[(0,0),(.405,0),(.38,.19),(.295,.235),(.456,.38),(.414,.59),(.322,.77),(.405,1),(0,1)],[(1,0),(.643,0),(.678,.25),(.676,.53),(.749,.66),(.654,.925),(.665,1),(1,1)]],
  'P': [[(0,0),(.53,0),(.422,.135),(.293,.155),(.242,.203),(.457,.265),(.351,.329),(.21,.365),(.145,.56),(.238,.715),(.435,.80),(.275,.866),(0,.89)],[(1,0),(.606,0),(.654,.157),(.797,.24),(.90,.41),(.821,.60),(.708,.754),(.609,.81),(.754,.881),(.593,1),(1,1)]]}
@@ -42,7 +61,6 @@ TRUNKS = {
 TOWERS = {
  'L': [[(.533,.19),(.550,.118),(.567,.19),(.572,.17),(.582,.07),(.597,.164),(.605,.18),(.62,.121),(.632,.228),(.616,.276),(.611,.364),(.64,.445),(.64,.59),(.507,.60),(.515,.45),(.547,.366),(.559,.296)]],
  'P': [[(.558,.12),(.589,.148),(.658,.152),(.684,.205),(.658,.248),(.682,.281),(.715,.326),(.714,.443),(.49,.467),(.483,.362),(.548,.324),(.56,.257),(.535,.192),(.566,.167)]]}
-PLATE_CANDLES = {'L':[(.137,.333),(.209,.349),(.196,.389),(.329,.53),(.385,.558),(.661,.55),(.703,.514),(.667,.474),(.804,.342)], 'P':[(.264,.44),(.305,.462),(.359,.552),(.409,.544),(.376,.621),(.602,.58),(.626,.535),(.665,.46),(.715,.475)]}
 
 
 def rgba(im):
@@ -124,46 +142,50 @@ def pull_fill(rgb, removed):
     res[~available]=np.array([.058,.069,.078]); return np.clip(res,0,1)
 
 
-def decompose(scene, view):
-    hall=scene==1
-    original=raw(('BG1c_L' if view=='L' else 'BG1plate_P') if hall else 'BG2plate_'+view)
-    if hall and view=='L':
-        original=original.crop((43,20,1333,748))
+def decompose(view):
+    # The swamp plate only; the hall is now built in decompose_hall from a
+    # single coherent camera, never mixed with this plate.
+    original=raw('BG2plate_'+view)
     s=original.size; rgb=field(original.convert('RGB')); lum=luma(rgb); yy,xx=coords(s)
-    far=None
-    if hall:
-        near=mask(s,HALL[view],2.4 if view=='L' else 3.1)
-        pane=mask(s,PANES[view],1.5)
-        cool=np.maximum(rgb[...,1],rgb[...,2])-rgb[...,0]
-        key=pane*smooth(cool,.058,.235)*smooth(lum,.20,.44)
-        # The mullions stay opaque. Keep some colored glass at the feathered boundary.
-        alpha=1-np.minimum(1,key*1.20)
-    else:
-        envelope=mask(s,TREES[view],4.7)
-        core=mask(s,TRUNKS[view],6.5)
-        far=smooth(yy,.43,.69) if view=='L' else smooth(yy,.40,.61)
-        near=envelope*np.maximum(core*.92,(1-smooth(lum,.105,.27))*.95+far*.17)
-        near=np.clip(near,0,1)
-        protect=mask(s,TOWERS[view],2.65)
-        tower=protect*np.maximum(1-smooth(lum,.225,.46),smooth(rgb[...,0]-rgb[...,2],.075,.23))
-        alpha=np.maximum(tower,smooth(yy,.42,.645) if view=='L' else smooth(yy,.30,.51))
-    # Full-strength fill behind opaque foreground; early part of feather shares edge color.
+    envelope=mask(s,TREES[view],4.7)
+    core=mask(s,TRUNKS[view],6.5)
+    far=smooth(yy,.43,.69) if view=='L' else smooth(yy,.40,.61)
+    near=envelope*np.maximum(core*.92,(1-smooth(lum,.105,.27))*.95+far*.17)
+    near=np.clip(near,0,1)
+    protect=mask(s,TOWERS[view],2.65)
+    tower=protect*np.maximum(1-smooth(lum,.225,.46),smooth(rgb[...,0]-rgb[...,2],.075,.23))
+    alpha=np.maximum(tower,smooth(yy,.42,.645) if view=='L' else smooth(yy,.30,.51))
     filled=pull_fill(rgb,near)
     behind=smooth(near,.24,.85)[...,None]
     back=rgb*(1-behind)+filled*behind
-    if far is not None:
-        # Do not leave half-transparent copied tree shapes in the keyed sky behind the moving tree.
-        alpha*=1-smooth(near,.16,.69)*(1-far)
-    b=apply_alpha(tone(back,s,well=.38 if hall and view=='P' else .30),alpha)
-    c=apply_alpha(tone(rgb,s,well=.38 if hall and view=='P' else .30),near)
-    if hall:
-        b=output(b,SIZE[view]); sw,sh=b.size
-        # Small distant hangings, cropped from the cloth only, mounted behind the shelf plane.
-        cloth=cutout('BG1e_L',(170,2,365,628),.14)
-        for px,py,scale,sat,light,flip in ((.338,.165,1,.42,.40,False),(.641,.145,.84,.33,.34,True)) if view=='L' else ((.274,.185,1,.46,.45,False),(.695,.205,.84,.35,.36,True)):
-            b.alpha_composite(placed(cloth,b.size,sw*.022*scale,sh*.157*scale,sw*px,sh*py,sat,light,flip))
-        return b,output(c,SIZE[view])
+    # Do not leave half-transparent copied tree shapes in the keyed sky behind the moving tree.
+    alpha*=1-smooth(near,.16,.69)*(1-far)
+    b=apply_alpha(tone(back,s,well=.30),alpha)
+    c=apply_alpha(tone(rgb,s,well=.30),near)
     return output(b,SIZE[view]),output(c,SIZE[view])
+
+
+def decompose_hall(view):
+    # One camera, five depth cuts: far wall+windows (a, full backdrop), vault
+    # and near columns (b), side bookshelves and banners (c), judges table and
+    # cauldrons (d), the two edge candle stands (e). Never mixes in any other take.
+    original=raw('BG1coherent_'+view)
+    s=original.size; rgb=field(original.convert('RGB'))
+    m_vault=mask(s,VAULT[view],3.2)
+    m_shelf=mask(s,SHELF[view],3.4)
+    m_table=mask(s,TABLE[view],3.0)
+    m_candle=mask(s,CANDLE_STAND[view],3.0)
+    occluded=np.clip(m_vault+m_shelf+m_table+m_candle,0,1)
+    filled=pull_fill(rgb,occluded)
+    behind=smooth(occluded,.22,.80)[...,None]
+    back=rgb*(1-behind)+filled*behind
+    a=output(image(tone(back,s,well=.52)),SIZE[view])
+    graded=tone(rgb,s,exposure=.91,well=.20)
+    b=output(apply_alpha(graded,m_vault),SIZE[view])
+    c=output(apply_alpha(graded,m_shelf),SIZE[view])
+    d=output(apply_alpha(graded,m_table),SIZE[view])
+    e=output(apply_alpha(graded,m_candle),SIZE[view])
+    return a,b,c,d,e
 
 
 def glow(im, color, region=None, style='warm', gain=.8, blur=8):
@@ -193,6 +215,8 @@ def local(size, pts, rx, ry):
 
 # Destination disk centers and source-to-destination scale, in 1x pixels.
 MOON = {'L': ((1232,108), .49), 'P': ((430,244), .67)}
+# Center of the three-window group on the coherent hall plate, for its glow mask.
+WINDOW_SITE = {'L': (.495,.385), 'P': (.515,.21)}
 
 
 def moon_sky(view):
@@ -234,40 +258,23 @@ def placed(im, size, width, height, x, y, sat, light, flip=False):
     out=blank(size); out.alpha_composite(im,(round(x),round(y))); return out
 
 
-def judges_table(view):
-    size=SIZE[view]; portrait=view=='P'
-    # Keep the matching ends and center embroidery of a single painted bench.
-    # In landscape widen the spans between chairs while keeping their carved
-    # uprights comparatively narrow, so the two end seats are outside the gate.
-    source=cutout('BG1table_L',(0,0,1376,768),.08)
-    if portrait:
-        return placed(source,size,1040,580,20,1346,.78,.84)
-    dst=(0,286,483,723,958,1390,1590,1710,1856)
-    src=(0,430,595,674,829,960,1138,1220,1376)
-    mesh=[((a,0,b,768),(i,0,i,768,j,768,j,0)) for a,b,i,j in zip(dst,dst[1:],src,src[1:])]
-    source=source.transform((dst[-1],768),Image.Transform.MESH,mesh,Image.Resampling.BICUBIC)
-    return placed(source,size,dst[-1],385,32,760,.75,.84)
-
-
 def props(view):
+    # The swamp lily pond and the pair of reed clumps, cut from their own
+    # earlier isolated takes; unrelated to the hall, untouched by this fix.
     w,h=SIZE[view]; s=(w,h); p=view=='P'
-    candle=cutout('BG1e_L',(10,0,388,768),.105)
     lilies=cutout('BG2d_L',(228,119,1168,657),.115,True)
     reeds=cutout('BG2e_P',(88,85,720,1124),.153)
-    d=judges_table(view)
-    e=placed(candle,s,w*(.145 if p else .151),h*(.405 if p else .60),w*(.022 if p else .007),h*(.206 if p else .242),.72,.85)
-    e.alpha_composite(placed(candle,s,w*(.141 if p else .135),h*(.366 if p else .54),w*(.85 if p else .857),h*(.268 if p else .314),.59,.72,True))
     pond=placed(lilies,s,w*(.78 if p else .47),h*(.243 if p else .289),w*(.106 if p else .258),h*(.794 if p else .787),.72,.85)
     reed=placed(reeds,s,w*(.30 if p else .23),h*(.31 if p else .45),w*(-.05 if p else -.048),h*(.727 if p else .576),.70,.93)
     reed.alpha_composite(placed(reeds,s,w*(.28 if p else .22),h*(.265 if p else .38),w*(.806 if p else .829),h*(.757 if p else .654),.60,.79,True))
-    return d,e,pond,reed
+    return pond,reed
 
 
 def layers(view):
     s=SIZE[view]; f={}; p=view=='P'
-    for scene in (1,2):
-        f[f'BG{scene}b'],f[f'BG{scene}c']=decompose(scene,view)
-    inputs={'BG1a':raw('BG1a_'+view),'BG2a':moon_sky(view),'BG2-red':raw('BG2red_'+view)}
+    f['BG1a'],f['BG1b'],f['BG1c'],f['BG1d'],f['BG1e']=decompose_hall(view)
+    f['BG2b'],f['BG2c']=decompose(view)
+    inputs={'BG2a':moon_sky(view),'BG2-red':raw('BG2red_'+view)}
     for key,im in inputs.items():
         rgb=field(im.convert('RGB'))
         if key=='BG2-red':
@@ -278,17 +285,18 @@ def layers(view):
             lim=luma(rgb); rgb*= (1-.20*smooth(lim,.42,.94))[...,None]
         rgb=tone(rgb,im.size,.82 if key=='BG2-red' else .76,.82,.36 if key=='BG2a' else .25)
         f[key]=output(image(rgb),s)
-    f['BG1d'],f['BG1e'],f['BG2d'],f['BG2e']=props(view)
-    f['BG1a_glow']=glow(f['BG1a'],(113,209,183),style='green',gain=.40,blur=15)
-    f['BG1b_glow']=glow(f['BG1b'],(255,178,98),local(s,PLATE_CANDLES[view],.029,.045),gain=.75)
-    f['BG1c_glow']=glow(f['BG1c'],(255,175,96),local(s,PLATE_CANDLES[view],.024,.034),gain=1.0)
-    cauldrons=[(.111,.83),(.79,.874)] if not p else [(.203,.807),(.755,.858)]
-    lightmask=local(s,cauldrons,.056,.066 if not p else .049)
+    f['BG2d'],f['BG2e']=props(view)
+    window=local(s,[WINDOW_SITE[view]],.123 if not p else .16,.166 if not p else .106)
+    f['BG1a_glow']=glow(f['BG1a'],(126,241,196),window,style='bright',gain=.42,blur=12)
+    f['BG1b_glow']=glow(f['BG1b'],(190,210,255),style='bright',gain=.30,blur=9)
+    f['BG1c_glow']=glow(f['BG1c'],(255,205,120),style='warm',gain=.55,blur=8)
+    cauldrons=[(.222,.797),(.776,.794)] if not p else [(.195,.752),(.805,.750)]
+    lightmask=local(s,cauldrons,.052 if not p else .046,.060 if not p else .044)
     tabletop=glow(f['BG1d'],(95,255,165),lightmask,style='green',gain=2.3)
-    wax=[(.139,.862),(.743,.889)] if not p else [(.263,.833),(.687,.859)]
+    wax=[(.28,.86),(.72,.86)] if not p else [(.25,.80),(.75,.80)]
     tabletop.alpha_composite(glow(f['BG1d'],(255,185,95),local(s,wax,.021,.034),gain=1.3,blur=5))
     f['BG1d_glow']=tabletop
-    f['BG1e_glow']=glow(f['BG1e'],(255,188,103),local(s,[(.062,.301),(.931,.353)] if p else [(.036,.366),(.967,.43)],.035,.085),gain=1.0)
+    f['BG1e_glow']=glow(f['BG1e'],(255,188,103),local(s,CANDLE_FLAME[view],.035,.085),gain=1.0)
     center,_=MOON[view]
     site=(center[0]/s[0],center[1]/s[1])
     f['BG2a_glow']=glow(f['BG2a'],(126,255,182),local(s,[site],.20 if p else .08,.14 if p else .12),style='bright',gain=.24,blur=12)
@@ -529,7 +537,7 @@ def scene_frame(pack,fx,scene,ui,t,drift,pre=False):
     w,h=ui.size; s=(w,h); p=h>w; time=t*FPS
     z=t*math.tau/4
     layers_,spill=pack
-    offsets=[(round(a*drift*math.sin(z)*w/1920),round(a*drift*.55*math.sin(z*2+.64)*h/1080)) for a in (2,4,7,11,16)]
+    offsets=[(round(a*drift*math.sin(z)*w/1920),round(a*drift*.55*math.sin(z*2+.64)*h/1080)) for a in AMPLITUDE.get(scene,(2,4,7,11,16))]
     sky,skyglow=layers_[0]; dx,dy=offsets[0]
     out=sky.crop((12-dx,9-dy,w+12-dx,h+9-dy))
     if skyglow: out=add(out,motion(skyglow,dx,dy))
@@ -548,11 +556,10 @@ def scene_frame(pack,fx,scene,ui,t,drift,pre=False):
         shaft=loop_texture(fx['AMB4'],time,s)
         out=add(out,premult(shaft))
         out.alpha_composite(loop_texture(fx['AMB1'],time,s))
-        sites=(PLATE_CANDLES['P' if p else 'L'][1:3] + [(.055,.297),(.931,.352)] if p else
-               [(.135,.333),(.212,.346),(.803,.344),(.035,.369),(.965,.43)])
-        for n,(x,y) in enumerate(sites):
-            d=round(31*w/1920) if n<len(sites)-2 else round(45*w/1920)
-            dx,dy=offsets[2 if n<len(sites)-2 else 4]
+        # Only the two edge candle stands remain; both drift with BG1e (index 4).
+        dx,dy=offsets[4]
+        for n,(x,y) in enumerate(CANDLE_FLAME['P' if p else 'L']):
+            d=round(45*w/1920)
             out.alpha_composite(loop_texture(fx['AMB3'],time+3.7*n,(d,d)),(round(x*w-d/2)+dx,round(y*h-d*.45)+dy))
     else:
         flies=loop_texture(fx['AMB2'],time,s)

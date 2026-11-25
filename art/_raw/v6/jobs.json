@@ -304,5 +304,41 @@
   ],
   "mode": "RGBA",
   "sha256": "22fef637a195adf0236cd25ef255b370d590f79a5708bc264497fc79f3286de5"
+ },
+ {
+  "file": "BG1coherent_L.png",
+  "id": "01a213d0-e260-72e0-941c-6e15fef9a143",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/_raw/v3b/hall_1.png",
+  "aspect_ratio": "16:9",
+  "remove_background": false,
+  "prompt": "a grand gothic wizard citadel hall interior painted as one coherent scene from a single camera at standing eye level, strict one-point perspective with one vanishing point at the exact center of the image, perfectly symmetrical: tall dark carved wooden bookshelves packed with old books line both side walls and recede toward the vanishing point, emerald velvet banners with gold trim hang flat on the side walls between the shelves and are foreshortened with the walls, tall pointed windows with moonlit stained glass high on the far wall, tall lit candles on black iron stands standing on the stone floor near the camera at the far left and far right, a long carved dark wooden judges table draped in emerald cloth with gold trim stands across the lower foreground, parallel to the image edge, its top seen slightly from above in the same perspective as the floor, a small bubbling green cauldron on each end of the table, the center of the image above the table is a calm, plain, darker area of the far wall and floor where the game reels will be placed. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1376,
+   768
+  ],
+  "mode": "RGB",
+  "sha256": "203a2f35e1f32d10e35dad0c97f14dad21bdf4083c160b592849c6ee1ae913bb"
+ },
+ {
+  "file": "BG1coherent_P.png",
+  "id": "01a213d0-a83d-7695-a4f8-94c736308e7b",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/_raw/v3b/hall_1.png",
+  "aspect_ratio": "9:16",
+  "remove_background": false,
+  "prompt": "a grand gothic wizard citadel hall interior painted as one coherent scene from a single camera at standing eye level, strict one-point perspective with one vanishing point at the exact center of the image, perfectly symmetrical: tall dark carved wooden bookshelves packed with old books line both side walls and recede toward the vanishing point, emerald velvet banners with gold trim hang flat on the side walls between the shelves and are foreshortened with the walls, tall pointed windows with moonlit stained glass high on the far wall, tall lit candles on black iron stands standing on the stone floor near the camera at the far left and far right, a long carved dark wooden judges table draped in emerald cloth with gold trim stands across the lower foreground, parallel to the image edge, its top seen slightly from above in the same perspective as the floor, a small bubbling green cauldron on each end of the table, the center of the image above the table is a calm, plain, darker area of the far wall and floor where the game reels will be placed. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   768,
+   1376
+  ],
+  "mode": "RGB",
+  "sha256": "7498879d79e27b9beaad70cbb12c399ec735b06e05e89951427ad48220b9a3f9"
  }
 ]
