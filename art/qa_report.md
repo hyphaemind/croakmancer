@@ -59,3 +59,17 @@ tall robes); no text. Readability: the five premiums separate at 1x by silhouett
 
 Open: faces at this size carry 1 to 2 px expressions (Gerald's apologetic smile is subtle); the
 rim light draws a thin cool line down Ignatia's face edge. Both can be pushed in a later pass.
+
+## Grotesque direction: H1 and H2
+
+Automated (script, every idle frame): H1 64x64, 6 frames, 0 colors outside the new palette.hex,
+binary alpha, 33 colors, glow 4 px (crown jewel). H2 64x64, 8 frames, 0 off-palette, binary alpha,
+34 colors, glow 160 px (fire). H2 loop seamless (frame 8 equals frame 0).
+
+Section 9 by eye at 8x and 1x: key light top left, darker rim, deep shadows; ramps hue-shifted;
+selective outlines; materials (wet skin, tarnished metal, soaked cloth, wood, fire); faces hand
+placed; adult (aged skin, wrinkles, tall gaunt figure); no text; no blood, wounds or gore (eye veins
+are 1 px muted red lines on yellowed whites). Both still read at 1x by silhouette and main color.
+
+Open: H2's robe silhouette is still a simple cone; H1's grotesque detail is subtle at 1x (by
+design, it pays off at 2x and in the win loop). H3 to H5 still exist only in the cinematic archive.

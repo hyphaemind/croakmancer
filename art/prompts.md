@@ -106,3 +106,74 @@ Idles (brief section 6, 12 fps):
 Review passes (vision, 8x per symbol, then the idle strips and the 1x lineup): 3 passes, issues
 listed above. Renderer fix: tinted light spill no longer goes into the glow mask (only painted
 light sources do); H3 glow went from 82 to 17 px.
+
+## Direction change: grotesque dark comedy (after phase 3)
+
+User request: darker and weirder. Grotesque dark comedy with unsettling, uncanny realism: exaggerated
+anatomy, saggy wrinkled skin, veins, wet glistening details, bloodshot bulging eyes with tiny pupils,
+crooked teeth, sweaty sheen, stiff awkward poses, everything slightly wrong. Muted sickly greens,
+bruise purples, dirty yellows, deep shadows; magic glows stay saturated. Limits: no blood, gore,
+wounds or explicit content; characters clearly adult; no artist names in prompts.
+
+Style block from now on (section 3 block plus the user's additions):
+
+```
+high-detail modern pixel art, 16-bit and 32-bit era craft, hand-placed pixels, hue-shifted shading with rich color ramps, selective colored outlines, dramatic cinematic lighting, warm key light from the top left, cool rim light, atmospheric, crisp square pixels, readable silhouette, grotesque dark comedy, uncanny unsettling realism, wrinkled saggy skin, veiny glistening details, bloodshot bulging eyes, crooked teeth, sickly muted palette, deep shadows
+```
+
+Shared suffix (for any generator use): `--stylize 150 --sref ANCHOR_URL --no blur, soft focus, brush
+strokes, 3d render, photo, text, watermark, smooth gradients, chibi, cute, clean, heroic`
+
+The art itself is still painted in code (`art/_src/grotesque.py`); the block above is the written
+target each symbol is checked against.
+
+Archive: every cinematic asset (H1 to H5 symbols, glows, idles, the H1 mockup and the cinematic
+palette as `palette_cinematic.hex`) moved to `art/_archive_cinematic/`, untouched.
+
+Palette (the one-time change the user allowed, overrides the checkpoint 1 lock): new
+`art/_anchor/palette.hex`, 64 colors, 13 hue-shifted ramps, shown in `palette_ramps_grotesque.png`.
+ink darker (top 0.26), neutrals turned sickly grey-green (hue 88), toad skin dirty olive-brown,
+velvet became bruise purple, skin sallow with bruised shadows, moss sickly green, beige dirty yellow,
+water murky; fire, spell green and gold stay saturated.
+
+Style: ambient 0.16 (from 0.26) for deeper shadows, diffuse 1.0, vertical falloff 0.16, rim one step
+darker.
+
+### H1 Archmage Croaksworth (grotesque)
+
+Prompt text: `detailed pixel art slot game symbol, a fat ordinary toad slumped stiffly on a stained
+sagging bruise-purple cushion, saggy wrinkled skin rolls, purple veins, sweaty glistening warts, one
+bulging bloodshot eye with a pinprick pupil and a blank stare, a flat mouth with crooked human teeth
+and a glistening drool string, a dented tarnished gold crown slipping over the other eye which bulges
+out under the band, a sweat-stained red sash with a tarnished medal, thin spindly front legs with
+knobby knuckles and long splayed fingers, warm key light from the top left, cool rim light, the green
+crown jewel glows, [style block], three-quarter view, centered, full body, plain solid dark navy
+background`
+
+Hand pass: 9x9 eye stamp (yellowed white on the mid step, veins running to a 3 px gold iris, 1 px
+pupil, catchlight, sagging lower lid and bruised bag), crooked teeth, drool string, eight warts
+(pale tip, lit side, shadow pixel), sheen strokes on the lit side only, drooping rolls and jowl,
+veins, dented crown with a bent spike, the second eye bulging under the band.
+Idle (6 frames, unchanged rule): the dewlap sags 0 to 2 px and back; a glint runs across the crown.
+Review passes (vision at 8x): 1) the eye read as a die (white square with dots), the crown sat above
+the head, scattered white speckles; 2) veins invisible on olive skin (one step lighter), crown still
+2 px high. All fixed.
+
+### H2 Ignatia Soot (grotesque)
+
+Prompt text: `detailed pixel art slot game symbol, a tall gaunt elderly woman pyromancer stiffly
+hunched forward, long veiny neck with tendons, saggy jowls and deep wrinkles, huge bulging bloodshot
+eyes with pinprick pupils, a hooked nose with a wart, a wide grin of crooked gapped teeth, stringy grey
+hair and an unravelling bun with wet strands stuck to her face, sweat glistening, a soaked clinging
+crimson robe dripping water, one long rigid arm holding out a wooden bucket of water burning with
+bright saturated orange flames, the fire lights her face and robe from below, steam rising,
+[style block], three-quarter view, centered, full body, plain solid dark navy background`
+
+Hand pass: elongated head with long chin, hooked nose with a wart, two bulging bloodshot eyes,
+crooked gapped grin with dark gums, cheek, jowl and forehead wrinkles, tendons and a vein on the
+neck, knobby long-fingered hand, hunched back, stringy hair strands, three wet sheen streaks,
+firelight under-lighting on the chin.
+Idle (8 frames): flames dance, steam column rises, drips fall, pupils twitch sideways (1 px).
+Script check: frame 8 renders identical to frame 0; all 8 frames distinct.
+Review passes (vision at 8x): 1) white eye whites read as googly eyes, solid grey hair read as a
+helmet, robe sheen read as stripes, steam too big; 2) acceptable, robe silhouette still simple.
