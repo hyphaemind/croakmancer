@@ -1,17 +1,18 @@
-# QA report
+# QA report (brief v2)
 
-Pass or fail per asset against brief section 9. Automated checks: `pixelkit.qa_image` (native size,
-palette-only colors, binary alpha).
+## Checkpoint 1: style anchors (reference only, not shipped)
 
-## Phase 1: A00 style anchor (reference only, not shipped)
+| File | Native size | Palette | Notes |
+| --- | --- | --- | --- |
+| A00a_1x.png | 480x270 (16:9) | own adjusted ramps, 58 colors | direction sample, not palette locked |
+| A00b_1x.png | 480x270 (16:9) | 0 colors outside palette_A00b.hex (64), 61 used | checked with a script |
+| A00c_1x.png | 480x270 (16:9) | own adjusted ramps, 61 colors | direction sample, not palette locked |
 
-| File | Size | Palette only | Alpha | Colors used | Notes |
-| --- | --- | --- | --- | --- | --- |
-| A00_style_anchor_endesga-32_1x.png | 320x180 ok | pass | pass | 29 | |
-| A00_style_anchor_dawnbringer-32_1x.png | 320x180 ok | pass | pass | 27 | candle halos map to green (automatic mapping) |
-| A00_style_anchor_resurrect-32_1x.png | 320x180 ok | pass | pass | 26 | walls turn maroon, beard turns purple (automatic mapping) |
-| A00_style_anchor_1x.png | 320x180 ok | n/a (reference colors) | pass | | unconstrained reference |
+Section 9 items checked by eye on A00b: light from the top left with a cool rim; hue-shifted ramps;
+selective outlines (no uniform black line); characters read as adults; no text in the images; glow
+spill on Ignatia (fire) and Grimsby plus chair (green).
 
-Manual checks on the character drafts: 1 px dark outline, light from the top left, every character
-reads as an adult (beards, wrinkles, tall robes), no text or brands in the images. Final symbol QA
-happens per asset from phase 2.
+Known open issues, fixed in the phase 2 hand pass once a direction is chosen:
+- Faces are 5 to 8 px wide; expressions read but need the full hand pass.
+- Expressive parameter setting shows a visible ring in the floor light pool.
+- Glow masks are produced by the renderer but not exported for anchors (reference only).
