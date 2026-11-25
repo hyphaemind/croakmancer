@@ -454,16 +454,17 @@ console.log(svg);"""
         return frame
 
 
-def board(view, frame):
+def board(view, frame, grid='board_mockup_grid.png'):
     size=SIZE[view]; x,y,w,h=RECT[view]; layer=blank(size)
     layer.alpha_composite(frame,(x-80,y-229))
     with Image.open(CIT/'board-throne_1.webp') as im:
         king=ImageOps.contain(rgba(im),(120,111),Image.Resampling.LANCZOS)
     layer.alpha_composite(king,(x+(w-king.width)//2,y-23-king.height))
-    with Image.open(CIT/'symbols'/'board_mockup_grid.png') as im:
-        grid=rgba(im)
+    grid_path=BG/grid if (BG/grid).is_file() else CIT/'symbols'/grid
+    with Image.open(grid_path) as im:
+        gridimg=rgba(im)
     # Make the stone cell substrate quieter without attenuating the bright symbol faces.
-    rgb=field(grid); L=luma(rgb); lift=smooth(L,.13,.49)
+    rgb=field(gridimg); L=luma(rgb); lift=smooth(L,.13,.49)
     rgb[...,:3]*=(.54+.46*lift)[...,None]
     layer.alpha_composite(image(rgb),(x,y))
     return layer
@@ -638,7 +639,11 @@ def verify(fx=None, inspect_video=True):
         seq=fx[key] if fx is not None else [ambient_frame(key,i) for i in range(FRAMES)]
         assert seq[0].tobytes()==ambient_frame(key,FRAMES).tobytes()
         assert len({im.tobytes() for im in seq})==FRAMES
-    actual=set(BG.glob('*.png'))|set((BG/'portrait').glob('*.png'))|set(AMB.glob('*.png'))|set(BRAND.glob('G3_loading*.png'))
+    # The 2x masters (build_2x.py) and the Hex Hour 4-book board grid (video only) live
+    # alongside the 1x files with their own naming; exclude them from this 1x set check.
+    def is_1x(p):
+        return not p.name.endswith('_2x.png') and p.name != 'board_grid_hexhour.png'
+    actual=set(filter(is_1x,BG.glob('*.png')))|set(filter(is_1x,(BG/'portrait').glob('*.png')))|set(AMB.glob('*.png'))|set(filter(is_1x,BRAND.glob('G3_loading*.png')))
     assert actual==set(expected),sorted(str(k) for k in (actual^set(expected)))
     for f,s in expected.items():
         with Image.open(f) as im:
@@ -719,10 +724,15 @@ def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--stills-only',action='store_true'); p.add_argument('--verify-only',action='store_true'); args=p.parse_args()
     if args.verify_only:
         verify(inspect_video=not args.stills_only); return
-    frame=gate(); fx=ambient(); loading(); landscape=board_l=None
+    frame=gate(); fx=ambient(); loading(); landscape=board_l=board_video=None
     for view,s in SIZE.items():
         f=layers(view); ui=board(view,frame)
-        if view=='L': landscape,board_l=f,ui
+        if view=='L':
+            landscape,board_l=f,ui
+            # Hex Hour preview only: a 4-Hexbook board grid (the game design triggers Hex
+            # Hour on the 4th Hexbook), used for the whole base section of parallax_preview.mp4.
+            # The still compose_*.png frames keep the original 2-Hexbook board_mockup_grid.png.
+            board_video=board(view,frame,grid='board_grid_hexhour.png')
         for name in SCENES:
             pack=pack_scene(f,name,s)
             bg=scene_frame(pack,fx,name,ui,1.30,0,True)
@@ -731,8 +741,8 @@ def main():
             comp.save(target,compress_level=5)
             print(view,name,'background',metrics(bg,view),'composite',metrics(comp,view),flush=True)
     if not args.stills_only:
-        assert landscape is not None and board_l is not None
-        video(landscape,fx,board_l)
+        assert landscape is not None and board_video is not None
+        video(landscape,fx,board_video)
     verify(fx, inspect_video=not args.stills_only)
     reviews(with_video=not args.stills_only)
 

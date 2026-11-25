@@ -21,7 +21,12 @@ TOTAL = 10.0         # preview length
 MASTER_DB = 4.0      # lifts the cue-sheet levels to roughly the -16 LUFS session target
 CENTER = (640, 330)  # collision point in the 1280x720 preview
 K = 1280 / 1920
-BOOK_CELLS = ((5, 2), (3, 4))   # (col, row) of the S symbols in board_mockup_grid.png
+BOOK_CELLS = ((5, 2), (3, 4), (0, 1), (1, 3))   # (col, row) of the 4 S_hexbook symbols; see board_grid_hexhour.png
+# Design triggers Hex Hour on the 4th Hexbook; the two original preview cells (5,2) and
+# (3,4) are kept as-is (never moved), and (0,1)/(1,3) are the two added cells, on reels
+# 0 and 1, mirroring art/spine/citadel-motion/timeline.js books [[0,1],[1,3],[3,0],[5,2]]
+# as closely as the already-built 2-book mockup allows (its second book sits at (3,4),
+# not timeline's (3,0), so that one slot keeps its existing position).
 
 
 def clamp(x):
@@ -88,7 +93,12 @@ class HexHour:
         # Each book is lifted toward the camera first, then curls in from its own side.
         lift = (sx + (120 if sx > cx else -120), min(sy, cy) - 190)
         u = 1 - p
-        x = u * u * sx + 2 * u * p * lift[0] + p * p * (cx + (18 if i == 0 else -18) * (1 - p))
+        # Small per-book lateral offset during the final approach (fades to 0 at the exact
+        # collision instant p=1) so 4 books converging on the same point don't overlap
+        # pixel-for-pixel while flying in; each book offsets away from its own origin side.
+        side = 1 if sx > cx else -1
+        spread = 18 + 10 * (i % 2)
+        x = u * u * sx + 2 * u * p * lift[0] + p * p * (cx + side * spread * (1 - p))
         y = u * u * sy + 2 * u * p * lift[1] + p * p * cy
         return x, y
 
@@ -158,16 +168,19 @@ class HexHour:
             else:
                 p = ease_in((tt - .5) / (IMPACT - .5))
                 for i in range(len(BOOK_CELLS)):
+                    scol, srow = BOOK_CELLS[i]
+                    sx0, _ = cell_center(scol, srow)
+                    spin = 1 if sx0 > CENTER[0] else -1   # each book tumbles away from its own origin side
                     for j in range(5, 0, -1):          # trail ghosts, older first
                         q = max(0.0, p - j * .055)
                         if q <= 0: continue
                         gx, gy = self.book_path(i, q)
                         size = round(128 * K) * (1.1 + 1.3 * q)
-                        ghost = self.book_sprite(size, (1 if i == 0 else -1) * 400 * q, tint=1)
+                        ghost = self.book_sprite(size, spin * 400 * q, tint=1)
                         self.paste_center(out, ghost, gx, gy, alpha=.34 * (1 - j / 6) * min(1, p * 3))
                     x, y = self.book_path(i, p)
                     size = round(128 * K) * (1.1 + 1.3 * p)
-                    spr = self.book_sprite(size, (1 if i == 0 else -1) * 400 * p, tint=.08 + .17 * p)
+                    spr = self.book_sprite(size, spin * 400 * p, tint=.08 + .17 * p)
                     self.paste_center(out, spr, x, y)
                     light += self.spot(x, y, 55, 42, (.5, 1, .6))
                 # charge gathering at the collision point
