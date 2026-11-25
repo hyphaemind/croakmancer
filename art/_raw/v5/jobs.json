@@ -1,0 +1,302 @@
+[
+ {
+  "file": "L1_1.png",
+  "id": "01a2134d-f804-748a-b535-308f17e2a7de",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a round-bellied glass flask full of glowing ruby red liquid, a cork stopper sealed with dripping red wax, tiny bubbles rising, the red inner glow refracting through the thick glass and pooling as red light under the flask, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "336cab59003437b4d38db324f2fb361565d0379fd9f174ce4d12f324cb45a79c"
+ },
+ {
+  "file": "L1_2.png",
+  "id": "01a2134f-0be8-73a7-9a5a-bb2c55fb43fa",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a round-bellied glass flask full of glowing ruby red liquid, a cork stopper sealed with dripping red wax, tiny bubbles rising, the red inner glow refracting through the thick glass and pooling as red light under the flask, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "64acbb22cf12a366f5a188bd25d7ba1f16042de53b8f6eb1ded6e6d5a393cb52"
+ },
+ {
+  "file": "L1_3.png",
+  "id": "01a21350-3617-74a6-94f2-e5702ae7f82a",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a round-bellied glass flask full of glowing ruby red liquid, a cork stopper sealed with dripping red wax, tiny bubbles rising, the red inner glow refracting through the thick glass and pooling as red light under the flask, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "12591c4b0db7bb884ecc1c1e658af1dc9efdb00787bb88b529dc76153f50358c"
+ },
+ {
+  "file": "L2_1.png",
+  "id": "01a2134e-0d64-701b-a5a7-e04338f6dd13",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a tall slender glass flask of swirling glowing sapphire blue liquid, one large bubble inside shaped like a calm watching eye, caustic blue light patterns cast through the glass, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "f568cf923987ef2c7eb6b49694c35915b9fd528e189938b5873776cce4c9cd57"
+ },
+ {
+  "file": "L2_2.png",
+  "id": "01a2134f-280c-7221-9948-5d6baf158da3",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a tall slender glass flask of swirling glowing sapphire blue liquid, one large bubble inside shaped like a calm watching eye, caustic blue light patterns cast through the glass, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "4261d33c88d5cc2f43682b0175e032974deffa6fd4868c8af93e7d18429bc194"
+ },
+ {
+  "file": "L2_3.png",
+  "id": "01a21350-c19a-74e0-9ab4-7636eb0a2382",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a tall slender glass flask of swirling glowing sapphire blue liquid, one large bubble inside shaped like a calm watching eye, caustic blue light patterns cast through the glass, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "1ad482f3b1903f8b19a601f8c6644030a014a9435bafe569816e5020244b1df4"
+ },
+ {
+  "file": "L3_1.png",
+  "id": "01a2134e-21b2-732a-87c0-d73f99216fe6",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a square heavy glass bottle of thick bubbling glowing emerald green liquid, a small skull shape embossed in the glass, green bubbles popping at the neck, sickly green glow spilling from the liquid, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "74305e4017ffe21ba66730d59c1926e081327ad3e4245b358512aa518b3417e5"
+ },
+ {
+  "file": "L3_2.png",
+  "id": "01a2134f-4206-720a-a88c-58f96e139341",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a square heavy glass bottle of thick bubbling glowing emerald green liquid, a small skull shape embossed in the glass, green bubbles popping at the neck, sickly green glow spilling from the liquid, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "ba6f03ad921e0f82f60c58ce75115533b467e0535f821d72d9493e82fc8f43e0"
+ },
+ {
+  "file": "L3_3.png",
+  "id": "01a21350-e1cb-744d-be87-521a130dad9b",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a square heavy glass bottle of thick bubbling glowing emerald green liquid, a small skull shape embossed in the glass, green bubbles popping at the neck, sickly green glow spilling from the liquid, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "6347d1d57fa8e4b22c0d40d887b9f096a691ecdc4ee3720ebc3c1adfb961ee2d"
+ },
+ {
+  "file": "L4_1.png",
+  "id": "01a2134e-2f4e-7650-bf3c-509f701266ff",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a rolled cream parchment scroll tied with a gold silk ribbon and sealed with a round red wax seal pressed with a small frog crest, warm highlight on the wax seal and gold ribbon, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "ab09596e3db638aefca1a0c667adea462d4324e4e44194835aea34899557f9e7"
+ },
+ {
+  "file": "L4_2.png",
+  "id": "01a2134f-52e6-71db-8b16-e777c0ae0265",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a rolled cream parchment scroll tied with a gold silk ribbon and sealed with a round red wax seal pressed with a small frog crest, warm highlight on the wax seal and gold ribbon, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "fd26243e235e9e36df4ae6c366b226c0a3e275c3df49a0a378512ecc12730c2c"
+ },
+ {
+  "file": "L4_3.png",
+  "id": "01a21352-58d2-729f-a527-36ee185522a6",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a rolled cream parchment scroll tied with a gold silk ribbon and sealed with a round red wax seal pressed with a small frog crest, warm highlight on the wax seal and gold ribbon, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "f80f66e3917c050acf23a8e840798219720ea27c306599aac46735f843696a0a"
+ },
+ {
+  "file": "L5_1.png",
+  "id": "01a2134e-3c2d-7796-a722-da38dc8fd5d7",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a heavy carved grey stone tablet with chiselled bevelled edges, a deep glowing cyan spiral sigil carved into its face, the cyan glow lighting the carved edges and the cracks of the stone, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "f034ef273896de25e973f182000f2886913b6a280b957f74af06ae7af0890390"
+ },
+ {
+  "file": "L5_2.png",
+  "id": "01a2134f-647d-74d0-b9d8-7d7c86e5172e",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a heavy carved grey stone tablet with chiselled bevelled edges, a deep glowing cyan spiral sigil carved into its face, the cyan glow lighting the carved edges and the cracks of the stone, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "af313f9c5777322bca31afe438d385119ec740db67d547f4f1f2f71fb3bc964f"
+ },
+ {
+  "file": "L5_3.png",
+  "id": "01a21352-6897-7337-a8ab-75e2a48ee425",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a heavy carved grey stone tablet with chiselled bevelled edges, a deep glowing cyan spiral sigil carved into its face, the cyan glow lighting the carved edges and the cracks of the stone, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "ed8b264edb431ad398a13985efda05f8b53d8a60290044c46abadb0ab559ba93"
+ },
+ {
+  "file": "S_1.png",
+  "id": "01a2134e-53ad-7382-903c-74aeef4830d7",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a thick ancient purple leather spellbook seen at three-quarter view, a row of small sharp ivory teeth along the edge of the closed cover, two silk ribbon bookmarks hanging out, an ornate gold clasp and gold corner caps, violet magical flames licking one top corner and lighting the gold, bright sparks, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "767dacf175edc9622437bf98ef2bd03048e494817d22cac1de0cf8973e7a1cc5"
+ },
+ {
+  "file": "S_2.png",
+  "id": "01a2134f-785f-7085-93fa-4bbd94e354fd",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a thick ancient purple leather spellbook seen at three-quarter view, a row of small sharp ivory teeth along the edge of the closed cover, two silk ribbon bookmarks hanging out, an ornate gold clasp and gold corner caps, violet magical flames licking one top corner and lighting the gold, bright sparks, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "8ccc1bed3f51b6249ed89634abba34cb0fe01ff28b82887341fb6a92d3e53493"
+ },
+ {
+  "file": "T_1.png",
+  "id": "01a2134e-9077-762c-8639-c74dfe19fa6a",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a small cheerful bright green toad standing upright on its hind legs, holding a blank wooden sign above its head with both front feet, the sign is a plain wooden board with nothing on it, glossy wet green skin, big friendly eyes, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "102b956f320e97da2655a59ed6a7f3c64c852a8c6b0698deba19ebb663ecd193"
+ },
+ {
+  "file": "T_2.png",
+  "id": "01a2134f-82a3-7667-948b-811526735da6",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a small cheerful bright green toad standing upright on its hind legs, holding a blank wooden sign above its head with both front feet, the sign is a plain wooden board with nothing on it, glossy wet green skin, big friendly eyes, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "03495074028506640ff512fa6d08fa6253dbfdd63d26d924d9971c2918b8978e"
+ },
+ {
+  "file": "T_3.png",
+  "id": "01a21357-196c-75df-b58f-b62884a13afa",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a small cheerful bright green toad standing upright on its hind legs, holding a blank wooden sign above its head with both front feet, the sign is a plain wooden board with nothing on it, glossy wet green skin, big friendly eyes, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "eb6a5b0e14303b89fc9d50022b687347471f7e7dfbb22a95090c7e86b12d3480"
+ }
+]

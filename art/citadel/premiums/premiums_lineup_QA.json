@@ -1,0 +1,66 @@
+{
+  "clip": {
+    "codec_name": "h264",
+    "width": 640,
+    "height": 128,
+    "avg_frame_rate": "30/1",
+    "duration": "6.000000",
+    "nb_read_frames": "180"
+  },
+  "order": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+  ],
+  "win_sheet_frames": {
+    "H2": [
+      0,
+      5,
+      10,
+      14,
+      15,
+      21,
+      27,
+      59
+    ],
+    "H3": [
+      0,
+      5,
+      12,
+      20,
+      22,
+      29,
+      35,
+      59
+    ],
+    "H4": [
+      0,
+      6,
+      14,
+      15,
+      23,
+      33,
+      40,
+      59
+    ],
+    "H5": [
+      0,
+      6,
+      14,
+      15,
+      23,
+      33,
+      40,
+      59
+    ]
+  },
+  "win_sheet_row_order": [
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+  ],
+  "h1_note": "Uses both existing H1 previews at source timing. The shorter H2-H5 wins hold their final idle pose until H1 settles."
+}

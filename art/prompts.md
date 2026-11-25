@@ -202,3 +202,107 @@ No generator calls. Everything below is timing code over approved art; the full 
 - After the first agent pass, review of the rendered frames found the reels, Fireball and Hex Wheel still too safe and three rule breaks; fixed before commit: reel motion blur (stretch, ghosts, streaks), a new Fireball (charge, smear launch, 3-frame hit-stop, flash, rings, 10 px shake, lows burn and refill), Hex Wheel smear, tension glow, pop and spell burst, Hexbook darkening, auras, rattle and board-wide shockwave, banner jolt and punch-scale on tier upgrades, count-up punch on wins, Hex Hour white flash and camera swoop. The King was moving in Toad Storm, Dud and the winning line, which breaks "he stays perfectly still"; those now use the crest frog (Hex Toad stand-in), a deflating spell orb and a red potion line.
 - Spine (`rig/`): `H1_wise.json` bound to the registered Wise PSD layers (atlas `images.atlas` + `images/images.png`), H2 to H5 bone-only clips marked UNBOUND until their art exists. Validated with the official spine-core 4.2 runtime; no `.spine` project because no Spine editor is installed here.
 - Videos (`comparisons/`, 1968x656, 60 fps, procedural audio): reel spin and land, King max win, Hexbook anticipation and land, Hex Wheel, Fireball, stage up (Toadpocalypse), big win tier upgrade. Before = the real previous state: the board's instant Cast swap, the previous Wise max-win clip, or a labeled static baseline where no animation existed.
+
+## Phase 3: premiums H2 to H5 (Lily Crown court)
+
+User instruction: continue with the premium phase after H1 Wise ("Ok lets continue with the H prompt"; Meshy spend approved, then "Allow meshy always no ask"). Model `nano-banana-pro` through Meshy **image-to-image** with one reference: the approved master `art/citadel/H1_wise.png`, used for rendering style, light quality and detail level only. The prompt tells the model not to copy the frog, crown, cape or frame. Seed: not exposed (`null`). 1024x1024 per take, 9 credits each, 17 takes = 153 credits (balance 740 before, 587 after). No artist, franchise or third-party artwork is named. Every take, its provider task ID, prompt and sha256: `_raw/v4/jobs.json`; review sheets were built from the raw files at full and 128 px.
+
+Prompt order follows the citadel rules: subject and action, concrete materials, props and expression, lighting, camera, style and palette, short negatives as prose. Shared tail on every prompt: `bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions`.
+
+H2 take 1 used the first wording (`holding a wooden bucket of water up beside her face, the water in the bucket burning with bright orange flames`); its flames came out below the bucket, so takes 2 to 5 use the revised prompt below.
+
+### H2: pick take 5
+
+Flames rise out of the water inside the bucket, which is the joke; the widest proud grin of the five takes, firelight under her chin, both hands sound. Take 2 is close but its smile is smaller. Take 1 (old prompt) put the fire below the bucket.
+
+```text
+a tall elderly woman pyromancer with a proud triumphant grin holding up a wooden bucket full of water at shoulder height, the water inside the bucket is on fire, tall bright orange flames rising out of the water surface, glowing steam curling off the flames, soaking wet crimson velvet robe with gold embroidery dripping water, silver hair in a loose bun with wet strands falling free, strong noble face with laugh lines, bright firelight from the flames in the bucket lighting her face from below, warm candlelight key light from the top left, cool green rim light, wet cloth reflecting the firelight, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, crimson and gold palette with emerald accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.
+```
+
+### H3: pick take 2
+
+Chair eyes are the brightest secondary read at 128 px; the green eye glow tints his beard as the brief asks; the bony hand on the carved headrest is clean. Take 1 is similar with a weaker beard tint; take 4's chair eyes shrink to dots at reel size.
+
+```text
+a gaunt old necromancer with a dry knowing smirk and glowing green eyes, long flowing white beard, tattered black hooded robe with silver clasps, one bony hand resting on the carved top of an old high-backed wooden chair beside his shoulder, the chair's carved headrest has two glowing green eyes of its own, the green eye glow lighting his beard and the dark wood of the chair, cold silver moonlight rim light, dim warm candlelight key light from the top left, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, black, silver and toxic green palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.
+```
+
+### H4: pick take 2
+
+Eyes closed with an open snoring mouth, a clearly lit mushroom village in the beard, nest staff and spores; the warm light shaft gives the cell depth. Take 1 has a cut-out torso edge; take 4 crops a candle into the corner.
+
+```text
+an ancient druid sound asleep and snoring with his eyes closed and mouth slightly open, an enormous long grey beard that holds a tiny village of mushroom houses with warmly lit windows, mossy green robe with bronze clasps, a gnarled wooden staff topped with a bird nest beside his shoulder, a few glowing spores floating, tiny warm window lights glowing inside the beard, soft moss texture, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, moss green and bronze palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.
+```
+
+### H5: pick take 2
+
+Brave apologetic smile, rain landing on his hair and face, cable-knit cardigan over the blue robe, green rim light ties him to the court palette. Take 4 is equal on acting but its cloud is wider than the lancet top.
+
+```text
+a polite middle-aged wizard with a brave apologetic smile, cozy beige knitted cardigan over a plain blue robe, short tidy brown beard, a small grey raincloud floating just above his head and raining on him, his hair and shoulders wet, the cloud casting a soft cool shadow over his face, raindrops catching the light, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, warm beige and soft blue palette with emerald and gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.
+```
+
+### Framing
+
+`citadel/premiums/finish_premiums.py` clips each frameless pick to the H1 lancet aperture and lays a recoloured copy of `citadel/lily-frame.svg` on top: frame metal rises with value (H1 ornate gold with the crest, H2 gold, H3 silver, H4 bronze, H5 matte stone) and the corner gems take each character's colour. The first stone pass read as silver at 128 px; it was darkened to a matte warm grey. Outputs: `H{n}_<name>.png` (1024), `_256`, `_128`, `premiums_lineup_128.png` (native size, no enlargement) and `premiums_review.jpg`.
+
+## Phase 4 sources: lows L1 to L5, Hexbook S, Hex Toad T
+
+Same model, tool and single style reference as phase 3 (`art/citadel/H1_wise.png`, rendering style only). Seed not exposed. 20 takes at 9 credits = 180 credits (best of 3 per symbol; S has 2 because the session spend gate stopped its third request). Jobs, provider IDs and sha256: `_raw/v5/jobs.json`. Shared tail: `single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background`, plus the style-reference sentence and short negatives (no text, letters, runes, numbers, frame, people, hands). L5 asks for a spiral sigil rather than a rune so no letterform is drawn.
+
+### L1: pick take 1
+
+Clean plain background, cork and wax read at 128 px; take 2 has a candle in frame.
+
+```text
+a round-bellied glass flask full of glowing ruby red liquid, a cork stopper sealed with dripping red wax, tiny bubbles rising, the red inner glow refracting through the thick glass and pooling as red light under the flask, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.
+```
+
+### L2: pick take 1
+
+Conical flask gives a silhouette distinct from the round L1; the eye bubble is legible. Take 3 is a second round flask with a candle.
+
+```text
+a tall slender glass flask of swirling glowing sapphire blue liquid, one large bubble inside shaped like a calm watching eye, caustic blue light patterns cast through the glass, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.
+```
+
+### L3: pick take 1
+
+Square silhouette, embossed skull visible, bubbles at the neck; takes 2 and 3 add a candle or blur the skull.
+
+```text
+a square heavy glass bottle of thick bubbling glowing emerald green liquid, a small skull shape embossed in the glass, green bubbles popping at the neck, sickly green glow spilling from the liquid, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.
+```
+
+### L4: pick take 1
+
+Horizontal scroll with the seal facing camera, the warmest seal highlight of the three.
+
+```text
+a rolled cream parchment scroll tied with a gold silk ribbon and sealed with a round red wax seal pressed with a small frog crest, warm highlight on the wax seal and gold ribbon, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.
+```
+
+### L5: pick take 2
+
+Brightest spiral and the most legible carved bevel at 128 px.
+
+```text
+a heavy carved grey stone tablet with chiselled bevelled edges, a deep glowing cyan spiral sigil carved into its face, the cyan glow lighting the carved edges and the cracks of the stone, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.
+```
+
+### S: pick take 1
+
+Teeth read along the cover edge and the violet flame corner is the strongest light in the set. Only two takes: the third request was stopped by the session spend gate.
+
+```text
+a thick ancient purple leather spellbook seen at three-quarter view, a row of small sharp ivory teeth along the edge of the closed cover, two silk ribbon bookmarks hanging out, an ornate gold clasp and gold corner caps, violet magical flames licking one top corner and lighting the gold, bright sparks, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.
+```
+
+### T: pick take 3
+
+Friendliest face, sign fully blank and level for the engine multiplier text.
+
+```text
+a small cheerful bright green toad standing upright on its hind legs, holding a blank wooden sign above its head with both front feet, the sign is a plain wooden board with nothing on it, glossy wet green skin, big friendly eyes, single object, centered, three-quarter view, slightly low camera angle, the object fills most of the image with a small even margin, warm candlelight key light from the top left, cool green rim light, glossy highlights, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, rich jewel-tone colors, plain solid dark navy background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new subject and do not copy the frog, the crown, the cape or the gold frame. No text, no letters, no runes, no numbers, no watermark, no frame, no border, no people, no hands.
+```

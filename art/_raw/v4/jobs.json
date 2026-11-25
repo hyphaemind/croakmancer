@@ -1,0 +1,258 @@
+[
+ {
+  "file": "H2_1.png",
+  "id": "01a2132d-8394-7335-a67b-d005f0bf290d",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a tall elderly woman pyromancer with a proud confident grin holding a wooden bucket of water up beside her face, the water in the bucket burning with bright orange flames, glowing steam rising from it, soaking wet crimson velvet robe with gold embroidery dripping water, silver hair in a loose bun with wet strands falling free, strong noble face with laugh lines, bright firelight from the burning bucket lighting her face from below, warm candlelight key light from the top left, cool green rim light, wet cloth reflecting the firelight, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, crimson and gold palette with emerald accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "note": "flames came out below the bucket, not from the water; H2 prompt revised for takes 2-5",
+  "sha256": "9a075f9f9bbdd5ef41384e25a31160c36deb0b6d1168fc978764f1f0ddf61beb"
+ },
+ {
+  "file": "H3_1.png",
+  "id": "01a21337-26cc-7230-8a5c-c7c802581b1f",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a gaunt old necromancer with a dry knowing smirk and glowing green eyes, long flowing white beard, tattered black hooded robe with silver clasps, one bony hand resting on the carved top of an old high-backed wooden chair beside his shoulder, the chair's carved headrest has two glowing green eyes of its own, the green eye glow lighting his beard and the dark wood of the chair, cold silver moonlight rim light, dim warm candlelight key light from the top left, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, black, silver and toxic green palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "0fa7ccc0fb85818c0a8b587658528ab8da4e94cacb250061cd610e5c5c4073a7"
+ },
+ {
+  "file": "H2_2.png",
+  "id": "01a2133a-9c80-71b8-bf5c-574e7a55b8a3",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a tall elderly woman pyromancer with a proud triumphant grin holding up a wooden bucket full of water at shoulder height, the water inside the bucket is on fire, tall bright orange flames rising out of the water surface, glowing steam curling off the flames, soaking wet crimson velvet robe with gold embroidery dripping water, silver hair in a loose bun with wet strands falling free, strong noble face with laugh lines, bright firelight from the flames in the bucket lighting her face from below, warm candlelight key light from the top left, cool green rim light, wet cloth reflecting the firelight, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, crimson and gold palette with emerald accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "ac902fc331dd9c98d35bc75fa6fe36954211bf3af5e3e2cf64fe0e501ad44c53"
+ },
+ {
+  "file": "H2_3.png",
+  "id": "01a2133c-9348-714e-8115-02633e5c775e",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a tall elderly woman pyromancer with a proud triumphant grin holding up a wooden bucket full of water at shoulder height, the water inside the bucket is on fire, tall bright orange flames rising out of the water surface, glowing steam curling off the flames, soaking wet crimson velvet robe with gold embroidery dripping water, silver hair in a loose bun with wet strands falling free, strong noble face with laugh lines, bright firelight from the flames in the bucket lighting her face from below, warm candlelight key light from the top left, cool green rim light, wet cloth reflecting the firelight, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, crimson and gold palette with emerald accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "e2282fe7a49e2f1bee507080d3d92f9b8ff8eab2469a436cbb258ee2e991f51b"
+ },
+ {
+  "file": "H2_4.png",
+  "id": "01a21341-49ea-7327-9a59-e390f966f44c",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a tall elderly woman pyromancer with a proud triumphant grin holding up a wooden bucket full of water at shoulder height, the water inside the bucket is on fire, tall bright orange flames rising out of the water surface, glowing steam curling off the flames, soaking wet crimson velvet robe with gold embroidery dripping water, silver hair in a loose bun with wet strands falling free, strong noble face with laugh lines, bright firelight from the flames in the bucket lighting her face from below, warm candlelight key light from the top left, cool green rim light, wet cloth reflecting the firelight, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, crimson and gold palette with emerald accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "aa49f0e9aa22dd9bb969c04d98ce4ea9d206b7af05f3f75734ab693a9a15c452"
+ },
+ {
+  "file": "H2_5.png",
+  "id": "01a21341-b8b7-7765-af73-cba00e85b6f8",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a tall elderly woman pyromancer with a proud triumphant grin holding up a wooden bucket full of water at shoulder height, the water inside the bucket is on fire, tall bright orange flames rising out of the water surface, glowing steam curling off the flames, soaking wet crimson velvet robe with gold embroidery dripping water, silver hair in a loose bun with wet strands falling free, strong noble face with laugh lines, bright firelight from the flames in the bucket lighting her face from below, warm candlelight key light from the top left, cool green rim light, wet cloth reflecting the firelight, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, crimson and gold palette with emerald accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "fc854f100f41d18d77a0a56b699719d82b2198f2425bc603b4091baae685dbcb"
+ },
+ {
+  "file": "H3_2.png",
+  "id": "01a2133a-b396-7096-8e60-1b671fe44131",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a gaunt old necromancer with a dry knowing smirk and glowing green eyes, long flowing white beard, tattered black hooded robe with silver clasps, one bony hand resting on the carved top of an old high-backed wooden chair beside his shoulder, the chair's carved headrest has two glowing green eyes of its own, the green eye glow lighting his beard and the dark wood of the chair, cold silver moonlight rim light, dim warm candlelight key light from the top left, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, black, silver and toxic green palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "99a074178d343b45d47051861713e3ce7785da16bbcc288c5d02cd6c485238d1"
+ },
+ {
+  "file": "H3_3.png",
+  "id": "01a2133c-a600-70d9-8914-f553238672ce",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a gaunt old necromancer with a dry knowing smirk and glowing green eyes, long flowing white beard, tattered black hooded robe with silver clasps, one bony hand resting on the carved top of an old high-backed wooden chair beside his shoulder, the chair's carved headrest has two glowing green eyes of its own, the green eye glow lighting his beard and the dark wood of the chair, cold silver moonlight rim light, dim warm candlelight key light from the top left, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, black, silver and toxic green palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "8eb223afc54d6528abebc2bad3fa67a9b5957e91ce3074843fedd11d32331790"
+ },
+ {
+  "file": "H3_4.png",
+  "id": "01a21341-cef0-72c8-8d0f-e2f480859876",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a gaunt old necromancer with a dry knowing smirk and glowing green eyes, long flowing white beard, tattered black hooded robe with silver clasps, one bony hand resting on the carved top of an old high-backed wooden chair beside his shoulder, the chair's carved headrest has two glowing green eyes of its own, the green eye glow lighting his beard and the dark wood of the chair, cold silver moonlight rim light, dim warm candlelight key light from the top left, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, black, silver and toxic green palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "c9c5ca046b64bcf6d8b6fbc632f2739b8deefed93219e14e732a4fd580ee1ed9"
+ },
+ {
+  "file": "H4_1.png",
+  "id": "01a21341-6388-738d-a824-6c0cdd7466c1",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "an ancient druid sound asleep and snoring with his eyes closed and mouth slightly open, an enormous long grey beard that holds a tiny village of mushroom houses with warmly lit windows, mossy green robe with bronze clasps, a gnarled wooden staff topped with a bird nest beside his shoulder, a few glowing spores floating, tiny warm window lights glowing inside the beard, soft moss texture, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, moss green and bronze palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "a3611d032840b8b218aabe027d3123f25881d5edd6eb9bb57c1dfb33f654471e"
+ },
+ {
+  "file": "H4_2.png",
+  "id": "01a21341-e0f2-733d-9aa9-2476c3af8091",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "an ancient druid sound asleep and snoring with his eyes closed and mouth slightly open, an enormous long grey beard that holds a tiny village of mushroom houses with warmly lit windows, mossy green robe with bronze clasps, a gnarled wooden staff topped with a bird nest beside his shoulder, a few glowing spores floating, tiny warm window lights glowing inside the beard, soft moss texture, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, moss green and bronze palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "8166d34cdabf8d49ee1fe562079fd5df2708da6614e9bbf1ceb9e026d6ff4677"
+ },
+ {
+  "file": "H4_3.png",
+  "id": "01a21342-247d-7418-9ceb-ed5845e98a4f",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "an ancient druid sound asleep and snoring with his eyes closed and mouth slightly open, an enormous long grey beard that holds a tiny village of mushroom houses with warmly lit windows, mossy green robe with bronze clasps, a gnarled wooden staff topped with a bird nest beside his shoulder, a few glowing spores floating, tiny warm window lights glowing inside the beard, soft moss texture, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, moss green and bronze palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "ce8b0360e083d713031903594f6600f8e16846943b04c8aa410bd627a629145e"
+ },
+ {
+  "file": "H4_4.png",
+  "id": "01a21343-33b1-7369-a54f-e9095950296b",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "an ancient druid sound asleep and snoring with his eyes closed and mouth slightly open, an enormous long grey beard that holds a tiny village of mushroom houses with warmly lit windows, mossy green robe with bronze clasps, a gnarled wooden staff topped with a bird nest beside his shoulder, a few glowing spores floating, tiny warm window lights glowing inside the beard, soft moss texture, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, moss green and bronze palette with gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "455d5c28811125c70c3fe3c76c8f0f3a68e2a66fc043ac692c396832fd9b13ad"
+ },
+ {
+  "file": "H5_1.png",
+  "id": "01a21342-36fa-75cd-9d66-a360b836e4a3",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a polite middle-aged wizard with a brave apologetic smile, cozy beige knitted cardigan over a plain blue robe, short tidy brown beard, a small grey raincloud floating just above his head and raining on him, his hair and shoulders wet, the cloud casting a soft cool shadow over his face, raindrops catching the light, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, warm beige and soft blue palette with emerald and gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "2ed8d5434b51ce774ebfba2715cf286e914ea56159bc8f1d0700ec434074194f"
+ },
+ {
+  "file": "H5_2.png",
+  "id": "01a21342-73f5-7532-824c-287d12d80684",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a polite middle-aged wizard with a brave apologetic smile, cozy beige knitted cardigan over a plain blue robe, short tidy brown beard, a small grey raincloud floating just above his head and raining on him, his hair and shoulders wet, the cloud casting a soft cool shadow over his face, raindrops catching the light, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, warm beige and soft blue palette with emerald and gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "11aa444fbcb2f05a94841921ba30056f1c5f29e19fccec07453dd820e18a631c"
+ },
+ {
+  "file": "H5_3.png",
+  "id": "01a21342-d055-71bd-a162-91945b9b3aa1",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a polite middle-aged wizard with a brave apologetic smile, cozy beige knitted cardigan over a plain blue robe, short tidy brown beard, a small grey raincloud floating just above his head and raining on him, his hair and shoulders wet, the cloud casting a soft cool shadow over his face, raindrops catching the light, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, warm beige and soft blue palette with emerald and gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "056a72f64af70405b6b6766c2a986d0b82f13f56b81bd7ba1041e8a6af25e51e"
+ },
+ {
+  "file": "H5_4.png",
+  "id": "01a21343-06e9-7108-9a65-57a93c65908a",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "prompt": "a polite middle-aged wizard with a brave apologetic smile, cozy beige knitted cardigan over a plain blue robe, short tidy brown beard, a small grey raincloud floating just above his head and raining on him, his hair and shoulders wet, the cloud casting a soft cool shadow over his face, raindrops catching the light, warm candlelight key light from the top left, cool green rim light, bust portrait, head and shoulders, three-quarter view, slightly low camera angle, centered, the character fills the image edge to edge, no frame, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, noble appealing adult proportions, warm beige and soft blue palette with emerald and gold accents, dark navy and deep night purple background. Use the reference image only for its hand-painted rendering style, lighting quality and level of detail; paint a completely new character and do not copy the frog, the crown, the cape or the gold frame. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra fingers, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "sha256": "33ec9fece5b3342e183fe3426b06260b3df0f4c8e88b563c3156173528cfedf6"
+ }
+]

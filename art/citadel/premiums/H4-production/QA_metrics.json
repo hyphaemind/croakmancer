@@ -1,0 +1,174 @@
+{
+  "source_sha256": "3ca69dab607e570268cdcd34a48e74356f12f5f3a8a644bbf780c9a5abc6ba1c",
+  "psd": {
+    "editable_alpha_max_error": 0,
+    "editable_max_rgb_error_where_alpha_positive": 1,
+    "merged_matte_max_rgb_error": 1,
+    "cutout_core_pixels": 117981,
+    "layers": {
+      "01_APPROVED_ART": {
+        "visible": true,
+        "children": [
+          {
+            "name": "Retrato y placa reconstruida",
+            "bbox": [
+              96,
+              72,
+              928,
+              904
+            ],
+            "blend": "BlendMode.NORMAL",
+            "visible": true
+          },
+          {
+            "name": "Barba y colonia de hongos | registro original",
+            "bbox": [
+              208,
+              425,
+              753,
+              904
+            ],
+            "blend": "BlendMode.NORMAL",
+            "visible": true
+          },
+          {
+            "name": "Marco lancet | fijo",
+            "bbox": [
+              28,
+              38,
+              996,
+              999
+            ],
+            "blend": "BlendMode.NORMAL",
+            "visible": true
+          }
+        ]
+      },
+      "02_RIG_TARGETS": {
+        "visible": false,
+        "children": [
+          {
+            "name": "Barba inflada | superponer",
+            "bbox": [
+              208,
+              425,
+              753,
+              904
+            ],
+            "blend": "BlendMode.NORMAL",
+            "visible": true
+          }
+        ]
+      },
+      "03_FX_additive": {
+        "visible": false,
+        "children": [
+          {
+            "name": "Ventanas de hongo",
+            "bbox": [
+              331,
+              472,
+              601,
+              747
+            ],
+            "blend": "BlendMode.LINEAR_DODGE",
+            "visible": true
+          },
+          {
+            "name": "Esporas tenues",
+            "bbox": [
+              235,
+              277,
+              618,
+              818
+            ],
+            "blend": "BlendMode.LINEAR_DODGE",
+            "visible": true
+          }
+        ]
+      }
+    }
+  },
+  "runtime_bbox": [
+    4,
+    7,
+    252,
+    252
+  ],
+  "glow_bbox": [
+    59,
+    69,
+    154,
+    204
+  ],
+  "idle": {
+    "clips": {
+      "mp4": {
+        "codec_name": "h264",
+        "width": 512,
+        "height": 512,
+        "avg_frame_rate": "30/1",
+        "duration": "3.000000",
+        "nb_read_frames": "90"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 512,
+        "height": 512,
+        "avg_frame_rate": "100/3",
+        "duration": "3.000000",
+        "nb_read_frames": "90"
+      }
+    },
+    "qa_frames_in_reading_order": [
+      0,
+      23,
+      42,
+      55,
+      74,
+      89
+    ],
+    "source_first_last_exact": true,
+    "source_max_changed_pixels": 745194,
+    "gif_mp4_sample_mean_abs_rgb": 3.4678,
+    "decoded_mp4_endpoint_mae": 0.0,
+    "decoded_gif_endpoint_mae": 0.0
+  },
+  "max_win": {
+    "clips": {
+      "mp4": {
+        "codec_name": "h264",
+        "width": 512,
+        "height": 512,
+        "avg_frame_rate": "30/1",
+        "duration": "2.000000",
+        "nb_read_frames": "60"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 512,
+        "height": 512,
+        "avg_frame_rate": "100/3",
+        "duration": "2.000000",
+        "nb_read_frames": "60"
+      }
+    },
+    "qa_frames_in_reading_order": [
+      0,
+      6,
+      10,
+      14,
+      15,
+      21,
+      28,
+      33,
+      40,
+      59
+    ],
+    "source_first_last_exact": true,
+    "source_max_changed_pixels": 749235,
+    "gif_mp4_sample_mean_abs_rgb": 3.8056,
+    "decoded_mp4_endpoint_mae": 0.0,
+    "decoded_gif_endpoint_mae": 0.0
+  }
+}

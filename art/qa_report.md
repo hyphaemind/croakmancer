@@ -94,3 +94,19 @@ Scored from rendered frames and the source timings (`art/spine/citadel-motion/TI
 Follow-through (rule 7) is the lowest column: capes, beards and steam belong to H2 to H5, which have keyed follow-through in the rig but no art yet.
 
 Checks: `test-core.cjs` 111 assertions; `reels.test.cjs` every frame of 9 scenes in normal and reduced modes; `test-browser.mjs` all 15 scenes, tap-to-skip, win > bet gate, particle ceiling 64, optical screen (one broad brightening in Turbo Fireball, none elsewhere); spine-core 4.2 parse of all 5 rig files.
+
+## Phases 3 and 4: premiums H2 to H5, lows, Hexbook and Hex Toad (section 2b)
+
+Checked by the parent on the exported files: every PSD reopened with psd-tools recomposites to its framed master with alpha difference 0 and RGB difference at most 1/255; clips probed with ffprobe (premium idle 90 frames / 3.0 s, premium win 60 frames / 2.0 s, symbol win 40 frames, land 12 frames, all 512x512); every 128 px export is RGBA with transparent corners. Motion is judged from key-frame sheets, not a timed in-game test.
+
+| Asset | Thumbnail test | Instant read at 128 | Light sells it | Weakest visible detail |
+| --- | --- | --- | --- | --- |
+| H2 Ignatia (gold frame) | Pass | Pass: crimson robe, fire in the bucket | Pass: bucket fire lights her face from below | The win hoist lifts the bucket only a little; the flames and steam carry the gag |
+| H3 Grimsby (silver frame) | Pass | Pass: green eyes on him and on the chair | Pass: eye glow tints the beard | The chair bow is a deformation of the flat painting; a real stand-up needs a repainted separate chair |
+| H4 Mossbeard (bronze frame) | Pass | Pass: the beard village is the brightest warm spot | Pass | Spores are small at reel size |
+| H5 Gerald (stone frame) | Pass | Pass: raincloud silhouette | Pass, soft | Lowest contrast of the five, as intended for the lowest premium |
+| L1 to L5 | Pass | Pass: red round, blue cone, green square, cream scroll, cyan slab | Pass: inner glow on every object | L4 scroll is the least saturated low |
+| S Hexbook | Pass | Pass: teeth and violet flame | Pass | Does not yet outshine the premiums on the board as the brief asks; a stronger rim or a backplate is the next fix |
+| T Hex Toad | Pass | Pass, sign blank for the engine text | Pass | Win lift is a modest hop |
+
+Code paint-over and code animation are not a human paint-over or a Spine rig; hidden areas behind cut parts (Ignatia's bucket, Grimsby's chair) still need an artist.
