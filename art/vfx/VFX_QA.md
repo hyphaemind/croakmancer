@@ -6,7 +6,7 @@
 | --- | --- | ---: | ---: | ---: | ---: |
 | X1 · Fireball | Núcleo naranja y oro que cruza la tercera fila; cuatro símbolos bajos se carbonizan y se deshacen en cenizas. | 36 | 1,20 s | 2048×2048 | 375 px |
 | X2 · Transmute | Frente violeta con vetas y chispas que recorre los seis rodillos. Los símbolos bajos se estrechan de canto y muestran otra cara. | 24 | 0,80 s | 2048×1024 | 765 px |
-| X3 · Dud | Aro gris violáceo que se levanta de una celda izquierda, se abre y se disipa. | 18 | 0,60 s | 2048×1024 | 302 px |
+| X3 · Dud | Anillo de humo continuo (torus) gris violáceo que se levanta de una celda izquierda, con brillo lila suave arriba a la izquierda y vetas internas que giran con el aro; se abre, se eleva, decae un poco y se deshace en jirones. | 18 | 0,60 s | 2048×1024 | 302 px |
 | X4 · Stage Up | Carga violeta tenue, rayo azul ramificado en el cuarto rodillo y pulso esmeralda localizado. Sin pantalla blanca. | 60 | 2,00 s | 2048×2048 | 840 px |
 | X5 · Royal Hoard | Corona de agua esmeralda, gotas balísticas y ondas sobre el cuenco de la derecha. | 15 | 0,50 s | 1024×1024 | 260 px |
 | X6 · Tumble | Estallido dorado en cuatro celdas; se retiran los símbolos premiados y caen sustitutos de muestra. | 9 | 0,30 s | 1024×1024 | 215 px |
@@ -44,6 +44,19 @@ X2, X3 y X5 se rehicieron para una lectura pintada a mano premium; X1, X4 y X6 n
 - **X5 Royal Hoard (salpicadura):** se añadieron una capa inferior suave para dar volumen, un realce de cresta pintado y nítido, espuma blanca rota por ruido en la cresta y niebla fina de rociado iluminada en verde, sobre la corona, gotas y onda de anillo ya existentes.
 
 Verificación repetida: `ffprobe` confirma 24/18/15 fotogramas a 30 fps (0,80 s, 0,60 s, 0,50 s) sin cambios; `build_vfx.py --verify-only` pasó (alfa, márgenes, celdas sin uso, extremos transparentes, canal de brillo no recortado); `art/vfx` pesa 10,5 MB, muy por debajo de los 60 MB. Antes de sobrescribir los archivos comprometidos se archivó la versión previa en `art/_v2_rejected/vfx/`.
+
+## Tercera pasada (X3, cuerpo volumétrico continuo)
+
+El aro de lóbulos pintados de X3 se leía, a escala de tablero, como cuentas grises sueltas y no como humo. Se rehízo solo la función de pintura de X3; X1, X2, X4, X5 y X6 quedaron bit a bit idénticos (temporización, posición, eventos y JSON sin cambios).
+
+- **Cuerpo continuo:** el anillo ya no se arma con lóbulos discretos; es un perfil radial gaussiano continuo alrededor de un centro, con variación de densidad por ruido angular sin costuras (muestreado sobre un círculo en espacio de ruido) en vez de bultos separados.
+- **Sombreado de torus por píxel:** una normal de superficie aproximada (desplazamiento radial dentro del tubo más el abombamiento hacia la cámara) da una sola luz clave continua arriba a la izquierda y una sombra continua en el resto, reemplazando el sombreado por lóbulo.
+- **Vetas internas:** ruido tangencial cuya fase avanza con el giro del aro pinta estrías internas que visiblemente rotan con el humo.
+- **Agujero y núcleo:** el agujero queda claramente vacío salvo en los primeros fotogramas (el aro aún no se ha abierto, efecto de "bocanada"); un óvalo oscuro bajo el centro del agujero marca el envés más oscuro del núcleo.
+- **Brillo lila y borde difuso:** un realce lila suave recorre el borde exterior solo en el cuadrante superior izquierdo; el borde exterior se deforma con ruido (nunca un círculo duro) y al final del tercio final una máscara de ruido de mayor escala fragmenta el cuerpo en jirones que se desvanecen.
+- **Movimiento:** sin cambios de temporización (18 fotogramas, 0,60 s); conserva el hundimiento (caída triste) antes de subir, sale como bocanada desde la celda de la varita, sube mientras se expande y gira lentamente, decae un poco y al final se adelgaza y rompe en jirones que se apagan.
+
+Verificación: `ffprobe` confirma 18 fotogramas a 30 fps (0,60 s) sin cambios en el MP4 de X3; una rejilla `select`+`tile` de 6 fotogramas y un recorte a 2× del fotograma de mayor tamaño del aro, revisados visualmente a escala de tablero, muestran un torus de humo continuo con agujero visible, núcleo más oscuro, brillo lila superior izquierdo y borde difuso, ya no cuentas separadas; `build_vfx.py --verify-only` pasó; `sha256sum` confirmó que los atlas, JSON y MP4 de X1, X2, X4, X5 y X6 no cambiaron ni un bit; `art/vfx` pesa cerca de 10,98 MB, muy por debajo de los 60 MB. La versión anterior de X3 (atlas, brillo, MP4, JSON) y la hoja `QA_vfx.png` previa se archivaron en `art/_v2_rejected/vfx/` con sufijo `_v2b` porque ya existía un archivo con el nombre base de la primera pasada.
 
 ## Pendiente de artista e integración
 

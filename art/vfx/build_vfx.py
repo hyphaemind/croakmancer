@@ -250,63 +250,85 @@ def transmute(t):
     return p.finish(env(t,0,.09,.85,1))
 
 
-SMOKE_OUTER_SIZE=(1.00,0.80,1.14,0.90,1.22,0.84,1.06,0.94,1.16)
-SMOKE_INNER_SIZE=(0.86,1.06,0.76,1.16,0.92,1.02)
-
-
-def smoke_lobes(cx,cy,radius,squash,sizes,base_size,spin,disint,nfrag,tones):
-    dark,mid,lit=tones
-    for i,size_mul in enumerate(sizes):
-        ang=i*m.tau/len(sizes)+spin
-        lx=cx+radius*m.cos(ang); ly=cy+radius*m.sin(ang)*squash
-        sz=base_size*size_mul
-        dx=(X-lx)/sz; dy=(Y-ly)/(sz*.92)
-        r=np.hypot(dx,dy)
-        mask=smooth((1.08-r)*2.1)
-        if not mask.any():
-            continue
-        z=np.sqrt(np.clip(1-np.minimum(r,1)**2,0,1))
-        norm=np.sqrt(dx*dx+dy*dy+z*z)+1e-6
-        # Per-lobe fake-sphere shading with a top-left key light gives each
-        # cloud lobe its own rounded highlight and shadow, like a painted puff.
-        light=clip((dx/norm)*(-.62)+(dy/norm)*(-.5)+(z/norm)*.66)
-        frag=smooth((nfrag-disint*.85+.15*(i%3))/.4) if disint else 1.
-        p_mask=mask*frag
-        yield pal(light,[dark,mid,lit]),p_mask,light
+def torus_normal(u,v,rc,z_bulge):
+    # Fake per-pixel torus shading: rc is the in-plane radial offset across
+    # the tube (-1 inner wall .. +1 outer wall), z_bulge is the surface's
+    # height toward the viewer. This gives one continuous rounded shell
+    # instead of a ring of separately-shaded lobes.
+    r=np.hypot(u,v)+1e-6
+    nx=rc*(u/r); ny=rc*(v/r)
+    norm=np.sqrt(nx*nx+ny*ny+z_bulge*z_bulge)+1e-6
+    return nx/norm,ny/norm,z_bulge/norm
 
 
 def smoke(t):
     p=Paint()
+    # Droop (sad dip) before the ring rises; puffs out of the wand cell and
+    # climbs while slowly widening, then thins and frays apart at the end.
     sag=9*np.exp(-((t-.09)/.1)**2)
-    cx=128-6*t; cy=179+sag-92*t
-    grow=ramp(t,.02,.55)
-    ring_r=17+48*grow; inner_r=ring_r*.33
-    lobe_sz=8+13*grow
-    squash=.58+.06*np.sin(t*5)
-    n=marble(X+t*24,Y+t*70,t*2.4)
-    disint=float(ramp(t,.68,1.))
-    nfrag=noise(X*.15,Y*.14+t*8,6)
-    for shade,mask,light in smoke_lobes(cx,cy,ring_r,squash,SMOKE_OUTER_SIZE,lobe_sz,t*1.1,disint,nfrag,
-                                        ((46,38,64),(118,104,150),(214,205,228))):
-        p.coat(shade,mask*.92)
-        hot=clip(light-.55)
-        if hot.any():
-            p.glow((214,205,228),mask*hot*.5)
-    # A faint curling wisp peeks through the hole, rather than filling it,
-    # so the donut shape of the ring stays readable.
-    for shade,mask,light in smoke_lobes(cx,cy,inner_r,squash,SMOKE_INNER_SIZE,lobe_sz*.42,-t*2.3+1.2,disint,nfrag,
-                                        ((26,20,38),(74,64,98),(140,128,160))):
-        p.coat(shade,mask*.4)
-    # A darker glimpse through the hole at the very center, fading as it thins.
-    core=bell(cx,cy,ring_r*.42,ring_r*.36*squash)
-    p.coat((16,12,24),core*.55*(1-disint))
+    cx=128-7*t; cy=179+sag-93*t
+    grow=ramp(t,.03,.85)
+    ring_r=9+55*grow
+    squash=.60+.05*np.sin(t*4.4)
+    spin=t*1.35
+    thin=ramp(t,.66,1.)
+    tube_r=(21-5*grow)*(1-.42*thin)
+    u=X-cx; v=(Y-cy)/squash
+    r=np.hypot(u,v); ang=np.arctan2(v,u)
+    # Seamless angular noise (sampled on a circle in noise-space loops with
+    # no seam) gives soft density variation around the ring's circumference,
+    # not discrete lobes; the phase advances with spin so it rolls with it.
+    k1=8.5
+    an1=noise(np.cos(ang+spin*.6)*k1+k1+2,np.sin(ang+spin*.6)*k1+k1+2,5)
+    an2=noise(np.cos(ang*3-spin*1.1)*k1*1.7+30,np.sin(ang*3-spin*1.1)*k1*1.7+30,6)
+    density_mod=.70+.22*an1+.16*(an2-.5)
+    # Fuzzy noise-broken outer boundary: warps the radial profile so the
+    # silhouette is ragged, never a hard circle.
+    edge_n=noise(X*.085+spin*1.3,Y*.085-spin*.8,4)
+    wobble=(edge_n-.5)*(9+10*thin)
+    rc=np.clip((r-ring_r+wobble)/tube_r,-2.2,2.2)
+    profile=gauss(rc)
+    rc1=np.clip(rc,-1,1)
+    z=np.sqrt(np.clip(1-np.abs(rc1)**2,0,1))
+    nx,ny,nz=torus_normal(u,v,rc1,z)
+    # Continuous fake-sphere shading across the whole shell: top-left key
+    # light, soft shadow elsewhere (replaces per-lobe shading).
+    light=clip(nx*(-.60)+ny*(-.46)+nz*.70)
+    body=profile*density_mod
+    if thin>0:
+        # Large-scale noise mask breaks the thinning shell into separate
+        # drifting wisps rather than uniformly fading it.
+        frag_n=noise(X*.052+t*2.6,Y*.05-t*1.6,2)
+        keep=smooth((frag_n-thin*.95+.30)/.42)
+        body=body*keep
+    # Internal curl streaks tangential to the shell, advected by its own
+    # spin so they visibly follow the ring's rotation.
+    tang=ang*2.4+r*.05-spin*2.6
+    curl=noise(np.cos(tang)*7+20,np.sin(tang)*7+20,3)-.5
+    curl2=noise(np.cos(tang*1.7+1.3)*7+40,np.sin(tang*1.7+1.3)*7+40,0)-.5
+    streak=(curl*.6+curl2*.4)*smooth((.95-np.abs(rc1))/.9)
+    tones=[(20,15,32),(100,88,130),(228,218,244)]
+    shade=pal(clip(light*1.15-.08+streak*.48),tones)
+    p.coat(shade,clip(body)*.97)
+    # Darker core underside: the lower-inner wall seen through the hole
+    # stays in shadow, so the hole reads as a hole in a volume, not a hollow.
+    underside=bell(cx,cy+ring_r*squash*.38,ring_r*.62,ring_r*squash*.46)
+    under_mask=underside*clip(v/(ring_r*squash*.5+1e-6))*(1-thin*.35)
+    p.coat((12,9,18),clip(under_mask)*.62*(1-thin*.45))
+    # Soft lilac rim light, top-left only, riding the outer edge of the shell.
+    rim_dir=clip(-u/ring_r*1.05-v/ring_r*.95)
+    rim=gauss((np.abs(rc1)-.70)/.5)*rim_dir*smooth((.9-np.abs(rc1))/1.4)
+    p.coat((226,206,248),rim*body*.85)
+    p.glow((214,194,246),rim*body*.5)
+    p.glow((150,138,180),body*clip(light-.4)*.22)
+    # Soft noise-broken tendrils drifting off the thinning shell at the end.
     rng=np.random.default_rng(130)
     for i in range(9):
         an,d,e=rng.random(3); an*=m.tau
-        x=cx+m.cos(an)*(ring_r+6*d+14*t); y=cy+m.sin(an)*(ring_r*squash+3+10*t)-10*t
-        q=bell(x,y,2.4+5*t*d,1.6+3.5*t*e)
-        p.coat((124,112,146),q*(1-ramp(t,.5,.95))*(.12+.18*e)*ramp(n,.2,.55))
-    return p.finish(env(t,0,.1,.5,1))
+        x=cx+m.cos(an)*(ring_r+5*d+10*t); y=cy+m.sin(an)*(ring_r*squash+2+7*t)-9*t
+        q=bell(x,y,2.6+6*thin*d,1.8+4*thin*e)
+        p.coat((150,140,170),q*thin*(.10+.16*e)*ramp(an2,.15,.6))
+    return p.finish(env(t,0,.1,.62,1))
 
 
 def bolt_path(a,b,seed,amplitude,steps):
