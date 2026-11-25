@@ -1,0 +1,50 @@
+{
+ "sequence": "tierUpgrade",
+ "frames": 252,
+ "fps": 60,
+ "cues": [
+  {
+   "cue": "hitstop_tiers",
+   "type": "silence",
+   "frames": [
+    58,
+    61
+   ]
+  },
+  {
+   "cue": "hitstop_tiers",
+   "type": "silence",
+   "frames": [
+    116,
+    119
+   ]
+  },
+  {
+   "cue": "hitstop_tiers",
+   "type": "silence",
+   "frames": [
+    174,
+    177
+   ]
+  },
+  {
+   "cue": "neutral_tone",
+   "frame": 0,
+   "timeS": 0.0,
+   "file": "sfx_win_neutral_soft",
+   "rate": 1.0,
+   "semis": 0.0,
+   "gainDb": -14,
+   "bus": "ui"
+  },
+  {
+   "cue": "music",
+   "track": "mus_base_loop",
+   "fromFrame": 0,
+   "barAlignFrame": 0,
+   "startS": 0.0,
+   "endS": 0.15,
+   "barS": 2.5
+  }
+ ]
+}

@@ -5,7 +5,10 @@
   const GOLD = '#f6ca77', IVORY = '#ffe9b7', MINT = '#92eabb', VIOLET = '#d0a1ff';
   const FONT = 'Georgia, serif', UI = 'system-ui, sans-serif';
   const TIERS = ['BIG HEX', 'MEGA HEX', 'EPIC HEX', 'CROAKMANCER'];
-  const cuts = [0, 58, 116, 174, 226];
+  // Beats come from the shared timeline (single source of event frames); never invent frame numbers here.
+  const TL = typeof window !== 'undefined' && window.CitadelTimeline;
+  if (!TL) throw new Error('payoffs.js requires timeline.js (window.CitadelTimeline) to be loaded first');
+  const KING = TL.kingWin, TIER = TL.tierUpgrade, TEASE_BOOKS = TL.hexbookTease.books;
   const formatter = new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
   const sCurve = t => t * t * (3 - 2 * t);
   const lerp = (a,b,t) => a + (b - a) * t;
@@ -14,6 +17,9 @@
   const time = (e,a,b,f = e.f) => e.clamp((f - a) / (b - a));
   const smooth = (e,a,b,f) => sCurve(time(e,a,b,f));
   const decay = (e,a,b,f) => 1 - smooth(e,a,b,f);
+  // Ease-out-back: overshoots past 1 then settles there exactly at p=1. Used for every "pop to scale,
+  // small overshoot, hold" popup per the house style; never a linear tween.
+  const easeOutBack = (p, c1 = 1.12) => { const x = Math.max(0, Math.min(1, p)) - 1, c3 = c1 + 1; return 1 + c3 * x ** 3 + c1 * x ** 2; };
 
   function scope(ctx, fn) { ctx.save(); try { fn(); } finally { ctx.restore(); } }
   function opacity(ctx, a, fn) {
@@ -155,6 +161,107 @@
     });
   }
 
+  // --- King Croakus premium win: a five-King line across the base board. ------------------------
+  // The King's own art never squashes, blinks or rotates (his gag is perfect stillness); the only
+  // motion his tile is allowed is a uniform scale (w === h, always), matching reels.js's plate+symbol
+  // idiom (opaque backplate, then the symbol drawn fresh on top) rather than reels.js itself.
+  function kingCellXY(g, reel, row) { return [g.x + (reel + .5) * g.cell, g.y + (row + .5) * g.cell]; }
+  // Small duplicate of reels.js's stone-tile plate() (kept local per the brief: do not edit/import reels.js).
+  function kingBackplate(ctx, x, y, s, warm) {
+    const stone = ctx.createRadialGradient(x + s * .5, y + s * .3, 0, x + s * .46, y + s * .43, s * .78);
+    stone.addColorStop(0, warm ? '#3a3326' : '#2e3c2d');
+    stone.addColorStop(.66, warm ? '#2a2419' : '#1f2b22');
+    stone.addColorStop(1, warm ? '#171206' : '#131c16');
+    ctx.fillStyle = stone; ctx.fillRect(x, y, s, s);
+    ctx.strokeStyle = 'rgba(246,202,119,.4)'; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, s - 1, s - 1);
+  }
+  // NOTE on timeline.kingWin: pop is [6,14,22,30,38] with popFrames 8, so each King's own pop window
+  // is exactly adjacent (king i ends exactly as king i+1 starts) EXCEPT the last: 38+8=46, which runs
+  // 4 frames past hitStop[0]=42. Read literally the line could not be "complete" (all five at 1.15)
+  // when the freeze begins. Resolved here by compressing only the crowded King's own pop window to
+  // fit before the freeze (still eased, just a shorter ride) so the line is genuinely whole at
+  // hit-stop with no visual snap; flagged for the design side in case hitStop was meant to start later.
+  function kingPopDuration(i) {
+    const room = KING.hitStop[0] - KING.pop[i];
+    return Math.max(1, Math.min(KING.popFrames, room));
+  }
+  function kingProgress(e, i, f) { // monotonic 0..1, no overshoot: drives the sequential payline reveal
+    const dur = kingPopDuration(i);
+    if (f >= KING.hitStop[0]) return 1;
+    return e.ease(e.clamp((f - KING.pop[i]) / dur));
+  }
+  function kingScale(e, i, f) { // the one motion his tile is allowed: pop to 1.15 (overshoot), hold, release
+    const dur = kingPopDuration(i);
+    if (f < KING.hitStop[0]) {
+      const p = e.clamp((f - KING.pop[i]) / dur);
+      return p <= 0 ? 1 : 1 + .15 * easeOutBack(p);
+    }
+    if (f < KING.sparkle) return 1.15; // frozen through the hit-stop and held through the payoff
+    const q = e.clamp((f - KING.sparkle) / (KING.release[1] - KING.sparkle));
+    return 1.15 - .15 * e.ease(q); // eases back to rest by release end
+  }
+  function kingWin(e) {
+    const { ctx, grid: g, f } = e, still = quiet(e);
+    const atHitStop = f >= KING.hitStop[0] && f <= KING.hitStop[1];
+    const tF = atHitStop ? KING.hitStop[0] : f; // pins every computation below to one frame, 3x over,
+                                                 // so the hit-stop is provably identical draw calls.
+    const points = KING.line.map(([reel, row]) => kingCellXY(g, reel, row));
+    scope(ctx, () => {
+      // Gold rays and a glow behind the completed line, arriving at payoff and easing through the end.
+      if (tF >= KING.payoff) {
+        const [mx, my] = points[2];
+        opacity(ctx, still ? .4 : smooth(e, KING.payoff, KING.payoff + 10, tF), () => {
+          goldRays(ctx, mx, my, still ? 220 : 300, .1 + tF * .002, still ? 8 : 14);
+          glow(ctx, mx, my, still ? 170 : 260, 'rgba(255,224,150,.5)', 'rgba(196,140,50,.22)');
+        });
+      }
+      // Payline: drawn segment by segment as each King pops, like a lit fuse. Wide and bright on
+      // purpose: at board scale a 2-3 px gold thread disappears against the stone cells.
+      for (let i = 1; i < points.length; i++) {
+        const reveal = kingProgress(e, i, tF);
+        if (reveal <= 0) continue;
+        const [x0, y0] = points[i - 1], [x1, y1] = points[i];
+        const x = x0 + (x1 - x0) * reveal, y = y0 + (y1 - y0) * reveal;
+        line(ctx, [[x0, y0], [x, y]], 'rgba(255,221,140,.55)', 16);
+        line(ctx, [[x0, y0], [x, y]], IVORY, 4.2);
+      }
+      // The five King cells: opaque backplate + his art, uniform-scaled only (he never animates).
+      for (let i = 0; i < points.length; i++) {
+        const [x, y] = points[i], [reel, row] = KING.line[i];
+        kingBackplate(ctx, x - g.cell / 2, y - g.cell / 2, g.cell, (reel + row) % 2 === 0);
+        const scale = kingScale(e, i, tF), size = g.cell * .86 * scale;
+        if (kingProgress(e, i, tF) > 0) {
+          opacity(ctx, still ? .55 : .7 + .25 * Math.sin(tF * .5), () => glow(ctx, x, y, g.cell * .95 * scale, 'rgba(255,232,170,.75)', 'rgba(220,160,60,.3)'));
+          ctx.strokeStyle = IVORY; ctx.lineWidth = 2; ctx.strokeRect(x - g.cell / 2 + 1, y - g.cell / 2 + 1, g.cell - 2, g.cell - 2);
+        }
+        image(e, 'H', x - size / 2, y - size / 2, size); // w === h always: uniform tile scale only
+        const p0 = KING.pop[i], dur = kingPopDuration(i);
+        emit(e, x, y, p0, p0 + dur + 6, 9, GOLD, 70, tF);
+        hit(e, x, y, p0, p0 + dur, GOLD, 60, tF);
+      }
+      // Payoff: sparkle burst from every King plus one local light burst, line complete.
+      if (tF >= KING.payoff) {
+        for (const [x, y] of points) emit(e, x, y, KING.payoff, KING.payoff + 16, 10, IVORY, 90, tF);
+        hit(e, points[2][0], points[2][1], KING.payoff, KING.payoff + 18, IVORY, 110, tF);
+      }
+      // Sparkle release: the five Kings burst into sparkles as their tiles ease back to rest.
+      if (f >= KING.sparkle && f < KING.release[1]) {
+        for (const [x, y] of points) emit(e, x, y, KING.sparkle, KING.release[1], 7, IVORY, 60, f);
+      }
+      // Rolling counter (fast-out-slow-in), punch-scaled as it lands, held in a plate to N.
+      const prog = e.ease(time(e, KING.count[0], KING.final, f));
+      const value = ratio(e, KING.winX) * prog;
+      const punch = 1 + .25 * Math.sin(Math.PI * time(e, KING.punch[0], KING.punch[1], f));
+      opacity(ctx, smooth(e, KING.count[0] - 4, KING.count[0] + 10), () => {
+        ctx.save(); ctx.translate(X, 481); ctx.scale(punch, punch); ctx.translate(-X, -481);
+        plate(ctx, X - 175, 459, 350, 46, GOLD);
+        text(ctx, 'KING CROAKUS  ·  ' + amount(value), X, 482, 21);
+        ctx.restore();
+      });
+      hit(e, X, 481, KING.croak, KING.croak + 10, GOLD, 70);
+    });
+  }
+
   // The board proof's candelabrum uses three offset tiers of three wax candles.
   function wick(index) { return [804 + (index%3-1)*(33+4*Math.floor(index/3)),362+17*Math.floor(index/3)]; }
   function flame(ctx,x,y,r) {
@@ -271,7 +378,13 @@
     });
   }
 
-  const bookXY=[[5,0],[3,2],[0,3],[4,4]], bookExit=[[-1,-.28],[.92,-.22],[-.6,.60],[.62,.53]];
+  // The four Hexbooks fly in from wherever they landed in the tease (hexbookTease.books), so Hex Hour
+  // reads as a continuation of that board rather than its own disconnected layout.
+  function hexbookStartXY(g, i) { const [reel, row] = TEASE_BOOKS[i]; return kingCellXY(g, reel, row); }
+  function hexbookExitDir(g, i) {
+    const [x, y] = hexbookStartXY(g, i), dx = x - X, dy = y - Y, m = Math.hypot(dx, dy) || 1;
+    return [dx / m, dy / m]; // unit vector pointing away from the center, from the real tease cell
+  }
   function book(e,x,y,w,h,angle) {
     if (!e.art.S) return;
     if (angle===0) return image(e,'S',x-w/2,y-h/2,w,h);
@@ -301,8 +414,8 @@
       if (opening>0) opacity(ctx,opening,()=>{ctx.save(); ctx.translate(X,Y-60*swoop); ctx.scale(1+.35*swoop,1+.35*swoop); ctx.translate(-X,-Y); swamp(e); ctx.restore();});
       if(t<106) opacity(ctx,decay(e,75,106,t),()=>{
         for (let i=0;i<4;i++) {
-          const [col,row]=bookXY[i], x0=g.x+(col+.5)*g.cell, y0=g.y+(row+.5)*g.cell;
-          const [dx,dy]=bookExit[i], wind=time(e,25,30,t), p=still?smooth(e,30,66,t):time(e,30,66,t)**2;
+          const [x0,y0]=hexbookStartXY(g,i);
+          const [dx,dy]=hexbookExitDir(g,i), wind=time(e,25,30,t), p=still?smooth(e,30,66,t):time(e,30,66,t)**2;
           const out=still?0:e.ease(time(e,69,106,t)), spread=still?3:11;
           const endX=X+dx*spread, endY=Y+dy*spread;
           const x=lerp(x0+dx*wind*(still?0:12),endX,p)+dx*out*142;
@@ -349,22 +462,38 @@
     line(ctx,[p(-32,8),p(-32,19),p(-27,25),p(-1,25),p(4,19),p(4,8)],GOLD,3*scale);
     for(const u of [-23,-12,-1]) line(ctx,[p(u,2),p(u,18)],GOLD,2*scale);
   }
+  // Which tier is on screen at frame f, and the frame to freeze on during that tier's hit-stop.
+  // tierIn (0,61,119,177) marks when each tier actually slams in, i.e. right after the previous
+  // tier's 3-frame freeze; this reproduces that without re-deriving it from hitStop each call.
+  function tierIndexAt(f) {
+    let idx = 0;
+    for (let k = 1; k < TIER.tierIn.length; k++) if (f >= TIER.tierIn[k]) idx = k;
+    return idx;
+  }
+  function tierEffFrame(f) {
+    for (const [a, b] of TIER.hitStop) if (f >= a && f <= b) return a; // 3 identical frozen frames
+    return f;
+  }
   function tierUpgrade(e) {
-    const {ctx,f}=e, still=quiet(e), tier=f>=174?3:f>=116?2:f>=58?1:0;
-    const age=time(e,cuts[tier],cuts[tier+1]), arrive=still?1:e.ease(time(e,cuts[tier],cuts[tier]+12));
-    const toad=e.art.toad?'toad':'T';
-    const counts=[0,.046,.19,.48,1];
-    const progress=lerp(counts[tier],counts[tier+1],age**1.27);
-    const tone=['#d4bc92',GOLD,'#ffe0a0','#ffeab6'][tier];
+    const { ctx } = e, still = quiet(e);
+    const f = tierEffFrame(e.f); // frozen during each hit-stop window: every read below is then identical x3
+    const tier = tierIndexAt(f);
+    const tierStart = TIER.tierIn[tier];
+    const arrive = still ? 1 : e.ease(time(e, tierStart, tierStart + 12, f));
+    const toad = e.art.toad ? 'toad' : 'T';
+    const tone = ['#d4bc92', GOLD, '#ffe0a0', '#ffeab6'][tier];
+    // The count-up is one continuous eased ramp across every tier (no per-tier reset), pausing
+    // automatically during a hit-stop because it reads the frozen f above.
+    const progress = e.ease(time(e, TIER.count[0], TIER.final, f));
     scope(ctx,()=>{
       rect(ctx,0,0,W,H,'rgba(5,17,15,.77)');
-      opacity(ctx,still?.20:.21+tier*.12,()=>goldRays(ctx,X,Y,625,still?.18:.18+f*.0015,10+tier*4));
+      opacity(ctx, still?.20:.21+tier*.12, ()=>goldRays(ctx,X,Y,625,still?.18:.18+f*.0015,10+tier*4));
       glow(ctx,X,Y,373,'rgba(187,132,58,.35)','rgba(122,78,26,.20)');
       for(let j=0;j<=tier;j++) {
-        const colors=[tone,'#79dba7','#d2a1e7'];
+        const colors=[tone,'#79dba7','#d2a1e7'], jStart=TIER.tierIn[j];
         for(let i=0;i<(still?4:12+j*3);i++) {
           const s=i+j*31, left=i%2===0, x0=left?24:727, wide=seed(s,4)*203;
-          const t=still?seed(s,7):((f-cuts[j]+i*7)%(83+13*j))/(83+13*j);
+          const t=still?seed(s,7):((f-jStart+i*7)%(83+13*j))/(83+13*j);
           const x=x0+wide+(still?0:Math.sin(t*4+i)*14), y=30+t*464;
           const r=4+seed(s,3)*7;
           if(i%4===1) {
@@ -390,24 +519,27 @@
           });
         }
       }
-      emit(e,245,239,cuts[tier],cuts[tier]+36,10+tier*5,tone,160);
-      emit(e,715,239,cuts[tier],cuts[tier]+36,10+tier*5,tone,160);
-      if(tier>0) { hit(e,235,240,cuts[tier],cuts[tier]+24,tone,100); hit(e,725,240,cuts[tier],cuts[tier]+24,tone,100); }
+      emit(e,245,239,tierStart,tierStart+36,10+tier*5,tone,160,f);
+      emit(e,715,239,tierStart,tierStart+36,10+tier*5,tone,160,f);
+      if(tier>0) { hit(e,235,240,tierStart,tierStart+24,tone,100,f); hit(e,725,240,tierStart,tierStart+24,tone,100,f); }
       // The count uses the host's win and bet when supplied; fallback is only for isolated previews.
       const y=176+(1-arrive)*13;
-      // Tier upgrade: the banner jolts (7 px, 16-frame decay) and punch-scales 14% as the new tier lands.
-      const since=f-cuts[tier], jolt=still||tier===0?0:7*Math.sin(since*2.6)*Math.max(0,1-since/16);
-      const punch=still?1:1+.14*Math.sin(Math.PI*arrive);
+      // Tier upgrade: the banner jolts (7 px, 16-frame decay) and punch-scales as the new tier lands,
+      // plus one extra punch exactly as the continuous count-up lands on its final value.
+      const since=f-tierStart, jolt=still||tier===0?0:7*Math.sin(since*2.6)*Math.max(0,1-since/16);
+      const arrivePunch=still?1:1+.14*Math.sin(Math.PI*arrive);
+      const landPunch=(!still && tier===TIERS.length-1)?1+.18*Math.sin(Math.PI*time(e,TIER.final-6,TIER.final+6,f)):1;
+      const punch=arrivePunch*landPunch;
       ctx.save(); ctx.translate(X+jolt,y+81+jolt*.4); ctx.scale(punch,punch); ctx.translate(-X,-(y+81));
       plate(ctx,241,y,478,162,tone);
       image(e,'crest',453,y-54,54);
       text(ctx,'THE ROYAL WIN PROCLAMATION',X,y+24,11,tone,UI);
       text(ctx,TIERS[tier],X,y+61,25+tier*4,tone,FONT,424);
-      text(ctx,amount(ratio(e,5000)*progress),X,y+118,39+tier*3,IVORY);
+      text(ctx,amount(ratio(e,TIER.winX)*progress),X,y+118,39+tier*3,IVORY);
       for(let i=0;i<4;i++) star(ctx,453+i*18,y+148,4.5,i<=tier?tone:'#45554b');
       ctx.restore();
     });
   }
 
-  window.CitadelScenes = Object.assign(window.CitadelScenes || {}, {premiumWin,win,candle,stageUp,hexHour,tierUpgrade});
+  window.CitadelScenes = Object.assign(window.CitadelScenes || {}, {premiumWin,win,kingWin,candle,stageUp,hexHour,tierUpgrade});
 })();

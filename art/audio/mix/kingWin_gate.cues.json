@@ -1,0 +1,34 @@
+{
+ "sequence": "kingWin",
+ "frames": 132,
+ "fps": 60,
+ "cues": [
+  {
+   "cue": "hitstop_win",
+   "type": "silence",
+   "frames": [
+    42,
+    45
+   ]
+  },
+  {
+   "cue": "neutral_tone",
+   "frame": 0,
+   "timeS": 0.0,
+   "file": "sfx_win_neutral_soft",
+   "rate": 1.0,
+   "semis": 0.0,
+   "gainDb": -14,
+   "bus": "ui"
+  },
+  {
+   "cue": "music",
+   "track": "mus_base_loop",
+   "fromFrame": 0,
+   "barAlignFrame": 102,
+   "startS": 0.0,
+   "endS": 4.7,
+   "barS": 2.5
+  }
+ ]
+}

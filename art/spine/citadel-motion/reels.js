@@ -11,6 +11,10 @@
   const BOOK_A = 5, BOOK_B = 15;
   const RAIN = [8, 16, 19, 28], FLIP = [1, 6, 13, 21, 23, 28];
   const DIAL_X = 149.5, DIAL_Y = 294.5, FACE_R = 45, TICK_R = 51;
+  // THE source of event frames (never edited here): button/reel beats for reelSpin
+  // and hexbookTease come from timeline.js, loaded before this file in review.html
+  // and injected onto `window` by the test harness in node.
+  const TIMELINE = window.CitadelTimeline;
 
   const frame = (e, n) => e.N > 1 ? e.clamp(e.f / (e.N - 1)) * (n - 1) : 0;
   const unit = (e, t, start, end) => e.clamp((t - start) / (end - start));
@@ -88,62 +92,275 @@
     return 1 + depth * .24 * Math.sin(Math.PI * (t - 3) / 9) * (12 - t) / 9;
   }
 
-  // Integrated linear acceleration/cruise/braking. Integer final travel makes
-  // the stationary result enter through the same strip as the spinning symbols.
-  function scroll(p) {
-    if (p < .18) return p * p / .36 / .81;
-    if (p > .80) return 1 - (1 - p) ** 2 / .40 / .81;
-    return (p - .09) / .81;
+  // ---- Shared reel-spin mechanics (reelSpin + hexbookTease) -----------------
+  // Every named beat below is read straight from timeline.js: reelStart/reelStop
+  // stagger, lift/accel frame counts, overshoot/spring, peak stretch, button cue.
+
+  const DECEL_FRAMES = 10, CRUISE_V = .4;    // internal tuning, not a timeline event
+
+  // Tactile Cast-button press: crop the live art (sourceW/960 scaling, as
+  // hexWheel does for its dial face) and redraw it scaled, three ease-out legs.
+  function castScale(e, t, press, bottom, overshoot, settle) {
+    if (t <= bottom) return 1 - .08 * e.ease(unit(e, t, press, bottom));
+    if (t <= overshoot) return .92 + .12 * e.ease(unit(e, t, bottom, overshoot));
+    if (t <= settle) return 1.04 - .04 * e.ease(unit(e, t, overshoot, settle));
+    return 1;
+  }
+
+  function castButton(e, t, TL) {
+    const img = e.art.base;
+    if (!img || !TIMELINE.layout) return;
+    const c = e.ctx, L = TIMELINE.layout.cast;
+    const u = sourceW(img) / 960, v = sourceH(img) / 540;
+    const scale = castScale(e, t, TL.press, TL.buttonBottom, TL.buttonOvershoot, TL.buttonSettle);
+    const mx = L.x + L.w / 2, my = L.y + L.h / 2;
+    c.save();
+    c.translate(mx, my); c.scale(scale, scale); c.translate(-mx, -my);
+    c.drawImage(img, L.x * u, L.y * v, L.w * u, L.h * v, L.x, L.y, L.w, L.h);
+    c.restore();
+    const dark = t >= TL.press && t <= TL.buttonSettle ? .22 * (1 - unit(e, t, TL.press, TL.buttonSettle)) : 0;
+    if (dark > 0) { c.save(); c.fillStyle = '#000'; c.globalAlpha = dark; c.fillRect(L.x, L.y, L.w, L.h); c.restore(); }
+  }
+
+  // Damped follow-through spring: peaks at `amp` exactly on the stop frame
+  // (dt=0), settles inside `frames` samples (217 ms at frames=13).
+  function springPx(e, dt, amp, frames) {
+    if (dt < 0 || dt >= frames || amp <= 0) return 0;
+    const a = (e.reduce ? .35 : 1) * amp, decay = 1 - dt / frames;
+    return a * decay * decay * Math.cos(1.5 * Math.PI * dt / frames);
+  }
+
+  // Per-column travel profile: lift (idle) -> ease-in accel -> constant-velocity
+  // cruise (the only linear motion) -> ease-out decel, landing on an exact cell.
+  function reelProfile(e, TL, col) {
+    const S = TL.reelStart[col], P = TL.reelStop[col];
+    const L = TL.liftFrames, A = TL.accelFrames, D = DECEL_FRAMES;
+    const dur = P - S, cruiseFrames = Math.max(0, dur - L - A - D);
+    const rawTotal = CRUISE_V * (A / 3 + cruiseFrames + D / 3);
+    const distance = Math.max(1, Math.round(rawTotal));
+    const V = rawTotal > 0 ? CRUISE_V * distance / rawTotal : CRUISE_V;
+    return { S, P, L, A, D, cruiseFrames, distance, V };
+  }
+
+  function columnState(e, prof, t) {
+    const { S, L, A, cruiseFrames, D, V, distance } = prof;
+    const u = t - S, reduceK = e.reduce ? .4 : 1;
+    let travel = 0, speed = 0, lift = 0;
+    if (u < 0) {
+      // idle: reel has not reached its staggered start yet
+    } else if (u <= L) {
+      lift = -prof._liftPx * reduceK * e.ease(u / L);
+    } else if (u <= L + A) {
+      const p2 = (u - L) / A;
+      travel = V * A * p2 ** 3 / 3; speed = V * p2 * p2;
+      lift = -prof._liftPx * reduceK * (1 - p2) ** 2;
+    } else if (u <= L + A + cruiseFrames) {
+      travel = V * A / 3 + V * (u - (L + A)); speed = V;
+    } else if (u <= L + A + cruiseFrames + D) {
+      const q = (u - (L + A + cruiseFrames)) / D;
+      travel = V * A / 3 + V * cruiseFrames + V * D * (1 - (1 - q) ** 3) / 3;
+      speed = V * (1 - q) ** 2;
+    } else {
+      travel = distance; speed = 0;
+    }
+    return { travel, speed, lift };
+  }
+
+  // Peak stretch is exactly stretchY/stretchX at max velocity, never more.
+  function stretchFor(e, TL, V, speed) {
+    const frac = V > 0 ? Math.min(1, speed / V) : 0, k = e.reduce ? .4 : 1;
+    return { sy: 1 + (TL.stretchY - 1) * frac * k, sx: 1 - (1 - TL.stretchX) * frac * k };
+  }
+
+  // One landed (non-book) cell: squash on impact, positional overshoot/spring,
+  // small dust puff. `dt` is samples since this column's own reelStop.
+  function landedSymbol(e, TL, i, dt, key) {
+    const g = e.grid, x = cx(g, i), y = cy(g, i);
+    cell(e, i);
+    const sy = squash(e, dt, TL.landSquash);
+    const yOver = springPx(e, dt, TL.overshootPx, TL.springFrames);
+    symbol(e, key, x, y + yOver + (1 - sy) * 18, 1 / sy, sy);
+    fx(e, x, y + 18 + yOver, dt, 10, 4, DUST, 18);
+  }
+
+  // Renders one reel column for either scene: scrolling strip pre-stop,
+  // squash+overshoot landed symbols post-stop. `bookRow` (hexbookTease only)
+  // swaps one cell's landed render for a falling/snapping Hexbook.
+  function renderColumn(e, TL, col, t, keyFor, bookRow) {
+    const g = e.grid, c = e.ctx, s = g.cell;
+    const lane = g.x + col * s, x = lane + s / 2;
+    const prof = reelProfile(e, TL, col);
+    prof._liftPx = TL.liftPx;
+    c.save(); clip(c, lane, g.y, s, g.h);
+    for (let row = 0; row < 5; row++) plate(e, lane, g.y + row * s, col, row);
+    if (t >= prof.P) {
+      for (let row = 0; row < 5; row++) {
+        const i = row * 6 + col;
+        if (bookRow && bookRow.row === row) { bookRow.render(i); continue; }
+        landedSymbol(e, TL, i, t - prof.P - row * 2, keyFor(i));
+      }
+    } else {
+      const st = columnState(e, prof, t);
+      const { sy: stretchY, sx: stretchX } = stretchFor(e, TL, prof.V, st.speed);
+      const frac = prof.V > 0 ? Math.min(1, st.speed / prof.V) : 0;
+      const step = Math.floor(st.travel), offset = (st.travel - step) * s + st.lift;
+      if (!e.reduce && frac > .25) {
+        c.save(); c.globalAlpha = Math.min(.5, frac * .6);
+        for (let k = 0; k < 3; k++) {
+          const lx = lane + s * (.22 + .28 * k), streak = c.createLinearGradient(0, g.y, 0, g.y + g.h);
+          streak.addColorStop(0, '#fff3c600'); streak.addColorStop(.5, '#fff3c6'); streak.addColorStop(1, '#fff3c600');
+          c.fillStyle = streak; c.fillRect(lx, g.y, 1.4, g.h);
+        }
+        c.restore();
+      }
+      for (let row = -1; row <= 5; row++) {
+        const idx = row - step, end = idx + prof.distance;
+        const key = idx >= 0 && idx < 5 ? BASE[idx * 6 + col]
+          : end >= 0 && end < 5 ? keyFor(end * 6 + col) : STRIP[mod(idx * 3 + col * 5, STRIP.length)];
+        const y = g.y + (row + .5) * s + offset;
+        if (!e.reduce && frac > .25) {
+          c.save();
+          c.globalAlpha = .16; symbol(e, key, x, y - st.speed * 6, stretchX, stretchY);
+          c.globalAlpha = .32; symbol(e, key, x, y - st.speed * 3, stretchX, stretchY);
+          c.restore();
+        }
+        symbol(e, key, x, y, stretchX, stretchY);
+      }
+    }
+    c.restore();
   }
 
   function reelSpin(e) {
-    const t = frame(e, 96), g = e.grid, c = e.ctx, s = g.cell;
+    const TL = TIMELINE.reelSpin, t = frame(e, TL.N);
+    if (t <= TL.buttonSettle) castButton(e, t, TL);
+    for (let col = 0; col < 6; col++) renderColumn(e, TL, col, t, i => RESULT[i], null);
+  }
+
+  // Hexbook falling into its cell pre-contact, and resting-glow once landed
+  // (the first three books: no hit-stop, no payoff, just land + rattle).
+  function normalBookRender(e, i, te, stopF) {
+    const g = e.grid;
+    book(e, i, te - stopF, 2);
+    light(e, cx(g, i), cy(g, i), te - stopF - 2, 10, VIOLET, 36);
+    fx(e, cx(g, i), cy(g, i) + 19, te - stopF - 2, 16, 10, VIOLET, 50);
+  }
+
+  // The 4th (trigger) Hexbook: contact at reelStop[5], 3-frame hit-stop, then
+  // payoff slam + explicit teeth-close snap peaking exactly at teethClose.
+  function finalBookRender(e, TL, i, te) {
+    const g = e.grid, x = cx(g, i), y = cy(g, i);
+    const stop = TL.reelStop[5];
+    cell(e, i);
+    if (te < stop) { book(e, i, te - stop, 3); return; }
+    if (te < TL.payoff) {
+      const sy = squash(e, 0, TL.landSquash);
+      symbol(e, 'S', x, y + (1 - sy) * 18, 1 / sy, sy, .85);
+      return;
+    }
+    const dtP = te - TL.payoff;
+    const sy = squash(e, dtP, e.reduce ? .18 : .45);
+    const snap = te <= TL.teethSnap[1] && !e.reduce
+      ? 2.8 * Math.sin(Math.PI * unit(e, te, TL.payoff, TL.teethSnap[1])) : 0;
+    symbol(e, 'S', x, y + (1 - sy) * 18, 1 / sy, sy, .9, 0, Math.max(0, snap));
+    fx(e, x, y + 19, dtP, 24, e.reduce ? 10 : 22, VIOLET, 110);
+  }
+
+  function hexbookTease(e) {
+    const TL = TIMELINE.hexbookTease, g = e.grid, c = e.ctx;
+    const miss = !!e.miss, raw = frame(e, TL.N);
+    // Hit-stop freezes every time-driven visual on the contact pose for 3
+    // identical frames; a miss has no trigger contact, so no freeze either.
+    const te = !miss && raw > TL.hitStop[0] && raw <= TL.hitStop[1] ? TL.hitStop[0] : raw;
+
+    const bookCells = TL.books.map(([col, row]) => row * 6 + col);
+    const lastBook = TL.books[TL.books.length - 1];
+    const resultKey = i => {
+      const bi = bookCells.indexOf(i);
+      return bi === -1 || (bi === bookCells.length - 1 && miss) ? RESULT[i] : 'S';
+    };
+
+    if (raw <= TL.buttonSettle) castButton(e, raw, TL);
+
+    // Tension builds continuously across the riser window, released at the
+    // payoff (or, on a miss, at the deflate point instead).
+    const riserP = e.reduce ? 0 : smooth(unit(e, te, TL.riser[0], TL.riser[1]));
+    const releaseP = miss ? smooth(unit(e, te, TL.missDeflate, TL.missDeflate + 40))
+      : smooth(unit(e, te, TL.payoff, TL.payoff + 30));
+    const pressure = riserP * (1 - releaseP);
+    let heartbeatPulse = 0;
+    if (!e.reduce) for (const hb of TL.heartbeats) {
+      if (te <= hb - 7 || te >= hb + 7) continue;
+      heartbeatPulse = Math.max(heartbeatPulse, Math.sin(Math.PI * unit(e, te, hb - 7, hb + 7)) ** 2);
+    }
+
+    let zoom = 1;
+    if (!e.reduce) {
+      if (te < TL.zoomIn[0]) zoom = 1;
+      else if (te < TL.zoomIn[1]) zoom = 1 + (TL.zoom - 1) * e.ease(unit(e, te, TL.zoomIn[0], TL.zoomIn[1]));
+      else if (!miss && te < TL.zoomOut[0]) zoom = TL.zoom;
+      else if (!miss && te < TL.zoomOut[1]) zoom = TL.zoom - (TL.zoom - 1) * e.ease(unit(e, te, TL.zoomOut[0], TL.zoomOut[1]));
+      else if (miss && te < TL.missDeflate + 30) zoom = TL.zoom - (TL.zoom - 1) * e.ease(unit(e, te, TL.missDeflate, TL.missDeflate + 30));
+      else zoom = 1;
+    }
+    const [dx, dy] = miss ? [0, 0] : shake(e, te, TL.payoff, 16, 6);
+
     c.save();
+    if (e.art.base && (zoom !== 1 || dx || dy)) {
+      c.translate(480 + dx, 270 + dy); c.scale(zoom, zoom); c.translate(-480, -270);
+      e.draw(e.art.base, 0, 0, 960, 540);
+    }
+    if (pressure > 0) {
+      c.fillStyle = '#0b0812'; c.globalAlpha = pressure * (.4 + heartbeatPulse * .15);
+      c.fillRect(-48, -27, 1056, 594); c.globalAlpha = 1;
+    }
+
+    // Spotlight/glow pulse on whichever reel is currently the tense one.
+    const activeCol = TL.activeReel.find(([a, b]) => te >= a && te < b);
+    if (activeCol && !e.reduce) {
+      const lane = g.x + activeCol[2] * g.cell;
+      const glow = c.createLinearGradient(lane, 0, lane + g.cell, 0);
+      glow.addColorStop(0, 'rgba(230,190,255,0)');
+      glow.addColorStop(.5, `rgba(230,190,255,${.12 + heartbeatPulse * .12})`);
+      glow.addColorStop(1, 'rgba(230,190,255,0)');
+      c.fillStyle = glow; c.fillRect(lane, g.y - 10, g.cell, g.h + 20);
+    }
+
     for (let col = 0; col < 6; col++) {
-      const stop = 60 + col * 5, lane = g.x + col * s, x = lane + s / 2;
-      const pull = e.reduce ? 0 : 8 * Math.sin(Math.PI * unit(e, t, 0, 10));
-      const distance = 10 + col;
-      const travel = distance * scroll(unit(e, t, 10, stop));
-      const step = Math.floor(travel), offset = (travel - step) * s - pull;
-      c.save(); clip(c, lane, g.y, s, g.h);
-      for (let row = 0; row < 5; row++) plate(e, lane, g.y + row * s, col, row);
-      if (t >= stop || e.reduce) {
-        for (let row = 0; row < 5; row++) {
-          const i = row * 6 + col, dt = t - stop - row * 2;
-          const sy = squash(e, dt, .30);
-          symbol(e, (t < stop ? BASE : RESULT)[i], x, cy(g, i) + (1 - sy) * 18, 1 / sy, sy);
-          fx(e, x, cy(g, i) + 19, dt, 10, 4, DUST, 18);
-        }
-      } else {
-        // Reel speed in px/sample drives the smear: stretched symbols (volume kept),
-        // two fading ghosts trailing above, and light streaks down the lane.
-        const v = e.reduce ? 0 : distance * s * (scroll(unit(e, t + 1, 10, stop)) - scroll(unit(e, t, 10, stop)));
-        const stretch = 1 + Math.min(.42, v / 42);
-        if (v > 4) {
-          c.save(); c.globalAlpha = Math.min(.55, v / 30);
-          for (let k = 0; k < 3; k++) {
-            const lx = lane + s * (.22 + .28 * k), streak = c.createLinearGradient(0, g.y, 0, g.y + g.h);
-            streak.addColorStop(0, '#fff3c600'); streak.addColorStop(.5, '#fff3c6'); streak.addColorStop(1, '#fff3c600');
-            c.fillStyle = streak; c.fillRect(lx, g.y, 1.4, g.h);
-          }
-          c.restore();
-        }
-        for (let row = -1; row <= 5; row++) {
-          const idx = row - step, end = idx + distance;
-          const key = idx >= 0 && idx < 5 ? BASE[idx * 6 + col]
-            : end >= 0 && end < 5 ? RESULT[end * 6 + col] : STRIP[mod(idx * 3 + col * 5, STRIP.length)];
-          const y = g.y + (row + .5) * s + offset;
-          if (v > 4) {
-            c.save();
-            c.globalAlpha = .16; symbol(e, key, x, y - v * 1.6, 1 / stretch, stretch);
-            c.globalAlpha = .32; symbol(e, key, x, y - v * .8, 1 / stretch, stretch);
-            c.restore();
-          }
-          symbol(e, key, x, y, 1 / stretch, stretch);
-        }
+      const entry = TL.books.find(([bc]) => bc === col);
+      const isFinal = entry && entry[0] === lastBook[0] && entry[1] === lastBook[1];
+      const bookRow = entry && !(isFinal && miss)
+        ? { row: entry[1], render: isFinal ? i => finalBookRender(e, TL, i, te) : i => normalBookRender(e, i, te, TL.reelStop[col]) }
+        : null;
+      renderColumn(e, TL, col, te, resultKey, bookRow);
+    }
+
+    // Persistent glow under every landed book until N (fading/drooping on a miss).
+    for (let bi = 0; bi < TL.bookLand.length; bi++) {
+      if (bi === bookCells.length - 1 && miss) continue;
+      if (te < TL.bookLand[bi] || e.reduce) continue;
+      const x = cx(g, bookCells[bi]), y = cy(g, bookCells[bi]);
+      const alpha = miss && bi < 3 ? .5 * (1 - smooth(unit(e, te, TL.missDeflate, TL.missDeflate + 50))) : .5;
+      if (alpha <= 0) continue;
+      const r = 40 + 10 * heartbeatPulse;
+      const aura = c.createRadialGradient(x, y, 8, x, y, r);
+      aura.addColorStop(0, `rgba(200,140,255,${alpha})`); aura.addColorStop(1, 'rgba(200,140,255,0)');
+      c.fillStyle = aura; c.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+
+    // Board-wide violet shockwave off the trigger contact.
+    const q = unit(e, te, TL.shockwave[0], TL.shockwave[1]);
+    if (!miss && q > 0 && q < 1) {
+      const finalCell = bookCells[bookCells.length - 1];
+      c.save(); clip(c, g.x, g.y, g.w, g.h);
+      for (let k = 0; k < 2; k++) {
+        const r = (q - k * .15) * 460; if (r <= 0) continue;
+        c.globalAlpha = (1 - q) * (k ? .45 : .8); c.strokeStyle = k ? '#b98cff' : '#efd9ff';
+        c.lineWidth = 10 * (1 - q) + 2;
+        c.beginPath(); c.arc(cx(g, finalCell), cy(g, finalCell), e.reduce ? r * .3 : r, 0, TAU); c.stroke();
       }
       c.restore();
     }
+    if (!miss) light(e, cx(g, bookCells[bookCells.length - 1]), cy(g, bookCells[bookCells.length - 1]), te - TL.payoff, 16, VIOLET, 70);
     c.restore();
   }
 
@@ -508,8 +725,13 @@
   }
 
   window.CitadelScenes = Object.assign(window.CitadelScenes || {}, {
-    reelSpin: isolated(reelSpin), symbolLand: isolated(symbolLand), scatter: isolated(scatter),
+    reelSpin: isolated(reelSpin), hexbookTease: isolated(hexbookTease), symbolLand: isolated(symbolLand), scatter: isolated(scatter),
     hexbookLand: isolated(hexbookLand), hexWheel: isolated(hexWheel), fireball: isolated(fireball),
     toadStorm: isolated(toadStorm), transmute: isolated(transmute), dud: isolated(dud)
   });
+  // Pure timing helpers, exposed for node tests only (no effect in the browser,
+  // same dual-export pattern as timeline.js/motion-core.js).
+  if (typeof module !== 'undefined') {
+    module.exports = { TIMELINE, reelProfile, columnState, stretchFor, springPx, castScale, squash };
+  }
 })();

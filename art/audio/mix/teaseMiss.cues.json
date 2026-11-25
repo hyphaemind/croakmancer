@@ -1,0 +1,285 @@
+{
+ "sequence": "teaseMiss",
+ "frames": 222,
+ "fps": 60,
+ "cues": [
+  {
+   "cue": "cast_press",
+   "frame": 0,
+   "timeS": 0.0,
+   "file": "ui_cast_press_v1",
+   "rate": 1.02398,
+   "semis": 0.0,
+   "gainDb": -6.48,
+   "bus": "ui"
+  },
+  {
+   "cue": "spin_windup",
+   "frame": 4,
+   "timeS": 0.06667,
+   "file": "sfx_spin_windup_v2",
+   "rate": 0.99101,
+   "semis": 0.0,
+   "gainDb": -9.95,
+   "bus": "sfx"
+  },
+  {
+   "cue": "spin_loop_tease",
+   "frame": 20,
+   "timeS": 0.33333,
+   "file": "sfx_spin_loop",
+   "rate": 1.0,
+   "semis": 0.0,
+   "gainDb": -19,
+   "bus": "sfx"
+  },
+  {
+   "cue": "reel_stop",
+   "frame": 54,
+   "timeS": 0.9,
+   "file": "sfx_reel_stop_v5",
+   "rate": 1.00348,
+   "semis": 0,
+   "gainDb": -7.46,
+   "bus": "sfx"
+  },
+  {
+   "cue": "reel_stop",
+   "frame": 66,
+   "timeS": 1.1,
+   "file": "sfx_reel_stop_v3",
+   "rate": 1.09048,
+   "semis": 1,
+   "gainDb": -6.28,
+   "bus": "sfx"
+  },
+  {
+   "cue": "reel_stop",
+   "frame": 119,
+   "timeS": 1.98333,
+   "file": "sfx_reel_stop_v2",
+   "rate": 1.13125,
+   "semis": 2,
+   "gainDb": -6.56,
+   "bus": "sfx"
+  },
+  {
+   "cue": "reel_stop",
+   "frame": 136,
+   "timeS": 2.26667,
+   "file": "sfx_reel_stop_v3",
+   "rate": 1.22424,
+   "semis": 3,
+   "gainDb": -4.73,
+   "bus": "sfx"
+  },
+  {
+   "cue": "reel_stop",
+   "frame": 154,
+   "timeS": 2.56667,
+   "file": "sfx_reel_stop_v5",
+   "rate": 1.27024,
+   "semis": 4,
+   "gainDb": -6.29,
+   "bus": "sfx"
+  },
+  {
+   "cue": "reel_stop",
+   "frame": 171,
+   "timeS": 2.85,
+   "file": "sfx_reel_stop_v4",
+   "rate": 1.35133,
+   "semis": 5,
+   "gainDb": -6.47,
+   "bus": "sfx"
+  },
+  {
+   "cue": "symbol_land",
+   "frame": 54,
+   "timeS": 0.9,
+   "file": "sfx_symbol_land_v2",
+   "rate": 1.02756,
+   "semis": 0,
+   "gainDb": -15.88,
+   "bus": "sfx"
+  },
+  {
+   "cue": "symbol_land",
+   "frame": 66,
+   "timeS": 1.1,
+   "file": "sfx_symbol_land_v1",
+   "rate": 1.05423,
+   "semis": 1,
+   "gainDb": -16.08,
+   "bus": "sfx"
+  },
+  {
+   "cue": "symbol_land",
+   "frame": 119,
+   "timeS": 1.98333,
+   "file": "sfx_symbol_land_v4",
+   "rate": 1.09577,
+   "semis": 2,
+   "gainDb": -16.06,
+   "bus": "sfx"
+  },
+  {
+   "cue": "symbol_land",
+   "frame": 136,
+   "timeS": 2.26667,
+   "file": "sfx_symbol_land_v1",
+   "rate": 1.23063,
+   "semis": 3,
+   "gainDb": -15.81,
+   "bus": "sfx"
+  },
+  {
+   "cue": "symbol_land",
+   "frame": 154,
+   "timeS": 2.56667,
+   "file": "sfx_symbol_land_v2",
+   "rate": 1.28422,
+   "semis": 4,
+   "gainDb": -16.96,
+   "bus": "sfx"
+  },
+  {
+   "cue": "symbol_land",
+   "frame": 171,
+   "timeS": 2.85,
+   "file": "sfx_symbol_land_v3",
+   "rate": 1.34518,
+   "semis": 5,
+   "gainDb": -15.8,
+   "bus": "sfx"
+  },
+  {
+   "cue": "book_land",
+   "frame": 54,
+   "timeS": 0.9,
+   "file": "sfx_hexbook_land_1",
+   "rate": 1.0,
+   "semis": 0.0,
+   "gainDb": -8,
+   "bus": "sfx"
+  },
+  {
+   "cue": "book_land",
+   "frame": 66,
+   "timeS": 1.1,
+   "file": "sfx_hexbook_land_2",
+   "rate": 1.0,
+   "semis": 0.0,
+   "gainDb": -6,
+   "bus": "sfx"
+  },
+  {
+   "cue": "book_land",
+   "frame": 136,
+   "timeS": 2.26667,
+   "file": "sfx_hexbook_land_3",
+   "rate": 1.0,
+   "semis": 0.0,
+   "gainDb": -4,
+   "bus": "sfx"
+  },
+  {
+   "cue": "music_duck_tease",
+   "type": "duck",
+   "frames": [
+    66,
+    174
+   ],
+   "db": -6
+  },
+  {
+   "cue": "tease_riser",
+   "frame": 66,
+   "timeS": 1.1,
+   "file": "sfx_tease_riser",
+   "rate": 1.0,
+   "semis": 0.0,
+   "gainDb": -9,
+   "bus": "sfx"
+  },
+  {
+   "cue": "heartbeat",
+   "frame": 70,
+   "timeS": 1.16667,
+   "file": "sfx_heartbeat_v2",
+   "rate": 0.98715,
+   "semis": 0,
+   "gainDb": -7.31,
+   "bus": "sfx"
+  },
+  {
+   "cue": "heartbeat",
+   "frame": 96,
+   "timeS": 1.6,
+   "file": "sfx_heartbeat_v1",
+   "rate": 1.02289,
+   "semis": 0.5,
+   "gainDb": -8.43,
+   "bus": "sfx"
+  },
+  {
+   "cue": "heartbeat",
+   "frame": 118,
+   "timeS": 1.96667,
+   "file": "sfx_heartbeat_v3",
+   "rate": 1.03917,
+   "semis": 1,
+   "gainDb": -5.69,
+   "bus": "sfx"
+  },
+  {
+   "cue": "heartbeat",
+   "frame": 137,
+   "timeS": 2.28333,
+   "file": "sfx_heartbeat_v2",
+   "rate": 1.09831,
+   "semis": 1.5,
+   "gainDb": -8.06,
+   "bus": "sfx"
+  },
+  {
+   "cue": "heartbeat",
+   "frame": 153,
+   "timeS": 2.55,
+   "file": "sfx_heartbeat_v1",
+   "rate": 1.13618,
+   "semis": 2,
+   "gainDb": -8.26,
+   "bus": "sfx"
+  },
+  {
+   "cue": "heartbeat",
+   "frame": 168,
+   "timeS": 2.8,
+   "file": "sfx_heartbeat_v2",
+   "rate": 1.14527,
+   "semis": 2.5,
+   "gainDb": -5.74,
+   "bus": "sfx"
+  },
+  {
+   "cue": "miss_deflate",
+   "frame": 171,
+   "timeS": 2.85,
+   "file": "sfx_tease_miss_deflate",
+   "rate": 1.0,
+   "semis": 0.0,
+   "gainDb": -9,
+   "bus": "sfx"
+  },
+  {
+   "cue": "music",
+   "track": "mus_base_loop",
+   "fromFrame": 0,
+   "barAlignFrame": 54,
+   "startS": 0.0,
+   "endS": 6.2,
+   "barS": 2.5
+  }
+ ]
+}

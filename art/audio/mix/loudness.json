@@ -1,0 +1,54 @@
+{
+ "spin": {
+  "lufs": -20.0,
+  "truePeakDbtp": -2.1,
+  "limiterMinGainDb": -1.09,
+  "seconds": 4.8
+ },
+ "teaseTrigger": {
+  "lufs": -17.4,
+  "truePeakDbtp": -2.0,
+  "limiterMinGainDb": -4.83,
+  "seconds": 9.2
+ },
+ "kingWin": {
+  "lufs": -15.7,
+  "truePeakDbtp": -1.5,
+  "limiterMinGainDb": -2.3,
+  "seconds": 4.7
+ },
+ "tierUpgrade": {
+  "lufs": -13.5,
+  "truePeakDbtp": -2.0,
+  "limiterMinGainDb": -3.7,
+  "seconds": 6.7
+ },
+ "session": {
+  "lufs": -16.4,
+  "truePeakDbtp": -1.5
+ },
+ "teaseTrigger_miss": {
+  "lufs": -16.5,
+  "truePeakDbtp": -1.3,
+  "limiterMinGainDb": -4.88,
+  "seconds": 9.2
+ },
+ "kingWin_gate": {
+  "lufs": -22.7,
+  "truePeakDbtp": -13.4,
+  "limiterMinGainDb": 0.0,
+  "seconds": 4.7
+ },
+ "tierUpgrade_gate": {
+  "lufs": -33.9,
+  "truePeakDbtp": -17.1,
+  "limiterMinGainDb": 0.0,
+  "seconds": 4.2
+ },
+ "teaseMiss": {
+  "lufs": -17.3,
+  "truePeakDbtp": -2.1,
+  "limiterMinGainDb": -4.87,
+  "seconds": 6.2
+ }
+}

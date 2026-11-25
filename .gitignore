@@ -30,3 +30,10 @@ art/branding/wordmark/out/*.png
 art/spine/citadel-motion/rig/.deps/
 art/spine/citadel-motion/rig/.npm-cache/
 art/spine/citadel-motion/_frames/
+# Audio masters and intermediates (rebuilt deterministically by art/audio/ai/build_ai.py and src/mix_sequence.py)
+art/audio/wav/
+art/audio/_synth/
+art/audio/mix/*.wav
+art/audio/_qa/*
+!art/audio/_qa/ai_specs_1.png
+!art/audio/_qa/ai_specs_2.png

@@ -1,0 +1,507 @@
+{
+ "ui_cast_press_v1": {
+  "name": "ui_cast_press_v1",
+  "durationS": 0.16,
+  "cutStartS": 0.023,
+  "onsetMs": 4,
+  "take": "ui_cast_press_v1.mp3",
+  "fit": "onset"
+ },
+ "ui_cast_press_v2": {
+  "name": "ui_cast_press_v2",
+  "durationS": 0.16,
+  "cutStartS": 0.058,
+  "onsetMs": 4,
+  "take": "ui_cast_press_v2.mp3",
+  "fit": "onset"
+ },
+ "ui_cast_press_v3": {
+  "name": "ui_cast_press_v3",
+  "durationS": 0.159,
+  "cutStartS": 0.019,
+  "onsetMs": 4,
+  "take": "ui_cast_press_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_spin_windup_v1": {
+  "name": "sfx_spin_windup_v1",
+  "durationS": 0.42,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_spin_windup_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_spin_windup_v2": {
+  "name": "sfx_spin_windup_v2",
+  "durationS": 0.42,
+  "cutStartS": 0.004,
+  "onsetMs": 4,
+  "take": "sfx_spin_windup_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_spin_windup_v3": {
+  "name": "sfx_spin_windup_v3",
+  "durationS": 0.42,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_spin_windup_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_spin_loop": {
+  "name": "sfx_spin_loop",
+  "durationS": 3.96,
+  "loop": true,
+  "seamJump": 0.0639,
+  "take": "sfx_spin_loop.mp3",
+  "fit": "loop"
+ },
+ "sfx_reel_stop_v1": {
+  "name": "sfx_reel_stop_v1",
+  "durationS": 0.258,
+  "cutStartS": 0.015,
+  "onsetMs": 4,
+  "take": "sfx_reel_stop_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_reel_stop_v2": {
+  "name": "sfx_reel_stop_v2",
+  "durationS": 0.228,
+  "cutStartS": 0.018,
+  "onsetMs": 4,
+  "take": "sfx_reel_stop_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_reel_stop_v3": {
+  "name": "sfx_reel_stop_v3",
+  "durationS": 0.288,
+  "cutStartS": 0.021,
+  "onsetMs": 4,
+  "take": "sfx_reel_stop_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_reel_stop_v4": {
+  "name": "sfx_reel_stop_v4",
+  "durationS": 0.208,
+  "cutStartS": 0.131,
+  "onsetMs": 4,
+  "take": "sfx_reel_stop_v4.mp3",
+  "fit": "onset"
+ },
+ "sfx_reel_stop_v5": {
+  "name": "sfx_reel_stop_v5",
+  "durationS": 0.272,
+  "cutStartS": 0.035,
+  "onsetMs": 4,
+  "take": "sfx_reel_stop_v5.mp3",
+  "fit": "onset"
+ },
+ "sfx_symbol_land_v1": {
+  "name": "sfx_symbol_land_v1",
+  "durationS": 0.24,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_symbol_land_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_symbol_land_v2": {
+  "name": "sfx_symbol_land_v2",
+  "durationS": 0.24,
+  "cutStartS": 0.023,
+  "onsetMs": 4,
+  "take": "sfx_symbol_land_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_symbol_land_v3": {
+  "name": "sfx_symbol_land_v3",
+  "durationS": 0.24,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_symbol_land_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_symbol_land_v4": {
+  "name": "sfx_symbol_land_v4",
+  "durationS": 0.198,
+  "cutStartS": 0.025,
+  "onsetMs": 4,
+  "take": "sfx_symbol_land_v4.mp3",
+  "fit": "onset"
+ },
+ "sfx_hexbook_land_1": {
+  "name": "sfx_hexbook_land_1",
+  "durationS": 0.82,
+  "cutStartS": 0.024,
+  "onsetMs": 4,
+  "take": "sfx_hexbook_land_1.mp3",
+  "fit": "onset",
+  "codeLayerDb": -4
+ },
+ "sfx_hexbook_land_2": {
+  "name": "sfx_hexbook_land_2",
+  "durationS": 1.02,
+  "cutStartS": 0.048,
+  "onsetMs": 4,
+  "take": "sfx_hexbook_land_2.mp3",
+  "fit": "onset",
+  "codeLayerDb": -4
+ },
+ "sfx_hexbook_land_3": {
+  "name": "sfx_hexbook_land_3",
+  "durationS": 1.32,
+  "cutStartS": 0.02,
+  "onsetMs": 4,
+  "take": "sfx_hexbook_land_3.mp3",
+  "fit": "onset",
+  "codeLayerDb": -4
+ },
+ "sfx_heartbeat_v1": {
+  "name": "sfx_heartbeat_v1",
+  "durationS": 0.34,
+  "cutStartS": 0.029,
+  "onsetMs": 4,
+  "take": "sfx_heartbeat_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_heartbeat_v2": {
+  "name": "sfx_heartbeat_v2",
+  "durationS": 0.34,
+  "cutStartS": 0.056,
+  "onsetMs": 4,
+  "take": "sfx_heartbeat_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_heartbeat_v3": {
+  "name": "sfx_heartbeat_v3",
+  "durationS": 0.34,
+  "cutStartS": 0.023,
+  "onsetMs": 4,
+  "take": "sfx_heartbeat_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_hexbook_trigger_impact": {
+  "name": "sfx_hexbook_trigger_impact",
+  "durationS": 2.650375,
+  "cutStartS": 0.031,
+  "onsetMs": 4,
+  "take": "sfx_hexbook_trigger_impact.mp3",
+  "fit": "onset",
+  "codeLayerDb": -6
+ },
+ "sfx_magic_shockwave": {
+  "name": "sfx_magic_shockwave",
+  "durationS": 1.094,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_magic_shockwave.mp3",
+  "fit": "onset"
+ },
+ "sfx_hexbook_teeth_snap_v1": {
+  "name": "sfx_hexbook_teeth_snap_v1",
+  "durationS": 0.184,
+  "cutStartS": 0.124,
+  "onsetMs": 4,
+  "take": "sfx_hexbook_teeth_snap_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_hexbook_teeth_snap_v2": {
+  "name": "sfx_hexbook_teeth_snap_v2",
+  "durationS": 0.217,
+  "cutStartS": 0.017,
+  "onsetMs": 4,
+  "take": "sfx_hexbook_teeth_snap_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_hexbook_teeth_snap_v3": {
+  "name": "sfx_hexbook_teeth_snap_v3",
+  "durationS": 0.22,
+  "cutStartS": 0.026,
+  "onsetMs": 4,
+  "take": "sfx_hexbook_teeth_snap_v3.mp3",
+  "fit": "onset"
+ },
+ "croak_comic_v1": {
+  "name": "croak_comic_v1",
+  "durationS": 0.511,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "croak_comic_v1.mp3",
+  "fit": "onset"
+ },
+ "croak_comic_v2": {
+  "name": "croak_comic_v2",
+  "durationS": 0.671,
+  "cutStartS": 0.128,
+  "onsetMs": 4,
+  "take": "croak_comic_v2.mp3",
+  "fit": "onset"
+ },
+ "croak_comic_v3": {
+  "name": "croak_comic_v3",
+  "durationS": 0.442,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "croak_comic_v3.mp3",
+  "fit": "onset"
+ },
+ "croak_comic_v4": {
+  "name": "croak_comic_v4",
+  "durationS": 0.625,
+  "cutStartS": 0.147,
+  "onsetMs": 4,
+  "take": "croak_comic_v4.mp3",
+  "fit": "onset"
+ },
+ "croak_comic_v5": {
+  "name": "croak_comic_v5",
+  "durationS": 0.382,
+  "cutStartS": 0.112,
+  "onsetMs": 4,
+  "take": "croak_comic_v5.mp3",
+  "fit": "onset"
+ },
+ "sfx_tease_miss_deflate": {
+  "name": "sfx_tease_miss_deflate",
+  "durationS": 1.055,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_tease_miss_deflate.mp3",
+  "fit": "onset",
+  "codeLayerDb": -3
+ },
+ "sfx_books_windup": {
+  "name": "sfx_books_windup",
+  "durationS": 0.2,
+  "cutStartS": 0.069,
+  "onsetMs": 4,
+  "take": "sfx_books_windup.mp3",
+  "fit": "onset"
+ },
+ "sfx_books_fly_whoosh": {
+  "name": "sfx_books_fly_whoosh",
+  "durationS": 0.62,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_books_fly_whoosh_take3.mp3",
+  "fit": "onset"
+ },
+ "sfx_books_collide_impact": {
+  "name": "sfx_books_collide_impact",
+  "durationS": 2.322,
+  "cutStartS": 0.35,
+  "onsetMs": 4,
+  "take": "sfx_books_collide_impact_take2.mp3",
+  "fit": "onset"
+ },
+ "sfx_flash_shimmer": {
+  "name": "sfx_flash_shimmer",
+  "durationS": 1.499,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_flash_shimmer.mp3",
+  "fit": "onset"
+ },
+ "sfx_swoop_whoosh": {
+  "name": "sfx_swoop_whoosh",
+  "durationS": 1.149,
+  "cutStartS": 0.101,
+  "onsetMs": 4,
+  "take": "sfx_swoop_whoosh.mp3",
+  "fit": "onset"
+ },
+ "amb_swamp_frogs": {
+  "name": "amb_swamp_frogs",
+  "durationS": 15.96,
+  "loop": true,
+  "seamJump": 0.001,
+  "take": "amb_swamp_frogs.mp3",
+  "fit": "loop"
+ },
+ "sfx_symbol_pop_v1": {
+  "name": "sfx_symbol_pop_v1",
+  "durationS": 0.26,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_symbol_pop_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_symbol_pop_v2": {
+  "name": "sfx_symbol_pop_v2",
+  "durationS": 0.26,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_symbol_pop_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_symbol_pop_v3": {
+  "name": "sfx_symbol_pop_v3",
+  "durationS": 0.26,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_symbol_pop_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_symbol_pop_v4": {
+  "name": "sfx_symbol_pop_v4",
+  "durationS": 0.26,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_symbol_pop_v4.mp3",
+  "fit": "onset"
+ },
+ "sfx_win_impact": {
+  "name": "sfx_win_impact",
+  "durationS": 1.835646,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_win_impact.mp3",
+  "fit": "onset",
+  "codeLayerDb": -3
+ },
+ "sfx_sparkle_burst_v1": {
+  "name": "sfx_sparkle_burst_v1",
+  "durationS": 1.0,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_sparkle_burst_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_sparkle_burst_v2": {
+  "name": "sfx_sparkle_burst_v2",
+  "durationS": 1.0,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_sparkle_burst_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_sparkle_burst_v3": {
+  "name": "sfx_sparkle_burst_v3",
+  "durationS": 1.0,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_sparkle_burst_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_count_tick_v1": {
+  "name": "sfx_count_tick_v1",
+  "durationS": 0.06,
+  "hitsFound": 17,
+  "take": "sfx_count_tick.mp3",
+  "fit": "split"
+ },
+ "sfx_count_tick_v2": {
+  "name": "sfx_count_tick_v2",
+  "durationS": 0.06,
+  "hitsFound": 17,
+  "take": "sfx_count_tick.mp3",
+  "fit": "split"
+ },
+ "sfx_count_tick_v3": {
+  "name": "sfx_count_tick_v3",
+  "durationS": 0.06,
+  "hitsFound": 17,
+  "take": "sfx_count_tick.mp3",
+  "fit": "split"
+ },
+ "sfx_count_tick_v4": {
+  "name": "sfx_count_tick_v4",
+  "durationS": 0.06,
+  "hitsFound": 17,
+  "take": "sfx_count_tick.mp3",
+  "fit": "split"
+ },
+ "sfx_count_tick_v5": {
+  "name": "sfx_count_tick_v5",
+  "durationS": 0.06,
+  "hitsFound": 17,
+  "take": "sfx_count_tick.mp3",
+  "fit": "split"
+ },
+ "croak_royal": {
+  "name": "croak_royal",
+  "durationS": 0.848,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "croak_royal.mp3",
+  "fit": "onset"
+ },
+ "sfx_banner_rattle_v1": {
+  "name": "sfx_banner_rattle_v1",
+  "durationS": 0.692,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_banner_rattle_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_banner_rattle_v2": {
+  "name": "sfx_banner_rattle_v2",
+  "durationS": 0.7,
+  "cutStartS": 0.011,
+  "onsetMs": 4,
+  "take": "sfx_banner_rattle_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_banner_rattle_v3": {
+  "name": "sfx_banner_rattle_v3",
+  "durationS": 0.692,
+  "cutStartS": 0.016,
+  "onsetMs": 4,
+  "take": "sfx_banner_rattle_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_coin_shower_v1": {
+  "name": "sfx_coin_shower_v1",
+  "durationS": 0.95,
+  "cutStartS": 0.001,
+  "onsetMs": 4,
+  "take": "sfx_coin_shower_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_coin_shower_v2": {
+  "name": "sfx_coin_shower_v2",
+  "durationS": 0.95,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_coin_shower_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_coin_shower_v3": {
+  "name": "sfx_coin_shower_v3",
+  "durationS": 0.902,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_coin_shower_v3.mp3",
+  "fit": "onset"
+ },
+ "sfx_confetti_pop_v1": {
+  "name": "sfx_confetti_pop_v1",
+  "durationS": 0.574,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_confetti_pop_v1.mp3",
+  "fit": "onset"
+ },
+ "sfx_confetti_pop_v2": {
+  "name": "sfx_confetti_pop_v2",
+  "durationS": 0.483,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_confetti_pop_v2.mp3",
+  "fit": "onset"
+ },
+ "sfx_confetti_pop_v3": {
+  "name": "sfx_confetti_pop_v3",
+  "durationS": 0.502,
+  "cutStartS": 0.0,
+  "onsetMs": 4,
+  "take": "sfx_confetti_pop_v3.mp3",
+  "fit": "onset"
+ },
+ "croak_chorus": {
+  "name": "croak_chorus",
+  "durationS": 1.5,
+  "cutStartS": 0.007,
+  "onsetMs": 4,
+  "take": "croak_chorus.mp3",
+  "fit": "onset"
+ }
+}

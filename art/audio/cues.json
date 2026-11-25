@@ -1,0 +1,752 @@
+{
+ "_doc": "Croakmancer cue sheet. Every cue resolves its frame from timeline.js (scene + event [+ index] + offset), so sound follows the visual beat. Volumes are dB on the bus before the master. pitchSemis = deterministic escalation per occurrence; pitchRandomPct and volRandomDb = per-play variation. Shipped files: art/audio/ogg/ and m4a/<sound>_v<n> (or <sound> when variants is 1); short SFX also in sprite/. 48 kHz WAV masters in wav/ are rebuilt by ai/build_ai.py. unlessWith skips a cue when that option is on (a near miss has no trigger impact).",
+ "key": "D minor (Dorian colour), resolving to D major",
+ "buses": {
+  "music": -14,
+  "sfx": 0,
+  "ui": -2,
+  "voice": 0
+ },
+ "cues": [
+  {
+   "id": "cast_press",
+   "scenes": [
+    "reelSpin",
+    "hexbookTease"
+   ],
+   "event": "press",
+   "sound": "ui_cast_press",
+   "variants": 3,
+   "bus": "ui",
+   "volumeDb": -6,
+   "pitchRandomPct": 3,
+   "volRandomDb": 1.5,
+   "layers": "click transient 0-20 ms, felt thunk body",
+   "turboTailMs": 60
+  },
+  {
+   "id": "spin_windup",
+   "scenes": [
+    "reelSpin",
+    "hexbookTease"
+   ],
+   "event": "reelStart",
+   "index": 0,
+   "sound": "sfx_spin_windup",
+   "variants": 3,
+   "bus": "sfx",
+   "volumeDb": -11,
+   "pitchRandomPct": 3,
+   "volRandomDb": 1.5,
+   "layers": "short rising whoosh under the 133 ms pull",
+   "turboTailMs": 80
+  },
+  {
+   "id": "spin_loop",
+   "scenes": [
+    "reelSpin"
+   ],
+   "event": "spinLoop",
+   "loop": true,
+   "sound": "sfx_spin_loop",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -17,
+   "fadeOutMs": 90,
+   "layers": "seamless low-passed rattle + magical whoosh, 1.25 s loop"
+  },
+  {
+   "id": "spin_loop_tease",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "spinLoopTease",
+   "loop": true,
+   "sound": "sfx_spin_loop",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -19,
+   "fadeOutMs": 90,
+   "layers": "same loop, ends with the last reel"
+  },
+  {
+   "id": "reel_stop",
+   "scenes": [
+    "reelSpin",
+    "hexbookTease"
+   ],
+   "event": "reelStop",
+   "sound": "sfx_reel_stop",
+   "variants": 5,
+   "bus": "sfx",
+   "volumeDb": -6,
+   "pitchSemis": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "pitchRandomPct": 3,
+   "volRandomDb": 1.5,
+   "layers": "stone-and-wood crack, low thunk body, short room tail",
+   "turboTailMs": 90
+  },
+  {
+   "id": "symbol_land",
+   "scenes": [
+    "reelSpin",
+    "hexbookTease"
+   ],
+   "event": "reelStop",
+   "sound": "sfx_symbol_land",
+   "variants": 4,
+   "bus": "sfx",
+   "volumeDb": -17,
+   "pitchSemis": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "pitchRandomPct": 4,
+   "volRandomDb": 1.5,
+   "layers": "soft dust puff under the squash",
+   "turboTailMs": 60
+  },
+  {
+   "id": "book_land",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "bookLand",
+   "indexes": [
+    0,
+    1,
+    2
+   ],
+   "soundSequence": [
+    "sfx_hexbook_land_1",
+    "sfx_hexbook_land_2",
+    "sfx_hexbook_land_3"
+   ],
+   "bus": "sfx",
+   "volumeDb": [
+    -8,
+    -6,
+    -4
+   ],
+   "layers": "escalating stingers: pizzicato + bell (D), + choir (F), + brass (A)",
+   "turboTailMs": 200
+  },
+  {
+   "id": "music_duck_tease",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "type": "duck",
+   "from": "teaseStart",
+   "to": "payoff",
+   "db": -6,
+   "attackMs": 120,
+   "releaseMs": 400
+  },
+  {
+   "id": "tease_riser",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "riser",
+   "sound": "sfx_tease_riser",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -9,
+   "stretchToEvent": true,
+   "layers": "string tremolo crescendo + choir swell + rising noise, ends on the last reel"
+  },
+  {
+   "id": "heartbeat",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "heartbeats",
+   "sound": "sfx_heartbeat",
+   "variants": 3,
+   "bus": "sfx",
+   "volumeDb": -7,
+   "pitchSemis": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2,
+    2.5
+   ],
+   "pitchRandomPct": 3,
+   "volRandomDb": 1.5,
+   "layers": "lub-dub sub thump"
+  },
+  {
+   "id": "hitstop_trigger",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "type": "silence",
+   "event": "hitStop",
+   "depthDb": -30,
+   "unlessWith": "miss"
+  },
+  {
+   "id": "trigger_impact",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "payoff",
+   "sound": "sfx_hexbook_trigger_impact",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -5,
+   "duck": {
+    "db": -10,
+    "releaseMs": 500
+   },
+   "layers": "crack transient, boom + choir hit body, shimmer and debris tail",
+   "unlessWith": "miss"
+  },
+  {
+   "id": "shockwave",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "payoff",
+   "sound": "sfx_magic_shockwave",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -9,
+   "layers": "rippling magical whoosh across the board",
+   "unlessWith": "miss"
+  },
+  {
+   "id": "teeth_snap",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "teethClose",
+   "sound": "sfx_hexbook_teeth_snap",
+   "variants": 3,
+   "bus": "sfx",
+   "volumeDb": -1,
+   "pitchRandomPct": 4,
+   "volRandomDb": 1.5,
+   "layers": "wet bony chomp",
+   "unlessWith": "miss"
+  },
+  {
+   "id": "trigger_croak",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "croak",
+   "sound": "croak_comic",
+   "variants": 5,
+   "bus": "sfx",
+   "volumeDb": -10,
+   "pitchRandomPct": 5,
+   "volRandomDb": 1.5,
+   "layers": "single surprised croak (comic punctuation)",
+   "unlessWith": "miss"
+  },
+  {
+   "id": "miss_deflate",
+   "scenes": [
+    "hexbookTease"
+   ],
+   "event": "missDeflate",
+   "onlyWith": "miss",
+   "sound": "sfx_tease_miss_deflate",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -9,
+   "layers": "soft deflating brass slide down"
+  },
+  {
+   "id": "books_windup",
+   "scenes": [
+    "hexHour"
+   ],
+   "event": "windup",
+   "sound": "sfx_books_windup",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -12,
+   "layers": "page rattle and inhale"
+  },
+  {
+   "id": "books_fly",
+   "scenes": [
+    "hexHour"
+   ],
+   "event": "fly",
+   "sound": "sfx_books_fly_whoosh",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -7,
+   "layers": "four converging whooshes, accelerating"
+  },
+  {
+   "id": "hitstop_collide",
+   "scenes": [
+    "hexHour"
+   ],
+   "type": "silence",
+   "event": "hitStop",
+   "depthDb": -30
+  },
+  {
+   "id": "collide_impact",
+   "scenes": [
+    "hexHour"
+   ],
+   "event": "payoff",
+   "sound": "sfx_books_collide_impact",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -4,
+   "duck": {
+    "db": -12,
+    "releaseMs": 550
+   },
+   "layers": "crack, sub boom + choir hit, glass shimmer tail"
+  },
+  {
+   "id": "flash_shimmer",
+   "scenes": [
+    "hexHour"
+   ],
+   "event": "payoff",
+   "sound": "sfx_flash_shimmer",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -12,
+   "layers": "bright bell shimmer"
+  },
+  {
+   "id": "swoop",
+   "scenes": [
+    "hexHour"
+   ],
+   "event": "payoff",
+   "sound": "sfx_swoop_whoosh",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -8,
+   "layers": "long camera swoop whoosh into the swamp"
+  },
+  {
+   "id": "arrival_sting",
+   "scenes": [
+    "hexHour"
+   ],
+   "event": "title",
+   "sound": "sting_hexhour_arrival",
+   "variants": 1,
+   "bus": "music",
+   "volumeDb": -2,
+   "layers": "brass fanfare + choir, on the bonus downbeat"
+  },
+  {
+   "id": "swamp_amb",
+   "scenes": [
+    "hexHour"
+   ],
+   "event": "title",
+   "loop": true,
+   "until": "end",
+   "sound": "amb_swamp_frogs",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -17,
+   "fadeInMs": 400,
+   "layers": "night swamp: frog chorus, crickets, water"
+  },
+  {
+   "id": "symbol_pop",
+   "scenes": [
+    "kingWin"
+   ],
+   "event": "pop",
+   "sound": "sfx_symbol_pop",
+   "variants": 4,
+   "bus": "sfx",
+   "volumeDb": -8,
+   "pitchSemis": [
+    0,
+    2,
+    3,
+    5,
+    7
+   ],
+   "pitchRandomPct": 3,
+   "volRandomDb": 1.5,
+   "layers": "bright pluck pop + brass blip"
+  },
+  {
+   "id": "hitstop_win",
+   "scenes": [
+    "kingWin"
+   ],
+   "type": "silence",
+   "event": "hitStop",
+   "depthDb": -30
+  },
+  {
+   "id": "win_impact",
+   "scenes": [
+    "kingWin"
+   ],
+   "event": "payoff",
+   "sound": "sfx_win_impact",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -3,
+   "duck": {
+    "db": -8,
+    "releaseMs": 450
+   },
+   "layers": "crack, timpani + brass stab, sparkle tail"
+  },
+  {
+   "id": "sparkle_burst",
+   "scenes": [
+    "kingWin"
+   ],
+   "event": "payoff",
+   "sound": "sfx_sparkle_burst",
+   "variants": 3,
+   "bus": "sfx",
+   "volumeDb": -12,
+   "pitchRandomPct": 4,
+   "volRandomDb": 1.5,
+   "layers": "glittering bell burst"
+  },
+  {
+   "id": "count_tick_king",
+   "scenes": [
+    "kingWin"
+   ],
+   "event": "countTicks",
+   "sound": "sfx_count_tick",
+   "variants": 5,
+   "bus": "ui",
+   "volumeDb": -13,
+   "pitchRampSemis": [
+    0,
+    12
+   ],
+   "pitchRandomPct": 3,
+   "volRandomDb": 1.5,
+   "layers": "coin tick",
+   "turboTailMs": 40
+  },
+  {
+   "id": "win_resolve",
+   "scenes": [
+    "kingWin"
+   ],
+   "event": "final",
+   "sound": "sting_win_resolve",
+   "variants": 1,
+   "bus": "music",
+   "volumeDb": -3,
+   "duck": {
+    "db": -8,
+    "releaseMs": 500
+   },
+   "layers": "D major resolving chord: brass, choir, strings"
+  },
+  {
+   "id": "sparkle_release",
+   "scenes": [
+    "kingWin"
+   ],
+   "event": "sparkle",
+   "sound": "sfx_sparkle_burst",
+   "variants": 3,
+   "bus": "sfx",
+   "volumeDb": -10,
+   "pitchRandomPct": 4,
+   "volRandomDb": 1.5
+  },
+  {
+   "id": "royal_croak",
+   "scenes": [
+    "kingWin"
+   ],
+   "event": "croak",
+   "sound": "croak_royal",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -7,
+   "layers": "one dignified low croak (the King's only comment)"
+  },
+  {
+   "id": "tier_sting",
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "event": "tierIn",
+   "soundSequence": [
+    "sting_tier_bighex",
+    "sting_tier_megahex",
+    "sting_tier_epichex",
+    "sting_tier_croakmancer"
+   ],
+   "bus": "music",
+   "volumeDb": [
+    4,
+    5.5,
+    7,
+    8.5
+   ],
+   "duck": {
+    "db": -6,
+    "releaseMs": 400
+   },
+   "layers": "each tier adds instruments: brass, + choir, + war drums, + full orchestra and croak chorus"
+  },
+  {
+   "id": "hitstop_tiers",
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "type": "silence",
+   "event": "hitStop",
+   "depthDb": -30
+  },
+  {
+   "id": "banner_rattle",
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "event": "tierIn",
+   "indexes": [
+    1,
+    2,
+    3
+   ],
+   "sound": "sfx_banner_rattle",
+   "variants": 3,
+   "bus": "sfx",
+   "volumeDb": -12,
+   "pitchRandomPct": 4,
+   "volRandomDb": 1.5
+  },
+  {
+   "id": "coin_shower",
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "event": "tierIn",
+   "offset": 4,
+   "sound": "sfx_coin_shower",
+   "variants": 3,
+   "bus": "sfx",
+   "volumeDb": [
+    -14,
+    -12,
+    -10,
+    -8
+   ],
+   "pitchSemis": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pitchRandomPct": 3,
+   "volRandomDb": 1.5
+  },
+  {
+   "id": "confetti",
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "event": "tierIn",
+   "offset": 1,
+   "sound": "sfx_confetti_pop",
+   "variants": 3,
+   "bus": "sfx",
+   "volumeDb": -14,
+   "pitchRandomPct": 4,
+   "volRandomDb": 1.5
+  },
+  {
+   "id": "count_tick_tier",
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "event": "countTicks",
+   "sound": "sfx_count_tick",
+   "variants": 5,
+   "bus": "ui",
+   "volumeDb": -16,
+   "pitchRampSemis": [
+    0,
+    12
+   ],
+   "pitchRandomPct": 3,
+   "volRandomDb": 1.5,
+   "turboTailMs": 40
+  },
+  {
+   "id": "croak_chorus",
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "event": "tierIn",
+   "index": 3,
+   "offset": 18,
+   "sound": "croak_chorus",
+   "variants": 1,
+   "bus": "sfx",
+   "volumeDb": -9
+  },
+  {
+   "id": "bigwin_resolve",
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "event": "final",
+   "sound": "sting_bigwin_resolve",
+   "variants": 1,
+   "bus": "music",
+   "volumeDb": 9,
+   "layers": "full orchestra D major resolve; also the skip end sting"
+  },
+  {
+   "id": "neutral_tone",
+   "scenes": [
+    "kingWin",
+    "tierUpgrade"
+   ],
+   "event": "gateBlocked",
+   "sound": "sfx_win_neutral_soft",
+   "variants": 1,
+   "bus": "ui",
+   "volumeDb": -14,
+   "layers": "neutral soft tone when win <= bet; replaces all celebration cues"
+  }
+ ],
+ "sequences": {
+  "spin": {
+   "scenes": [
+    "reelSpin"
+   ],
+   "music": [
+    {
+     "track": "mus_base_loop",
+     "from": 0,
+     "alignBar": 54
+    }
+   ]
+  },
+  "teaseTrigger": {
+   "scenes": [
+    "hexbookTease",
+    "hexHour"
+   ],
+   "music": [
+    {
+     "track": "mus_base_loop",
+     "from": 0,
+     "alignBar": 296,
+     "fadeOutAt": 296,
+     "fadeMs": 400
+    },
+    {
+     "track": "mus_bonus_l0",
+     "from": 296,
+     "barStart": true,
+     "fadeInMs": 400
+    }
+   ]
+  },
+  "kingWin": {
+   "scenes": [
+    "kingWin"
+   ],
+   "music": [
+    {
+     "track": "mus_base_loop",
+     "from": 0,
+     "alignBar": 102
+    }
+   ]
+  },
+  "tierUpgrade": {
+   "scenes": [
+    "tierUpgrade"
+   ],
+   "music": [
+    {
+     "track": "mus_base_loop",
+     "from": 0,
+     "alignBar": 0,
+     "fadeOutAt": 0,
+     "fadeMs": 300
+    },
+    {
+     "track": "mus_bigwin_l0",
+     "from": 3,
+     "barStart": true,
+     "gainDb": 11
+    },
+    {
+     "track": "mus_bigwin_l1",
+     "from": 61,
+     "barStart": true,
+     "fadeInMs": 250,
+     "gainDb": 11
+    },
+    {
+     "track": "mus_bigwin_l2",
+     "from": 119,
+     "barStart": true,
+     "fadeInMs": 250,
+     "gainDb": 11
+    },
+    {
+     "track": "mus_bigwin_l3",
+     "from": 177,
+     "barStart": true,
+     "fadeInMs": 250,
+     "stopAt": 235,
+     "fadeMs": 300,
+     "gainDb": 11
+    }
+   ],
+   "musicStopAll": {
+    "at": 235,
+    "fadeMs": 300
+   }
+  },
+  "teaseMiss": {
+   "scenes": [
+    "hexbookTease"
+   ],
+   "music": [
+    {
+     "track": "mus_base_loop",
+     "from": 0,
+     "alignBar": 54
+    }
+   ],
+   "options": {
+    "miss": true
+   }
+  }
+ }
+}

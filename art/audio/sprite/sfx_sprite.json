@@ -1,0 +1,276 @@
+{
+ "files": {
+  "ui_cast_press_v1": {
+   "start": 0.0,
+   "duration": 0.16
+  },
+  "ui_cast_press_v2": {
+   "start": 0.26,
+   "duration": 0.16
+  },
+  "ui_cast_press_v3": {
+   "start": 0.52,
+   "duration": 0.159
+  },
+  "sfx_spin_windup_v1": {
+   "start": 0.779,
+   "duration": 0.42
+  },
+  "sfx_spin_windup_v2": {
+   "start": 1.299,
+   "duration": 0.42
+  },
+  "sfx_spin_windup_v3": {
+   "start": 1.819,
+   "duration": 0.42
+  },
+  "sfx_reel_stop_v1": {
+   "start": 2.339,
+   "duration": 0.258
+  },
+  "sfx_reel_stop_v2": {
+   "start": 2.697,
+   "duration": 0.228
+  },
+  "sfx_reel_stop_v3": {
+   "start": 3.025,
+   "duration": 0.288
+  },
+  "sfx_reel_stop_v4": {
+   "start": 3.413,
+   "duration": 0.208
+  },
+  "sfx_reel_stop_v5": {
+   "start": 3.721,
+   "duration": 0.272
+  },
+  "sfx_symbol_land_v1": {
+   "start": 4.093,
+   "duration": 0.24
+  },
+  "sfx_symbol_land_v2": {
+   "start": 4.433,
+   "duration": 0.24
+  },
+  "sfx_symbol_land_v3": {
+   "start": 4.773,
+   "duration": 0.24
+  },
+  "sfx_symbol_land_v4": {
+   "start": 5.113,
+   "duration": 0.198
+  },
+  "sfx_hexbook_teeth_snap_v1": {
+   "start": 5.411,
+   "duration": 0.184
+  },
+  "sfx_hexbook_teeth_snap_v2": {
+   "start": 5.695,
+   "duration": 0.217
+  },
+  "sfx_hexbook_teeth_snap_v3": {
+   "start": 6.012,
+   "duration": 0.22
+  },
+  "croak_comic_v1": {
+   "start": 6.332,
+   "duration": 0.511
+  },
+  "croak_comic_v2": {
+   "start": 6.943,
+   "duration": 0.671
+  },
+  "croak_comic_v3": {
+   "start": 7.714,
+   "duration": 0.442
+  },
+  "croak_comic_v4": {
+   "start": 8.256,
+   "duration": 0.625
+  },
+  "croak_comic_v5": {
+   "start": 8.981,
+   "duration": 0.382
+  },
+  "sfx_symbol_pop_v1": {
+   "start": 9.463,
+   "duration": 0.26
+  },
+  "sfx_symbol_pop_v2": {
+   "start": 9.823,
+   "duration": 0.26
+  },
+  "sfx_symbol_pop_v3": {
+   "start": 10.183,
+   "duration": 0.26
+  },
+  "sfx_symbol_pop_v4": {
+   "start": 10.543,
+   "duration": 0.26
+  },
+  "sfx_sparkle_burst_v1": {
+   "start": 10.903,
+   "duration": 1.0
+  },
+  "sfx_sparkle_burst_v2": {
+   "start": 12.003,
+   "duration": 1.0
+  },
+  "sfx_sparkle_burst_v3": {
+   "start": 13.103,
+   "duration": 1.0
+  },
+  "sfx_count_tick_v1": {
+   "start": 14.203,
+   "duration": 0.06
+  },
+  "sfx_count_tick_v2": {
+   "start": 14.363,
+   "duration": 0.06
+  },
+  "sfx_count_tick_v3": {
+   "start": 14.523,
+   "duration": 0.06
+  },
+  "sfx_count_tick_v4": {
+   "start": 14.683,
+   "duration": 0.06
+  },
+  "sfx_count_tick_v5": {
+   "start": 14.843,
+   "duration": 0.06
+  },
+  "sfx_banner_rattle_v1": {
+   "start": 15.003,
+   "duration": 0.692
+  },
+  "sfx_banner_rattle_v2": {
+   "start": 15.795,
+   "duration": 0.7
+  },
+  "sfx_banner_rattle_v3": {
+   "start": 16.595,
+   "duration": 0.692
+  },
+  "sfx_coin_shower_v1": {
+   "start": 17.387,
+   "duration": 0.95
+  },
+  "sfx_coin_shower_v2": {
+   "start": 18.437,
+   "duration": 0.95
+  },
+  "sfx_coin_shower_v3": {
+   "start": 19.487,
+   "duration": 0.902
+  },
+  "sfx_confetti_pop_v1": {
+   "start": 20.489,
+   "duration": 0.574
+  },
+  "sfx_confetti_pop_v2": {
+   "start": 21.163,
+   "duration": 0.483
+  },
+  "sfx_confetti_pop_v3": {
+   "start": 21.746,
+   "duration": 0.502
+  },
+  "sfx_heartbeat_v1": {
+   "start": 22.348,
+   "duration": 0.34
+  },
+  "sfx_heartbeat_v2": {
+   "start": 22.788,
+   "duration": 0.34
+  },
+  "sfx_heartbeat_v3": {
+   "start": 23.228,
+   "duration": 0.34
+  },
+  "sfx_tease_miss_deflate": {
+   "start": 23.668,
+   "duration": 1.055
+  },
+  "sfx_hexbook_trigger_impact": {
+   "start": 24.823,
+   "duration": 2.650375
+  },
+  "sfx_magic_shockwave": {
+   "start": 27.573375,
+   "duration": 1.094
+  },
+  "sfx_books_windup": {
+   "start": 28.767375,
+   "duration": 0.2
+  },
+  "sfx_books_fly_whoosh": {
+   "start": 29.067375,
+   "duration": 0.62
+  },
+  "sfx_books_collide_impact": {
+   "start": 29.787375,
+   "duration": 2.322
+  },
+  "sfx_flash_shimmer": {
+   "start": 32.209375,
+   "duration": 1.499
+  },
+  "sfx_swoop_whoosh": {
+   "start": 33.808375,
+   "duration": 1.149
+  },
+  "sfx_win_impact": {
+   "start": 35.057375,
+   "duration": 1.835646
+  },
+  "sting_win_resolve": {
+   "start": 36.993021,
+   "duration": 2.52
+  },
+  "croak_royal": {
+   "start": 39.613021,
+   "duration": 0.848
+  },
+  "croak_chorus": {
+   "start": 40.561021,
+   "duration": 1.5
+  },
+  "sfx_win_neutral_soft": {
+   "start": 42.161021,
+   "duration": 0.499667
+  },
+  "sfx_tease_riser": {
+   "start": 42.760688,
+   "duration": 2.15
+  },
+  "sfx_hexbook_land_1": {
+   "start": 45.010688,
+   "duration": 0.82
+  },
+  "sfx_hexbook_land_2": {
+   "start": 45.930688,
+   "duration": 1.02
+  },
+  "sfx_hexbook_land_3": {
+   "start": 47.050688,
+   "duration": 1.32
+  },
+  "sting_tier_bighex": {
+   "start": 48.470688,
+   "duration": 1.819667
+  },
+  "sting_tier_megahex": {
+   "start": 50.390355,
+   "duration": 1.999667
+  },
+  "sting_tier_epichex": {
+   "start": 52.490022,
+   "duration": 2.18
+  },
+  "sting_tier_croakmancer": {
+   "start": 54.770022,
+   "duration": 2.36
+  }
+ }
+}

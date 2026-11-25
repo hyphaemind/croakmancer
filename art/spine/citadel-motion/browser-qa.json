@@ -8,20 +8,40 @@
   "records": {
     "reelSpin": {
       "normal": {
-        "changedFrames": 95,
-        "maxAbruptArea": 0.03,
+        "changedFrames": 135,
+        "maxAbruptArea": 0.04,
         "broadRises": [],
         "broadFalls": []
       },
       "turbo": {
-        "changedFrames": 46,
-        "maxAbruptArea": 0.035,
+        "changedFrames": 68,
+        "maxAbruptArea": 0.04,
         "broadRises": [],
         "broadFalls": []
       },
       "reduced": {
-        "changedFrames": 15,
-        "maxAbruptArea": 0.006,
+        "changedFrames": 54,
+        "maxAbruptArea": 0.038,
+        "broadRises": [],
+        "broadFalls": []
+      }
+    },
+    "hexbookTease": {
+      "normal": {
+        "changedFrames": 201,
+        "maxAbruptArea": 0.075,
+        "broadRises": [],
+        "broadFalls": []
+      },
+      "turbo": {
+        "changedFrames": 102,
+        "maxAbruptArea": 0.066,
+        "broadRises": [],
+        "broadFalls": []
+      },
+      "reduced": {
+        "changedFrames": 80,
+        "maxAbruptArea": 0.038,
         "broadRises": [],
         "broadFalls": []
       }
@@ -41,7 +61,7 @@
       },
       "reduced": {
         "changedFrames": 5,
-        "maxAbruptArea": 0.002,
+        "maxAbruptArea": 0.001,
         "broadRises": [],
         "broadFalls": []
       }
@@ -49,7 +69,7 @@
     "scatter": {
       "normal": {
         "changedFrames": 134,
-        "maxAbruptArea": 0.084,
+        "maxAbruptArea": 0.083,
         "broadRises": [],
         "broadFalls": []
       },
@@ -75,13 +95,13 @@
       },
       "turbo": {
         "changedFrames": 18,
-        "maxAbruptArea": 0.001,
+        "maxAbruptArea": 0.002,
         "broadRises": [],
         "broadFalls": []
       },
       "reduced": {
         "changedFrames": 11,
-        "maxAbruptArea": 0.001,
+        "maxAbruptArea": 0.002,
         "broadRises": [],
         "broadFalls": []
       }
@@ -129,7 +149,7 @@
       },
       "reduced": {
         "changedFrames": 26,
-        "maxAbruptArea": 0.022,
+        "maxAbruptArea": 0.023,
         "broadRises": [],
         "broadFalls": []
       }
@@ -285,33 +305,53 @@
       },
       "turbo": {
         "changedFrames": 48,
-        "maxAbruptArea": 0.013,
+        "maxAbruptArea": 0.016,
         "broadRises": [],
         "broadFalls": []
       },
       "reduced": {
         "changedFrames": 40,
-        "maxAbruptArea": 0.015,
+        "maxAbruptArea": 0.018,
         "broadRises": [],
         "broadFalls": []
       }
     },
     "tierUpgrade": {
       "normal": {
-        "changedFrames": 239,
-        "maxAbruptArea": 0.212,
+        "changedFrames": 245,
+        "maxAbruptArea": 0.211,
         "broadRises": [],
         "broadFalls": []
       },
       "turbo": {
-        "changedFrames": 113,
+        "changedFrames": 107,
         "maxAbruptArea": 0.013,
         "broadRises": [],
         "broadFalls": []
       },
       "reduced": {
-        "changedFrames": 91,
-        "maxAbruptArea": 0.014,
+        "changedFrames": 89,
+        "maxAbruptArea": 0.013,
+        "broadRises": [],
+        "broadFalls": []
+      }
+    },
+    "kingWin": {
+      "normal": {
+        "changedFrames": 124,
+        "maxAbruptArea": 0.019,
+        "broadRises": [],
+        "broadFalls": []
+      },
+      "turbo": {
+        "changedFrames": 61,
+        "maxAbruptArea": 0.017,
+        "broadRises": [],
+        "broadFalls": []
+      },
+      "reduced": {
+        "changedFrames": 50,
+        "maxAbruptArea": 0.017,
         "broadRises": [],
         "broadFalls": []
       }
@@ -319,8 +359,8 @@
   },
   "stats": {
     "peakParticles": 64,
-    "lastFrame": 239,
-    "draws": 3251
+    "lastFrame": 251,
+    "draws": 4027
   },
   "skipAndBetGate": true
 }
