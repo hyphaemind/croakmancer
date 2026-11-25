@@ -73,3 +73,19 @@ are 1 px muted red lines on yellowed whites). Both still read at 1x by silhouett
 
 Open: H2's robe silhouette is still a simple cone; H1's grotesque detail is subtle at 1x (by
 design, it pays off at 2x and in the win loop). H3 to H5 still exist only in the cinematic archive.
+
+## Character restart, step 1
+
+Automated: the four busts are 64x64, 0 colors outside the new palette.hex (56), binary alpha, 29 to
+31 colors each. Files: `art/_anchor/step1/` (`*_1x.png`, `*_4x.png`, `step1_sheet.png`, H2 glow mask
+for the fire).
+
+| Variant | R1 face | R2 skin | R3 eyes | R4 mouth | R5 warp | R6 dissonance | R7 palette | R8 limits | Weakest point |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| H1 mild | 5 | 5 | 6 | 6 | 4 | 7 | 8 | 10 | reads as a creepy but normal toad; no feature pushed |
+| H1 strong | 6 | 6 | 7 | 8 | 6 | 8 | 8 | 10 | pores and mottling vanish at 1x |
+| H1 extreme | 7 | 7 | 8 | 9 | 7 | 7 | 8 | 10 | slack-jaw grin reads more manic than proud; busy between the eyes |
+| H2 extreme | 6 | 6 | 7 | 7 | 8 | 8 | 8 | 10 | face skin flatter than the toad's; hair reads as a grey cap |
+
+Limits checked by eye: no blood, wounds or gore (red appears only as eye veins, eye rims and gums);
+all adult; no real-person likeness.

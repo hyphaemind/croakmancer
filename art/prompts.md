@@ -177,3 +177,48 @@ Idle (8 frames): flames dance, steam column rises, drips fall, pupils twitch sid
 Script check: frame 8 renders identical to frame 0; all 8 frames distinct.
 Review passes (vision at 8x): 1) white eye whites read as googly eyes, solid grey hair read as a
 helmet, robe sheen read as stripes, steam too big; 2) acceptable, robe silhouette still simple.
+
+## Character restart, step 1 (grotesque horror-comedy, head-and-shoulders busts)
+
+User request: scrap all character art, restart with the grotesque horror-comedy look (skill
+`grotesque-pixel-art`, rules 1 to 8), busts instead of full bodies, step 1 only: H1 at mild, strong
+and extreme plus H2 at the strongest level, scored against the rules, then stop.
+Archive: every earlier H1 to H5 attempt (cinematic set, first grotesque set, their scripts and
+palettes) moved to `art/_v2_rejected/`, untouched. No S or T art existed yet.
+
+The user later asked to take inspiration from a named horror-parody animator. Per the skill's rule,
+no artist is named in prompts, code or metadata and no artwork is used as a reference; only the
+general principles the skill lists were applied (cartoon base with hyper-rendered skin, bloodshot
+eyes, peeled-back grins, saliva, harsh light).
+
+Style block: `grotesque horror comedy character portrait, cartoon character rendered with disturbing
+realism, wrinkled sallow skin, visible veins, bloodshot bulging eyes with tiny pupils, crooked yellow
+teeth and gums, sweaty wet sheen, uncanny stare, sickly muted palette, deep shadows, high-detail pixel
+art, crisp square pixels, 64x64 head and shoulders bust`. `--no cute, clean, heroic, chibi, blood,
+gore, wounds, blurry, anti-aliased, smooth gradients, full body`.
+
+Palette rebuilt (overrides the lock): `art/_anchor/palette.hex`, 56 colors in 12 ramps built around
+the user's anchors (bile #5A6332 #7B8442, bruise #4A354F #6E4B6B, nicotine #B89F5D #D4BE7A, liver
+#6E3535 #8F4747, shadow #18141A), plus jaundiced human skin, sickly grey, wood, murky water; gold,
+spell green and fire saturated. 8 slots left free for lows, specials and backgrounds.
+
+Source: `art/_src/busts_step1.py`. Tiers change eye size, bag layers, vein count, folds, warts,
+sweat, mottling, pores, throat sag, mouth (closed smirk, grin, slack jaw with two rows) and saliva
+strings. Face kit drawn per pixel: hand-shaded sclera, red bloodshot rim (strong and up), veins,
+gold iris ring with a 1 px pupil looking up and past the viewer, catchlight, red sagging lower lid,
+stacked bruise crescents, crow's feet, folds as dark line plus lit line, separate crooked teeth with
+stained gumlines, wet gums, drool and saliva strings, sweat beads with trails, gloss on the lit side.
+
+Review passes (vision on the sheet and at 8x): 1) eyes were pale discs ringed like glasses, mouths
+read as barcodes; 2) eyes still weak, horizontal stripes on H2's face; 3) vein clusters between the
+toad's eyes, H2's neck a straight pole, steam read as arrows; 4) inspiration pass (red rims, crow's
+feet, saliva strings, separated teeth, harsher light).
+
+Self-audit (1 to 10, my scores):
+
+| Variant | R1 face | R2 skin | R3 eyes | R4 mouth | R5 warp | R6 dissonance | R7 palette | R8 limits | Weakest point |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| H1 mild | 5 | 5 | 6 | 6 | 4 | 7 | 8 | 10 | reads as a creepy but normal toad; no feature pushed |
+| H1 strong | 6 | 6 | 7 | 8 | 6 | 8 | 8 | 10 | pores and mottling vanish at 1x |
+| H1 extreme | 7 | 7 | 8 | 9 | 7 | 7 | 8 | 10 | slack-jaw grin reads more manic than proud; busy between the eyes |
+| H2 extreme | 6 | 6 | 7 | 7 | 8 | 8 | 8 | 10 | face skin flatter than the toad's; hair reads as a grey cap |
