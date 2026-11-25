@@ -222,7 +222,16 @@ class Rig:
         # Runtime part and separate clean plate (beard is a texture warp, not a rigid part).
         self.part=rgba(self.rgb,self.m)
         self.clean=None
-        if hid!='H4':
+        hidden_plate_path=self.out/'_hidden_plate.npy'
+        hidden_alpha_path=self.out/'_hidden_alpha.npy'
+        if hidden_plate_path.exists() and hidden_alpha_path.exists():
+            # Painted plate (art/_raw/v8/*_behind.png), registered to this exact portrait and
+            # colour-matched, built by hidden_plates.py. Only ever shows through self.m, same
+            # as the old procedural fill, so every downstream assert on the visible composite
+            # (which never shows this region) is unaffected.
+            painted=np.load(hidden_plate_path)
+            self.clean=np.where((self.m>0)[...,None],painted,self.rgb).clip(0,255).astype(np.uint8)
+        elif hid!='H4':
             valid=(X>=96)&(X<928)&(Y>=72)&(Y<904)
             self.clean=inpaint(self.rgb,self.m,valid,int(hid[1]))
             if hid=='H2':

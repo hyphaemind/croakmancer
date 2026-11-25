@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>DragonBones export viewer</title>
+<style>html,body{margin:0;background:#0c1414;} canvas{display:block;}</style>
+</head>
+<body>
+<canvas id="c" width="512" height="512"></canvas>
+<script type="importmap">
+{"imports": {"pixi.js": "/node_modules/pixi.js/dist/pixi.mjs"}}
+</script>
+<script type="module">
+import * as PIXI from '/node_modules/pixi.js/dist/pixi.mjs';
+import { PixiFactory } from '/node_modules/pixi-dragonbones-runtime/lib/index.mjs';
+
+window.PIXI = PIXI;
+
+const params = new URLSearchParams(location.search);
+const dir = params.get('dir');            // e.g. H2_ignatia
+const anim = params.get('anim') || 'idle';
+const fps = parseFloat(params.get('fps') || '30');
+const frames = parseInt(params.get('frames') || '90', 10);
+const scale = parseFloat(params.get('scale') || '0.5'); // 1024 canvas -> 512 view
+
+window.__frames = [];
+window.__done = false;
+window.__error = null;
+
+async function main() {
+  const app = new PIXI.Application();
+  await app.init({ canvas: document.getElementById('c'), width: 512, height: 512, backgroundColor: 0x0c1414, antialias: true, preference: 'webgl' });
+
+  PixiFactory.useSharedTicker = false; // we drive time manually, frame by frame
+
+  const base = `/export/${dir}/`;
+  const skeJson = await (await fetch(base + nameFromDir(dir) + '_ske.json')).json();
+  const texJson = await (await fetch(base + nameFromDir(dir) + '_tex.json')).json();
+  const texTexture = await PIXI.Assets.load(base + nameFromDir(dir) + '_tex.png');
+
+  const factory = PixiFactory.factory;
+  factory.parseDragonBonesData(skeJson);
+  factory.parseTextureAtlasData(texJson, texTexture);
+
+  const armatureName = skeJson.armature[0].name;
+  const display = factory.buildArmatureDisplay(armatureName);
+  display.x = 512 / 2; display.y = 512 / 2;
+  display.scale.set(scale, scale);
+  // Our armature's (0,0) is the canvas top-left in our python pipeline (1024x1024
+  // image placed at origin), not the character's center, so re-center explicitly.
+  display.pivot.set(512 / scale / 2 - 512 / scale / 2, 0); // no-op placeholder, see offset below
+  display.x = 0; display.y = 0;
+  app.stage.addChild(display);
+  display.scale.set(scale, scale);
+
+  display.animation.play(anim, 1);
+
+  const dt = 1 / fps;
+  // Render the pre-roll (time 0) frame first.
+  app.renderer.render(app.stage);
+  window.__frames.push(app.canvas.toDataURL('image/png'));
+  for (let i = 1; i < frames; i++) {
+    PixiFactory.advanceTime(dt);
+    app.renderer.render(app.stage);
+    window.__frames.push(app.canvas.toDataURL('image/png'));
+  }
+  window.__done = true;
+}
+
+function nameFromDir(d) {
+  // dir like 'H2_ignatia' -> stem used by exported files is the same string.
+  return d;
+}
+
+main().catch(e => { window.__error = String(e && e.stack || e); window.__done = true; });
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+ "name": "H2_ignatia",
+ "imagePath": "H2_ignatia_tex.png",
+ "width": 1804,
+ "height": 1616,
+ "SubTexture": [
+  {
+   "name": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 968,
+   "height": 961
+  },
+  {
+   "name": "base",
+   "x": 970,
+   "y": 0,
+   "width": 832,
+   "height": 832
+  },
+  {
+   "name": "part",
+   "x": 0,
+   "y": 963,
+   "width": 447,
+   "height": 649
+  },
+  {
+   "name": "glow_flame",
+   "x": 449,
+   "y": 963,
+   "width": 508,
+   "height": 563
+  },
+  {
+   "name": "glow_cheek",
+   "x": 959,
+   "y": 963,
+   "width": 265,
+   "height": 321
+  }
+ ]
+}

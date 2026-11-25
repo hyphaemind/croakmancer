@@ -1,0 +1,43 @@
+{
+ "name": "H3_grimsby",
+ "imagePath": "H3_grimsby_tex.png",
+ "width": 1804,
+ "height": 1684,
+ "SubTexture": [
+  {
+   "name": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 968,
+   "height": 961
+  },
+  {
+   "name": "base",
+   "x": 970,
+   "y": 0,
+   "width": 832,
+   "height": 832
+  },
+  {
+   "name": "part",
+   "x": 0,
+   "y": 963,
+   "width": 517,
+   "height": 718
+  },
+  {
+   "name": "glow_eyes_chair",
+   "x": 519,
+   "y": 963,
+   "width": 204,
+   "height": 107
+  },
+  {
+   "name": "glow_eyes_grimsby",
+   "x": 725,
+   "y": 963,
+   "width": 229,
+   "height": 100
+  }
+ ]
+}

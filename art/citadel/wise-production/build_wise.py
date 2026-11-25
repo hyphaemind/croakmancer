@@ -161,7 +161,19 @@ def make_psd():
     seen=crown | eye_union
     doc=PSDImage.frompil(SRC)
     base=Group.new(doc,'01_APPROVED_ART')
-    put(base,'Portrait and backdrop',part(inset & ~seen)); put(base,'Crown paint registered',part(crown))
+    put(base,'Portrait and backdrop',part(inset & ~seen))
+    hidden_path=HERE/'_hidden_plate.npy'; hidden_alpha_path=HERE/'_hidden_alpha.npy'
+    if hidden_path.exists() and hidden_alpha_path.exists():
+        # Painted top-of-head plate (art/_raw/v8/H1_behind.png), registered to this exact
+        # frame and colour-matched, built by hidden_plate_h1.py. Sits BELOW the crown and
+        # eye-socket layers in stacking order, so it never changes the visible composite
+        # while the crown is in place; lifting the crown away reveals real painted skin
+        # instead of a transparent hole.
+        painted=np.load(hidden_path); a=np.load(hidden_alpha_path)
+        skin=BASE.copy(); skin[:,:,:3]=np.clip(painted,0,255).astype(np.uint8)
+        skin[:,:,3]=np.rint(a*255).astype(np.uint8)
+        put(base,'Craneo bajo la corona | placa pintada',Image.fromarray(skin))
+    put(base,'Crown paint registered',part(crown))
     for name,m in eye_masks.items(): put(base,name+' open socket paint',part(m))
     put(base,'Outer frame and rim',part(~inset))
     lids=Group.new(doc,'02_BLINK_CLOSED_targets')
@@ -190,7 +202,7 @@ def make_psd():
     matte_diff=np.abs(np.asarray(Image.alpha_composite(matte,merged)).astype(int)-np.asarray(Image.alpha_composite(matte,SRC)))
     assert matte_diff.max()<=2, matte_diff.max()
     assert [g.visible for g in p]==[True,False,False]
-    assert [len(g) for g in p]==[5,4,3]
+    assert [len(g) for g in p]==[6 if hidden_path.exists() else 5,4,3]
     assert p.size==SRC.size and all(l.visible for g in p for l in g)
     p[1].visible=True
     closed=np.asarray(p.composite(force=True).convert('RGBA'))

@@ -1,0 +1,64 @@
+{
+ "name": "H1_croakus",
+ "imagePath": "H1_croakus_tex.png",
+ "width": 1996,
+ "height": 1232,
+ "SubTexture": [
+  {
+   "name": "base",
+   "x": 0,
+   "y": 0,
+   "width": 968,
+   "height": 998
+  },
+  {
+   "name": "gold",
+   "x": 970,
+   "y": 0,
+   "width": 791,
+   "height": 664
+  },
+  {
+   "name": "glow",
+   "x": 1763,
+   "y": 0,
+   "width": 233,
+   "height": 577
+  },
+  {
+   "name": "skin",
+   "x": 0,
+   "y": 1000,
+   "width": 383,
+   "height": 229
+  },
+  {
+   "name": "crown",
+   "x": 385,
+   "y": 1000,
+   "width": 383,
+   "height": 229
+  },
+  {
+   "name": "blink_L_screen",
+   "x": 770,
+   "y": 1000,
+   "width": 78,
+   "height": 57
+  },
+  {
+   "name": "blink_R_screen",
+   "x": 850,
+   "y": 1000,
+   "width": 28,
+   "height": 48
+  },
+  {
+   "name": "glint",
+   "x": 880,
+   "y": 1000,
+   "width": 47,
+   "height": 39
+  }
+ ]
+}

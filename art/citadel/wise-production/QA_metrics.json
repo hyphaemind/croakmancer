@@ -33,6 +33,16 @@
             "blend": "BlendMode.NORMAL"
           },
           {
+            "name": "Craneo bajo la corona | placa pintada",
+            "bbox": [
+              328,
+              128,
+              711,
+              357
+            ],
+            "blend": "BlendMode.NORMAL"
+          },
+          {
             "name": "Crown paint registered",
             "bbox": [
               328,

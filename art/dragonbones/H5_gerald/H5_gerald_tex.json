@@ -1,0 +1,50 @@
+{
+ "name": "H5_gerald",
+ "imagePath": "H5_gerald_tex.png",
+ "width": 1984,
+ "height": 1688,
+ "SubTexture": [
+  {
+   "name": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 968,
+   "height": 961
+  },
+  {
+   "name": "base",
+   "x": 970,
+   "y": 0,
+   "width": 832,
+   "height": 832
+  },
+  {
+   "name": "glow_cloudedge",
+   "x": 0,
+   "y": 963,
+   "width": 650,
+   "height": 722
+  },
+  {
+   "name": "part",
+   "x": 652,
+   "y": 963,
+   "width": 592,
+   "height": 236
+  },
+  {
+   "name": "glow_nightskin",
+   "x": 1246,
+   "y": 963,
+   "width": 603,
+   "height": 225
+  },
+  {
+   "name": "blink",
+   "x": 1851,
+   "y": 963,
+   "width": 131,
+   "height": 26
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+PixiJS (pixi.js) — MIT License. Copyright (c) 2013-2024 Mathew Groves, Chad Engler.
+pixi-dragonbones-runtime — MIT License. Copyright (c) 2012-2018 DragonBones team and
+other contributors; this build (c) h1ve2 (https://github.com/h1ve2/pixi-dragonbones-runtime).
+
+Both vendored here as installed npm packages under node_modules/ (not modified),
+used only to headlessly load and render the DragonBones exports in art/dragonbones/
+for verification. Full license text is included with each package under
+node_modules/<package>/LICENSE (or the MIT text above where no separate file ships).

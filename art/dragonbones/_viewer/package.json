@@ -1,0 +1,1 @@
+{"name":"db-viewer","private":true,"type":"module","dependencies":{"pixi.js":"^8.0.0","pixi-dragonbones-runtime":"^8.0.3"}}

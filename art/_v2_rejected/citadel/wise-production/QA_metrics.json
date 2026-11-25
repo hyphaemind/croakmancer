@@ -1,0 +1,231 @@
+{
+  "source_sha256": "a0b9cbb992fd54e5d9f75e8f9b757128d5b42bf03b144eed02fdc92604610334",
+  "runtime_bbox": [
+    4,
+    0,
+    252,
+    252
+  ],
+  "glow_bbox": [
+    103,
+    30,
+    161,
+    174
+  ],
+  "psd": {
+    "editable_alpha_max_error": 0,
+    "editable_max_error_where_alpha_positive": 1,
+    "merged_alpha_and_opaque_rgb_exact": true,
+    "merged_matte_max_rgb_error": 1,
+    "enabled_lids_vs_blink_frame_max_error": 1,
+    "layers": {
+      "01_APPROVED_ART": {
+        "visible": true,
+        "children": [
+          {
+            "name": "Portrait and backdrop",
+            "bbox": [
+              132,
+              104,
+              899,
+              827
+            ],
+            "blend": "BlendMode.NORMAL"
+          },
+          {
+            "name": "Crown paint registered",
+            "bbox": [
+              328,
+              128,
+              681,
+              328
+            ],
+            "blend": "BlendMode.NORMAL"
+          },
+          {
+            "name": "L_screen open socket paint",
+            "bbox": [
+              428,
+              282,
+              522,
+              357
+            ],
+            "blend": "BlendMode.NORMAL"
+          },
+          {
+            "name": "R_screen open socket paint",
+            "bbox": [
+              671,
+              292,
+              711,
+              354
+            ],
+            "blend": "BlendMode.NORMAL"
+          },
+          {
+            "name": "Outer frame and rim",
+            "bbox": [
+              28,
+              1,
+              996,
+              999
+            ],
+            "blend": "BlendMode.NORMAL"
+          }
+        ]
+      },
+      "02_BLINK_CLOSED_targets": {
+        "visible": false,
+        "children": [
+          {
+            "name": "L_screen upper lid CLOSED",
+            "bbox": [
+              437,
+              290,
+              515,
+              326
+            ],
+            "blend": "BlendMode.NORMAL"
+          },
+          {
+            "name": "L_screen lower lid CLOSED",
+            "bbox": [
+              437,
+              321,
+              515,
+              347
+            ],
+            "blend": "BlendMode.NORMAL"
+          },
+          {
+            "name": "R_screen upper lid CLOSED",
+            "bbox": [
+              679,
+              298,
+              707,
+              330
+            ],
+            "blend": "BlendMode.NORMAL"
+          },
+          {
+            "name": "R_screen lower lid CLOSED",
+            "bbox": [
+              679,
+              323,
+              707,
+              346
+            ],
+            "blend": "BlendMode.NORMAL"
+          }
+        ]
+      },
+      "03_FX_additive_targets": {
+        "visible": false,
+        "children": [
+          {
+            "name": "Emerald jewel glow",
+            "bbox": [
+              412,
+              120,
+              645,
+              697
+            ],
+            "blend": "BlendMode.LINEAR_DODGE"
+          },
+          {
+            "name": "Crown facet glint",
+            "bbox": [
+              557,
+              158,
+              604,
+              197
+            ],
+            "blend": "BlendMode.LINEAR_DODGE"
+          },
+          {
+            "name": "Peripheral gold at 2.0s",
+            "bbox": [
+              119,
+              231,
+              902,
+              862
+            ],
+            "blend": "BlendMode.LINEAR_DODGE"
+          }
+        ]
+      }
+    }
+  },
+  "idle": {
+    "H1_wise_idle.gif": {
+      "codec_name": "gif",
+      "width": 512,
+      "height": 512,
+      "avg_frame_rate": "25/1",
+      "duration": "3.000000",
+      "nb_read_frames": "75"
+    },
+    "H1_wise_idle.mp4": {
+      "codec_name": "h264",
+      "width": 512,
+      "height": 512,
+      "avg_frame_rate": "25/1",
+      "duration": "3.000000",
+      "nb_read_frames": "75"
+    },
+    "idle_peak_changed_pixels": 1445,
+    "gif_mp4_peak_mean_abs_rgb": 3.793
+  },
+  "max_win": {
+    "H1_wise_max_win.gif": {
+      "codec_name": "gif",
+      "width": 512,
+      "height": 512,
+      "avg_frame_rate": "25/1",
+      "duration": "3.000000",
+      "nb_read_frames": "75"
+    },
+    "H1_wise_max_win.mp4": {
+      "codec_name": "h264",
+      "width": 512,
+      "height": 512,
+      "avg_frame_rate": "25/1",
+      "duration": "3.000000",
+      "nb_read_frames": "75"
+    },
+    "L_screen": {
+      "sample_xy": [
+        478,
+        320
+      ],
+      "open_rgb": [
+        9,
+        6,
+        19
+      ],
+      "closed_rgb": [
+        241,
+        245,
+        142
+      ]
+    },
+    "R_screen": {
+      "sample_xy": [
+        701,
+        323
+      ],
+      "open_rgb": [
+        4,
+        16,
+        21
+      ],
+      "closed_rgb": [
+        96,
+        222,
+        164
+      ]
+    },
+    "gold_at_2s_changed_pixels": 54601,
+    "gif_mp4_peak_mean_abs_rgb": 4.102
+  }
+}

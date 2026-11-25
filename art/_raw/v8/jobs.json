@@ -1,0 +1,97 @@
+[
+ {
+  "file": "H2_behind.png",
+  "id": "01a213e2-d97d-7368-8aeb-13866c768f45",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/_raw/v4/H2_5.png",
+  "aspect_ratio": "1:1",
+  "remove_background": false,
+  "prompt": "Edit this exact painting. Remove the burning bucket, its flames and steam, and the hand and forearm holding it. Paint the robe, body and background that were hidden behind them so the scene is complete and continuous. Keep everything else identical: same character, face, pose of the rest of the body, framing, camera, lighting, colors and painting style. No new objects, no text.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "sha256": "ca8f298f3a0d1c01fd459175e5a8ac9ce8a5faa5b7c7db62f77675c37002e3c9",
+  "purpose": "hidden-area plate behind the moving part"
+ },
+ {
+  "file": "H3_behind.png",
+  "id": "01a213e2-e665-7617-a2fa-19ddf76dd1ba",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/_raw/v4/H3_2.png",
+  "aspect_ratio": "1:1",
+  "remove_background": false,
+  "prompt": "Edit this exact painting. Remove the chair with eyes completely, and the hand resting on it. Paint the robe, body, floor and background that were hidden behind the chair so the scene is complete and continuous. Keep everything else identical: same character, face, pose of the rest of the body, framing, camera, lighting, colors and painting style. No new objects, no text.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "sha256": "51f71ecd73f5c55ff42ca36f40312ddc91f3bd7503c16628eb19e09c7fa0feff",
+  "purpose": "hidden-area plate behind the moving part"
+ },
+ {
+  "file": "H4_behind.png",
+  "id": "01a213e2-f0d7-73cf-ab78-d12f43c29a23",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/_raw/v4/H4_2.png",
+  "aspect_ratio": "1:1",
+  "remove_background": false,
+  "prompt": "Edit this exact painting. Remove the long beard and the tiny mushroom village growing in it. Paint the chest, robe, collar and neck that were hidden underneath, leaving only a short neat chin with a trimmed stubble. Keep everything else identical: same character, sleeping face, pose, framing, camera, lighting, colors and painting style. No new objects, no text.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "sha256": "dc0a9de07b9962e9694ec7d605c70bd560efd9d89d69c2af4c4bbb5c8d7c1486",
+  "purpose": "hidden-area plate behind the moving part"
+ },
+ {
+  "file": "H5_behind.png",
+  "id": "01a213e2-fe7e-71d9-9c40-d579f386f554",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/_raw/v4/H5_2.png",
+  "aspect_ratio": "1:1",
+  "remove_background": false,
+  "prompt": "Edit this exact painting. Remove the rain cloud and all the falling rain and raindrops. Paint the background, the top of the head and the shoulders that were hidden or wet under it, dry and complete. Keep everything else identical: same character, face, cardigan, pose, framing, camera, lighting, colors and painting style. No new objects, no text.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "sha256": "58e2ed7b9ace89b717f22b42dc9ced3194d649f478fabf00c67c8bbda3165953",
+  "purpose": "hidden-area plate behind the moving part"
+ },
+ {
+  "file": "H1_behind.png",
+  "id": "01a213e3-078d-746a-a933-be13b2639a28",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": false,
+  "prompt": "Edit this exact painting. Remove the crown completely. Paint the top of the toad's head that was hidden under the crown, with the same skin, texture and lighting. Keep everything else identical: same character, face, eyes, body, frame, framing, camera, lighting, colors and painting style. No new objects, no text.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "sha256": "5bb815c121fe200f74de71a0438e9ee01ee06e9f8f92c1219b301c7ede24ab66",
+  "purpose": "hidden-area plate behind the moving part"
+ }
+]

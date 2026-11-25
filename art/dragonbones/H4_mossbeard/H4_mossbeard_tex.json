@@ -1,0 +1,43 @@
+{
+ "name": "H4_mossbeard",
+ "imagePath": "H4_mossbeard_tex.png",
+ "width": 1804,
+ "height": 1508,
+ "SubTexture": [
+  {
+   "name": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 968,
+   "height": 961
+  },
+  {
+   "name": "base",
+   "x": 970,
+   "y": 0,
+   "width": 832,
+   "height": 832
+  },
+  {
+   "name": "glow_spores",
+   "x": 0,
+   "y": 963,
+   "width": 383,
+   "height": 541
+  },
+  {
+   "name": "part",
+   "x": 385,
+   "y": 963,
+   "width": 545,
+   "height": 534
+  },
+  {
+   "name": "glow_windows",
+   "x": 932,
+   "y": 963,
+   "width": 270,
+   "height": 275
+  }
+ ]
+}

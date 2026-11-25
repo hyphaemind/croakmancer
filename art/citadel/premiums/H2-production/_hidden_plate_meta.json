@@ -1,0 +1,9 @@
+{
+  "hid": "H2",
+  "dx": 0,
+  "dy": 0,
+  "scale": 1.0,
+  "residual_ssd_per_px": 916.3880004882812,
+  "extra_diff_px": 159829,
+  "prior_px": 171834
+}

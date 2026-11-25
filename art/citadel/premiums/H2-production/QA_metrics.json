@@ -216,8 +216,8 @@
       59
     ],
     "source_first_last_exact": true,
-    "source_max_changed_pixels": 875344,
-    "gif_mp4_sample_mean_abs_rgb": 4.5859,
+    "source_max_changed_pixels": 875339,
+    "gif_mp4_sample_mean_abs_rgb": 4.5016,
     "decoded_mp4_endpoint_mae": 0.0,
     "decoded_gif_endpoint_mae": 0.0
   }
