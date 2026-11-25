@@ -162,7 +162,11 @@ def rebuild(im, inset, kind, emissive=False):
             weight *= np.maximum(stone,smooth(1-outside/7))
         a[:,:,:3] = np.round(a[:,:,:3]*(1-weight[...,None]) + m*weight[...,None])
         cy,cx = np.mgrid[:ch,:cw]
-        fade = smooth(np.minimum.reduce([cx,cw-1-cx,cy,ch-1-cy]) / max(2, min(cw,ch)*(0.47 if kind == 'U2' else 0.32)))
+        fade = smooth(np.minimum.reduce([cx,cw-1-cx,cy,ch-1-cy]) / max(2, min(cw,ch)*0.32))
+        if kind == 'U2':
+            # Keep the veins vivid at their painted scale, with only a narrow
+            # blend into the matched slate at the tile and bevel junctions.
+            fade = smooth(np.minimum(cx,cw-1-cx)/17) * smooth(np.minimum(cy,ch-1-cy)/10)
         color = center[:,:,:3].astype(float)
         if kind == 'P1':
             # Reintroduce broken low-contrast ripples in the enlarged water field;
@@ -203,7 +207,7 @@ def repeated(im, size, taper=8):
     return out
 
 
-def nine(im, size, insets, scale=1):
+def nine(im, size, insets, scale=1, center_mode='stretch'):
     l,t,r,b = insets
     a = [0,l,im.width-r,im.width]; v = [0,t,im.height-b,im.height]
     u = [0,l,size[0]-r,size[0]]; w = [0,t,size[1]-b,size[1]]
@@ -216,9 +220,16 @@ def nine(im, size, insets, scale=1):
             if min(dim) == 0:
                 continue
             patch = im.crop((a[i],v[j],a[i+1],v[j+1]))
-            # A quiet continuous fill for slate, water and stone. U2's marble
-            # stretches only inside, not along its bevel. F1's center is clear.
-            piece = resized(patch,dim) if (i,j)==(1,1) else repeated(patch,dim,8*scale)
+            if (i,j) != (1,1):
+                piece = repeated(patch,dim,8*scale)
+            elif center_mode == 'tile-x':
+                # Preserve the horizontal scale of the vein at all button widths.
+                patch = resized(patch, (patch.width,dim[1])) if patch.height != dim[1] else patch
+                piece = repeated(patch,dim,8*scale)
+            elif center_mode == 'transparent':
+                continue
+            else:
+                piece = resized(patch,dim)
             out.paste(piece,(u[i],w[j]))
     return out
 
@@ -293,7 +304,8 @@ def build_ui_assets():
         one = tuple(i//2 for i in insets)
         assets[stem] = (resized(im,(im.width//2,im.height//2)),one)
         manifest['assets'][stem] = {
-            'edgeMode':'tile','partialEdgeEndTaperPx':{'1x':8,'2x':16},'centerMode':'transparent' if stem.startswith('F1') else 'stretch',
+            'edgeMode':'tile','partialEdgeEndTaperPx':{'1x':8,'2x':16},
+            'centerMode':'transparent' if stem.startswith('F1') else ('tile-x' if stem.startswith('U2') else 'stretch'),
             '1x':{'size':list(assets[stem][0].size),'insets':list(one)},
             '2x':{'size':list(im.size),'insets':list(insets)},
         }
@@ -324,59 +336,18 @@ def build_ui_assets():
 
 
 def icon_art():
+    import sys
+    from phase6_painted import painted_icons
     s = 4
-    def canvas():
-        return Image.new('RGBA',(112*s,112*s))
-    def coords(seq):
-        return tuple(round(k*s) for k in seq)
-    def ellipse(d, box, color, outline=None, width=1):
-        d.ellipse(coords(box),fill=color,outline=outline,width=width*s)
-    out = {}
-    fire=canvas(); d=ImageDraw.Draw(fire)
-    # Curved tapered comet with hand-picked nested temperatures.
-    for path,color in [
-        ([(17,18),(46,28),(55,19),(59,36),(80,31),(95,50),(100,68),(93,88),(79,100),(57,100),(38,92),(31,78),(25,57)], '#2f140f'),
-        ([(20,21),(49,32),(53,23),(57,42),(77,33),(93,50),(97,69),(89,86),(76,97),(57,97),(40,87),(34,75),(29,54)], '#e85220'),
-        ([(28,28),(49,40),(53,35),(60,50),(74,43),(88,53),(93,68),(86,83),(73,94),(55,92),(44,84),(37,71)], '#ff9e29'),
-        ([(48,49),(60,55),(72,50),(85,58),(89,67),(83,82),(71,90),(58,88),(48,81),(43,68)], '#ffda70'),
-        ([(56,60),(70,55),(80,61),(81,74),(71,83),(59,81),(53,73)], '#fff2aa')]:
-        d.polygon([coords(p) for p in path],fill=color)
-    ellipse(d,(76,15,82,21),'#ffac52'); ellipse(d,(17,51,22,56),'#f58436')
-    out['fireball']=fire
-    swirl=canvas(); d=ImageDraw.Draw(swirl)
-    xy=[]; widths=[]
-    for i in range(193):
-        u=i/192; an=(-0.32+u*2.35)*math.tau; r=43*(1-u)**1.19
-        xy.append((57+r*math.cos(an),56+r*math.sin(an)))
-        widths.append((1.5+8.1*math.sin(u*math.pi)**0.65)*(1.0-0.28*u))
-    for (x,y),r in zip(xy,widths):
-        ellipse(d,(x-r-2,y-r-2,x+r+2,y+r+2),'#26132e')
-    for i,((x,y),r) in enumerate(zip(xy,widths)):
-        u=i/192; c=(int(145+103*u),int(80+93*u),int(211+43*u),255)
-        ellipse(d,(x-r,y-r,x+r,y+r),c)
-        if 0.17 < u < 0.85:
-            ellipse(d,(x-r*.42,y-r*.72,x+r*.43,y-r*.19),(223,160,249,255))
-    for x,y,r in [(20,28,2.1),(92,29,2.9),(93,78,1.7)]:
-        ellipse(d,(x-r,y-r,x+r,y+r),'#e6adff')
-    out['swirl']=swirl
-    toad=canvas(); d=ImageDraw.Draw(toad)
-    ellipse(d,(13,13,99,99),'#102623','#a8a266',2)
+    toad = Image.new('RGBA',(112*s,112*s))
+    d = ImageDraw.Draw(toad)
+    d.ellipse((13*s,13*s,99*s,99*s), '#102623', '#a8a266', width=2*s)
     with Image.open(CITADEL/'symbols'/'T_hex_toad.png') as src:
-        # Exclude the blank multiplier sign and raised hands; a round mask
-        # crops the residual upper arms and lower body without a square edge.
         face=resized(src.convert('RGBA').crop((310,398,711,799)),(80*s,80*s))
     mask=Image.new('L',face.size); ImageDraw.Draw(mask).ellipse((0,0,80*s-1,80*s-1), fill=255)
     face.putalpha(ImageChops.multiply(face.getchannel('A'),mask))
-    toad.alpha_composite(face,(16*s,16*s)); out['toad']=toad
-    smoke=canvas(); d=ImageDraw.Draw(smoke)
-    for box,shade in [((19,50,60,84),'#91859f'),((49,56,93,88),'#8b809b'),((43,23,83,69),'#c0b5d1'),((64,40,98,74),'#a99ab8'),((28,36,65,75),'#b9adc6'),((43,51,83,85),'#c2b7d0')]:
-        ellipse(d,box,shade,'#504756',2)
-        x,y,r,b=box
-        d.arc(coords((x+4,y+3,r-4,b-3)),204,295,fill='#e0d7ea',width=2*s)
-    ellipse(d,(78,21,92,34),'#b7acc9','#504756',2)
-    ellipse(d,(90,12,96,18),'#b7acc9')
-    out['smoke']=smoke
-    return {name:resized(im,(112,112)) for name,im in out.items()}
+    toad.alpha_composite(face,(16*s,16*s))
+    return painted_icons(sys.modules[__name__],resized(toad,(112,112)))
 
 
 def pointer_art():
@@ -394,6 +365,8 @@ def pointer_art():
 
 
 def wheel_assets():
+    import sys
+    from phase6_painted import icon_glow, psd
     WHEEL.mkdir(exist_ok=True)
     # The original rim is measured around (512,512), with its high-opacity
     # perimeter at radius 440. Keep its antialiasing inside a 452 px envelope.
@@ -429,10 +402,10 @@ def wheel_assets():
         icon_positions[name]=[cx/2,cy/2]
         disc.alpha_composite(icon,(cx-56,cy-56))
         pair(icon,'icon_'+name,WHEEL)
-        if name in ('fireball','swirl'):
-            m=np.asarray(icon.getchannel('A').filter(ImageFilter.GaussianBlur(5)),dtype=float)
-            glow=intensity(icon,(255,139,32) if name=='fireball' else (195,82,255),m*.53)
+        if name != 'toad':
+            glow=icon_glow(sys.modules[__name__],name,icon)
             pair(glow,'icon_'+name+'_glow',WHEEL)
+            psd(WHEEL/f'icon_{name}.psd',icon,glow)
             disc_glow.alpha_composite(glow,(cx-56,cy-56))
         wx=x*448/926; wy=y*448/926; wr=np.hypot(wx,wy)
         dt=(theta-a+math.pi)%math.tau-math.pi
@@ -592,9 +565,12 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skip-animation',action='store_true',help='Rebuild static exports and proofs only')
     args=parser.parse_args()
+    from phase6_painted import build as painted
+    kit=sys.modules[__name__]
     assets=build_ui_assets()
     wheel=build_wheel(not args.skip_animation)
-    proofs(sys.modules[__name__], assets, wheel)
+    banners=painted(kit,not args.skip_animation)
+    proofs(kit,assets,wheel,banners)
     print('Croakmancer UI exports and proof sheets rebuilt in',OUT)
 
 

@@ -141,7 +141,7 @@
         "1x": 8,
         "2x": 16
       },
-      "centerMode": "stretch",
+      "centerMode": "tile-x",
       "1x": {
         "size": [
           192,
@@ -173,7 +173,7 @@
         "1x": 8,
         "2x": 16
       },
-      "centerMode": "stretch",
+      "centerMode": "tile-x",
       "1x": {
         "size": [
           192,
@@ -206,7 +206,7 @@
         "1x": 8,
         "2x": 16
       },
-      "centerMode": "stretch",
+      "centerMode": "tile-x",
       "1x": {
         "size": [
           192,
@@ -231,6 +231,158 @@
           32
         ]
       }
+    },
+    "G2_bigwin_bronze_9slice": {
+      "directory": "../branding",
+      "useAspect": [
+        4,
+        1
+      ],
+      "edgeMode": "tile",
+      "partialEdgeEndTaperPx": {
+        "1x": 8,
+        "2x": 16
+      },
+      "centerMode": "stretch",
+      "1x": {
+        "size": [
+          128,
+          128
+        ],
+        "insets": [
+          56,
+          28,
+          56,
+          25
+        ]
+      },
+      "2x": {
+        "size": [
+          256,
+          256
+        ],
+        "insets": [
+          112,
+          56,
+          112,
+          50
+        ]
+      },
+      "glow": "G2_bigwin_bronze_9slice_glow"
+    },
+    "G2_bigwin_silver_9slice": {
+      "directory": "../branding",
+      "useAspect": [
+        4,
+        1
+      ],
+      "edgeMode": "tile",
+      "partialEdgeEndTaperPx": {
+        "1x": 8,
+        "2x": 16
+      },
+      "centerMode": "stretch",
+      "1x": {
+        "size": [
+          128,
+          128
+        ],
+        "insets": [
+          56,
+          28,
+          56,
+          25
+        ]
+      },
+      "2x": {
+        "size": [
+          256,
+          256
+        ],
+        "insets": [
+          112,
+          56,
+          112,
+          50
+        ]
+      },
+      "glow": "G2_bigwin_silver_9slice_glow"
+    },
+    "G2_bigwin_gold_9slice": {
+      "directory": "../branding",
+      "useAspect": [
+        4,
+        1
+      ],
+      "edgeMode": "tile",
+      "partialEdgeEndTaperPx": {
+        "1x": 8,
+        "2x": 16
+      },
+      "centerMode": "stretch",
+      "1x": {
+        "size": [
+          128,
+          128
+        ],
+        "insets": [
+          56,
+          28,
+          56,
+          25
+        ]
+      },
+      "2x": {
+        "size": [
+          256,
+          256
+        ],
+        "insets": [
+          112,
+          56,
+          112,
+          50
+        ]
+      },
+      "glow": "G2_bigwin_gold_9slice_glow"
+    },
+    "G2_bigwin_rainbow_9slice": {
+      "directory": "../branding",
+      "useAspect": [
+        4,
+        1
+      ],
+      "edgeMode": "tile",
+      "partialEdgeEndTaperPx": {
+        "1x": 8,
+        "2x": 16
+      },
+      "centerMode": "stretch",
+      "1x": {
+        "size": [
+          128,
+          128
+        ],
+        "insets": [
+          56,
+          28,
+          56,
+          25
+        ]
+      },
+      "2x": {
+        "size": [
+          256,
+          256
+        ],
+        "insets": [
+          112,
+          56,
+          112,
+          50
+        ]
+      },
+      "glow": "G2_bigwin_rainbow_9slice_glow"
     }
   }
 }

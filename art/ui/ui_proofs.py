@@ -25,13 +25,14 @@ def load(path):
         return im.convert('RGBA')
 
 
-def proofs(kit,assets,wheel):
+def proofs(kit,assets,wheel,banners):
     out=kit.OUT
     f1,u1,p1,m1=kit.FRAME_IDS
     files=sorted((kit.CITADEL/'symbols').glob('*_128.png'))+sorted((kit.CITADEL/'premiums').glob('*_128.png'))
     syms=[load(p) for p in files if p.name[0:1] in 'LHST' and p.name[1:2] in '12345_']
     def sliced(im,key,xy,size):
-        base,ins=assets[key];im.alpha_composite(kit.nine(base,size,ins),xy)
+        base,ins=assets[key]
+        im.alpha_composite(kit.nine(base,size,ins,center_mode='tile-x' if key.startswith('U2') else 'stretch'),xy)
     def board(rows):
         w,h=768,rows*128
         im=Image.new('RGBA',(w+64,h+64));d=ImageDraw.Draw(im)
@@ -130,3 +131,36 @@ def proofs(kit,assets,wheel):
         sliced(hud,'U2_'+state+'_9slice',(x,973),(w,64))
         text(hud,(x+w//2,1005),name,26 if name=='Cast' else 21,bold=True,anchor='mm')
     kit.save(hud.convert('RGB'),out/'QA_hud_mock.png')
+
+    desk=load(kit.ART/'backgrounds'/'compose_base.png')
+    dim=Image.alpha_composite(desk, Image.new('RGBA',desk.size,(9,9,21,153)))
+    menu=dim.copy()
+    sliced(menu,u1,(543,139),(834,803))
+    text(menu,(960,207),'Buy Bonus',46,bold=True,anchor='mm')
+    text(menu,(960,253),'Choose your spell',23,fill='#cfba98',anchor='mm')
+    for j,(stem,title,price,descr) in enumerate([
+        ('B1_bribe_the_king','Bribe the King','100× bet','A storm of Hex Toads'),
+        ('B2_royal_backfire','Royal Backfire','300× bet','Unleash the Royal Backfire')]):
+        x=(611,989)[j]; y=296
+        card=load(kit.ART/'buy_cards'/f'{stem}.png')
+        glow=load(kit.ART/'buy_cards'/f'{stem}_glow.png')
+        menu.alpha_composite(kit.additive(card,glow,.14),(x,y))
+        text(menu,(x+160,y+70),title,29,bold=True,anchor='mm')
+        text(menu,(x+160,y+106),descr,17,fill='#dfcfb7',anchor='mm')
+        sliced(menu,'U2_'+('hover' if j else 'normal')+'_9slice',(x,y+494),(320,64))
+        text(menu,(x+160,y+526),price,25,bold=True,anchor='mm')
+    text(menu,(960,902),'Proof only / titles and prices are engine text',18,fill='#c2b7a7',anchor='mm')
+    kit.save(menu.convert('RGB'),out/'QA_buy_menu.png')
+
+    bw=dim.copy()
+    bw.alpha_composite(board(5),(544,202))
+    bw=Image.alpha_composite(bw,Image.new('RGBA',bw.size,(12,9,20,98)))
+    text(bw,(960,118),'Win banner tiers',42,bold=True,anchor='mm')
+    text(bw,(960,160),'4:1 at 1× / sample titles and values are proof only',22,fill='#e6d1b7',anchor='mm')
+    for i,((art,glow),title,amount) in enumerate(zip(banners,
+            ('Big Hex','Mega Hex','Epic Hex','CROAKMANCER'),('20.00','80.00','240.00','1,280.00'))):
+        x=(388,1020)[i%2]; y=(328,594)[i//2]
+        bw.alpha_composite(kit.additive(art,glow,.22),(x,y))
+        text(bw,(x+256,y+47),title,25,bold=True,anchor='mm')
+        text(bw,(x+256,y+81),amount,31,bold=True,anchor='mm')
+    kit.save(bw.convert('RGB'),out/'QA_bigwin.png')

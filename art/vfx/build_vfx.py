@@ -1,0 +1,784 @@
+"""Deterministic Croakmancer Phase 7 flipbooks, sprites, previews and QA.
+
+Python 3 + NumPy + Pillow; FFmpeg and FFprobe on PATH or --ffmpeg-bin.
+All coordinates in preview code are for the supplied 1280x720 board plate.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math as m
+from pathlib import Path
+import subprocess as sp
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent
+BOARD = ROOT.parent / 'citadel' / 'symbols' / 'board_mockup_6x5.png'
+N, FPS = 256, 30
+X, Y = np.meshgrid(np.arange(N, dtype=np.float32)+.5, np.arange(N, dtype=np.float32)+.5)
+RES = Image.Resampling.LANCZOS
+SPECS = {
+    'X1_fireball': (36, (.66,.50), 375, (4,15,27,34), 'spellCast:fireball'),
+    'X2_transmute_wave': (24, (.52,.49), 765, (4,10,15,20), 'spellCast:transmute'),
+    'X3_smoke_ring': (18, (.50,.68), 302, (3,7,10,14), 'spellCast:dud'),
+    'X4_lightning_bolt': (60, (.50,.83), 840, (8,14,23,40), 'stageUp'),
+    'X5_splash': (15, (.50,.61), 260, (2,4,7,11), 'toadToHoard'),
+    'X6_win_sparkle_burst': (9, (.50,.5), 215, (1,3,5,7), 'tumble'),
+}
+
+def clip(x):
+    return np.clip(x, 0, 1)
+
+
+def smooth(x):
+    u = clip(x)
+    return u*u*(3-2*u)
+
+
+def ramp(x, start, stop):
+    return smooth((x-start)/(stop-start))
+
+
+def env(t, a, b, c, d):
+    return float(ramp(t,a,b)*(1-ramp(t,c,d)))
+
+
+def gauss(q):
+    return np.exp(-np.minimum(14, q*q))
+
+
+def bell(cx, cy, rx, ry):
+    return gauss(np.hypot((X-cx)/rx,(Y-cy)/ry))
+
+
+def noise_field(seed, dim):
+    return np.random.default_rng(seed).random((dim,dim), dtype=np.float32)
+
+
+FIELDS = [noise_field(1901+i*103, 64) for i in range(7)]
+GRAIN = np.random.default_rng(7221).uniform(-.49,.49,(N,N)).astype(np.float32)
+EDGE = smooth(np.minimum(np.minimum(X,Y), np.minimum(N-X,N-Y))/8-.45)
+
+
+def noise(x, y, i):
+    """Wrapped value noise with smooth interpolation, vectorized."""
+    ix, iy = np.floor(x).astype('int32'), np.floor(y).astype('int32')
+    fx, fy = smooth(x-ix), smooth(y-iy)
+    f = FIELDS[i]
+    a,b,c,d = f[iy%64,ix%64], f[iy%64,(ix+1)%64], f[(iy+1)%64,ix%64], f[(iy+1)%64,(ix+1)%64]
+    return (a+(b-a)*fx)*(1-fy)+(c+(d-c)*fx)*fy
+
+
+def marble(x, y, t):
+    # Two-coordinate warp creates rolling eddies; offsets travel with the flow.
+    dx = noise(x*.051+t,y*.059,0)-.5
+    dy = noise(x*.052,y*.061-t,1)-.5
+    u,v = x+20*dy, y-20*dx
+    return (noise(u*.056,v*.09,2)*.49 + noise(u*.12,v*.159,3)*.32 + noise(u*.224,v*.29,4)*.19)
+
+
+def pal(v, colors):
+    rgb = np.array(colors, dtype=np.float32)
+    return np.stack([np.interp(v,np.linspace(0,1,len(rgb)),rgb[:,k]) for k in range(3)],axis=-1).astype(np.float32)
+
+
+class Paint:
+    def __init__(self):
+        self.rgb = np.zeros((N,N,3), dtype=np.float32)  # premult only while painting
+        self.alpha = np.zeros((N,N), dtype=np.float32)
+        self.light = np.zeros_like(self.rgb)  # accumulated emission (RGB energy)
+
+    def coat(self, color, opacity):
+        a = np.asarray(clip(opacity),dtype=np.float32)
+        self.rgb = self.rgb*(1-a[...,None])+a[...,None]*np.asarray(color,dtype=np.float32)
+        self.alpha = self.alpha*(1-a)+a
+
+    def glow(self,color,energy):
+        self.light += np.asarray(energy,dtype=np.float32)[...,None]*np.asarray(color,dtype=np.float32)
+
+    def mark(self, pts, color, opacity, emit=None, line=0):
+        # Subpixel paths: supersample only their bounding box, not the whole sheet.
+        a = np.asarray(pts)
+        x0,y0 = np.maximum(0,np.floor(a.min(axis=0)-4-line)).astype(int)
+        x1,y1 = np.minimum(N,np.ceil(a.max(axis=0)+4+line)).astype(int)
+        if x1<=x0 or y1<=y0 or opacity<=0:
+            return
+        mask = Image.new('L', ((x1-x0)*3,(y1-y0)*3))
+        d = ImageDraw.Draw(mask)
+        p = [(float(x-x0)*3,float(y-y0)*3) for x,y in pts]
+        if line:
+            d.line(p,fill=255,width=max(1,round(line*3)),joint='curve')
+        else:
+            d.polygon(p, fill=255)
+        a = np.asarray(mask.resize((x1-x0,y1-y0),RES),dtype=np.float32)*(opacity/255)
+        sl = np.s_[y0:y1,x0:x1]
+        view = self.rgb[sl]
+        view *= 1-a[...,None]
+        view += a[...,None]*color
+        b = self.alpha[sl]
+        b *= 1-a
+        b += a
+        if emit is not None:
+            self.light[sl] += a[...,None]*np.array(emit)
+
+    def finish(self, strength=1.):
+        base = pack(self.rgb,self.alpha,strength)
+        # Normalizing emission by peak channel makes alpha carry energy and RGB
+        # carry chroma; a nearly transparent fiery pixel retains orange, not black.
+        strongest = self.light.max(axis=-1)
+        glow = pack(self.light, strongest/255, strength)
+        return base,glow
+
+
+def pack(premult,alpha,strength):
+    rgb = np.divide(premult,np.maximum(alpha[...,None],1e-6))
+    aa = clip(alpha)*EDGE*strength
+    a8 = np.clip(np.floor(aa*255+.5+GRAIN*.8),0,255).astype('uint8')
+    # Two pixels of true straight-color dilation for bilinear atlas edges.
+    valid = a8>0
+    rgb[~valid]=0
+    for _ in range(2):
+        old = valid.copy(); src = rgb.copy()
+        for direction,axis in ((1,0),(-1,0),(1,1),(-1,1)):
+            fill = ~valid & np.roll(old,direction,axis)
+            rgb[fill] = np.roll(src,direction,axis)[fill]
+            valid |= fill
+    rgba = np.dstack((np.clip(np.rint(rgb),0,255).astype('uint8'),a8))
+    rgba[:1]=rgba[-1:]=rgba[:,:1]=rgba[:,-1:]=0
+    return Image.fromarray(rgba)
+
+
+def diamond(p,x,y,length,width,angle,opacity,color,ember=False):
+    c,s=m.cos(angle),m.sin(angle)
+    def pts(poly):
+        return [(x+a*c-b*s,y+a*s+b*c) for a,b in poly]
+    p.mark(pts([(-length*.76,0),(-length*.14,-width*.52),(length*.43,-width*.25),(length*.56,width*.12),(length*.13,width*.51)]),color,opacity,color if ember else None)
+    p.mark(pts([(-length*.36,-width*.09),(length*.34,-width*.24),(length*.26,width*.09),(-length*.08,width*.17)]),(255,237,163),opacity*.82)
+
+
+def star(p,x,y,r,angle,opacity,col=(255,194,83)):
+    # Curved taper by intermediate vertices; asymmetric north/south tips.
+    def outline(scale,offset=0):
+        points=[]
+        for i in range(16):
+            a=angle+i*m.tau/16+offset
+            rr=([1.04,.27,.15,.28,.62,.22,.15,.26,.91,.25,.14,.22,.62,.23,.15,.27][i])*r*scale
+            points.append((x+m.cos(a)*rr,y+m.sin(a)*rr))
+        return points
+    p.mark(outline(1),col,opacity,tuple(int(k*.57) for k in col))
+    p.mark(outline(.55),(255,244,196),opacity*.91)
+
+
+def drop(p,x,y,rx,ry,angle,opacity):
+    c,s=m.cos(angle),m.sin(angle)
+    def outline(arr):
+        return [(x+u*rx*c-v*ry*s, y+u*rx*s+v*ry*c) for u,v in arr]
+    p.mark(outline([(0,-1.26),(.62,-.55),(1,.04),(.82,.62),(.4,.9),(-.25,.93),(-.83,.53),(-.98,.03),(-.62,-.58)]),(15,107,89),opacity)
+    p.mark(outline([(-.69,.29),(-.62,-.04),(-.21,-.56),(.04,-.64),(.52,-.18),(.63,.30),(.15,.68),(-.27,.66)]),(61,202,147),opacity*.83,(26,122,88))
+    p.mark(outline([(-.65,.16),(-.31,-.32),(.01,-.49),(.04,-.25),(-.42,.16),(-.54,.42)]),(206,247,179),opacity*.96,(128,160,94))
+
+
+def fire(t):
+    p=Paint()
+    cy=128+3*m.sin(t*9)
+    u=X-170; v=Y-cy
+    tail=clip(-u/132)
+    vv=v+6*np.sin(u*.067+t*14)*tail+10*np.sin(u*.095+t*19)*tail**2
+    n=marble(X*.81+t*153,Y,t*2)
+    # Hot head, three oscillating flame tongues with progressively cooler wakes.
+    head=np.hypot(u/39,(v+.07*u)/29)
+    wake=np.abs(vv)/(30*(1-tail)**.75+2)+tail*.34
+    veil=np.minimum(head,np.where(u<0,wake+1.8*ramp(-u,112,143),3))
+    wis=(n-.5)*(.50+tail*1.13)
+    body=1-ramp(veil+wis,.62,1.2)
+    plume=bell(139,cy+3,66,31)*(1-ramp(X,182,222))*(.60+.40*n)
+    p.coat((89,37,56),plume*.31)
+    val=clip(1.09-veil*.53-tail*.67+(n-.5)*.93+.10*np.sin(vv*.32+u*.14+2*n+t*11))
+    p.coat(pal(val,[(88,27,50),(155,45,36),(222,67,25),(255,128,33),(255,192,62),(255,237,136),(255,251,200)]),body*.99)
+    seam=gauss((vv+6-8*np.sin(u*.085+t*12))/(2.7+tail*2))*bell(138,cy-5,54,26)*(0.41+0.59*n)
+    p.coat((255,235,129),seam*.73)
+    p.glow((255,109,24),bell(165,cy,47,40)*.35+plume*.24)
+    p.glow((255,181,65),body*ramp(val,.43,.98)*.27)
+    rng=np.random.default_rng(502)
+    for i in range(42):
+        a,b,c,d=rng.random(4)
+        age=(t*(1.02+b*.35)+a)%1
+        x=174-age*(65+102*b); y=cy+(c-.5)*(9+(37+73*d)*age)+5*m.sin(i*3+age*7)*age
+        o=env(age,0,.07,.23,.98)*(.36+.64*d)
+        diamond(p,x,y,3+12*b*(1-age),1.4+2.8*d,-(c-.5)*.52,o,(239,86+int(c*93),33),True)
+    return p.finish(env(t,0,.055,.79,1))
+
+
+def transmute(t):
+    p=Paint(); cx=133
+    v=(Y-128)/94
+    curve=cx+22*(1-v*v)+7*np.sin(v*4.4+t*8)+3*np.sin(v*14-t*7)
+    q=X-curve
+    n=marble(X+t*18,Y*.58-t*63,t*3.5)
+    top=1-ramp(np.abs(v),.62,1.25)
+    veil=gauss((q+22)/(22+8*n))*top
+    p.coat(pal(n,[(27,15,62),(46,21,107),(107,41,172),(160,74,225)]),veil*(.35+.46*n))
+    # Uneven parallel folds trail the sharp violet leading edge.
+    for i,(lag,w,col) in enumerate([(0,2,(234,177,255)),(6,4,(151,79,240)),(13,2,(196,109,252)),(24,2.4,(113,62,203)),(39,1.5,(91,201,155)),(51,1.0,(190,139,239))]):
+        shift=(i*.9+1.7)*np.sin(v*(7+i*.9)+t*(8+i*.4)+i*.77)
+        f=gauss((q+lag+shift+(n-.5)*6)/w)*top
+        cut=ramp(n,.17+i*.056,.59+i*.025)
+        p.coat(col,f*cut*(.92-i*.075))
+        p.glow(col,f*cut*(.19-i*.016))
+    p.glow((144,62,247),gauss((q+8)/18)*top*.43+veil*.16)
+    rng=np.random.default_rng(442)
+    for i in range(40):
+        a,b,c,d=rng.random(4); age=(a+t*(.7+.5*b))%1
+        y=29+197*c+(d-.5)*age*17; s=(y-128)/94
+        x=cx+22*(1-s*s)+7*m.sin(s*4.4+t*8)-(14+64*b)*age+8*d
+        o=env(age,.03,.14,.51,.95)*(.46+.49*d)
+        diamond(p,x,y,2+5*d,1+1.3*b,.2*c,o,(188+int(d*50),119,251),True)
+        if i%9==0:
+            star(p,x,y,4+5*b,.16+i,o*.85,(223,177,248))
+    return p.finish(env(t,0,.09,.85,1))
+
+
+def smoke(t):
+    p=Paint(); cx=128-7*t; cy=175-74*t
+    a=12+66*ramp(t,.01,.8); b=a*(.46+.095*t)
+    u=(X-cx+.15*(Y-cy))/a; v=(Y-cy)/b
+    theta=np.arctan2(v,u)
+    n=marble(X+t*28,Y+t*81,t*2.9)
+    roll=.13*np.sin(theta*8+4*t)+.079*np.sin(theta*13-t*8)+.043*np.cos(theta*17+t*7)
+    r=np.hypot(u,v)-1-roll
+    tube=(.65-.27*t)*(.77+.23*np.sin(theta*3+4*t)**2)
+    f=r/tube+(.54+.27*t)*(n-.5)
+    h=gauss(f*1.38)
+    # Shaded rolling crests ride the smoke tube, not a flat ring outline.
+    rim=gauss((f-.42)/.34)*(1-ramp(np.sin(theta),-.59,.81))
+    strips=.5+.5*np.cos(15*f+theta*7+2*n+t*8)
+    light=clip(.14+.37*(1-n)+.30*rim+.17*strips+.22*np.maximum(0,-np.sin(theta+.73)))
+    color=pal(light,[(42,32,57),(73,58,94),(111,94,140),(161,145,184),(199,186,213)])
+    p.coat((87,71,117),gauss(f*.70)*(.15+.15*n))
+    p.coat(color,h*(.75+.21*n)*(.68+.32*ramp(n,.22,.52)))
+    p.coat((184,173,203),h*rim*strips*.21)
+    p.glow((172,127,209),h*rim*.087)
+    rng=np.random.default_rng(130)
+    for i in range(9):
+        an,d,e=rng.random(3); an*=m.tau
+        x=cx+m.cos(an)*(a+8*d+22*t); y=cy+m.sin(an)*(b+4+14*t)-6*t
+        q=bell(x,y,3+7*t*d,2+5*t*e)
+        p.coat((130,116,151),q*(1-ramp(t,.49,.96))*(.13+.19*e)*ramp(n,.25,.62))
+    return p.finish(env(t,0,.12,.49,1))
+
+
+def bolt_path(a,b,seed,amplitude,steps):
+    rng=np.random.default_rng(seed)
+    path=[np.array(a,dtype=float),np.array(b,dtype=float)]
+    for i in range(steps):
+        out=[]
+        for start,end in zip(path,path[1:]):
+            v=end-start; v=np.array([-v[1],v[0]])/max(1,np.linalg.norm(v))
+            out.extend((start,(start+end)/2+v*rng.uniform(-amplitude,amplitude)))
+        path=out+[path[-1]]; amplitude*=.56
+    return np.array(path)
+
+
+TRUNK=bolt_path((128,9),(128,212),7401,30,5)
+BRANCHES=[]
+for j,k in enumerate([4,8,11,17,19,23,27]):
+    a=TRUNK[k]; b=(a[0]+(1 if j%2 else -1)*(23+j%3*10),a[1]+16+(j%3)*6)
+    branch=bolt_path(a,b,981+j,8,3)
+    BRANCHES.append((k/32,branch,1.42-(j%3)*.22))
+    BRANCHES.append((k/32+.055,bolt_path(branch[4],(b[0]+(b[0]-a[0])*.22,b[1]+13),201+j,5,2),.65))
+
+
+def trace(p,points,progress,width,opacity,colors):
+    if progress<=0 or opacity<=.003:
+        return
+    n=len(points)-1; s=min(progress,1)*n; k=int(s)
+    pts=list(points[:k+1]);
+    if k<n:
+        pts.append(points[k]+(points[k+1]-points[k])*(s-k))
+    if len(pts)<2:
+        return
+    p.mark(pts,colors[0],opacity*.27,colors[0],line=width*4.2)
+    p.mark(pts,colors[1],opacity*.76,tuple(int(c*.65) for c in colors[1]),line=width*1.80)
+    p.mark(pts,colors[2],opacity, line=width*.76)
+
+
+def lightning(t):
+    p=Paint(); timing=t*59
+    charge=env(t,0,.085,.15,.24)
+    down=float(ramp(timing,8,12))
+    # One fast strike. The rest is a single monotone decay, with slow particles.
+    live=float(ramp(timing,10.5,13.4))*m.exp(-max(0,timing-14)/6.3)
+    tail=float(ramp(timing,12,14))*(1-float(ramp(timing,24,55)))
+    p.glow((128,67,224),bell(121,62,49,37)*charge*.30)
+    p.coat((134,86,188),bell(126,27,49,10)*charge*.12)
+    p.glow((104,173,255),bell(125,110,46,91)*live*.35)
+    p.glow((70,218,165),bell(127,212,62,25)*live*.46)
+    p.glow((153,191,238),bell(126,211,14,11)*live*.56)
+    leader = env(timing,7,8.8,10.5,13)
+    if leader:
+        trace(p,TRUNK,down,.87,leader*.65,((95,65,166),(166,134,247),(218,199,249)))
+    for j,(start,pts,w) in enumerate(BRANCHES):
+        trace(p,pts,min(1,(down-start)*2.9),w,live*(.78-j*.025),((82,58,190),(142,143,255),(208,235,251)))
+    trace(p,TRUNK,down,2.4,live,((48,91,191),(108,197,249),(228,245,238)))
+    if tail:
+        u=(X-128); v=Y-212
+        radius=9+71*ramp(timing,11,35)
+        wav=gauss((np.hypot(u,v*3.4)-radius)/2.55)*(.35+.65*noise(X*.12,Y*.27-t*3,2))
+        wav*=bell(128,211,97,33)
+        p.coat((94,210,164),wav*tail*.51)
+        p.glow((64,232,190),wav*tail*.42)
+    rng=np.random.default_rng(9391)
+    for i in range(47):
+        a,b,c,d=rng.random(4); age=(timing-12-8*a)/(19+26*d)
+        o=env(age,0,.08,.30,1)*(.38+.58*b)
+        if o:
+            x=128+(b-.5)*(11+142*age); y=208-(29+115*c)*age+(32+46*a)*age*age
+            diamond(p,x,y,3+6*d*(1-age),1+1.5*d,2.2*b-1,o,(97+int(89*a),221,187),True)
+    return p.finish(env(t,0,.06,.92,1))
+
+
+def splash(t):
+    p=Paint(); cx,cy=128,157
+    n=marble(X,Y*.79-t*94,t*4)
+    x,y=X-cx,Y-cy
+    radius=10+92*ramp(t,0,.96)
+    rr=np.hypot(x,y*4)
+    rip=gauss((rr-radius)/2.9)*(.30+.70*n)
+    rip+=.51*gauss((rr-radius*.72)/2)*ramp(t,.22,.44)
+    p.coat((27,152,103),rip*.81)
+    p.glow((87,199,111),rip*.35)
+    # An asymmetrical crown: ballistic spikes joined by an evolving liquid sheet.
+    a=clip((x+62)/124)
+    width=20+41*ramp(t,.02,.75)
+    spread=np.abs(x)/width
+    top=-(12+47*m.sin(m.pi*min(1,t*1.18)))*(.35+.65*spread**1.18)
+    top += (6*np.sin(a*25+t*2)+2*np.sin(a*45-.6))*m.sin(m.pi*t)+8*(n-.5)
+    base=3+8*gauss(x/34)
+    body=(1-ramp(y,base,base+4))*ramp(y,top-2,top+6)*(1-ramp(spread,.90,1.08))
+    ribs=.5+.5*np.sin(x*.36+y*.116*np.sign(x)+n*1.8)
+    grain=clip(.22+.35*n+.23*ribs+.38*gauss((y-top-3)/6)-.12*gauss((y+9)/11))
+    p.coat(pal(grain,[(10,56,53),(18,103,76),(37,166,113),(116,218,139),(229,248,180)]),body*env(t,0,.11,.51,.84)*(.72+.24*n))
+    lip=gauss((y-top-2)/2)*(1-ramp(spread,.96,1.08))*ramp(ribs,.13,.75)
+    p.coat((209,245,173),lip*env(t,0,.13,.48,.78)*.88)
+    p.glow((111,225,117),(lip*.44+body*.16)*env(t,0,.11,.5,.84))
+    rng=np.random.default_rng(6365)
+    for i in range(34):
+        u,v,w,h=rng.random(4); age=(t-u*.32)/(.59+.31*w)
+        o=env(age,0,.13,.64,1)*(.37+.62*h)
+        if o:
+            dx=(v-.5)*2
+            dy=-(102+131*w)*age+(68+74*u)*age*age
+            drop(p,128+dx*(8+104*age),157+dy,1.4+3.3*w,2.1+5.9*h*(1-age*.62),dx*.73,o)
+    return p.finish(env(t,0,.055,.83,1))
+
+
+def win(t):
+    p=Paint(); age=float(ramp(t,0,1))**.57
+    hot=env(t,0,.18,.30,.66)
+    n=marble(X,Y,t*3)
+    p.glow((255,169,46),bell(128,128,33+22*t,34+14*t)*hot*.47)
+    p.glow((255,231,139),bell(128,128,13+9*t,14+8*t)*hot*.59)
+    q=np.hypot(X-128,(Y-128)*1.12)
+    arc=gauss((q-8-62*age)/(1.4+2.4*(1-t)))*ramp(n,.28,.66)
+    p.coat((241,182,78),arc*env(t,.06,.19,.27,.67)*.51)
+    p.glow((240,155,65),arc*env(t,.06,.19,.27,.67)*.29)
+    rng=np.random.default_rng(4302)
+    for i in range(37):
+        u,v,w,h=rng.random(4); a=i*2.39996+w*.47
+        tx,ty=m.cos(a),m.sin(a)
+        x=128+tx*(12+v*74)*age; y=128+ty*(13+v*74)*age+12*t*t
+        o=env(t,u*.34,.18+u*.35,.25+h*.46,.77+.23*w)*(.63+.37*w)
+        if i%5==0:
+            star(p,x,y,(7+15*w)*(.76+.24*hot),a*.39,o,((255,198,89) if i%2 else (197,240,160)))
+        else:
+            diamond(p,x,y,3+16*h*(1-t),1+3*w,a,o,(250,161+int(u*58),61+int(h*62)),True)
+    star(p,128,128,22+19*age,-.19,hot*.93)
+    return p.finish(env(t,0,.10,.87,1))
+
+
+RENDERERS = dict(zip(SPECS,(fire,transmute,smoke,lightning,splash,win)))
+
+
+def sprite(kind):
+    p=Paint()
+    if kind=='sparks':
+        diamond(p,128,128,99,24,-.32,.99,(245,151,59),True)
+        p.glow((255,159,66),bell(132,126,42,16)*.52)
+    elif kind=='embers':
+        n=marble(X,Y,0)
+        f=np.hypot((X-128+.36*(Y-128))/31,(Y-128)/30)+(n-.5)*.66
+        p.coat(pal(clip(.94-.53*f+(n-.5)*1.03),[(86,29,39),(145,47,37),(221,81,29),(255,184,66),(255,240,138)]),1-ramp(f,.64,1.09))
+        p.glow((255,99,21),bell(128,128,50,48)*.54)
+    elif kind=='droplets':
+        drop(p,128,128,31,39,-.30,1)
+        p.glow((83,197,131),bell(122,122,37,40)*.22)
+    else:
+        star(p,128,128,56,-.11,1)
+        p.glow((255,195,81),bell(128,128,35,35)*.54)
+    return [im.resize((64,64),RES) for im in p.finish()]
+
+
+# Board plate at 1280: 6x5 cells, 128 px master, 128*2/3 here.
+# These selections affect only the preview; the game should use the event's cells.
+LOWS = ((0,0),(0,2),(0,3),(0,4),(0,5),(1,0),(1,1),(1,4),
+        (2,1),(2,2),(2,3),(2,4),(3,0),(3,2),(3,3),(3,4),(3,5),(4,1),(4,2),(4,4))
+ASH = ((2,1),(2,2),(2,3),(2,4))
+WIN = ((1,0),(2,1),(2,3),(3,0))
+
+
+def center(r,c):
+    return ((320+64*c)*4/3,(162+64*r)*4/3)
+
+
+def board_tiles(board):
+    tiles={}
+    tx,ty=np.meshgrid(np.arange(83,dtype=np.float32)-41,np.arange(83,dtype=np.float32)-41)
+    edge=(1-ramp(np.abs(tx),36,41))*(1-ramp(np.abs(ty),36,41))
+    for cell in LOWS:
+        x,y=(round(i)-41 for i in center(*cell))
+        roi=board.crop((x,y,x+83,y+83))
+        rgb=np.asarray(roi,dtype=np.float32)
+        bg=np.median(rgb[(np.abs(tx)>33)|(np.abs(ty)>35)],axis=0)
+        d=np.max(np.abs(rgb-bg),axis=-1)
+        alpha=ramp(d,12,39)*edge
+        # Cell plate estimate from its clear outer rim; keep all untouched cells exact.
+        lightgrid=1-.052*np.hypot((tx+9)/42,(ty+27)/45)
+        vacant=np.clip(lightgrid[...,None]*bg*1.047,0,255)
+        vacant=rgb*(1-edge[...,None])+vacant*edge[...,None]
+        tiles[cell]=(x,y,rgb,alpha,vacant)
+    return tiles, tx,ty
+
+
+def u8(a):
+    return np.clip(np.rint(a),0,255).astype('uint8')
+
+
+def paste_rgb(board,rgb,xy):
+    board.paste(Image.fromarray(u8(rgb)),xy)
+
+
+def effect_pos(key,t):
+    if key.startswith('X1'):
+        f=.10*t+.90*float(ramp(t,-.08,1.0))
+        return (298+705*f, 381+6*m.sin(t*m.pi*2))
+    if key.startswith('X2'):
+        return (309+655*t,380)
+    if key.startswith('X3'):
+        # Crawl up from the leftmost second-row low; not a whole-board fog.
+        return center(1,0)
+    if key.startswith('X4'):
+        return (*center(4,3)[:1],589)
+    if key.startswith('X5'):
+        return (1074,366)
+    raise ValueError(key)
+
+
+def ash_tiles(scene,ctx,t):
+    tiles,xg,yg=ctx
+    for idx,cell in enumerate(ASH):
+        x,y,rgb,alpha,vacant=tiles[cell]
+        f=(center(*cell)[0]-298)/705
+        touch=float(np.interp(f,[.10*s+.90*ramp(s,-.08,1) for s in np.linspace(0,1,101)],np.linspace(0,1,101)))
+        a=(t-touch+.055)/.37
+        if a<=0:
+            continue
+        n=noise(xg*.18+11, yg*.20+idx*6+15,2)*.72+noise(xg*.46,yg*.42,4)*.28
+        burn=ramp(a+.24*n,.0,.29)*alpha
+        erosion=ramp(a*1.11+(n-.5)*.62+yg*.009,.19,.95)*alpha
+        luma=rgb@np.array([.22,.69,.09]); soot=22+luma*.27
+        gray=soot[...,None]*np.array([1.12,.99,1.02])
+        hot=(gauss((a-.23+(n-.5)*.38+yg*.004)/.11)*ramp(n,.42,.79)*alpha)[...,None]
+        mat=rgb*(1-burn[...,None])+gray*burn[...,None]+hot*np.array([151,45,5])
+        mat=mat*(1-erosion[...,None])+vacant*erosion[...,None]
+        paste_rgb(scene,mat,(x,y))
+        rng=np.random.default_rng(872+idx)
+        d=ImageDraw.Draw(scene,'RGBA')
+        for _ in range(28):
+            u,v,w,h=rng.random(4); q=(a-.55*u)/(.60+.69*v)
+            o=env(q,0,.09,.25,1)
+            if o:
+                k=x+16+51*w+q*(10+21*h); l=y+19+44*h-q*(11+41*v)
+                col=(229,98+int(h*58),35) if h>.68 and q<.45 else (123,103,100)
+                d.polygon(((k,l-2*w),(k+1.7+2.7*v,l),(k,l+1+2*h),(k-2,l+1)),fill=(*col,int(218*o)))
+
+
+def flip_tiles(scene,ctx,t):
+    tiles,_,_=ctx
+    for idx,cell in enumerate(LOWS):
+        x,y,rgb,alpha,vacant=tiles[cell]
+        cx,cy=center(*cell); wave=309+655*t+47
+        age=(wave-cx-7*(cell[0]-2))/103
+        if age <=0:
+            continue
+        alt=tiles[LOWS[(idx+3)%len(LOWS)]]
+        new_rgb, new_alpha=(rgb,alpha) if age<.5 else (alt[2],alt[3])
+        width=max(2,round(83*abs(m.cos(m.pi*min(age,1)))**.84))
+        f=env(age,0,.33,.66,1)
+        base=Image.fromarray(u8(vacant))
+        face=Image.fromarray(np.dstack((u8(new_rgb+f*np.array([48,14,61])),u8(new_alpha*255))))
+        face=face.resize((width,83),RES)
+        base.paste(face,((83-width)//2,0),face.getchannel('A'))
+        scene.paste(base,(x,y))
+
+
+def boost_cells(scene,ctx,t):
+    tiles,xg,yg=ctx
+    for idx, cell in enumerate(WIN):
+        x,y,rgb,alpha,vacant=tiles[cell]
+        age=t-idx*.016
+        hot=env(age,.02,.14,.29,.62)
+        gone=float(ramp(age,.11,.52))
+        fall=float(ramp(age,.51,.88))
+        if not gone:
+            paste_rgb(scene,rgb+hot*alpha[...,None]*[56,37,10],(x,y))
+            continue
+        frag=noise(xg*.22+idx,yg*.25,3)-.5
+        remove=ramp(gone*1.32+frag*.61+yg*.006,.14,1)*alpha
+        mat=rgb*(1-remove[...,None])+vacant*remove[...,None]
+        mat+=hot*alpha[...,None]*[56,37,10]
+        base=Image.fromarray(u8(mat))
+        if fall:
+            alt=tiles[LOWS[(idx+7)%len(LOWS)]]
+            face=Image.fromarray(np.dstack((u8(alt[2]),u8(alt[3]*255))))
+            offset=round(-36*(1-fall)+4*m.sin(fall*m.pi)*fall)
+            base.paste(face,(0,offset),face.getchannel('A'))
+        scene.paste(base,(x,y))
+
+
+def add_pair(scene,body,glow,xy,pivot,size):
+    size=round(size); x,y=(round(v-size*k) for v,k in zip(xy,pivot))
+    left,top=max(0,x),max(0,y)
+    right,bot=min(scene.width,x+size),min(scene.height,y+size)
+    if right<=left or bot<=top:
+        return
+    box=left-x,top-y,right-x,bot-y
+    a=body.resize((size,size),RES).crop(box)
+    g=glow.resize((size,size),RES).crop(box)
+    scene.paste(a,(left,top),a.getchannel('A'))
+    lit=np.asarray(g,dtype=np.uint16)
+    rgb=np.asarray(scene.crop((left,top,right,bot)),dtype=np.uint16)
+    rgb=np.minimum(rgb+((lit[:,:,:3]*lit[:,:,3:]+127)//255),255).astype('uint8')
+    scene.paste(Image.fromarray(rgb),(left,top))
+
+
+def composite(key,t,board,ctx,body,glow):
+    scene=board.copy()
+    _,pivot,px,_,_=SPECS[key]
+    size=px*2/3
+    if key.startswith('X1'):
+        ash_tiles(scene,ctx,t)
+    elif key.startswith('X2'):
+        flip_tiles(scene,ctx,t)
+    elif key.startswith('X6'):
+        boost_cells(scene,ctx,t)
+        for i,cell in enumerate(WIN):
+            add_pair(scene,body,glow,center(*cell),pivot,size*(.85+(i%3)*.095))
+        return scene
+    add_pair(scene,body,glow,effect_pos(key,t),pivot,size)
+    return scene
+
+
+def executable(bin_dir,name):
+    if bin_dir:
+        return str(Path(bin_dir)/ (name+('.exe' if (Path(bin_dir)/(name+'.exe')).is_file() else '')))
+    return name
+
+
+def cache_dir():
+    p=ROOT/'_frames'; p.mkdir(exist_ok=True)
+    return p
+
+
+def mp4_writer(ffmpeg,out):
+    return sp.Popen([ffmpeg,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','1280x720','-framerate',str(FPS),'-i','-','-an','-c:v','libx264','-preset','medium','-crf','17','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',str(out)],stdin=sp.PIPE)
+
+
+def atlas_grid(count):
+    cols=8 if count>16 else 4
+    rows=1 << (((count+cols-1)//cols-1).bit_length())
+    return cols,rows
+
+
+def payload(key,count,pivot,px,event,cols,rows):
+    return {
+        'id':key.split('_')[0], 'event':event, 'fps':FPS, 'frameCount':count, 'durationSeconds': count/FPS, 'loop':False,
+        'frameSize':{'width':N,'height':N}, 'atlasSize':{'width':cols*N,'height':rows*N}, 'columns':cols,'rows':rows,
+        'frameOrder':'row-major, left-to-right, top-to-bottom','pivot':{'x':pivot[0],'y':pivot[1],'units':'normalized top-left origin'},
+        'blendModes':{'color':'normal','glow':'additive (srcAlpha, one)'}, 'textureAlpha':'straight',
+        'atlases':{'color':key+'_flipbook.png','glow':key+'_glow_add.png'},
+        'sampling':{'filter':'linear','mipmaps':False,'tileGutterPixels':3},
+        'recommendedScale':{'multiplierAt1920x1080':px/N,'frameWidthAt1920x1080':px,'frameWidthIn128pxCells':px/128},
+        'frames':[{'x':(i%cols)*N,'y':(i//cols)*N,'w':N,'h':N} for i in range(count)]
+    }
+
+
+def save_json(path,data):
+    path.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
+
+
+def build(ffmpeg):
+    with Image.open(BOARD) as original:
+        assert original.size==(1920,1080),original.size
+        board=original.convert('RGB').resize((1280,720),RES)
+    ctx=board_tiles(board)
+    for key,(count,pivot,px,keys,event) in SPECS.items():
+        print('render',key,count,flush=True)
+        cols,rows=atlas_grid(count)
+        color=Image.new('RGBA',(cols*N,rows*N))
+        emit=Image.new('RGBA',color.size)
+        pending=cache_dir()/(key+'.mp4')
+        proc=mp4_writer(ffmpeg,pending)
+        try:
+            for i in range(count):
+                t=i/(count-1)
+                body,glow=RENDERERS[key](t)
+                xy=((i%cols)*N,(i//cols)*N)
+                color.paste(body,xy); emit.paste(glow,xy)
+                scene=composite(key,t,board,ctx,body,glow)
+                proc.stdin.write(scene.tobytes())
+        finally:
+            proc.stdin.close()
+            rc=proc.wait()
+        if rc:
+            raise RuntimeError(f'FFmpeg failed ({rc}): {key}')
+        pending.replace(ROOT/(key+'_preview.mp4'))
+        color.save(ROOT/(key+'_flipbook.png'),compress_level=6)
+        emit.save(ROOT/(key+'_glow_add.png'),compress_level=6)
+        save_json(ROOT/(key+'.json'),payload(key,count,pivot,px,event,cols,rows))
+    path=ROOT/'particles'; path.mkdir(exist_ok=True)
+    for kind in ('sparks','embers','droplets','stars'):
+        a,b=sprite(kind)
+        a.save(path/(kind+'.png')); b.save(path/(kind+'_glow_add.png'))
+
+
+def decoded(ffmpeg,key,frames):
+    cmd=[ffmpeg,'-hide_banner','-loglevel','error','-i',str(ROOT/(key+'_preview.mp4')),
+         '-vf','select='+ '+'.join(f'eq(n\\,{i})' for i in frames),'-fps_mode','passthrough','-pix_fmt','rgb24','-f','rawvideo','-']
+    raw=sp.check_output(cmd); step=1280*720*3
+    assert len(raw)==step*len(frames),(key,len(raw))
+    return [Image.frombytes('RGB',(1280,720),raw[x:x+step]) for x in range(0,len(raw),step)]
+
+
+def qa_sheet(ffmpeg):
+    w,h=1536,1376
+    sheet=Image.new('RGB',(w,h),(16,12,25)); d=ImageDraw.Draw(sheet)
+    sans=ImageFont.load_default(size=16); title=ImageFont.load_default(size=26)
+    d.text((28,18),'CROAKMANCER  /  PHASE 07',font=title,fill='#f7d58c')
+    d.text((29,55),'ATLAS + ADDITIVE  /  FOUR KEY FRAMES FROM THE ENCODED BOARD PREVIEW',font=sans,fill='#a49cb9')
+    review=Image.new('RGB',(1280,3*360));
+    spots={'X1':15,'X2':10,'X3':7,'X4':14,'X5':4,'X6':3}
+    for row,(key,(count,pivot,px,keys,event)) in enumerate(SPECS.items()):
+        y=92+row*193
+        d.line((28,y-4,w-28,y-4),fill='#433450')
+        d.text((28,y+2),key.replace('_',' ').upper(),font=sans,fill='#f0d9a6')
+        d.text((281,y+2),f'{count} frames  /  {count/FPS:.2f}s',font=sans,fill='#a49cb9')
+        frames=decoded(ffmpeg,key,keys)
+        idx=spots[key[:2]]; hero=frames[keys.index(idx)]
+        if key[:2]=='X1': crop=(325,261,928,497)
+        elif key[:2]=='X2': crop=(365,166,909,605)
+        elif key[:2]=='X3': crop=(316,189,549,386)
+        elif key[:2]=='X4': crop=(562,75,890,616)
+        elif key[:2]=='X5': crop=(964,243,1191,458)
+        else: crop=(360,224,770,532)
+        hero.save(cache_dir()/(key+'_decoded.png'))
+        review.paste(hero.resize((640,360),RES),((row%2)*640,(row//2)*360))
+        cols,_=atlas_grid(count); sx,sy=(idx%cols)*N,(idx//cols)*N
+        box=sx,sy,sx+N,sy+N
+        swatch=Image.new('RGB',(146,146),(28,19,37))
+        with Image.open(ROOT/(key+'_flipbook.png')) as a, Image.open(ROOT/(key+'_glow_add.png')) as b:
+            add_pair(swatch,a.crop(box),b.crop(box),(0,0),(0,0),146)
+        sheet.paste(swatch,(28,y+26))
+        for j,(i,frame) in enumerate(zip(keys,frames)):
+            x=193+j*333
+            sheet.paste(frame.resize((308,173),RES).crop((0,0,308,151)),(x,y+25))
+            # Small zoom inset avoids hiding framing/context in the MP4 sample.
+            z=frame.crop(crop); z.thumbnail((95,102),RES)
+            d.rectangle((x+304-z.width-3,y+29,x+305,y+31+z.height),fill='#d4a663')
+            sheet.paste(z,(x+304-z.width,y+30))
+            d.rectangle((x+5,y+152,x+51,y+172),fill='#1c1327')
+            d.text((x+9,y+152),f'{i:02d}f',font=sans,fill='#ead2a0')
+    d.text((28,1265),'PARTICLE TEXTURES',font=sans,fill='#d3b786')
+    for j,k in enumerate(('sparks','embers','droplets','stars')):
+        x=28+j*142
+        swatch=Image.new('RGB',(60,60),(28,19,37))
+        with Image.open(ROOT/'particles'/(k+'.png')) as a, Image.open(ROOT/'particles'/(k+'_glow_add.png')) as b:
+            add_pair(swatch,a,b,(0,0),(0,0),60)
+        sheet.paste(swatch,(x,1294))
+        d.text((x+63,1315),k,font=sans,fill='#c4b7d2')
+    sheet.save(ROOT/'QA_vfx.png',compress_level=6)
+    review.save(cache_dir()/'decoded_peaks.png')
+
+
+def verify_lightning(ffmpeg):
+    """Regression check for one localized bright phase, not a WCAG certification."""
+    path=ROOT/'X4_lightning_bolt_preview.mp4'
+    cmd=[ffmpeg,'-v','error','-i',str(path),'-f','rawvideo','-pix_fmt','rgb24','-']
+    areas=[]; base=None; step=1280*720*3
+    with sp.Popen(cmd,stdout=sp.PIPE) as proc:
+        assert proc.stdout is not None
+        while raw:=proc.stdout.read(step):
+            assert len(raw)==step
+            rgb=np.frombuffer(raw,dtype=np.uint8).reshape((720,1280,3)).astype(np.uint16)
+            # Integer BT.709 luma coefficients, enough for code-value comparison.
+            luma=((54*rgb[:,:,0]+183*rgb[:,:,1]+19*rgb[:,:,2])>>8).astype(np.int16)
+            if base is None:
+                base=luma
+            areas.append(float(np.mean(luma-base>=32)))
+        assert proc.wait()==0
+    active=np.array(areas)>.005
+    onsets=np.flatnonzero(np.diff(np.r_[False,active].astype(int))==1)
+    assert len(areas)==60 and len(onsets)==1 and max(areas)<.10,(areas,onsets)
+    print(f'X4 decoded luma audit: one bright phase from frame {onsets[0]}, peak affected area {max(areas):.2%} (delta >=32 of 255).',flush=True)
+
+
+def verify(ffmpeg,ffprobe):
+    for key,(count,pivot,px,keys,event) in SPECS.items():
+        cols,rows=atlas_grid(count)
+        meta=json.loads((ROOT/(key+'.json')).read_text(encoding='utf-8'))
+        assert meta==payload(key,count,pivot,px,event,cols,rows),key
+        for suffix in ('_flipbook.png','_glow_add.png'):
+            with Image.open(ROOT/(key+suffix)) as im:
+                assert im.mode=='RGBA' and im.size==(cols*N,rows*N)
+                data=np.asarray(im)
+                maxima=[]
+                for i in range(cols*rows):
+                    x,y=i%cols*N,i//cols*N
+                    tile=data[y:y+N,x:x+N]; a=tile[:,:,3]
+                    assert not a[:3].any() and not a[-3:].any() and not a[:,:3].any() and not a[:,-3:].any(),(key,i)
+                    peak=int(a.max()); maxima.append(peak)
+                    if i in (0,count-1) or i>=count:
+                        assert not peak and not tile.any(),(key,suffix,i)
+                    if suffix=='_glow_add.png' and peak:
+                        assert np.min(tile[:,:,:3][a>0].max(axis=1))>=254, (key,suffix,i)
+                assert max(maxima)>9,(key,suffix,max(maxima))
+        out=sp.check_output([ffprobe,'-v','error','-select_streams','v:0','-count_frames','-show_entries','stream=codec_name,width,height,avg_frame_rate,nb_read_frames,duration,pix_fmt','-of','json',str(ROOT/(key+'_preview.mp4'))])
+        stream=json.loads(out)['streams'][0]
+        assert (stream['width'],stream['height'],stream['avg_frame_rate'],int(stream['nb_read_frames']),stream['codec_name'],stream['pix_fmt'])==(1280,720,'30/1',count,'h264','yuv420p'),stream
+        assert abs(float(stream['duration'])-count/FPS)<1e-5,stream
+        print(key,f'{cols*N}x{rows*N}',f"{stream['nb_read_frames']} frames / {stream['duration']} s",flush=True)
+    for p in sorted((ROOT/'particles').glob('*.png')):
+        with Image.open(p) as a:
+            assert a.mode=='RGBA' and a.size==(64,64) and a.getchannel('A').getbbox(),p
+    assert len(list((ROOT/'particles').glob('*.png')))==8
+    verify_lightning(ffmpeg)
+    bulk=sum(p.stat().st_size for p in ROOT.rglob('*') if p.is_file() and not {'_frames','__pycache__'}.intersection(p.relative_to(ROOT).parts))
+    assert bulk<60_000_000,bulk
+    print(f'Verified 12 atlases, 6 previews, 6 metadata files and 8 particle maps; {bulk:,} deliverable bytes.')
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--ffmpeg-bin', help='directory with ffmpeg and ffprobe')
+    parser.add_argument('--verify-only',action='store_true')
+    args=parser.parse_args()
+    ffmpeg=executable(args.ffmpeg_bin,'ffmpeg'); ffprobe=executable(args.ffmpeg_bin,'ffprobe')
+    if not args.verify_only:
+        build(ffmpeg)
+        qa_sheet(ffmpeg)
+    verify(ffmpeg,ffprobe)
+
+
+if __name__=='__main__':
+    main()
