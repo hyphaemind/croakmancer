@@ -315,3 +315,11 @@ Tool: Meshy image-to-image, nano-banana-pro, style reference `art/_raw/v3b/hall_
 - Shared tail: hand-painted epic fantasy environment, emerald and gold with deep night purple, darker and less saturated than the symbols, no characters, people, animals, text, letters, runes, watermark, frame or border.
 - Known take defects handled in code: BG1e right side erased by the remover (left element mirrored with variation); BG2e has candles at the reed base (cropped).
 - Brief deviation: BG1d asks for the judges table and cauldrons; the take is a cauldron on a balustrade segment, no table.
+
+## Phase 6: UI kit sources (art/_raw/v7)
+
+Tool: Meshy image-to-image, nano-banana-pro, style reference `art/citadel/H1_wise.png` (rendering style and materials only). 6 takes generated (F1, U1, U2, P1, M1, W1), about 60 credits; prompts, IDs and sha256 in `art/_raw/v7/jobs.json`, all 14 planned prompts in `art/_raw/v7/prompts.json`.
+
+- Shared tail: premium hand-painted fantasy slot UI asset, emerald and gold with deep night purple, no people, text, letters, numbers, runes or watermark.
+- Not generated: the four W1 icons, B1, B2, G1 and G2. The Hermes per-chat Meshy spend limit (200 credits) blocked them; they are listed under `blocked_by_spend_limit`.
+- W1: background removal wrongly erased three of the four enamel fields; they are rebuilt in code. The fireball, swirl and smoke icons are code placeholders; the toad icon is cut from `T_hex_toad.png`.

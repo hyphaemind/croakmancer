@@ -1,0 +1,110 @@
+[
+ {
+  "file": "F1.png",
+  "id": "01a213a2-189d-75ac-8ff7-1e54c9bdb8e9",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": false,
+  "prompt": "a square ornamental frame seen straight on, perfectly symmetrical, made of carved dark grey stone with thick gold filigree inlay, an emerald gem at each corner, ornate corners and simple repeating straight edges, the inside of the frame is flat solid pure black, the outside is flat solid pure black. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "sha256": "214663b740895ac34c17dbf07d7d39676b255bfde031798b640f9b511b09d9ef"
+ },
+ {
+  "file": "U1.png",
+  "id": "01a213a3-3bf2-75d9-bb2a-6d1f1252ec09",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": false,
+  "prompt": "a square menu panel seen straight on, perfectly symmetrical: a thin carved stone and gold border with small gold leaf corner ornaments around a dark smooth slate stone center with a faint subtle texture, calm and plain center, the outside is flat solid pure black. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "sha256": "c13cd6d65b3ed3dd568e89fd8e0188d736dffed612537a341ffe40f1eb968d47"
+ },
+ {
+  "file": "U2.png",
+  "id": "01a213a3-4aca-7647-9af4-4abbe318a04d",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "16:9",
+  "remove_background": false,
+  "prompt": "one wide rounded rectangular button plaque seen straight on, centered, made of polished emerald green stone with a raised gold beveled rim and tiny gold corner ornaments, plain smooth center, the button fills the middle of the image, the background is flat solid pure black. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1376,
+   768
+  ],
+  "mode": "RGB",
+  "sha256": "eccc4fe0f5055caa6bef0756934421ac5587763cd69d0d366723969c0b149740"
+ },
+ {
+  "file": "P1.png",
+  "id": "01a213a3-a0a8-74cc-8701-d8415f19b849",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": false,
+  "prompt": "a square stone basin seen from directly above, carved grey stone rim with gold trim and small lily pad carvings in the corners, filled with dark still rippling water that reflects faint green light, calm smooth water in the center, the background is flat solid pure black. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGB",
+  "sha256": "dca23ca797bc61cbd263eceb7303335400bb1d2da99e8e01bb85a9048f667d67"
+ },
+ {
+  "file": "M1.png",
+  "id": "01a213a4-b293-738f-9093-4b0bfcc5f3c4",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": true,
+  "prompt": "a single wax candle on a small brass holder, two copies side by side: the left candle is unlit with a dark wick, the right candle is lit with a bright magical emerald green flame and a green glow, both identical in size and shape, front view, on a plain background. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 12,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGBA",
+  "sha256": "d182a68563b99bc171eeff1d0ae202950216032380d055c6bd23939309dd128a"
+ },
+ {
+  "file": "W1.png",
+  "id": "01a213a6-0a85-76d4-985a-2ffd4ea0ae65",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": true,
+  "prompt": "a round brass and gold magic wheel seen straight on, divided into four equal quarter segments by gold spokes, each segment is a plain dark emerald enamel field, a carved gold rim with small tick notches around the edge, a gold toad-head hub in the center, perfectly circular and symmetrical, on a plain background. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 12,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGBA",
+  "sha256": "ed013ae80ed08734fa9632b49c3161569e60ab50cb9481c03d54c3620cfe34c9"
+ }
+]

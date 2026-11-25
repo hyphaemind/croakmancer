@@ -130,3 +130,18 @@ Full detail in `art/backgrounds/BACKGROUNDS_QA.md`. Checked by the orchestrator,
 | AMB1 to AMB6 | Pass | Procedural and seeded; toad rain reads small at thumbnail size |
 
 Not delivered: 2x masters and layered PSD sources for backgrounds (no AI upscaler; plain upscaling would fake detail). Hidden areas behind shelves and trees are code fills, safe only for the documented parallax offsets (up to 16 px at 1x on layer e).
+
+## Phase 6 (part 1): F1, U1, U2, P1, M1 and the W1 Hex Wheel
+
+Full detail in `art/ui/UI_QA.md`; insets in `art/ui/slices.json`. Built by `art/ui/build_ui.py`, tests in `art/ui/test_ui.py`. Checked by the orchestrator: `spin.mp4` is 448x448, 60 fps, 192 frames (ffprobe count), plus a review of `QA_9slice.png`, `QA_buttons.png`, `QA_hud_mock.png` and four spin frames.
+
+| Asset | Result | Note |
+| --- | --- | --- |
+| F1 reel frame | Pass | Clean at 6x5, 6x6 and 6x7 with production symbols; corners intact |
+| U1 panel | Pass | Plain slate center, thin border |
+| U2 button | Pass with note | Three states read clearly; the wide 9-slice center smears the marble veining |
+| P1 Royal Hoard | Pass | Calm water center holds the engine number |
+| M1 candles | Pass | The 20x32 spec pip is too small to read; a 40x64 large variant is also delivered. The frame is derived from U1 material |
+| W1 Hex Wheel | Pass with note | Rig and spin (spin up, ticks, overshoot, settle, flare) work; three of four icons are code placeholders |
+
+Not yet made: B1 and B2 buy cards, G1 emblem, G2 big win banner (Meshy spend limit). Text in the proof sheets is proof-only, never baked into assets.
