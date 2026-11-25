@@ -39,3 +39,23 @@ colors. `H1_idle_sheet_1x.png` 384x64 (6 frames), 0 off-palette, binary alpha. G
 | Hand edits logged | pass (prompts.md) |
 
 Mockup note: background, reel frame and UI in `H1_mockup.png` are placeholders until phases 5 and 6.
+
+## Phase 3: premiums H2 to H5
+
+Automated (script, all frames of each idle sheet):
+
+| Asset | Size | Frames | Off-palette | Binary alpha | Colors (frame 0) | Glow px |
+| --- | --- | --- | --- | --- | --- | --- |
+| H2_ignatia | 64x64 | 8 | 0 | yes | 33 | 160 (fire) |
+| H3_grimsby | 64x64 | 8 | 0 | yes | 20 | 17 (eyes, chair eyes, wisp) |
+| H4_mossbeard | 64x64 | 8 | 0 | yes | 47 | 10 (windows) |
+| H5_gerald | 64x64 | 6 | 0 | yes | 32 | 1 (wand tip) |
+
+Section 9 by eye at 8x and 1x: key light from the top left and cool rim on all four; firelight on
+Ignatia and green light on Grimsby and the chair; selective outlines; materials read (wet cloth, wood
+grain, moss, knit, cloud); faces, hands and eyes hand placed; adult proportions (wrinkles, beards,
+tall robes); no text. Readability: the five premiums separate at 1x by silhouette and main color
+(brown toad, red robe with fire, black hood and chair, grey beard in green, beige cardigan).
+
+Open: faces at this size carry 1 to 2 px expressions (Gerald's apologetic smile is subtle); the
+rim light draws a thin cool line down Ignatia's face edge. Both can be pushed in a later pass.

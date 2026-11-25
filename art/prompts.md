@@ -71,3 +71,38 @@ Glow mask: the glint pixels only (H1 has no light source; the brief lists glow m
 Review passes (vision, at 8x): 1) olive skin, blotchy warts, crown floating above the head, mouth
 ends poking outside the body; 2) crown still high, dashed contact shadow; 3) rim light on the gap
 beside the eye bulge; 4) throat pulse hidden under the sash. All fixed.
+
+## Phase 3: premiums H2 to H5
+
+Approval: the user approved H1 with "Si continua" (no notes).
+
+Source: `art/_src/premiums.py` (H2 to H5, each a function of the idle frame). Same direction,
+lighting and palette as H1. New derived materials on existing ramps (no new colors): `wetred`
+(darker robe), `embersteam` (warm steam on the beige ramp), `raincloud` (grey cloud), `bone`.
+
+- **H2 Ignatia Soot:** robe redrawn narrow at the shoulders and flared and heavy at the hem, darker
+  wet red with short sheen streaks (dotted sheen read as a knit pattern), bony hanging hand, three
+  dancing flame tongues, firelight tinting the robe and face from below, steam as one curling column
+  that rises out of the flames (separate puffs read as popcorn, then as crackers).
+- **H3 Grimsby:** bony hand redrawn as palm plus fanned fingers (read as a ball, then a fork), green
+  eye light radius cut from 13 to 9 px so the face is not ringed in green, chair face tint reduced.
+- **H4 Old Mossbeard:** nest redrawn as a round bowl with stray twigs (the first version read as a
+  T-bar, the second as a rake), bird visible in the base frame, 2 px lit windows, moss texture marks.
+- **H5 Gerald:** taller wizard hat with a drooping tip and band (read as a funnel), puffier grey
+  raincloud with a darker underside (read as a dish), cloud shadow and a wet shine on the right shoe.
+
+Idles (brief section 6, 12 fps):
+- H2, 8 frames: flame tips on sine offsets, embers on frames 1, 2, 5, 6, steam column climbing one
+  puff spacing per loop, drips from the hem and sleeve, fire light flicker +-6 percent. Verified
+  seamless by script: frame 8 renders byte-identical to frame 0.
+- H3, 8 frames: chair face slides 0 to 2 px toward Grimsby and back, beard tip sways +-1 px, eye glow
+  strength pulses 0.28 to 0.38 (brighter eye step at the peak), spell wisp bobs.
+- H4, 8 frames: beard lower half rises up to 2 px with the snore and the houses ride it, one window
+  goes dark on frames 1, 3, 5, 7, the snore bubble grows and pops, the bird ducks on frames 2 to 4,
+  the mayor's banner flutters.
+- H5, 6 frames: rain on a 3-frame cycle with splashes, upper body shifts 1 px on frames 2 to 4 while
+  the feet stay planted.
+
+Review passes (vision, 8x per symbol, then the idle strips and the 1x lineup): 3 passes, issues
+listed above. Renderer fix: tinted light spill no longer goes into the glow mask (only painted
+light sources do); H3 glow went from 82 to 17 px.
