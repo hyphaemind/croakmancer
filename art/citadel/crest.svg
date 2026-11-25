@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 272" width="512" height="544" role="img" aria-label="Arms of the Lily Crown: a crowned frog above a split lily pad">
+<defs>
+ <linearGradient id="or" x2=".76" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff0ad"/><stop offset=".24" stop-color="#e4ab4c"/><stop offset=".48" stop-color="#fff2a9"/><stop offset=".64" stop-color="#b47c32"/><stop offset="1" stop-color="#edca79"/></linearGradient>
+ <linearGradient id="vert" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25735a"/><stop offset=".46" stop-color="#0b4b3b"/><stop offset="1" stop-color="#07281f"/></linearGradient>
+ <path id="shield" d="M128 8 Q165 39 232 33 L225 133 Q219 210 128 262 Q37 210 31 133 L24 33 Q91 39 128 8Z"/>
+ <g id="reed" fill="none" stroke="url(#or)" stroke-width="2.5" stroke-linecap="round"><path d="M53 100 Q49 160 88 200 M58 149 Q47 144 44 131 Q56 134 58 149 M65 167 Q49 164 47 153 Q57 154 65 167 M72 178 Q71 166 77 158 Q82 167 72 178"/></g>
+</defs>
+<use href="#shield" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shield" fill="url(#or)" stroke="#30251b" stroke-width="5"/>
+<path d="M128 21 Q165 48 222 44 L216 130 Q211 200 128 249 Q45 200 40 130 L34 44 Q91 48 128 21Z" fill="url(#vert)" stroke="#584522" stroke-width="3"/>
+<path d="M128 30 Q163 55 214 52 L208 128 Q204 193 128 238 Q52 193 48 128 L42 52 Q93 55 128 30Z" fill="none" stroke="#b5a461" stroke-width="1.6"/>
+<g xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#reed"/><use xlink:href="#reed" transform="translate(256) scale(-1 1)"/></g>
+<!-- Three crenellations and a lily-spear point form the dynasty's crown. -->
+<path d="M87 64 L107 76 L113 59 L124 72 L128 40 L137 72 L149 57 L150 76 L171 62 L159 95 Q128 85 98 95Z" fill="url(#or)" stroke="#30291b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100 87 Q129 79 158 87 M107 92 Q128 87 151 92" fill="none" stroke="#6a552c" stroke-width="2"/>
+<path d="M128 69 l5 7 -5 6 -5 -6Z" fill="#116449"/>
+<!-- The wide cheek line and two raised eyes remain distinct at seal size. -->
+<path d="M76 144 Q73 133 81 125 Q83 103 98 101 Q109 99 119 113 Q128 109 137 113 Q146 98 159 101 Q174 104 175 122 Q186 133 181 145 Q176 158 161 162 Q163 174 173 181 Q183 170 189 175 Q195 179 188 187 Q177 201 157 199 L144 187 Q128 194 112 187 L99 199 Q80 201 67 187 Q60 178 67 175 Q74 171 83 181 Q94 171 95 163 Q82 159 76 144Z" fill="url(#or)" stroke="#30351f" stroke-width="3.5"/>
+<g fill="#114838"><path d="M85 125 Q93 109 108 120 Q102 134 87 130Z M147 120 Q161 109 171 125 L169 130 Q153 134 147 120Z"/><path d="M85 142 Q127 154 172 140 Q152 158 125 159 Q101 156 85 142Z"/><path d="M100 166 Q127 180 157 165 Q130 188 100 166Z"/></g>
+<g fill="#fff0a4"><path d="M91 120 q7 -5 12 0 q-5 2 -12 0 M153 120 q8 -5 13 1 q-7 1 -13 -1"/></g>
+<path d="M85 206 Q106 200 128 204 L122 220 L139 205 Q156 204 172 207 Q154 223 128 228 Q102 222 85 206Z" fill="url(#or)"/>
+</svg>

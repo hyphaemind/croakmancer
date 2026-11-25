@@ -143,3 +143,37 @@ release.
 Animations: idle 3 s (still, one glint pass), max win 3 s (slow blink, hold, gold explosion). The
 first explosion drew coins over the face; rebuilt so rays and coins sit behind the symbol and only
 sparkles outside the frame are in front. Rig plan: `art/spine/H1_croaksworth/RIG_PLAN.md`.
+
+## Citadel revision: the Lily Crown (casting, not approval)
+
+The Frog King rules an emerald wizard citadel. The humor is his refusal to react, not a comic rendering style. Three auditions, one common gold lancet with reeds and an enamel frog seal. The previous brown king and SF-C frame are retained as history, not style references. Casting decision: the user selected 02 / Wise. The finished master `art/citadel/H1_wise.png` is the style and Edit Model reference. No new provider job or reference ID was created for this selection. H2 remains on hold.
+
+### Generator record and casting decision
+
+Retrieved existing, completed Meshy jobs rather than buying duplicates. Model: `nano-banana-pro`; one image per task, no external art references. The original prompts below are verbatim rather than reconstructed. The provider did not return a seed: `null` means **not exposed**, not zero. `--stylize`, `--sref` and `--no` are not API parameters on this model. The existing jobs used negative prose and placed camera before lighting; these are not represented as new, rule-compliant runs. For future requests: subject/action; concrete materials, props and expression; lighting; camera; style and palette; short `--no` in the prompt log and its prose equivalent for this provider. Lock the chosen image as both style and edit reference only after the user's pick.
+
+`_raw/v3b/jobs.json` binds the exact prompt, model, seed availability, dimensions and provider ID to each source PNG. `citadel/H1_audition.jpg` displays all four candidates for each expression in job order.
+
+**Stoic: take 1/4** (`01a21108-10c4-7196-9d91-1e474dbaa2c8`, 1024x1024). Straight, wide-set eyes and a level mouth keep the gag legible at 128 px. The upright scepter and one hand resting over the sill make him look composed rather than vacant.
+
+```text
+regal emerald-green frog king sitting perfectly upright and still, stoic, a calm unblinking royal stare straight ahead, handsome noble frog face, heavy gold crown set with green gems, ermine-trimmed deep purple royal velvet cape, gold scepter held upright, framed by an ornate gothic gold frame with a pointed arch top, gold leaf filigree, a small green and gold frog crest at the top and emerald gems at the corners, bust portrait, three-quarter view, low camera angle for grandeur, warm candlelight key light from the top left, cool green rim light, soft god rays, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, emerald and gold palette with deep night purple accents, plain solid dark navy background. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra limbs.
+```
+
+**Wise: take 2/4** (`01a21108-91ff-719a-bc68-8e1340a6688a`, 1024x1024). Heavy lids, a broad throat, a gold chain and stacked hands make his patience visible. Better facial contrast and a larger head than candidate 3. The scepter is intentionally subordinate.
+
+```text
+regal emerald-green frog king resting one webbed hand on a gold scepter, wise, heavy-lidded calm unblinking royal stare, an old and noble frog face with a dignified throat pouch, heavy gold crown set with green gems, ermine-trimmed deep purple royal velvet cape, a gold chain of office, framed by an ornate gothic gold frame with a pointed arch top, gold leaf filigree, a small green and gold frog crest at the top and emerald gems at the corners, bust portrait, three-quarter view, low camera angle for grandeur, warm candlelight key light from the top left, cool green rim light, soft god rays, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, emerald and gold palette with deep night purple accents, plain solid dark navy background. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra limbs.
+```
+
+**Imperious: take 4/4** (`01a2110b-bab0-7662-9937-922064061ad0`, 1024x1024). A lifted chin and foreshortened scepter cross the frame on one diagonal. He gives an order without changing his expression; the fingers and open eyes still separate at reel size.
+
+```text
+regal emerald-green frog king with his chin raised high, imperious, looking down his nose with a calm unblinking royal stare, handsome proud frog face, gold scepter pointed forward in command, heavy gold crown set with green gems, ermine-trimmed deep purple royal velvet cape, framed by an ornate gothic gold frame with a pointed arch top, gold leaf filigree, a small green and gold frog crest at the top and emerald gems at the corners, bust portrait, three-quarter view, low camera angle for grandeur, warm candlelight key light from the top left, cool green rim light, soft god rays, epic high fantasy illustration, premium slot game art, hand-painted, crisp clean edges, emerald and gold palette with deep night purple accents, plain solid dark navy background. No cute, no baby proportions, no cartoonish, no blurry, no text, no letters, no watermark, no extra limbs.
+```
+
+### Artwork and registration
+
+`citadel/finish_h1.py` registers the selects behind the same pointed arch. `citadel/lily-frame.svg` and `citadel/crest.svg` are original vector drawings, not image generations. The crest combines two raised frog eyes, a three-pronged crown, the split lily pad and two reeds. It also works as a standalone silhouette on a wax seal. Each 1024 px RGBA master is reduced directly to its own 128 px RGBA file; the review sheet includes both presentation and native-size views.
+
+The historical environment pool contains two painted hall plates, two gate plates and one throne study, not four of each. They are supporting layers, not extra H1 candidates. Screen layouts, typography, controls, parchment and heraldic geometry are built in code rather than claimed as model output. No seed or additional generated candidates have been invented.

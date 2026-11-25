@@ -1,4 +1,10 @@
-# Approved direction
+# Current H1 casting pick: 02 / Wise
+
+The user selected portrait 02, Croaksworth the Wise. Use `art/citadel/H1_wise.png` as the style reference (`--sref` where supported) and Edit Model reference. `art/citadel/H1_wise_128.png` is the reel-size export. This choice covers H1 only; H2 remains on hold.
+
+## Historical: SF-C style frame
+
+The emerald Citadel revision supersedes the following look.
 
 - Direction: **SF-C, bold cel-shaded** (user: "Go with c").
 - Parameter: **s250**, the standard prompt (the user did not name one; s250 was the recommendation

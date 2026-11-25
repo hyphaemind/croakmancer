@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="1024" height="1024">
+<defs>
+ <linearGradient id="leaf" x2=".85" y2="1"><stop stop-color="#ffe7a0"/><stop offset=".18" stop-color="#a86a26"/><stop offset=".29" stop-color="#fff3b6"/><stop offset=".57" stop-color="#ab752e"/><stop offset=".83" stop-color="#f6d57c"/><stop offset="1" stop-color="#805022"/></linearGradient>
+ <linearGradient id="gem" x2=".8" y2="1"><stop stop-color="#b5ffbc"/><stop offset=".35" stop-color="#37a87d"/><stop offset=".65" stop-color="#075c4c"/><stop offset="1" stop-color="#113a32"/></linearGradient>
+ <path id="aperture" d="M128 18 Q106 30 73 40 Q28 54 24 94 L24 220 Q24 226 32 226 L224 226 Q232 226 232 220 L232 94 Q228 54 183 40 Q150 30 128 18Z"/>
+ <g id="reed" fill="none" stroke="url(#leaf)" stroke-linecap="round"><path stroke-width="2.5" d="M17 213 Q11 156 18 102 Q18 67 44 53 M18 185 Q6 178 9 165 Q16 168 18 177 M15 145 Q6 136 10 125 Q17 132 15 145 M19 111 Q13 93 19 87 M23 78 Q27 64 40 66"/></g>
+ <g id="ruby"><path d="M0 -9 L6 -3 L5 5 L0 10 L-6 3 L-5 -4Z" fill="url(#gem)" stroke="#453011" stroke-width="1.8"/><path d="M-4 -3 L0 -7 L1 1Z" fill="#aeedb8"/></g>
+</defs>
+<use xlink:href="#aperture" fill="none" stroke="#241c15" stroke-width="15"/>
+<use xlink:href="#aperture" fill="none" stroke="url(#leaf)" stroke-width="11"/>
+<use xlink:href="#aperture" fill="none" stroke="#6e4c27" stroke-width="5"/>
+<use xlink:href="#aperture" fill="none" stroke="#efcc78" stroke-width="1.8"/>
+<use xlink:href="#reed"/><use xlink:href="#reed" transform="translate(256) scale(-1 1)"/>
+<path d="M13 218 Q40 227 62 226 L96 230 Q113 231 128 239 Q143 231 160 230 L194 226 Q216 227 243 218 L230 238 Q208 234 179 236 Q144 238 128 248 Q112 238 77 236 Q48 234 26 238Z" fill="#174936" stroke="url(#leaf)" stroke-width="2.8"/>
+<g fill="none" stroke="#d5ab56" stroke-width="1.4"><path d="M30 232 Q59 229 84 234 M39 234 Q64 232 77 234 M226 232 Q197 229 172 234 M217 234 Q192 232 179 234"/></g>
+<use xlink:href="#ruby" transform="translate(24 227)"/><use xlink:href="#ruby" transform="translate(232 227)"/>
+</svg>
