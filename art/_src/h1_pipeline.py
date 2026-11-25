@@ -1,4 +1,4 @@
-"""Phase 2 (brief v3, direction C): H1 Archmage Croaksworth, finished.
+"""Phase 2 (brief v3, direction C): H1 King Croakus the Unblinking, finished.
 
     ../.venv-art/Scripts/python art/_src/h1_pipeline.py        (from the repo root)
 
@@ -245,7 +245,7 @@ def frame_at(sym, t_idle=None, t_max=None):
 
 
 def render_anim(sym, name, dur, kind, fps=30, size=512):
-    out = ART / "spine" / "H1_croaksworth" / "preview" / name
+    out = ART / "spine" / "H1_croakus" / "preview" / name
     out.mkdir(parents=True, exist_ok=True)
     frames = []
     for i in range(int(dur * fps)):
@@ -254,10 +254,10 @@ def render_anim(sym, name, dur, kind, fps=30, size=512):
         f = f.resize((size, size), Image.Resampling.LANCZOS).convert("RGB")
         f.save(out / f"{i:03d}.png")
         frames.append(f)
-    gif = ART / "spine" / "H1_croaksworth" / f"H1_{name}.gif"
+    gif = ART / "spine" / "H1_croakus" / f"H1_{name}.gif"
     small = [f.resize((256, 256), Image.Resampling.LANCZOS) for f in frames[::2]]
     small[0].save(gif, save_all=True, append_images=small[1:], duration=int(2000 / fps), loop=0)
-    mp4 = ART / "spine" / "H1_croaksworth" / f"H1_{name}.mp4"
+    mp4 = ART / "spine" / "H1_croakus" / f"H1_{name}.mp4"
     subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(out / "%03d.png"),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", str(mp4)], check=True)
     return frames
@@ -297,11 +297,11 @@ def mockup(sym_1x_src: Image.Image):
     for r, row in enumerate(board):
         for c, k in enumerate(row):
             bg.alpha_composite(h1 if k == "H1" else fit(lows[k], C), (bx + c * C, by + r * C))
-    judge = fit(sym_1x_src, 300)                              # Croaksworth, the judge, left of the reels
+    judge = fit(sym_1x_src, 300)                              # Croakus, the judge, left of the reels
     d.rounded_rectangle((90, 300, 450, 700), 24, fill=(14, 10, 24, 200), outline=(120, 100, 70), width=4)
     bg.alpha_composite(judge, (120, 340))
-    d.ellipse((W // 2 - 70, 12, W // 2 + 70, 140), fill=(30, 22, 44, 230), outline=(206, 160, 60), width=5)   # spell wheel
-    for y0, y1 in ((300, 470), (500, 760)):                  # pond, miscast meter
+    d.ellipse((W // 2 - 70, 12, W // 2 + 70, 140), fill=(30, 22, 44, 230), outline=(206, 160, 60), width=5)   # Hex Wheel
+    for y0, y1 in ((300, 470), (500, 760)):                  # Royal Hoard, Backfire Candles
         d.rounded_rectangle((1500, y0, 1830, y1), 20, fill=(14, 10, 24, 220), outline=(120, 100, 70), width=4)
     for i in range(9):
         x = 1530 + i * 32 + (i // 3) * 10
@@ -318,17 +318,17 @@ def main():
     raw = Image.open(SRC).convert("RGBA")
     cut = key_out(raw)
     sym = paint_over(cut)
-    sym_dir, spine_dir = ART / "symbols", ART / "spine" / "H1_croaksworth"
+    sym_dir, spine_dir = ART / "symbols", ART / "spine" / "H1_croakus"
     sym_dir.mkdir(exist_ok=True)
     spine_dir.mkdir(parents=True, exist_ok=True)
     glow = glow_layer(sym)
     # exports (2x master 256, 1x 128, glow at 2x)
     def fit(im, k):
         return im.convert("RGBa").resize((k, k), Image.Resampling.LANCZOS).convert("RGBA")
-    fit(sym, 256).save(sym_dir / "H1_croaksworth_2x.png")
-    fit(sym, 128).save(sym_dir / "H1_croaksworth_1x.png")
-    fit(glow, 256).save(sym_dir / "H1_croaksworth_glow_2x.png")
-    sym.save(spine_dir / "H1_croaksworth_source_1024.png")
+    fit(sym, 256).save(sym_dir / "H1_croakus_2x.png")
+    fit(sym, 128).save(sym_dir / "H1_croakus_1x.png")
+    fit(glow, 256).save(sym_dir / "H1_croakus_glow_2x.png")
+    sym.save(spine_dir / "H1_croakus_source_1024.png")
     # rig-ready layers
     crown_m = ImageChops.multiply(mask_poly(CROWN), sym.getchannel("A"))
     crown_l = Image.new("RGBA", (N, N), (0, 0, 0, 0))
@@ -343,7 +343,7 @@ def main():
     layers = [("base_frame_body_sash", base_l), ("crown", crown_l), ("eye_open", eye_l),
               ("eyelid_half", eyelid(sym, 0.5)), ("eyelid_closed", eyelid(sym, 1.0)),
               ("fx_crown_glint", glint(0.5, 1.0)), ("fx_glow_additive", glow)]
-    write_psd(layers, sym_dir / "H1_croaksworth.psd")
+    write_psd(layers, sym_dir / "H1_croakus.psd")
     for name, im in layers:
         im.save(spine_dir / f"layer_{name}.png")
     # animations

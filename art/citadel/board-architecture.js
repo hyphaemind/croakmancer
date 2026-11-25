@@ -29,5 +29,5 @@ function buildMeter(charge){
  document.querySelector('#candelabrum').innerHTML=gothicSVG('0 0 214 157',`<defs><linearGradient id="iron"><stop stop-color="#30342d"/><stop offset=".26" stop-color="#a8a493"/><stop offset=".47" stop-color="#3d453e"/><stop offset="1" stop-color="#171c19"/></linearGradient><linearGradient id="wax"><stop stop-color="#988166"/><stop offset=".4" stop-color="${charge?'#ffdfa6':'#d9c6a0'}"/><stop offset="1" stop-color="#a08e71"/></linearGradient><radialGradient id="candle-glow"><stop stop-color="#ffd279" stop-opacity=".58"/><stop offset="1" stop-color="#ffb75c" stop-opacity="0"/></radialGradient></defs>
  <path d="M102 27h10v108q5 9 25 13v5H77v-5q20-4 25-13Z" fill="url(#iron)" stroke="${edge}" stroke-width="1"/><g fill="none" stroke="${black}" stroke-width="7" stroke-linecap="round">${arms}</g><g fill="none" stroke="url(#iron)" stroke-width="4" stroke-linecap="round">${arms}</g><g fill="none" stroke="${edge}" stroke-width=".6" stroke-linecap="round">${arms}</g>${tiers}`);
  document.querySelector('#charge').textContent=`${charge} / 9`;
- document.querySelector('.meter').setAttribute('aria-label',`${charge} of 9 miscast charges`);
+ document.querySelector('.meter').setAttribute('aria-label',`${charge} of 9 Backfire charges`);
 }

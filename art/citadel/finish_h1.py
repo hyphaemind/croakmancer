@@ -29,7 +29,7 @@ def main():
     shape=raster(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024"><path d="{path}" fill="white"/></svg>').getchannel('A')
     crest=raster((HERE/'crest.svg').read_text()); crest.save(HERE/'crest.png')
     plate=Image.new('RGB',(1192,734),'#0c1c1b');d=ImageDraw.Draw(plate)
-    d.text((32,24),'THE LILY CROWN',font=font(38,True),fill='#f4dda6'); d.text((35,86),'CROAKSWORTH   /   CASTING FOLIO  I',font=font(16),fill='#b0c9b3')
+    d.text((32,24),'THE LILY CROWN',font=font(38,True),fill='#f4dda6'); d.text((35,86),'KING CROAKUS THE UNBLINKING   /   CASTING FOLIO  I',font=font(16),fill='#b0c9b3')
     d.line((35,121,1157,121),fill='#917642',width=1);d.text((35,567),'NATIVE REEL SIZE',font=font(13),fill='#cdb980')
     for i,(m,n,box) in enumerate(PICKS):
         im=Image.open(RAW/f'H1_{m}_{n}.png').convert('RGBA'); w,h=im.size

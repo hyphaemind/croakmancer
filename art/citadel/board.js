@@ -11,7 +11,7 @@ $('.round-name').textContent=rows===7?'BONUS · STAGE III':'BASE GAME';
 if(rows===7) $('.reel-top span').textContent='128 × 128 PX CELLS';
 $('#room').textContent=layout==='b'?'The Emerald Chapel':layout==='bonus'?'The Citadel · Bonus':'The Gilded Court';
 // SF-C low objects and Scatter; Wise is the approved premium cutout. No H2.
-const art={R:['board-l1.webp','Crimson potion'],B:['board-l2.webp','Sapphire flask'],T:['board-diamond-stone.svg','Faceted diamond magic stone'],S:['board-s.webp','Royal spellbook'],H:['H1_wise.png','Croaksworth']};
+const art={R:['board-l1.webp','Crimson potion'],B:['board-l2.webp','Sapphire flask'],T:['board-diamond-stone.svg','Faceted diamond magic stone'],S:['board-s.webp','Royal Hexbook'],H:['H1_wise.png','Croakus']};
 const boards={a:'RBTRBS BHTRBT TBRSTH RBTBTR TRBHRB',b:'TSBTRB RBTHTR BRTBRS THTRBT BRBHTR',bonus:'RBTRBS BHTRBT TBRSTH RBTBTR TRBHRB BTSRTB RHTBTR'};
 const initial=boards[layout].replace(/ /g,'');
 function render(seq){
@@ -30,7 +30,7 @@ const g=(id,stops)=>`<linearGradient id="${id}" x2=".81" y2="1" gradientUnits="o
 const brass=[['0','#805933'],['.19','#f9d798'],['.39','#aa783a'],['.56','#593a23'],['.77','#d7a85c'],['1','#5b3d22']];
 const dialTicks=Array.from({length:72},(_,i)=>`<path d="M160 26v${i%6===0?12:4}" transform="rotate(${i*5} 160 144)" stroke="${i%6===0?'#f5ce84':'#a8804a'}" stroke-width="${i%6===0?2:1}"/>`).join('');
 const dialPetals=Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30} 160 144)"><path d="M160 64Q142 86 160 104Q178 86 160 64Z" fill="${i%3===0?'#26584e':'#1f3027'}" stroke="#b58956"/><circle cx="160" cy="72" r="2.5" fill="#f7d99a"/></g>`).join('');
-$('#astrolabe').innerHTML=svg('0 0 320 333',`<defs>${g('metal',brass)}${g('dial',[['0','#525644'],['.5','#242c23'],['1','#101b19']])}</defs>
+$('#hex-wheel').innerHTML=svg('0 0 320 333',`<defs>${g('metal',brass)}${g('dial',[['0','#525644'],['.5','#242c23'],['1','#101b19']])}</defs>
  <path d="M152 250h16l9 34 43 21v8H100v-8l43-21Z" fill="url(#metal)" stroke="#392d20" stroke-width="3"/><ellipse cx="160" cy="315" rx="72" ry="10" fill="#3c2e20" stroke="#bd985c" stroke-width="3"/>
  <circle cx="160" cy="144" r="132" fill="#221d16" stroke="url(#metal)" stroke-width="11"/><circle cx="160" cy="144" r="124" fill="url(#dial)" stroke="#d2ad72" stroke-width="2"/>
  <circle cx="160" cy="144" r="109" fill="#24261b" stroke="url(#metal)" stroke-width="8"/>${dialTicks}<circle cx="160" cy="144" r="94" fill="url(#dial)" stroke="#ba9256" stroke-width="2"/>${dialPetals}

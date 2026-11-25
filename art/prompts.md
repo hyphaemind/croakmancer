@@ -42,7 +42,7 @@ Style blocks (brief section 3):
 
 Replace `[STYLE]` with the block of the direction. Six prompts per direction, 18 in total.
 
-**H1, Archmage Croaksworth**
+**H1, King Croakus the Unblinking**
 ```
 premium slot game symbol, a fat dignified brown toad with glossy warty skin and a completely blank stare, a heavy gold crown slipping over one eye, a red velvet sash with a gold medal, sitting very upright like a king, framed on an ornate gold backplate with carved filigree, warm key light from the top left, cool blue rim light, a sharp highlight on the crown, wet sheen on the skin, [STYLE], bust portrait, head and shoulders, three-quarter view, centered, plain solid dark navy background --ar 1:1 --stylize 250 --no pixel art, photo, blurry, muddy colors, text, watermark, logo, baby proportions, gore, horror
 ```
@@ -62,7 +62,7 @@ premium slot game symbol, a tall glass flask of swirling glowing blue liquid wit
 premium slot game symbol, a heavy carved grey stone with one deep glowing cyan rune, the rune glow lighting the carved edges, warm key light from the top left, cyan rim light, [STYLE], single object, centered, plain solid dark navy background --ar 1:1 --stylize 250 --no pixel art, photo, blurry, muddy colors, text, watermark, logo, baby proportions, gore, horror
 ```
 
-**S, Spellbook scatter**
+**S, Hexbook scatter**
 ```
 premium slot game scatter symbol, a thick ancient purple leather spellbook with small sharp teeth along the cover edge, ribbon bookmarks, a gold clasp and gold corners, magical flames licking one corner, sparks, the flames light the gold, warm key light from the top left, magenta rim light, the most special and glowing symbol on the board, [STYLE], single object, centered, plain solid dark navy background --ar 1:1 --stylize 250 --no pixel art, photo, blurry, muddy colors, text, watermark, logo, baby proportions, gore, horror
 ```
@@ -109,12 +109,12 @@ Review notes (vision, full size and phone size):
   stare, sash and lion medal, ornate gold frame with gems). L1 has a light beam in its background;
   the background banner shows letter-like marks (would be painted out).
 - **SF-B stylized 3D:** clean and readable, but H1's eyes read closed and the crown sits on top; the
-  spellbook shows no teeth.
+  hexbook shows no teeth.
 - **SF-C cel-shaded:** punchy and very readable at phone size, but the rune stone is a plain letter
-  R (counts as text), the background banners carry letter-like runes, and the spellbook teeth are
+  R (counts as text), the background banners carry letter-like runes, and the hexbook teeth are
   not visible.
 
-## Phase 2: H1 Archmage Croaksworth (direction C, s250)
+## Phase 2: H1 King Croakus the Unblinking (direction C, s250)
 
 Approval: user chose direction C ("Go with c"); parameter not named, s250 used (see
 `art/_anchor/approved_direction.md`).
@@ -142,7 +142,7 @@ release.
 
 Animations: idle 3 s (still, one glint pass), max win 3 s (slow blink, hold, gold explosion). The
 first explosion drew coins over the face; rebuilt so rays and coins sit behind the symbol and only
-sparkles outside the frame are in front. Rig plan: `art/spine/H1_croaksworth/RIG_PLAN.md`.
+sparkles outside the frame are in front. Rig plan: `art/spine/H1_croakus/RIG_PLAN.md`.
 
 ## Citadel revision: the Lily Crown (casting, not approval)
 
@@ -177,3 +177,20 @@ regal emerald-green frog king with his chin raised high, imperious, looking down
 `citadel/finish_h1.py` registers the selects behind the same pointed arch. `citadel/lily-frame.svg` and `citadel/crest.svg` are original vector drawings, not image generations. The crest combines two raised frog eyes, a three-pronged crown, the split lily pad and two reeds. It also works as a standalone silhouette on a wax seal. Each 1024 px RGBA master is reduced directly to its own 128 px RGBA file; the review sheet includes both presentation and native-size views.
 
 The historical environment pool contains two painted hall plates, two gate plates and one throne study, not four of each. They are supporting layers, not extra H1 candidates. Screen layouts, typography, controls, parchment and heraldic geometry are built in code rather than claimed as model output. No seed or additional generated candidates have been invented.
+
+## Citadel motion overhaul: same artwork
+
+No image-generation prompt, seed, model call or new character design. Source plates are the captured Citadel board, heraldry and props from baseline `44fd582`; the premium reference is the selected Wise portrait, registered eyelids and the original max-win clip in `citadel/wise-production/` (`746f7be`). The new direction changes timing, pose deformation, camera, light and particles. A missing historical animation is a static baseline, not an invented before clip. Motion review sources and exports will live in `spine/citadel-motion/` (in progress, not yet committed); this is a preview, not a change to payouts or an authorization to paint H2.
+
+## Rename pass: Croakmancer
+
+Names only; no character art redrawn and no generator calls. Name map and the full list of renamed files and notes: `art/branding/NAMES.md`. Verbatim prompts above are left exactly as submitted.
+
+### Wordmark directions (no image generator)
+
+Lettering is the only drawn text in the art set. Set in code from SIL Open Font License fonts (`art/branding/fonts/`, licenses included) and rendered with resvg: `art/branding/wordmark/build_wordmarks.mjs` (SVG sources in `wordmark/out/`), presentation by `present_wordmarks.py`. Every option is built around the approved Lily Crown crest (`art/citadel/crest.png`): gold leaf letter fill, ink keyline, emerald enamel border, soft drop shadow, so the same art reads on dark and light grounds.
+- **A, Royal Capitals:** Cinzel Decorative Black on a gentle arch under the crest, gilded rule with an emerald diamond. Most regal; the thin decorative serifs are the weakest at small size.
+- **B, Gothic Charter:** Pirata One blackletter in mixed case, crest set in an emerald and gold seal at the left, gilded rule. Horizontal lockup; strongest medieval voice, readable at small size because of the mixed case and heavy weight.
+- **C, Carved Banner:** Uncial Antiqua capitals on an emerald ribbon with gold edges; the crest sits on the ribbon's top edge. Most compact for lobby tiles.
+- **Text-free emblem:** crest over crossed gold wands with an empty emerald ribbon (`CROAKMANCER_emblem_textfree_512.png`, brief asset G1).
+Lobby tiles (300x300) compose the approved Wise portrait on the hall plate with each wordmark. The tile size is a review size; the platform's thumbnail spec has not been checked.

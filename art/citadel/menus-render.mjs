@@ -109,11 +109,11 @@ try {
   };
   await size(1920, 1080);
   await navigate('buy');
-  await checkAx([['heading','Buy Bonus'],['heading','Bribe the Toad'],['heading','Super Miscast'],['button','Preview Bribe the Toad, 100x bet'],['button','Preview Super Miscast, 300x bet']]);
-  assert.equal(await ev(`document.querySelector('.bribe .terms').innerText.replace(/\\s+/g,' ')`), 'FREE SPINS 10 START STAGE 0');
-  assert.equal(await ev(`document.querySelector('.super .terms').innerText.replace(/\\s+/g,' ')`), 'FREE SPINS 10 START STAGE 1 POND 5x');
+  await checkAx([['heading','Buy Bonus'],['heading','Bribe the King'],['heading','Royal Backfire'],['button','Preview Bribe the King, 100x bet'],['button','Preview Royal Backfire, 300x bet']]);
+  assert.equal(await ev(`document.querySelector('.bribe .terms').innerText.replace(/\\s+/g,' ')`), 'HEX HOUR SPINS 10 START STAGE 0');
+  assert.equal(await ev(`document.querySelector('.super .terms').innerText.replace(/\\s+/g,' ')`), 'HEX HOUR SPINS 10 START STAGE 1 ROYAL HOARD 5x');
   await render('buy');
-  for (const [offer, title, terms] of [['bribe','Bribe the Toad','100x bet. 10 free spins starting at stage 0.'],['super','Super Miscast','300x bet. 10 free spins starting at stage 1 with the Pond at 5x.']]) {
+  for (const [offer, title, terms] of [['bribe','Bribe the King','100x bet. 10 Hex Hour spins starting at stage 0.'],['super','Royal Backfire','300x bet. 10 Hex Hour spins starting at stage 1 with the Royal Hoard at 5x.']]) {
     await ev(`document.querySelector('[data-offer=${offer}]').focus()`);
     await key('Enter', 'Enter', 13);
     assert.deepEqual(await ev(`[document.querySelector('dialog').open, document.querySelector('#preview-title').textContent, document.querySelector('#preview-details').textContent]`), [true, title, terms]);

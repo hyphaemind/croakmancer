@@ -16,7 +16,7 @@ Background removal: navy halos removed by the border flood fill; the blue rim gl
 raw images still reads slightly translucent at the toad's lower sides. Proper cutouts with clean
 alpha are part of the phase 2 pipeline (brief section 7, steps 3 and 4).
 
-## Phase 2: H1 Archmage Croaksworth
+## Phase 2: H1 King Croakus the Unblinking
 
 | Section 9 item | Result |
 | --- | --- |
@@ -48,7 +48,7 @@ Art-direction scores, not audience measurements. 5 = reads at the target size wi
 | Lily Crown crest | 4 | 5 | 4 | n/a | n/a | 5 | The eyes and crown read as a single heraldic device. At seal size the split lily pad is secondary; the device does not depend on it. |
 | Base A: Gilded Court | 5 | 5 | 4 | n/a | n/a | 5 | Warm gold over a dark grid, with a clear center axis from king to Cast. Side instrument labels are small. |
 | Base B: Emerald Chapel | 4 | 5 | 5 | n/a | n/a | 5 | Stained glass separates the warm objects; the brighter glass competes with the wheel at thumbnail size. |
-| Buy bonus manuscript | 4 | 5 | 4 | n/a | n/a | 5 | Different decree illustrations, prices and seals distinguish the offers. On a scaled landscape thumbnail the small stage and Pond captions need a closer look. |
+| Buy bonus manuscript | 4 | 5 | 4 | n/a | n/a | 5 | Different decree illustrations, prices and seals distinguish the offers. On a scaled landscape thumbnail the small stage and Royal Hoard captions need a closer look. |
 | Settings manuscript | 4 | 5 | 4 | n/a | n/a | 5 | Facing pages separate illumination from controls. Slider diamonds read first; the explanatory text is secondary at phone size. |
 
 Menu verification: `node art/citadel/menus-render.mjs` captured both pages at 1920x1080 with both the hall backdrop and shared crest loaded. Browser tests passed for the two decree terms, keyboard preview and Escape/focus return, sliders, high contrast, reduced motion, local persistence, reset, and 390x844 mobile fit/target size. These are previews, not live wagers or an audio-engine integration.
@@ -56,3 +56,15 @@ Menu verification: `node art/citadel/menus-render.mjs` captured both pages at 19
 Casting checks: twelve different source hashes (four per performance); three registered 1024x1024 masters; three 128x128 exports verified pixel-for-pixel against a Lanczos reduction; transparent corners. User subsequently selected 02 / Wise; see `art/_anchor/approved_direction.md`. No H2 art in this checkpoint.
 
 Expanded board browser proof: 42 cells, each 128x128, in a 768x896 grid; centered throne above the grid, HUD below it, and nine lit candles in one iron stand. Both base layouts have 30 cells and zero lit candles. Both menu links were exercised from the board.
+
+## Rename pass: Croakmancer wordmarks
+
+Visual review of `art/branding/wordmark/CROAKMANCER_wordmark_options.jpg` (dark, light, 300 px tile, 150 px tile, 120 px wide mark). Not a timed player test.
+
+| Option | Dark | Light | Tile 300 | 150 tile / 120 px mark | Weakest detail |
+| --- | --- | --- | --- | --- | --- |
+| A Royal Capitals | 5 | 4 | 4 | 3 | Thin decorative serifs and the arch blur at 120 px; the crest crowds the portrait frame in the tile. |
+| B Gothic Charter | 5 | 5 | 5 | 4 | Blackletter is the least familiar letterform; the drop shadow is heavy on parchment. |
+| C Carved Banner | 5 | 5 | 5 | 4 | Uncial K and M are stylized; the small crest above the ribbon is minor at tile size. |
+
+Rename checks: grep over every active text file finds no old names outside the deliberate exceptions listed in `art/branding/NAMES.md`. Board and menu captures rerendered and their browser tests pass with the new copy (`node art/citadel/board-render.mjs`, `node art/citadel/menus-render.mjs`).

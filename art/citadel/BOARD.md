@@ -4,8 +4,8 @@ The board is HTML/CSS with inline SVG architecture and runtime text. The PNGs ar
 
 | Open `board.html` with | Capture | Composition |
 | --- | --- | --- |
-| `?layout=a` | `base_A.png` | Gilded Court: amber hall and left astrolabe |
-| `?layout=b` | `base_B.png` | Emerald Chapel: cooler hall and right astrolabe |
+| `?layout=a` | `base_A.png` | Gilded Court: amber hall and left Hex Wheel |
+| `?layout=b` | `base_B.png` | Emerald Chapel: cooler hall and right Hex Wheel |
 | `?layout=bonus` | `bonus_fit.png` | Stage III: 768×896 grid and separate HUD |
 | `?layout=a&proclamation=1` | `proclamation.png` | Royal Proclamation, two trumpets, seeded confetti |
 
@@ -20,6 +20,6 @@ For manual capture, run `python -m http.server 8765 --bind 127.0.0.1 --directory
 ## Plates and masks
 
 - `board-hall-{1,2}.webp` derive from `../_raw/v3b/hall_{1,2}.png`. `board-hall-retouch.py` removes floating candle silhouettes while preserving the lighting and stained glass. Rebuild with Python, NumPy, and `opencv-python-headless`.
-- `board-throne_1.webp` isolates painted Croaksworth from `../_raw/v3b/throne_1.png` and replaces its baked candle with a mirrored brass finial. `board-architecture.js` and `board-architecture.css` supply the portal and iron candelabrum.
+- `board-throne_1.webp` isolates painted Croakus from `../_raw/v3b/throne_1.png` and replaces its baked candle with a mirrored brass finial. `board-architecture.js` and `board-architecture.css` supply the portal and iron candelabrum.
 - Reels use approved `H1_wise.png`, SF-C `L1`, `L2`, and `S` alpha cutouts, and the original transparent `board-diamond-stone.svg` (no baked lettering). No H2. Rebuild the alpha cutouts with Pillow: `python art/citadel/board-cutouts.py`.
-- `crest.png` supplies the masthead, banners, and proclamation seal. The brass astrolabe, lily font, and trumpets are inline SVG.
+- `crest.png` supplies the masthead, banners, and proclamation seal. The brass Hex Wheel, lily font, and trumpets are inline SVG.

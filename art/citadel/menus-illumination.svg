@@ -4,7 +4,7 @@
   <linearGradient id="claret" x2="0" y2="1"><stop stop-color="#303c3a"/><stop offset=".62" stop-color="#724739"/><stop offset="1" stop-color="#221d20"/></linearGradient>
   <linearGradient id="malachite" x2="0" y2="1"><stop stop-color="#142e2b"/><stop offset=".62" stop-color="#557963"/><stop offset="1" stop-color="#122a25"/></linearGradient>
   <radialGradient id="sun"><stop stop-color="#fff0b8"/><stop offset=".78" stop-color="#d1934f"/><stop offset="1" stop-color="#9b613c"/></radialGradient>
-  <radialGradient id="pond"><stop stop-color="#d9dd91"/><stop offset=".42" stop-color="#779c5e"/><stop offset=".78" stop-color="#355c43"/><stop offset="1" stop-color="#16352e"/></radialGradient>
+  <radialGradient id="hoard"><stop stop-color="#d9dd91"/><stop offset=".42" stop-color="#779c5e"/><stop offset=".78" stop-color="#355c43"/><stop offset="1" stop-color="#16352e"/></radialGradient>
   <radialGradient id="folio-green"><stop stop-color="#3e6b55"/><stop offset=".62" stop-color="#20493c"/><stop offset="1" stop-color="#102922"/></radialGradient>
   <pattern id="brocade" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M11.5 1 22 11.5 11.5 22 1 11.5ZM11.5 6v11M6 11.5h11" fill="none" stroke="#d6ac64" stroke-width=".55" opacity=".33"/><circle cx="11.5" cy="11.5" r="1.5" fill="#ead598" opacity=".25"/></pattern>
   <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="m-1 4 5-5m-1 6 5-5" stroke="#f7d984" stroke-width=".7" opacity=".55"/></pattern>
@@ -44,10 +44,10 @@
 
 <symbol id="super" viewBox="0 0 500 218">
   <rect width="500" height="218" fill="url(#malachite)"/><rect width="500" height="218" fill="url(#brocade)"/>
-  <circle cx="250" cy="105" r="91" fill="#182f2a" stroke="#d5a35f" stroke-width="1.6"/><circle cx="250" cy="105" r="84" fill="url(#pond)" stroke="#c5a65f" stroke-width="1.4"/><circle cx="250" cy="105" r="78" fill="none" stroke="#ead08a" opacity=".75" stroke-dasharray="1 5"/>
+  <circle cx="250" cy="105" r="91" fill="#182f2a" stroke="#d5a35f" stroke-width="1.6"/><circle cx="250" cy="105" r="84" fill="url(#hoard)" stroke="#c5a65f" stroke-width="1.4"/><circle cx="250" cy="105" r="78" fill="none" stroke="#ead08a" opacity=".75" stroke-dasharray="1 5"/>
   <path d="M0 142 52 137l19-20 35 8 25-27 30 22 25-9 14 13 45-16 29 16 28-15 27 14 29-28 32 30 40-12 28 21 18-4 24 8v80H0Z" fill="#223d34" stroke="#a99a61" stroke-width="1.15"/>
   <path d="M0 156Q31 137 81 146T183 146Q240 138 277 141T365 146Q444 132 500 151V218H0Z" fill="#152e27"/>
-  <ellipse cx="250" cy="166" rx="157" ry="34" fill="url(#pond)" stroke="#a7ab65" stroke-width="1"/>
+  <ellipse cx="250" cy="166" rx="157" ry="34" fill="url(#hoard)" stroke="#a7ab65" stroke-width="1"/>
   <g fill="none" stroke="#d6c67d" opacity=".68"><ellipse cx="255" cy="154" rx="51" ry="9"/><ellipse cx="255" cy="157" rx="74" ry="14"/><ellipse cx="255" cy="160" rx="100" ry="22"/><path d="M111 161h43m-8 14h38m8 15h66m62-21h42m-47 12h43m-94 17h40m-120-43h-20m118-18h24"/></g>
   <path d="M261 19 221 79l31-4-19 30 23-3-17 48 52-63-26 1 22-32-29 4 20-36Z" fill="#c1e49d" stroke="#456f48" stroke-width="9" stroke-opacity=".72" stroke-linejoin="round"/>
   <path d="M267 21 225 76l30-4-19 31 23-5-17 48 45-58-25 2 21-32-27 3 20-36Z" fill="#f5ebaa" stroke="#ffffd1" stroke-width="1.7" stroke-linejoin="round"/><path d="m244 74-43 14-13 26m77-19 49-21 14-24m-83 73-27 3-18 14m76-86 22-10 8-11m-70 69-31 3" fill="none" stroke="#e7ec9c" stroke-width="1.4"/>
