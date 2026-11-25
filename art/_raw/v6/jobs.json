@@ -286,5 +286,23 @@
   ],
   "mode": "RGB",
   "sha256": "1e25f14ae2ca3791ba94bdc4dbe2ce99ca430a9f4de90a4fc8fdf6f0629b2c24"
+ },
+ {
+  "file": "BG1table_L.png",
+  "id": "01a213bd-7732-7060-b833-0addd1fed8f0",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/_raw/v3b/hall_1.png",
+  "aspect_ratio": "16:9",
+  "remove_background": true,
+  "prompt": "a single isolated element: a long carved dark wooden judges table draped with an emerald velvet cloth with gold trim, three empty ornate high-backed wooden chairs behind it, a small bubbling brass cauldron glowing green at each end of the table, seen from the front and slightly above, on a plain background. epic high fantasy environment painting, premium slot game background art, hand-painted, painterly with crisp clean shapes, emerald and gold palette with deep night purple, cinematic moonlight and candlelight, darker and less saturated than the game symbols. Use the reference image only for its hand-painted rendering style and level of detail; do not copy its composition. No characters, no people, no animals, no text, no letters, no runes, no watermark, no frame, no border.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1376,
+   768
+  ],
+  "mode": "RGBA",
+  "sha256": "22fef637a195adf0236cd25ef255b370d590f79a5708bc264497fc79f3286de5"
  }
 ]

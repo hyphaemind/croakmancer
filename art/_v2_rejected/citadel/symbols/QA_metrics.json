@@ -1,0 +1,1610 @@
+{
+  "symbols": {
+    "L1": {
+      "raw": "L1_1.png",
+      "sha256_raw": "336cab59003437b4d38db324f2fb361565d0379fd9f174ce4d12f324cb45a79c",
+      "navy_key_rgb": [
+        22.0,
+        26.38,
+        49.25
+      ],
+      "background_guard": {
+        "source_exclusion_xyxy": [
+          742,
+          840,
+          865,
+          942
+        ],
+        "max_alpha": 0
+      },
+      "raw_fit_box": [
+        230,
+        65,
+        784,
+        925
+      ],
+      "long_dim_alpha_ge128": 756,
+      "exports": {
+        "1024": {
+          "edge": {
+            "sample_pixels": 11035,
+            "mean_rgb_distance_to_navy": 124.8,
+            "p05_rgb_distance_to_navy": 54.39,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            266,
+            125,
+            757,
+            897
+          ],
+          "opaque_px": 235705
+        },
+        "256": {
+          "edge": {
+            "sample_pixels": 848,
+            "mean_rgb_distance_to_navy": 119.64,
+            "p05_rgb_distance_to_navy": 54.39,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            66,
+            31,
+            191,
+            226
+          ],
+          "opaque_px": 14743
+        },
+        "128": {
+          "edge": {
+            "sample_pixels": 286,
+            "mean_rgb_distance_to_navy": 121.33,
+            "p05_rgb_distance_to_navy": 57.73,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            31,
+            14,
+            97,
+            114
+          ],
+          "opaque_px": 3691
+        }
+      },
+      "glow_add_256": {
+        "bbox": [
+          67,
+          131,
+          189,
+          226
+        ],
+        "max_alpha": 142,
+        "straight_rgb": [
+          255,
+          91,
+          60
+        ]
+      }
+    },
+    "L2": {
+      "raw": "L2_1.png",
+      "sha256_raw": "f568cf923987ef2c7eb6b49694c35915b9fd528e189938b5873776cce4c9cd57",
+      "navy_key_rgb": [
+        17.85,
+        23.0,
+        49.0
+      ],
+      "background_guard": {
+        "source_exclusion_xyxy": [
+          752,
+          851,
+          873,
+          965
+        ],
+        "max_alpha": 0
+      },
+      "raw_fit_box": [
+        282,
+        59,
+        758,
+        920
+      ],
+      "long_dim_alpha_ge128": 754,
+      "exports": {
+        "1024": {
+          "edge": {
+            "sample_pixels": 10429,
+            "mean_rgb_distance_to_navy": 119.38,
+            "p05_rgb_distance_to_navy": 52.64,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            301,
+            127,
+            723,
+            897
+          ],
+          "opaque_px": 201385
+        },
+        "256": {
+          "edge": {
+            "sample_pixels": 772,
+            "mean_rgb_distance_to_navy": 117.55,
+            "p05_rgb_distance_to_navy": 51.64,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            73,
+            31,
+            182,
+            226
+          ],
+          "opaque_px": 12597
+        },
+        "128": {
+          "edge": {
+            "sample_pixels": 260,
+            "mean_rgb_distance_to_navy": 129.36,
+            "p05_rgb_distance_to_navy": 50.84,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            35,
+            14,
+            92,
+            114
+          ],
+          "opaque_px": 3146
+        }
+      },
+      "glow_add_256": {
+        "bbox": [
+          75,
+          107,
+          182,
+          226
+        ],
+        "max_alpha": 141,
+        "straight_rgb": [
+          71,
+          167,
+          255
+        ]
+      }
+    },
+    "L3": {
+      "raw": "L3_1.png",
+      "sha256_raw": "74305e4017ffe21ba66730d59c1926e081327ad3e4245b358512aa518b3417e5",
+      "navy_key_rgb": [
+        16.0,
+        24.04,
+        47.9
+      ],
+      "background_guard": {},
+      "raw_fit_box": [
+        146,
+        29,
+        876,
+        991
+      ],
+      "long_dim_alpha_ge128": 778,
+      "exports": {
+        "1024": {
+          "edge": {
+            "sample_pixels": 16704,
+            "mean_rgb_distance_to_navy": 101.63,
+            "p05_rgb_distance_to_navy": 50.97,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            214,
+            120,
+            807,
+            904
+          ],
+          "opaque_px": 332514
+        },
+        "256": {
+          "edge": {
+            "sample_pixels": 1159,
+            "mean_rgb_distance_to_navy": 105.82,
+            "p05_rgb_distance_to_navy": 50.59,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            53,
+            28,
+            203,
+            228
+          ],
+          "opaque_px": 20789
+        },
+        "128": {
+          "edge": {
+            "sample_pixels": 354,
+            "mean_rgb_distance_to_navy": 114.81,
+            "p05_rgb_distance_to_navy": 49.42,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            25,
+            13,
+            103,
+            115
+          ],
+          "opaque_px": 5197
+        }
+      },
+      "glow_add_256": {
+        "bbox": [
+          58,
+          28,
+          203,
+          228
+        ],
+        "max_alpha": 142,
+        "straight_rgb": [
+          106,
+          255,
+          105
+        ]
+      }
+    },
+    "L4": {
+      "raw": "L4_1.png",
+      "sha256_raw": "ab09596e3db638aefca1a0c667adea462d4324e4e44194835aea34899557f9e7",
+      "navy_key_rgb": [
+        15.0,
+        19.0,
+        41.0
+      ],
+      "background_guard": {},
+      "raw_fit_box": [
+        135,
+        422,
+        1210,
+        1013
+      ],
+      "long_dim_alpha_ge128": 800,
+      "exports": {
+        "1024": {
+          "edge": {
+            "sample_pixels": 6654,
+            "mean_rgb_distance_to_navy": 142.38,
+            "p05_rgb_distance_to_navy": 42.67,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            103,
+            289,
+            919,
+            733
+          ],
+          "opaque_px": 181559
+        },
+        "256": {
+          "edge": {
+            "sample_pixels": 657,
+            "mean_rgb_distance_to_navy": 136.25,
+            "p05_rgb_distance_to_navy": 44.18,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            26,
+            70,
+            232,
+            185
+          ],
+          "opaque_px": 11356
+        },
+        "128": {
+          "edge": {
+            "sample_pixels": 269,
+            "mean_rgb_distance_to_navy": 145.24,
+            "p05_rgb_distance_to_navy": 38.79,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            11,
+            34,
+            117,
+            94
+          ],
+          "opaque_px": 2838
+        }
+      },
+      "glow_add_256": {
+        "bbox": [
+          42,
+          78,
+          203,
+          185
+        ],
+        "max_alpha": 134,
+        "straight_rgb": [
+          255,
+          219,
+          136
+        ]
+      }
+    },
+    "L5": {
+      "raw": "L5_2.png",
+      "sha256_raw": "af313f9c5777322bca31afe438d385119ec740db67d547f4f1f2f71fb3bc964f",
+      "navy_key_rgb": [
+        18.0,
+        24.0,
+        47.63
+      ],
+      "background_guard": {
+        "source_exclusion_xyxy": [
+          209,
+          0,
+          275,
+          79
+        ],
+        "max_alpha": 0
+      },
+      "raw_fit_box": [
+        64,
+        49,
+        971,
+        997
+      ],
+      "long_dim_alpha_ge128": 768,
+      "exports": {
+        "1024": {
+          "edge": {
+            "sample_pixels": 25504,
+            "mean_rgb_distance_to_navy": 103.25,
+            "p05_rgb_distance_to_navy": 39.61,
+            "fraction_within_20_rgb_units": 0.0006
+          },
+          "alpha_bbox": [
+            142,
+            125,
+            881,
+            899
+          ],
+          "opaque_px": 438850
+        },
+        "256": {
+          "edge": {
+            "sample_pixels": 2024,
+            "mean_rgb_distance_to_navy": 103.02,
+            "p05_rgb_distance_to_navy": 40.81,
+            "fraction_within_20_rgb_units": 0.0005
+          },
+          "alpha_bbox": [
+            34,
+            29,
+            222,
+            227
+          ],
+          "opaque_px": 27413
+        },
+        "128": {
+          "edge": {
+            "sample_pixels": 661,
+            "mean_rgb_distance_to_navy": 108.22,
+            "p05_rgb_distance_to_navy": 42.41,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            16,
+            13,
+            112,
+            115
+          ],
+          "opaque_px": 6851
+        }
+      },
+      "glow_add_256": {
+        "bbox": [
+          34,
+          30,
+          222,
+          226
+        ],
+        "max_alpha": 141,
+        "straight_rgb": [
+          54,
+          241,
+          255
+        ]
+      }
+    },
+    "S": {
+      "raw": "S_1.png",
+      "sha256_raw": "767dacf175edc9622437bf98ef2bd03048e494817d22cac1de0cf8973e7a1cc5",
+      "navy_key_rgb": [
+        23.04,
+        28.19,
+        56.28
+      ],
+      "background_guard": {
+        "source_exclusion_xyxy": [
+          373,
+          93,
+          415,
+          145
+        ],
+        "max_alpha": 0
+      },
+      "raw_fit_box": [
+        70,
+        39,
+        961,
+        945
+      ],
+      "long_dim_alpha_ge128": 825,
+      "exports": {
+        "1024": {
+          "edge": {
+            "sample_pixels": 69888,
+            "mean_rgb_distance_to_navy": 111.84,
+            "p05_rgb_distance_to_navy": 54.72,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            101,
+            93,
+            923,
+            929
+          ],
+          "opaque_px": 359040
+        },
+        "256": {
+          "edge": {
+            "sample_pixels": 4848,
+            "mean_rgb_distance_to_navy": 106.1,
+            "p05_rgb_distance_to_navy": 55.93,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            23,
+            22,
+            233,
+            232
+          ],
+          "opaque_px": 22521
+        },
+        "128": {
+          "edge": {
+            "sample_pixels": 1456,
+            "mean_rgb_distance_to_navy": 102.89,
+            "p05_rgb_distance_to_navy": 56.2,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            10,
+            11,
+            118,
+            118
+          ],
+          "opaque_px": 5671
+        }
+      },
+      "glow_add_256": {
+        "bbox": [
+          77,
+          22,
+          225,
+          170
+        ],
+        "max_alpha": 212,
+        "straight_rgb": [
+          203,
+          99,
+          255
+        ]
+      }
+    },
+    "T": {
+      "raw": "T_3.png",
+      "sha256_raw": "eb6a5b0e14303b89fc9d50022b687347471f7e7dfbb22a95090c7e86b12d3480",
+      "navy_key_rgb": [
+        15.0,
+        21.0,
+        45.0
+      ],
+      "background_guard": {
+        "source_exclusion_xyxy": [
+          521,
+          387,
+          544,
+          394
+        ],
+        "max_alpha": 0
+      },
+      "raw_fit_box": [
+        194,
+        77,
+        813,
+        980
+      ],
+      "long_dim_alpha_ge128": 776,
+      "exports": {
+        "1024": {
+          "edge": {
+            "sample_pixels": 12008,
+            "mean_rgb_distance_to_navy": 152.37,
+            "p05_rgb_distance_to_navy": 48.22,
+            "fraction_within_20_rgb_units": 0.0005
+          },
+          "alpha_bbox": [
+            246,
+            122,
+            777,
+            902
+          ],
+          "opaque_px": 250826
+        },
+        "256": {
+          "edge": {
+            "sample_pixels": 1189,
+            "mean_rgb_distance_to_navy": 174.09,
+            "p05_rgb_distance_to_navy": 50.56,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            59,
+            28,
+            197,
+            228
+          ],
+          "opaque_px": 15698
+        },
+        "128": {
+          "edge": {
+            "sample_pixels": 502,
+            "mean_rgb_distance_to_navy": 170.71,
+            "p05_rgb_distance_to_navy": 49.89,
+            "fraction_within_20_rgb_units": 0.0
+          },
+          "alpha_bbox": [
+            28,
+            13,
+            100,
+            115
+          ],
+          "opaque_px": 3922
+        }
+      },
+      "glow_add_256": {
+        "bbox": [
+          60,
+          53,
+          195,
+          224
+        ],
+        "max_alpha": 118,
+        "straight_rgb": [
+          166,
+          248,
+          82
+        ]
+      }
+    }
+  },
+  "animations": {
+    "L1_crimson_flask_win": {
+      "png_frames": 40,
+      "fps": 30,
+      "union_alpha_gt8": [
+        94,
+        46,
+        926,
+        939
+      ],
+      "mean_luma_per_frame": [
+        33.298,
+        32.947,
+        32.806,
+        32.747,
+        32.74,
+        35.293,
+        37.491,
+        39.274,
+        41.22,
+        43.442,
+        43.979,
+        43.461,
+        43.365,
+        41.461,
+        39.794,
+        38.44,
+        37.666,
+        37.16,
+        36.807,
+        36.542,
+        36.335,
+        36.16,
+        35.595,
+        35.156,
+        34.795,
+        34.506,
+        34.218,
+        34.0,
+        33.842,
+        33.678,
+        33.514,
+        33.378,
+        33.258,
+        33.179,
+        33.175,
+        33.184,
+        33.186,
+        33.298,
+        33.298,
+        33.298
+      ],
+      "max_mean_luma_step": 2.553,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "duration": "1.333333",
+          "nb_read_frames": "40"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "100/3",
+          "duration": "1.330000",
+          "nb_read_frames": "40",
+          "frame_delays_ms": [
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "L2_eye_flask_win": {
+      "png_frames": 40,
+      "fps": 30,
+      "union_alpha_gt8": [
+        81,
+        46,
+        953,
+        939
+      ],
+      "mean_luma_per_frame": [
+        33.291,
+        32.947,
+        32.803,
+        32.752,
+        32.745,
+        35.502,
+        38.292,
+        40.955,
+        43.566,
+        47.053,
+        48.112,
+        48.154,
+        48.049,
+        45.77,
+        43.808,
+        42.517,
+        41.655,
+        41.007,
+        40.479,
+        40.036,
+        39.625,
+        39.207,
+        38.34,
+        37.592,
+        36.934,
+        36.339,
+        35.762,
+        35.233,
+        34.802,
+        34.381,
+        33.984,
+        33.654,
+        33.388,
+        33.218,
+        33.176,
+        33.183,
+        33.185,
+        33.291,
+        33.291,
+        33.291
+      ],
+      "max_mean_luma_step": 3.487,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "duration": "1.333333",
+          "nb_read_frames": "40"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "100/3",
+          "duration": "1.330000",
+          "nb_read_frames": "40",
+          "frame_delays_ms": [
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "L3_skull_bottle_win": {
+      "png_frames": 40,
+      "fps": 30,
+      "union_alpha_gt8": [
+        112,
+        38,
+        931,
+        948
+      ],
+      "mean_luma_per_frame": [
+        46.87,
+        46.229,
+        45.975,
+        45.861,
+        45.846,
+        51.007,
+        56.131,
+        60.997,
+        65.978,
+        69.629,
+        71.63,
+        72.49,
+        72.532,
+        68.65,
+        65.566,
+        63.138,
+        61.259,
+        59.955,
+        58.996,
+        58.257,
+        57.591,
+        56.966,
+        55.486,
+        54.218,
+        53.104,
+        52.082,
+        51.097,
+        50.222,
+        49.483,
+        48.76,
+        48.088,
+        47.511,
+        47.045,
+        46.748,
+        46.682,
+        46.696,
+        46.7,
+        46.87,
+        46.87,
+        46.87
+      ],
+      "max_mean_luma_step": 5.161,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "duration": "1.333333",
+          "nb_read_frames": "40"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "100/3",
+          "duration": "1.330000",
+          "nb_read_frames": "40",
+          "frame_delays_ms": [
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "L4_sealed_scroll_win": {
+      "png_frames": 40,
+      "fps": 30,
+      "union_alpha_gt8": [
+        41,
+        91,
+        981,
+        861
+      ],
+      "mean_luma_per_frame": [
+        41.441,
+        40.984,
+        40.765,
+        40.681,
+        40.663,
+        44.414,
+        47.286,
+        49.411,
+        50.799,
+        51.863,
+        51.975,
+        51.828,
+        51.682,
+        49.524,
+        47.91,
+        46.669,
+        45.731,
+        44.996,
+        44.44,
+        44.032,
+        43.766,
+        43.604,
+        42.95,
+        42.472,
+        42.132,
+        41.892,
+        41.677,
+        41.555,
+        41.541,
+        41.502,
+        41.444,
+        41.398,
+        41.346,
+        41.314,
+        41.328,
+        41.34,
+        41.345,
+        41.441,
+        41.441,
+        41.441
+      ],
+      "max_mean_luma_step": 3.751,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "duration": "1.333333",
+          "nb_read_frames": "40"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "100/3",
+          "duration": "1.330000",
+          "nb_read_frames": "40",
+          "frame_delays_ms": [
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "L5_spiral_tablet_win": {
+      "png_frames": 40,
+      "fps": 30,
+      "union_alpha_gt8": [
+        86,
+        44,
+        938,
+        941
+      ],
+      "mean_luma_per_frame": [
+        58.695,
+        57.827,
+        57.451,
+        57.294,
+        57.279,
+        64.259,
+        70.58,
+        75.936,
+        79.927,
+        82.559,
+        84.037,
+        84.711,
+        84.885,
+        80.29,
+        76.799,
+        74.238,
+        72.37,
+        71.022,
+        70.045,
+        69.339,
+        68.736,
+        68.195,
+        66.636,
+        65.361,
+        64.271,
+        63.308,
+        62.424,
+        61.594,
+        60.944,
+        60.335,
+        59.73,
+        59.213,
+        58.785,
+        58.501,
+        58.442,
+        58.467,
+        58.474,
+        58.695,
+        58.695,
+        58.695
+      ],
+      "max_mean_luma_step": 6.98,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "duration": "1.333333",
+          "nb_read_frames": "40"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "100/3",
+          "duration": "1.330000",
+          "nb_read_frames": "40",
+          "frame_delays_ms": [
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "S_hexbook_win": {
+      "png_frames": 40,
+      "fps": 30,
+      "union_alpha_gt8": [
+        54,
+        65,
+        956,
+        958
+      ],
+      "mean_luma_per_frame": [
+        41.421,
+        40.165,
+        39.624,
+        39.428,
+        39.406,
+        41.295,
+        42.918,
+        44.346,
+        45.461,
+        46.235,
+        46.715,
+        47.031,
+        47.509,
+        47.675,
+        47.705,
+        47.494,
+        49.044,
+        49.044,
+        49.044,
+        46.95,
+        46.742,
+        46.591,
+        46.436,
+        45.911,
+        45.344,
+        44.793,
+        44.225,
+        43.68,
+        43.175,
+        42.695,
+        42.314,
+        41.961,
+        41.675,
+        41.471,
+        41.317,
+        41.252,
+        41.236,
+        41.23,
+        41.427,
+        41.425
+      ],
+      "max_mean_luma_step": 2.094,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "duration": "1.333333",
+          "nb_read_frames": "40"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "100/3",
+          "duration": "1.330000",
+          "nb_read_frames": "40",
+          "frame_delays_ms": [
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "T_hex_toad_win": {
+      "png_frames": 40,
+      "fps": 30,
+      "union_alpha_gt8": [
+        104,
+        25,
+        940,
+        905
+      ],
+      "mean_luma_per_frame": [
+        38.927,
+        38.8,
+        38.811,
+        38.803,
+        38.808,
+        38.877,
+        39.115,
+        39.432,
+        39.791,
+        40.135,
+        40.458,
+        40.668,
+        40.727,
+        40.725,
+        40.765,
+        40.747,
+        40.716,
+        40.642,
+        40.478,
+        40.294,
+        40.105,
+        39.874,
+        39.669,
+        39.455,
+        39.279,
+        39.077,
+        38.926,
+        38.793,
+        38.719,
+        38.7,
+        38.689,
+        38.825,
+        38.815,
+        38.809,
+        38.929,
+        38.928,
+        38.928,
+        38.927,
+        38.927,
+        38.927
+      ],
+      "max_mean_luma_step": 0.359,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "duration": "1.333333",
+          "nb_read_frames": "40"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "100/3",
+          "duration": "1.330000",
+          "nb_read_frames": "40",
+          "frame_delays_ms": [
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30,
+            40,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "L1_crimson_flask_land": {
+      "png_frames": 12,
+      "fps": 60,
+      "union_alpha_gt8": [
+        162,
+        3,
+        860,
+        895
+      ],
+      "mean_luma_per_frame": [
+        33.294,
+        33.184,
+        33.187,
+        33.189,
+        33.185,
+        33.184,
+        33.185,
+        33.183,
+        33.191,
+        33.185,
+        33.192,
+        33.298
+      ],
+      "max_mean_luma_step": 0.11,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "60/1",
+          "avg_frame_rate": "60/1",
+          "duration": "0.200000",
+          "nb_read_frames": "12"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "100/1",
+          "avg_frame_rate": "100/1",
+          "duration": "0.200000",
+          "nb_read_frames": "12",
+          "frame_delays_ms": [
+            20,
+            10,
+            20,
+            20,
+            10,
+            20,
+            20,
+            10,
+            20,
+            20,
+            10,
+            20
+          ]
+        }
+      }
+    },
+    "S_hexbook_land": {
+      "png_frames": 12,
+      "fps": 60,
+      "union_alpha_gt8": [
+        23,
+        9,
+        1000,
+        928
+      ],
+      "mean_luma_per_frame": [
+        40.759,
+        40.645,
+        41.027,
+        36.894,
+        40.715,
+        41.317,
+        41.086,
+        40.41,
+        40.31,
+        40.505,
+        40.578,
+        40.776
+      ],
+      "max_mean_luma_step": 4.133,
+      "clips": {
+        "mp4": {
+          "codec_name": "h264",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "60/1",
+          "avg_frame_rate": "60/1",
+          "duration": "0.200000",
+          "nb_read_frames": "12"
+        },
+        "gif": {
+          "codec_name": "gif",
+          "width": 512,
+          "height": 512,
+          "pix_fmt": "bgra",
+          "r_frame_rate": "100/1",
+          "avg_frame_rate": "100/1",
+          "duration": "0.200000",
+          "nb_read_frames": "12",
+          "frame_delays_ms": [
+            20,
+            10,
+            20,
+            20,
+            10,
+            20,
+            20,
+            10,
+            20,
+            20,
+            10,
+            20
+          ]
+        }
+      }
+    }
+  },
+  "board": {
+    "size": [
+      1920,
+      1080
+    ],
+    "grid_rect_xywh": [
+      576,
+      258,
+      768,
+      640
+    ],
+    "layout": [
+      [
+        "L3",
+        "H2",
+        "L1",
+        "L4",
+        "L5",
+        "L2"
+      ],
+      [
+        "L1",
+        "L5",
+        "H4",
+        "H2",
+        "L3",
+        "T"
+      ],
+      [
+        "H4",
+        "L2",
+        "L3",
+        "L1",
+        "L4",
+        "S"
+      ],
+      [
+        "L1",
+        "H3",
+        "L4",
+        "L5",
+        "L3",
+        "L2"
+      ],
+      [
+        "H5",
+        "L5",
+        "L2",
+        "S",
+        "L4",
+        "H1"
+      ]
+    ],
+    "counts": {
+      "H1": 1,
+      "H2": 2,
+      "H3": 1,
+      "H4": 2,
+      "H5": 1,
+      "L1": 4,
+      "L2": 4,
+      "L3": 4,
+      "L4": 4,
+      "L5": 4,
+      "S": 2,
+      "T": 1
+    },
+    "outside_grid_unchanged": true,
+    "native_tile_size": 128
+  },
+  "verified_png_counts": {
+    "frame_pngs": 304,
+    "asset_pngs": 28,
+    "board_and_lineup_pngs": 3,
+    "review_pngs": 3
+  },
+  "raw_inputs_unchanged": true
+}

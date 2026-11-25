@@ -106,5 +106,131 @@
   ],
   "mode": "RGBA",
   "sha256": "ed013ae80ed08734fa9632b49c3161569e60ab50cb9481c03d54c3620cfe34c9"
+ },
+ {
+  "file": "B1.png",
+  "id": "01a213bb-dda5-7585-8e2f-34f136c04aa1",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "2:3",
+  "remove_background": false,
+  "prompt": "buy feature card illustration: many cute green toads raining down from a night sky onto glowing golden slot reels in a grand wizard hall, a small golden crown floating among them, dynamic and joyful, the top third of the image is calm dark night sky with no detail so a title can sit there. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   848,
+   1264
+  ],
+  "mode": "RGB",
+  "sha256": "f1023a621a6d95e135dc8bced2853941b663c8e5ca8d27a9e77cebcd8c06e378"
+ },
+ {
+  "file": "B2.png",
+  "id": "01a213bc-19b4-73a9-a24b-21825d254e8b",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "2:3",
+  "remove_background": false,
+  "prompt": "buy feature card illustration: a huge bright green lightning bolt striking a glowing emerald green swamp pond at night, splashes of light and lily pads blown outward, dramatic and powerful, the top third of the image is calm dark storm sky with no detail so a title can sit there. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   848,
+   1264
+  ],
+  "mode": "RGB",
+  "sha256": "7f231f699b3df608272b9f086a4147cff987197b6df70bcb3a8c280fa841f245"
+ },
+ {
+  "file": "G1.png",
+  "id": "01a213bc-2a19-73e5-bb17-0ac377dc5347",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": true,
+  "prompt": "a game logo emblem: a regal green toad wearing a gold crown sitting on top of two crossed ornate magic wands, a curved empty gold ribbon banner beneath them with no writing on it, symmetrical, bold readable silhouette, on a plain background. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGBA",
+  "sha256": "037af886d12d32fdefa7f2795c4c2312fcf10aec40c8ceb85a696fcaece2ba96"
+ },
+ {
+  "file": "G2.png",
+  "id": "01a213bc-4075-7003-a4f4-a651f654ebcc",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "16:9",
+  "remove_background": true,
+  "prompt": "a wide ornate big win banner frame seen straight on, perfectly symmetrical: a long horizontal gold plaque with carved scrollwork ends, two small gold toad heads at the left and right ends, emerald gems, an empty flat dark emerald center field with nothing in it, on a plain background. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1376,
+   768
+  ],
+  "mode": "RGBA",
+  "sha256": "50872fa9e75c383e3614f339365c6ac6dbdcf3c82de5cb40a965f8b58122908a"
+ },
+ {
+  "file": "W1i_fire.png",
+  "id": "01a213bd-15de-70a4-acee-30da63da3e01",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": true,
+  "prompt": "a single game icon: a round blazing fireball with orange and gold flames and a short flame trail, bold readable silhouette, on a plain background. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGBA",
+  "sha256": "f07b7c9dd2bdc368dad601ab57e7663a0e2c5c8eb5b2daa5ef3e52cf0b7bacad"
+ },
+ {
+  "file": "W1i_swirl.png",
+  "id": "01a213bd-23bd-741d-b2f2-acb3c483941e",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": true,
+  "prompt": "a single game icon: a glowing purple magic swirl vortex with small violet sparks, bold readable silhouette, on a plain background. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGBA",
+  "sha256": "d42b4f49478ff1438b5b066bbe11fe3b43afe33c5d33cb0974715591ad7740dc"
+ },
+ {
+  "file": "W1i_smoke.png",
+  "id": "01a213bd-6043-7515-9db0-16c52d460771",
+  "tool": "image-to-image",
+  "ai_model": "nano-banana-pro",
+  "reference": "art/citadel/H1_wise.png",
+  "aspect_ratio": "1:1",
+  "remove_background": true,
+  "prompt": "a single game icon: a puffy grey and lilac smoke puff cloud with a small spark, bold readable silhouette, on a plain background. Premium fantasy slot game UI asset, hand-painted, painterly with crisp clean shapes and readable silhouette, emerald and gold palette with deep night purple accents, warm rim light. Use the reference image only for its hand-painted rendering style, materials and level of detail; do not copy its subject. No characters unless described, no people, no text, no letters, no numbers, no runes, no watermark.",
+  "seed": null,
+  "consumed_credits": 9,
+  "size": [
+   1024,
+   1024
+  ],
+  "mode": "RGBA",
+  "sha256": "7cd87cd02f2341a912059a65e72aaefd43d2e9ff1b49287016709ac162c8775e"
  }
 ]

@@ -233,7 +233,7 @@ def texture_glow(key, art):
     elif key == 'L5':
         hot = smooth(20,113,np.minimum(g,b)-r)*smooth(105,229,(g+b)/2)
     elif key == 'S':
-        hot = smooth(10,105,b-g)*smooth(129,243,b)*np.exp(-(((X-784)/244)**2+((Y-240)/210)**2))
+        hot = smooth(6,94,b-g)*smooth(100,223,b)*np.exp(-(((X-784)/300)**2+((Y-240)/252)**2))
     else:
         hot = smooth(18,110,g-b)*smooth(120,240,g)*np.exp(-(((X-515)/244)**2+((Y-570)/190)**2))
     hot *= a/255
@@ -243,6 +243,36 @@ def texture_glow(key, art):
     glow = Image.new('RGBA',SIZE,(*PICKS[key][3],0))
     glow.putalpha(lb(g))
     return trim(glow)
+
+
+def scatter_aura():
+    # Tilt the light ellipse with the book. Keep the radiance within the cell,
+    # not on the gold dividers; the bright arc is interrupted by the book itself.
+    x, y = (X-508)/465, (Y-509)/435
+    u, v = .96*x+.28*y, -.28*x+.96*y
+    r = np.hypot(u,v)
+    falloff = 1-smooth(.90,1.03,r)
+    band = np.exp(-((r-.73)/.128)**2)
+    strand = np.exp(-((r-.81)/.024)**2)
+    sweep = .56+.44*np.clip((-u-v+.68)/1.4,0,1)
+    light = np.clip((band*.62+strand*.25)*sweep,0,1)
+    violet = np.array((143,74,223),dtype=np.float32)+light[...,None]*np.array((105,145,32))
+    strength = falloff*(.94-.13*r+.12*band)
+    return trim(Image.fromarray(np.dstack((np.uint8(violet+.5),np.uint8(strength*255+.5)))))
+
+
+def scatter_rim(book):
+    # Paint light into the existing silhouette, rather than replacing any of
+    # the teeth, leather or clasp. Soft purple key with a cool reflected edge.
+    a = book.getchannel('A')
+    edge = np.maximum(0, np.asarray(a,dtype=np.float32)-np.asarray(a.filter(ImageFilter.MinFilter(13)).filter(ImageFilter.GaussianBlur(8)),dtype=np.float32))/255
+    rgb = np.asarray(book,dtype=np.float32).copy()
+    cool = smooth(340,890,X)*smooth(250,770,Y)
+    light = np.array((206,119,255)) + cool[...,None]*np.array((-98,110,-9))
+    broad = np.exp(-(((X-671)/460)**2+((Y-337)/375)**2))
+    weight = ((.46+.31*broad)*edge)[...,None]
+    rgb[...,:3] = rgb[...,:3]*(1-weight)+light*weight + broad[...,None]*np.array((35,17,52))
+    return trim(Image.fromarray(np.uint8(np.clip(rgb,0,255)+.5)))
 
 
 class Symbol:
@@ -270,6 +300,16 @@ class Symbol:
         self.sparkles = [(self.spark_rng.uniform(0,math.tau),self.spark_rng.uniform(0,1),self.spark_rng.uniform(.63,1.0),self.spark_rng.uniform(.5,1.3)) for _ in range(44 if key=='S' else 23)]
         self.cover = self.body = None
         if key=='S':
+            self.raw = scatter_rim(self.raw)
+            self.book = self.register(self.raw)
+            self.flame = self.glow
+            self.aura = scatter_aura()
+            self.master = Image.alpha_composite(self.aura,self.book)
+            halo = np.asarray(self.aura.getchannel('A'),dtype=np.float32)
+            alpha = np.asarray(self.glow.getchannel('A'),dtype=np.float32)
+            self.glow = self.glow.copy()
+            self.glow.putalpha(lb(alpha+halo*.27))
+            self.glow = trim(self.glow)
             front = mask([(0,0),(1023,0),(1023,264),(938,282),*SEAM[::-1],(54,553),(0,549)],.7)
             self.cover = apply_mask(self.raw,front)
             self.cover_glow = apply_mask(self.raw_glow,front)
@@ -394,7 +434,7 @@ def toad_warp(im,lift):
 
 def book_pose(sym,angle):
     if abs(angle)<.001:
-        return sym.master, sym.glow
+        return sym.book, sym.flame
     upper = sym.cover.rotate(angle,BC,center=HINGE)
     flame = sym.cover_glow.rotate(angle,BC,center=HINGE)
     moving = rgba()
@@ -455,6 +495,7 @@ def win_frame(sym,i):
         book,glow=book_pose(sym,angle)
         heat=gate(j,5,12,16,35)
         flame=flame_fx(sym,j,heat)
+        bg.alpha_composite(graded_alpha(sym.aura,1+heat*.07))
         bg.alpha_composite(flame)
         sparkle(bg,sym,j,15.25,True)
         bg.alpha_composite(affine(add_to_sprite(book,glow,.26+heat*2.35),zoom,zoom))
@@ -489,7 +530,9 @@ def land_frame(sym,i):
     sy=keyed(i,keyset)
     x0,y0,x1,y1=sym.opaque_box
     dy=keyed(i,[(0,max(10-y0,-125),ease_out),(2,-30,ease_in),(3,0,ease_in),(6,-13,ease_out),(8,0,ease_in),(11,0,ease_out)])
-    return affine(sym.master,1/sy if sym.key=='L1' else 1/math.sqrt(sy),sy,dy,(512,y1))
+    if sym.key=='S':
+        return Image.alpha_composite(sym.aura,affine(sym.book,1/math.sqrt(sy),sy,dy,(512,y1)))
+    return affine(sym.master,1/sy,sy,dy,(512,y1))
 
 
 def binpath(name):
@@ -519,7 +562,7 @@ def font(n):
         return ImageFont.load_default()
 
 
-def sheet(filename,entries):
+def sheet(filename,entries,update_row=None):
     width=202*max(len(a) for _,a in entries)+12
     out=Image.new('RGBA',(width,212*len(entries)+8),MATTE)
     d=ImageDraw.Draw(out)
@@ -528,6 +571,12 @@ def sheet(filename,entries):
             x,y=10+k*202,8+row*212
             out.alpha_composite(p,(x,y+20))
             d.text((x+6,y),f'{label}  |  f{i:02}',fill='#d9c7a0',font=font(15))
+    if update_row is not None:
+        with Image.open(HERE/filename) as prior:
+            updated=prior.copy()
+        y=update_row*212
+        updated.paste(out.crop((0,8,width,214)),(0,y+8))
+        out=updated
     out.save(HERE/filename)
 
 
@@ -679,7 +728,7 @@ def board(small, scatter_glow):
             q=np.asarray(scatter_glow,dtype=np.float32)
             a=np.asarray(tile,dtype=np.float32).copy()
             haze=np.asarray(scatter_glow.getchannel('A').filter(ImageFilter.GaussianBlur(4)),dtype=np.float32)
-            a[...,:3]+=q[...,:3]*q[...,3:]/255*.44 + haze[...,None]*np.array((.55,.14,.80))
+            a[...,:3]+=q[...,:3]*q[...,3:]/255*.25 + haze[...,None]*np.array((.30,.09,.41))
             tile=Image.fromarray(np.uint8(np.clip(a,0,255)+.5))
         out.paste(tile,(x,y))
     rect=(576,258,1344,898)
@@ -703,20 +752,43 @@ def board(small, scatter_glow):
     return {'size':[1920,1080],'grid_rect_xywh':[576,258,768,640],'layout':layout,'counts':{k:flat.count(k) for k in order},'outside_grid_unchanged':True,'native_tile_size':128}
 
 
+def salience(small):
+    def values(im):
+        p=np.asarray(im.convert('RGB'),dtype=np.float32)
+        top=p.max(axis=2); chroma=top-p.min(axis=2)
+        return np.array([(p @ [.2126,.7152,.0722]).mean(), (chroma/np.maximum(1,top)).mean(),chroma.mean()])
+    matte=Image.new('RGBA',(128,128),MATTE); baseline=values(matte)
+    out={}
+    for k,im in small.items():
+        val=values(Image.alpha_composite(matte,im)); delta=val-baseline
+        out[k]=dict(zip(('mean_luma','mean_hsv_saturation','mean_chroma','delta_luma','delta_hsv_saturation','delta_chroma'),[round(float(v),4) for v in (*val,*delta)]))
+    for field in ('delta_luma','delta_chroma'):
+        assert all(out['S'][field]>v[field] for k,v in out.items() if k!='S'),(field,out)
+    return out
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--stills-only',action='store_true',help='Review cutouts and board quickly; do not touch clips or write final metrics')
+    ap.add_argument('--scatter-only',action='store_true',help='Rebuild S and shared board/S QA only')
     arg=ap.parse_args()
     small={}; qa={'symbols':{},'animations':{}}; syms={}; views={}
-    for k in PICKS:
+    if arg.scatter_only:
+        qa=json.loads((HERE/'QA_metrics.json').read_text(encoding='utf-8'))
+    for k,(name,*_) in PICKS.items():
+        if arg.scatter_only and k!='S':
+            small[k]=png_check(HERE/f'{k}_{name}_128.png',(128,128),True)
+            continue
         s=Symbol(k); syms[k]=s
         small[k],qa['symbols'][k]=write_exports(s)
         print(f'{k}: alpha>=128 long side {qa["symbols"][k]["long_dim_alpha_ge128"]}; edge delta {qa["symbols"][k]["exports"]["128"]["edge"]["mean_rgb_distance_to_navy"]}',flush=True)
     qa['board']=board(small,resize(syms['S'].glow,(128,128)))
+    qa['salience_128_matte']=salience(small)
+    print('Salience vs nearest peers:',qa['salience_128_matte']['S'],flush=True)
     if arg.stills_only:
         return
     b=[(0,4,9,12,19,31),(0,4,10,13,19,32),(0,4,9,12,19,30),(0,4,9,12,19,30),(0,4,9,13,19,31),(0,6,11,15,16,22),(0,4,10,15,24,36)]
-    specs=[(key,'win',focus) for key,focus in zip(syms,b)] + [(key,'land',(0,2,3,5,7,11)) for key in ('L1','S')]
+    specs=[(key,'win',focus) for key,focus in zip(PICKS,b) if key in syms] + [(key,'land',(0,2,3,5,7,11)) for key in ('L1','S') if key in syms]
     def render(spec):
         key,kind,focus=spec
         measured={}
@@ -727,15 +799,19 @@ def main():
         for key_kind,images,measured in pool.map(render,specs):
             views[key_kind]=images
             qa['animations'].update(measured)
-    sheet('QA_win_lows.png',[(k,views[k,'win']) for k in list(PICKS)[:5]])
-    sheet('QA_win_specials.png',[(k,views[k,'win']) for k in ('S','T')])
-    sheet('QA_land.png',[(k,views[k,'land']) for k in ('L1','S')])
+    if arg.scatter_only:
+        sheet('QA_win_specials.png',[('S',views['S','win'])],update_row=0)
+        sheet('QA_land.png',[('S',views['S','land'])],update_row=1)
+    else:
+        sheet('QA_win_lows.png',[(k,views[k,'win']) for k in list(PICKS)[:5]])
+        sheet('QA_win_specials.png',[(k,views[k,'win']) for k in ('S','T')])
+        sheet('QA_land.png',[(k,views[k,'land']) for k in ('L1','S')])
     for f in ('QA_win_lows.png','QA_win_specials.png','QA_land.png'):
         rows={'QA_win_lows.png':5,'QA_win_specials.png':2,'QA_land.png':2}
         png_check(HERE/f,(1224,212*rows[f]+8),False)
-    print('QA: 9 frame sequences, 18 clips; 34 top-level RGBA PNGs',flush=True)
+    print(f'QA: {len(specs)} frame sequences and {len(specs)*2} clips rebuilt; board and reviews checked',flush=True)
     qa['verified_png_counts']={'frame_pngs':sum(a['png_frames'] for a in qa['animations'].values()),'asset_pngs':len(PICKS)*4,'board_and_lineup_pngs':3,'review_pngs':3}
-    qa['raw_inputs_unchanged']=all(digest(s.raw_path)==qa['symbols'][k]['sha256_raw'] for k,s in syms.items())
+    qa['raw_inputs_unchanged']=all(digest(RAW/f'{k}_{pick[1]}.png')==qa['symbols'][k]['sha256_raw'] for k,pick in PICKS.items())
     assert qa['raw_inputs_unchanged']
     (HERE/'QA_metrics.json').write_text(json.dumps(qa,indent=2)+'\n',encoding='utf-8')
 

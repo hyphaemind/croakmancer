@@ -74,13 +74,6 @@
   }
  },
  "blocked_by_spend_limit": [
-  "W1i_fire",
-  "W1i_swirl",
-  "W1i_toad",
-  "W1i_smoke",
-  "B1",
-  "B2",
-  "G1",
-  "G2"
+  "W1i_toad (not regenerated: the toad icon is cut from T_hex_toad.png)"
  ]
 }

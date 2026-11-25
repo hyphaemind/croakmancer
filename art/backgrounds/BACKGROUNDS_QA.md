@@ -11,7 +11,7 @@ Desde la raíz del repositorio, con Pillow, numpy, Node, Edge y FFmpeg/ffprobe:
 'C:/Users/Garza/hyphaemind/.venv-art/Scripts/python.exe' -B art/backgrounds/build_backgrounds.py --verify-only
 ```
 
-`--stills-only` omite el vídeo. Se pueden ajustar `CHROMIUM_PATH`, `FFMPEG_BIN` y `NODE`. Las tomas, el portal y los símbolos son fuentes de solo lectura. No se modificó `art/citadel/`.
+`--stills-only` omite el vídeo. Se pueden ajustar `CHROMIUM_PATH`, `FFMPEG_BIN` y `NODE`. Las tomas, el portal y los símbolos son fuentes de solo lectura. Esta revisión consume los PNG renovados de S y del tablero en `art/citadel/symbols/`. Los originales sustituidos se conservan en `art/_v2_rejected/` con su ruta relativa.
 
 ## Separación de planos
 
@@ -20,9 +20,9 @@ Desde la raíz del repositorio, con Pillow, numpy, Node, Edge y FFmpeg/ffprobe:
 | BG1a | Aurora por los ventanales. Tomas independientes para cada formato; emisión suave de la aurora. |
 | BG1b | Pared, ojivas, faroles y paños distantes. La toma horizontal se recorta a `(43, 20, 1333, 748)` para retirar el magenta. Se libera el vidrio claro por polígonos, luminancia y diferencia de canales fríos; quedan los parteluces y una transición suave. Los paños pequeños se tomaron de la tela del primer plano. |
 | BG1c | Estanterías laterales y velas del plano medio. Polígonos trazados sobre una retícula normalizada, con bordes suavizados en las uniones con la pared. Las llamas puntuales del montaje reciben animación y emisión separadas. |
-| BG1d | Dos calderos con segmentos de balaustrada de la misma toma recortada; reflejo del segundo con cambios de escala, posición y color. La luz verde va en su propio mapa. |
+| BG1d | Mesa de los jueces de `BG1table_L.png`, con madera, paño esmeralda, tres sillas y dos calderos. Sustituye las balaustradas. En horizontal el tablero queda sobre la franja del paño y entre las dos sillas exteriores; en vertical se ve la mesa entera bajo el portal. Se conservan el plano de deriva y el mapa aditivo, con luz verde de los calderos y puntos cálidos de las velas. |
 | BG1e | Una vela con estandarte por borde; se descartó por completo el lado derecho de la toma removida. La copia reflejada es más pequeña, oscura y baja. Glows cálidos localizados. |
-| BG2a | Cielo y luna reencuadrada hacia arriba para leerse encima del tablero, con picos de luz contenidos y glow propio. |
+| BG2a | Disco lunar y nubes reproyectados sobre una región del mismo cielo sin luna, con máscara suave. El disco queda por encima del arco, a la derecha en horizontal y a la izquierda en vertical, parcialmente velado por ramas. Emisión verde localizada y rebote difuso en los troncos y el agua, sin aclarar la cuadrícula. |
 | BG2b | Torre, orilla lejana y reflejo de agua del plato. Se transparenta el cielo por encima de la bruma protegiendo la silueta de la torre por zonas y contraste. Glow para las ventanas y las luciérnagas pintadas cercanas a la orilla. |
 | BG2c | Árboles retorcidos y raíces laterales: envolvente, núcleos de tronco y máscara de luminancia para conservar las ramas oscuras sin arrastrar el cielo del plato. Glow localizado de las luciérnagas pintadas en este plano. |
 | BG2d | Nenúfares gigantes, flores y velas sobre el agua del plano `b`. Limpieza por alfa y supresión de la antigua base azul; luces cálidas separadas. |
@@ -40,17 +40,17 @@ El tablero usa el PNG real `board_mockup_grid.png` sin escalar los símbolos, en
 
 ## Verificación
 
-Se abrieron y decodificaron los 60 PNG, con comprobación de dimensiones, modo RGBA y alfa no vacío. No se detectaron píxeles de magenta intenso con alfa visible en BG1. Se revisaron las composiciones y los fotogramas decodificados a 0,90; 2,90; 4,00; 5,00; 6,30 y 7,00 s. En la última pasada se redujo el halo de la luna, se variaron escala/tinte/posición de las copias reflejadas y se reforzó el contraluz de los sapos. En la imagen fija de nivel 3 siguen siendo un detalle ambiental, más legible a tamaño nativo que en miniatura.
+Se abrieron y decodificaron los 60 PNG, con comprobación de dimensiones, modo RGBA y alfa no vacío. No se detectaron píxeles de magenta intenso con alfa visible en BG1. Se revisaron las composiciones y seis fotogramas decodificados a 1,50; 3,40; 3,95; 4,25; 4,60 y 7,50 s. La mesa enmarca el tablero sin tapar sus celdas; la luna se lee por encima del portal sin competir con los símbolos. En la imagen fija de nivel 3 siguen siendo un detalle ambiental, más legible a tamaño nativo que en miniatura.
 
 Luma Rec. 709 sobre RGB sRGB (0–255). El anillo es el rectángulo de carretes dilatado 126 px en horizontal y 107 px en vertical, menos el interior. En ambas orientaciones, el reel es más oscuro que el anillo, incluso con los símbolos incluidos:
 
 | Escena | Fondo sin UI H: reel / anillo | Composición H: reel / anillo | Fondo sin UI V: reel / anillo | Composición V: reel / anillo |
 | --- | ---: | ---: | ---: | ---: |
-| Base | 32,16 / 47,19 | 45,54 / 48,40 | 45,91 / 46,99 | 45,54 / 49,53 |
-| Bonus | 62,81 / 79,20 | 45,54 / 75,39 | 49,52 / 68,91 | 45,54 / 66,94 |
-| Bonus nivel 3 | 42,08 / 57,43 | 45,54 / 59,59 | 36,38 / 46,01 | 45,54 / 49,66 |
+| Base | 33,55 / 54,08 | 47,93 / 55,25 | 45,91 / 47,03 | 47,93 / 49,56 |
+| Bonus | 32,49 / 46,39 | 47,93 / 51,45 | 41,41 / 48,02 | 47,93 / 50,70 |
+| Bonus nivel 3 | 42,08 / 57,43 | 47,93 / 59,59 | 36,38 / 46,01 | 47,93 / 49,66 |
 
-`ffprobe`: H.264 1280×720 `yuv420p` a 30 fps, 300 fotogramas (10 s), más una pista AAC estéreo. Base de 0 a 3 s; transición Hex Hour de 3,0 a 5,6 s (`hexhour.py`); pantano de 5,6 a 10 s. La transición: los dos Hexbooks del tablero tiemblan, el salón se oscurece y la cámara empuja; los libros salen de sus celdas y vuelan en arco al centro con estela; chocan a 4,2 s con un destello suave (no un blanco a pantalla completa), onda expansiva y sacudida breve; un anillo irregular de fuego verde abre el portal desde el punto de impacto y revela el pantano; caen chispas y páginas y la cámara vuelve a su encuadre. El audio usa la librería existente con los niveles de `art/audio/cues.json`: carga, riser, vuelo, impacto (pico medido a 4,20 s, alineado con el choque), destello, barrido, ambiente del pantano, fanfarria de llegada y música del bonus. Integrado −15,4 LUFS. El mayor cambio de luma media entre fotogramas es 11,9/255 (el destello, sostenido 0,3 s); el guardián de destellos cuenta 1 oscilación opuesta >10% por segundo como máximo. No sustituye una prueba fotosensible certificada.
+`ffprobe`: H.264 1280×720 `yuv420p` a 30 fps, 300 fotogramas (10 s), más una pista AAC estéreo. Base de 0 a 3 s; transición Hex Hour de 3,0 a 5,6 s (`hexhour.py`); pantano de 5,6 a 10 s. La transición: los dos Hexbooks del tablero tiemblan, el salón se oscurece y la cámara empuja; los libros salen de sus celdas y vuelan en arco al centro con estela; chocan a 4,2 s con un destello suave (no un blanco a pantalla completa), onda expansiva y sacudida breve; un anillo irregular de fuego verde abre el portal desde el punto de impacto y revela el pantano; caen chispas y páginas y la cámara vuelve a su encuadre. El audio usa la librería existente con los niveles de `art/audio/cues.json`: carga, riser, vuelo, impacto (pico medido a 4,20 s, alineado con el choque), destello, barrido, ambiente del pantano, fanfarria de llegada y música del bonus. Integrado −15,4 LUFS. El mayor cambio de luma media entre fotogramas es 11,82/255; el guardián de destellos cuenta 2 oscilaciones opuesta >10% por segundo como máximo. No sustituye una prueba fotosensible certificada.
 
 ## Límites del retoque
 

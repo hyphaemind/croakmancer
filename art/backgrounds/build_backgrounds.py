@@ -191,15 +191,28 @@ def local(size, pts, rx, ry):
     return field_
 
 
+# Destination disk centers and source-to-destination scale, in 1x pixels.
+MOON = {'L': ((1232,108), .49), 'P': ((430,244), .67)}
+
+
 def moon_sky(view):
-    im=raw('BG2a_'+view); w,h=im.size
-    # Re-register the raw moon above the native reel rectangle and left of the tower spire.
-    pixels=np.asarray(im)
-    xs=np.clip(np.rint((np.arange(w)/w*.88+.145)*w),0,w-1).astype(int)
-    # Use a continuous reflected edge below the relocated sky, normally occluded by the pond.
-    ys=(np.arange(h)/h*.84+(.515 if view=='L' else .510))*h
-    ys=np.rint(np.where(ys>=h, 2*(h-1)-ys,ys)).clip(0,h-1).astype(int)
-    return Image.fromarray(pixels[ys[:,None],xs])
+    # Build a moon-free sky from the upper source. Reproject just the disk,
+    # crater texture and its cloud veil, with a long feather outside the limb.
+    raw_sky=raw('BG2a_'+view).convert('RGB')
+    l=view=='L'; size=SIZE[view]; w,h=size; sw,_=raw_sky.size
+    center,scale=MOON[view]; tx,ty=center
+    sx,sy=(688,584) if l else (385,998)
+    ceiling=350 if l else 675
+    # This dim sky is largely occluded below the horizon.
+    sky=raw_sky.crop((0,0,sw,ceiling)).resize(size,Image.Resampling.BICUBIC)
+    mapped=raw_sky.transform(size,Image.Transform.AFFINE,(1/scale,0,sx-tx/scale,0,1/scale,sy-ty/scale),Image.Resampling.BICUBIC)
+    yy,xx=np.ogrid[:h,:w]
+    radius=(162 if l else 235)*scale
+    r=np.hypot((xx-tx)/radius,(yy-ty)/radius)
+    blend=(1-smooth(r,.97,1.48))*smooth(sy+(yy-ty)/scale,20,60)
+    # Avoid sampling past the bottom of the raw plate inside the feather.
+    blend*=1-smooth(sy+(yy-ty)/scale,raw_sky.height-42,raw_sky.height-2)
+    return Image.composite(mapped,sky,image(blend))
 
 
 def cutout(name, box, cut: float=0, navy=False):
@@ -221,14 +234,27 @@ def placed(im, size, width, height, x, y, sat, light, flip=False):
     out=blank(size); out.alpha_composite(im,(round(x),round(y))); return out
 
 
+def judges_table(view):
+    size=SIZE[view]; portrait=view=='P'
+    # Keep the matching ends and center embroidery of a single painted bench.
+    # In landscape widen the spans between chairs while keeping their carved
+    # uprights comparatively narrow, so the two end seats are outside the gate.
+    source=cutout('BG1table_L',(0,0,1376,768),.08)
+    if portrait:
+        return placed(source,size,1040,580,20,1346,.78,.84)
+    dst=(0,286,483,723,958,1390,1590,1710,1856)
+    src=(0,430,595,674,829,960,1138,1220,1376)
+    mesh=[((a,0,b,768),(i,0,i,768,j,768,j,0)) for a,b,i,j in zip(dst,dst[1:],src,src[1:])]
+    source=source.transform((dst[-1],768),Image.Transform.MESH,mesh,Image.Resampling.BICUBIC)
+    return placed(source,size,dst[-1],385,32,760,.75,.84)
+
+
 def props(view):
     w,h=SIZE[view]; s=(w,h); p=view=='P'
-    cauldron=cutout('BG1d_L',(398,0,976,705),.075)
     candle=cutout('BG1e_L',(10,0,388,768),.105)
     lilies=cutout('BG2d_L',(228,119,1168,657),.115,True)
     reeds=cutout('BG2e_P',(88,85,720,1124),.153)
-    d=placed(cauldron,s,w*(.32 if p else .22),h*(.22 if p else .43),w*(.028 if p else .086),h*(.743 if p else .595),.72,.83)
-    d.alpha_composite(placed(cauldron,s,w*(.29 if p else .21),h*(.193 if p else .38),w*(.695 if p else .723),h*(.807 if p else .655),.58,.71,True))
+    d=judges_table(view)
     e=placed(candle,s,w*(.145 if p else .151),h*(.405 if p else .60),w*(.022 if p else .007),h*(.206 if p else .242),.72,.85)
     e.alpha_composite(placed(candle,s,w*(.141 if p else .135),h*(.366 if p else .54),w*(.85 if p else .857),h*(.268 if p else .314),.59,.72,True))
     pond=placed(lilies,s,w*(.78 if p else .47),h*(.243 if p else .289),w*(.106 if p else .258),h*(.794 if p else .787),.72,.85)
@@ -256,9 +282,16 @@ def layers(view):
     f['BG1a_glow']=glow(f['BG1a'],(113,209,183),style='green',gain=.40,blur=15)
     f['BG1b_glow']=glow(f['BG1b'],(255,178,98),local(s,PLATE_CANDLES[view],.029,.045),gain=.75)
     f['BG1c_glow']=glow(f['BG1c'],(255,175,96),local(s,PLATE_CANDLES[view],.024,.034),gain=1.0)
-    f['BG1d_glow']=glow(f['BG1d'],(95,255,165),style='green',gain=1.1)
+    cauldrons=[(.111,.83),(.79,.874)] if not p else [(.203,.807),(.755,.858)]
+    lightmask=local(s,cauldrons,.056,.066 if not p else .049)
+    tabletop=glow(f['BG1d'],(95,255,165),lightmask,style='green',gain=2.3)
+    wax=[(.139,.862),(.743,.889)] if not p else [(.263,.833),(.687,.859)]
+    tabletop.alpha_composite(glow(f['BG1d'],(255,185,95),local(s,wax,.021,.034),gain=1.3,blur=5))
+    f['BG1d_glow']=tabletop
     f['BG1e_glow']=glow(f['BG1e'],(255,188,103),local(s,[(.062,.301),(.931,.353)] if p else [(.036,.366),(.967,.43)],.035,.085),gain=1.0)
-    f['BG2a_glow']=glow(f['BG2a'],(126,255,182),local(s,[(.39,.205)],.25,.34),style='bright',gain=.31,blur=17)
+    center,_=MOON[view]
+    site=(center[0]/s[0],center[1]/s[1])
+    f['BG2a_glow']=glow(f['BG2a'],(126,255,182),local(s,[site],.20 if p else .08,.14 if p else .12),style='bright',gain=.24,blur=12)
     f['BG2b_glow']=glow(f['BG2b'],(255,184,97),local(s,[(.606,.27)] if p else [(.581,.34)],.085,.22),gain=1.10,blur=5)
     swamp_specks=[(.374,.634),(.626,.67),(.228,.864),(.356,.853),(.657,.778)] if not p else [(.14,.704),(.291,.661),(.804,.55),(.78,.854)]
     for k in ('BG2b','BG2c'):
@@ -475,6 +508,12 @@ def pack_scene(f,scene,s):
     sites=[(pair[0],.44),(pair[1],.50)] if p else [(pair[0],.50),(pair[1],.56)]
     beam=local(s,sites,.095 if p else .081,.265 if p else .32)
     strength={'base':.19 if p else .22,'bonus':.025,'bonus_stage3':.095}[scene]
+    if scene=='bonus':
+        # Broad moonlight on the two trunk faces and reflected off the pond;
+        # do not brighten the opaque portal or the board itself.
+        sites=[(.095,.46),(.905,.52),(.50,.70)] if p else [(.22,.51),(.78,.51)]
+        beam=np.maximum(beam,local(s,sites,.15 if p else .11,.15 if p else .26))
+        strength=.088 if p else .064
     rgb=(175,157,123) if scene=='base' else (184,114,128) if scene=='bonus_stage3' else (175,211,167)
     light=Image.new('RGBA',s,rgb); light.putalpha(image(beam*strength))
     return packed,premult(light)
@@ -647,7 +686,7 @@ def reviews(with_video=True):
                 cut=ImageOps.contain(src,(235,170),Image.Resampling.LANCZOS)
             sheet.paste(cut,(910,y+27),cut)
             draw.text((910,y+170),near.stem,fill='white')
-            prop=BG/(['BG1e','BG2d','BG2e'][i]+'.png')
+            prop=BG/(['BG1d','BG2a','BG2e'][i]+'.png')
             with Image.open(prop) as src:
                 cut=ImageOps.contain(src,(235,170),Image.Resampling.LANCZOS)
             sheet.paste(cut,(910,y+193),cut)

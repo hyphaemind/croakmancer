@@ -23,4 +23,27 @@ Requiere Pillow, NumPy, `ffmpeg` y `ffprobe`. Se pueden fijar los ejecutables co
 
 `QA_metrics.json` registra 304 fotogramas y 34 PNG de entrega/revisión. El build abre todos los PNG, valida modo y medidas y exige esquinas transparentes en las capas y secuencias, y opacidad completa en las láminas. Las regiones de control del suelo, las velas y el hueco de T tienen alfa máximo 0. En el borde se mide la distancia euclídea RGB al azul estimado de cada fuente (alfa entre 32 y 224); el JSON incluye media, percentil 5 y fracción de muestras a distancia ≤20. Las medias a 128 px, en orden L1–L5, S, T, son **121,33 / 129,36 / 114,81 / 145,24 / 108,22 / 102,89 / 170,71**; ninguna muestra a 128 px queda a distancia ≤20. Es una comprobación de halo, no un criterio de color para el material. El lado alfa largo de S supera en aproximadamente un 7 % la media de los bajos. `ffprobe` contó los cuadros decodificados de los 18 clips; se decodificó además una muestra de cada uno. Se revisaron las láminas `QA_win_lows.png`, `QA_win_specials.png` y `QA_land.png`, la alineación y la cuadrícula nativa.
 
-Para la versión de un artista: repintar el cuero y la piedra en las zonas clonadas; suavizar los bordes más finos del cristal y del hueco del cartel; dibujar un interior completo del Hexbook, dientes inferiores y contornos del lomo al abrir; separar manos, brazos y cartel en capas para controlar las articulaciones. Ajustar el brillo de S y comprobar que el multiplicador quepa y sea legible sobre la madera en el motor. No hay prueba en juego, de atlas ni certificación fotosensible; el JSON registra luma para revisión, no certifica destellos.
+## Revisión de fase 4: jerarquía del Hexbook
+
+`finish_symbols.py --scatter-only` conserva el libro y los demás símbolos. S recibe un contraluz violeta con rebote turquesa, una corona radiante inclinada detrás del recorte y un mapa de emisión más amplio. La corona respeta la celda y queda detrás de la tapa durante la mordida. En `land` el libro rebota por separado y la pose final coincide exactamente con el maestro. Se regeneraron los PNG de 1024, 256 y 128 px, el mapa aditivo, los cuatro clips de S y las tres láminas de tablero/alineación. La comparación píxel a píxel de la cuadrícula muestra cambios únicamente en las dos celdas S. Los originales están en `art/_v2_rejected/`.
+
+Contraste medido a 128×128 sobre el mismo mate RGB (12, 20, 27): diferencia de medias respecto a la celda vacía. Y′ Rec. 709 y croma RGB (máx. − mín.) en escala 0–255; saturación HSV en escala 0–1. Un color puede tener saturación HSV alta y aportar poco contraste cromático si también es oscuro. `QA_metrics.json` guarda las medias y los deltas completos.
+
+| Símbolo | ΔY′ | ΔSat. HSV | ΔCroma |
+| --- | ---: | ---: | ---: |
+| H1 | 46,01 | −0,032 | 25,77 |
+| H2 | 49,47 | −0,001 | 37,29 |
+| H3 | 38,34 | −0,185 | 2,49 |
+| H4 | 41,80 | −0,084 | 20,75 |
+| H5 | 42,33 | −0,155 | 10,00 |
+| L1 | 13,32 | +0,023 | 20,67 |
+| L2 | 15,63 | +0,030 | 21,99 |
+| L3 | 31,55 | +0,029 | 24,32 |
+| L4 | 23,21 | −0,026 | 10,07 |
+| L5 | 41,94 | −0,048 | 22,66 |
+| **S** | **50,45** | −0,031 | **41,46** |
+| T | 21,36 | +0,030 | 18,91 |
+
+S queda primero en luma y croma, no en saturación HSV media. En la revisión visual de la miniatura y del tablero, la corona lleva la vista al libro sin esconder los dientes ni el broche. Se verificaron con `ffprobe` 40 fotogramas a 30 fps en `win` y 12 a 60 fps en `land`, en GIF y MP4. La distancia media al azul en el borde de S a 128 px pasa de 102,89 a 215,31; el borde incluye ahora la corona intencional.
+
+Para la versión de un artista: repintar el cuero y la piedra en las zonas clonadas; suavizar los bordes más finos del cristal y del hueco del cartel; dibujar un interior completo del Hexbook, dientes inferiores y contornos del lomo al abrir; separar manos, brazos y cartel en capas para controlar las articulaciones. Verificar que el multiplicador quepa y sea legible sobre la madera en el motor. No hay prueba en juego, de atlas ni certificación fotosensible; el JSON registra luma para revisión, no certifica destellos.
