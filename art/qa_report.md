@@ -117,7 +117,7 @@ Full detail in `art/backgrounds/BACKGROUNDS_QA.md`. Checked by the orchestrator,
 
 - 46 background PNGs at 1920x1080 and 1080x1920 plus 4 G3 PNGs: sizes match (script check), no strong magenta with visible alpha in any BG layer.
 - `art/ambient/`: 8 PNG atlases (AMB1 to AMB6 plus 2 glow maps) and `ambient.json` with frame size, 24 frames, 12 fps, loop, blend mode and seed per loop.
-- `parallax_preview.mp4`: 1280x720, 30 fps, 240 frames (ffprobe count).
+- `parallax_preview.mp4`: 1280x720, 30 fps, 300 frames, AAC audio. The first cut used a 0.4 s crossfade between the hall and the swamp; the user rejected it. It is now the Hex Hour transition from brief 12.6 (`art/backgrounds/hexhour.py`): the Hexbooks rattle, fly to center, collide with a controlled bloom, and a green fire portal reveals the swamp. The impact sound peaks at 4.20 s, the same frame as the collision. Audio integrates at -15.4 LUFS. Largest frame-mean luma step is 11.9/255, at most 1 opposing swing per second.
 - Reel rect mean luma below the surrounding ring in all three landscape composites: base 45.0 vs 54.2, bonus 45.0 vs 68.2, stage 3 45.0 vs 56.8.
 - Visual review of the composites, G3 and four video frames: layered read works, no tearing or flashes seen.
 

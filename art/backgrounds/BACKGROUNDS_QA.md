@@ -50,7 +50,7 @@ Luma Rec. 709 sobre RGB sRGB (0–255). El anillo es el rectángulo de carretes 
 | Bonus | 62,81 / 79,20 | 45,54 / 75,39 | 49,52 / 68,91 | 45,54 / 66,94 |
 | Bonus nivel 3 | 42,08 / 57,43 | 45,54 / 59,59 | 36,38 / 46,01 | 45,54 / 49,66 |
 
-`ffprobe`: H.264, 1280×720, `yuv420p`, 30 fps, 240 fotogramas, 8,000 s. Fundido centrado en el segundo 4. El mayor cambio de luma media entre fotogramas consecutivos fue 0,75/255; esto detecta saltos globales, no sustituye una prueba fotosensible certificada.
+`ffprobe`: H.264 1280×720 `yuv420p` a 30 fps, 300 fotogramas (10 s), más una pista AAC estéreo. Base de 0 a 3 s; transición Hex Hour de 3,0 a 5,6 s (`hexhour.py`); pantano de 5,6 a 10 s. La transición: los dos Hexbooks del tablero tiemblan, el salón se oscurece y la cámara empuja; los libros salen de sus celdas y vuelan en arco al centro con estela; chocan a 4,2 s con un destello suave (no un blanco a pantalla completa), onda expansiva y sacudida breve; un anillo irregular de fuego verde abre el portal desde el punto de impacto y revela el pantano; caen chispas y páginas y la cámara vuelve a su encuadre. El audio usa la librería existente con los niveles de `art/audio/cues.json`: carga, riser, vuelo, impacto (pico medido a 4,20 s, alineado con el choque), destello, barrido, ambiente del pantano, fanfarria de llegada y música del bonus. Integrado −15,4 LUFS. El mayor cambio de luma media entre fotogramas es 11,9/255 (el destello, sostenido 0,3 s); el guardián de destellos cuenta 1 oscilación opuesta >10% por segundo como máximo. No sustituye una prueba fotosensible certificada.
 
 ## Límites del retoque
 

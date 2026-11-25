@@ -12,6 +12,8 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
+import hexhour
+
 BG = Path(__file__).resolve().parent
 ART = BG.parent
 RAW = ART / '_raw' / 'v6'
@@ -19,6 +21,7 @@ AMB = ART / 'ambient'
 CIT = ART / 'citadel'
 BRAND = ART / 'branding'
 SIZE = {'L': (1920, 1080), 'P': (1080, 1920)}
+PREVIEW_FRAMES = round(hexhour.TOTAL * 30)
 RECT = {'L': (576, 258, 768, 640), 'P': (156, 655, 768, 640)}
 SCENES = {'base': ('BG1a','BG1b','BG1c','BG1d','BG1e'), 'bonus': ('BG2a','BG2b','BG2c','BG2d','BG2e'), 'bonus_stage3': ('BG2-red','BG2b','BG2c','BG2d','BG2e')}
 # Fractional coordinates on the corrected sources (after the hall border crop).
@@ -533,21 +536,30 @@ def video(layers,fx,ui):
     v=(1280,720); board_=ui.resize(v,Image.Resampling.LANCZOS)
     packs={key:pack_scene(layers,key,v) for key in ('base','bonus')}
     out=BG/'parallax_preview.mp4'
-    process=subprocess.Popen([binary('ffmpeg'),'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba',
-                              '-s','1280x720','-r','30','-i','-','-an','-c:v','libx264','-pix_fmt','yuv420p','-crf','17',
-                              '-preset','fast','-movflags','+faststart',str(out)],stdin=subprocess.PIPE)
-    assert process.stdin is not None
-    try:
-        for i in range(240):
-            t=i/30; b='base' if t<4 else 'bonus'
-            if 3.80<t<4.20:
-                u=float(smooth(t,3.80,4.20))
-                f=Image.blend(scene_frame(packs['base'],fx,'base',board_,t,1),scene_frame(packs['bonus'],fx,'bonus',board_,t-4,1),u)
-            else:
-                f=scene_frame(packs[b],fx,b,board_,t if b=='base' else t-4,1)
-            process.stdin.write(f.tobytes())
-    finally:
-        process.stdin.close(); status=process.wait()
+    # Base idle, then the Hex Hour transition (hexhour.py), then the swamp. Bonus time is offset so its
+    # drift starts at the collision instead of jumping in mid-cycle.
+    hh=hexhour.HexHour(CIT/'symbols'/'S_hexbook_256.png',v); t0,t1=hexhour.START,hexhour.START+hexhour.LENGTH
+    bonus_t=lambda t: t-(hexhour.START+hexhour.IMPACT)
+    with tempfile.TemporaryDirectory(prefix='phase5-audio-') as tmp:
+        wav=Path(tmp)/'preview.wav'; hexhour.mix_audio(ART/'audio'/'wav',wav)
+        process=subprocess.Popen([binary('ffmpeg'),'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba',
+                                  '-s','1280x720','-r','30','-i','-','-i',str(wav),'-map','0:v','-map','1:a',
+                                  '-c:v','libx264','-pix_fmt','yuv420p','-crf','17','-preset','fast',
+                                  '-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',str(out)],stdin=subprocess.PIPE)
+        assert process.stdin is not None
+        try:
+            for i in range(PREVIEW_FRAMES):
+                t=i/30
+                if t<t0:
+                    f=scene_frame(packs['base'],fx,'base',board_,t,1)
+                elif t<t1:
+                    f=hh.frame(t-t0,scene_frame(packs['base'],fx,'base',board_,t,1,True),
+                               scene_frame(packs['bonus'],fx,'bonus',board_,bonus_t(t),1,True),board_)
+                else:
+                    f=scene_frame(packs['bonus'],fx,'bonus',board_,bonus_t(t),1)
+                process.stdin.write(f.convert('RGBA').tobytes())
+        finally:
+            process.stdin.close(); status=process.wait()
     if status: raise RuntimeError(f'ffmpeg exited {status}')
 
 
@@ -600,15 +612,20 @@ def verify(fx=None, inspect_video=True):
     if inspect_video:
         path=BG/'parallax_preview.mp4'
         info=json.loads(subprocess.check_output([binary('ffprobe'),'-v','error','-show_streams','-show_format','-of','json',str(path)]))
-        assert len(info['streams'])==1
-        v=info['streams'][0]; observed=(v['codec_name'],v['width'],v['height'],v['avg_frame_rate'],int(v['nb_frames']),float(info['format']['duration']))
-        assert observed==('h264',1280,720,'30/1',240,8.0),observed
+        kinds=sorted(s['codec_type'] for s in info['streams']); assert kinds==['audio','video'],kinds
+        v=next(s for s in info['streams'] if s['codec_type']=='video')
+        observed=(v['codec_name'],v['width'],v['height'],v['avg_frame_rate'],int(v['nb_frames']))
+        assert observed==('h264',1280,720,'30/1',PREVIEW_FRAMES),observed
+        assert abs(float(info['format']['duration'])-PREVIEW_FRAMES/30)<.06,info['format']['duration']
         frames=subprocess.check_output([binary('ffmpeg'),'-v','error','-i',str(path),'-vf','scale=160:90','-pix_fmt','rgb24','-f','rawvideo','-'])
         buf=np.frombuffer(frames,dtype='uint8').reshape(-1,90,160,3).astype('float32')
-        assert len(buf)==240
-        lum=luma(buf); step=np.abs(np.diff(lum.mean(axis=(1,2))))
-        print('Video:',observed,'max average luma step:',round(float(step.max()),3),flush=True)
-        assert step.max()<8 and np.any(lum[20]!=lum[40]) and np.any(lum[160]!=lum[180])
+        assert len(buf)==PREVIEW_FRAMES
+        lum=luma(buf); mean=lum.mean(axis=(1,2)); step=np.abs(np.diff(mean))
+        # Flash guard: count opposing swings of the frame mean larger than 10% within any 1 s window.
+        swings=[i for i in range(1,len(mean)-1) if (mean[i]-mean[i-1])*(mean[i+1]-mean[i])<0 and abs(mean[i]-mean[i-1])>.1*max(mean[i],mean[i-1])]
+        worst=max((sum(1 for j in swings if i<=j<i+30) for i in range(len(mean))),default=0)
+        print('Video:',observed,'max average luma step:',round(float(step.max()),3),'flash swings per second (max):',worst,flush=True)
+        assert step.max()<12 and worst<=3 and np.any(lum[20]!=lum[40]) and np.any(lum[230]!=lum[260])
 
 
 def reviews(with_video=True):
@@ -644,7 +661,7 @@ def reviews(with_video=True):
     sheet.save(BG/'phase5_review.jpg',quality=91)
     if not with_video: return
     sheet=Image.new('RGB',(1296,520),'#191b23'); draw=ImageDraw.Draw(sheet)
-    for i,t in enumerate((.9,2.9,4,5.0,6.3,7.0)):
+    for i,t in enumerate((1.5,3.4,3.95,4.25,4.6,7.5)):
         png=subprocess.check_output([binary('ffmpeg'),'-v','error','-ss',str(t),'-i',str(BG/'parallax_preview.mp4'),'-frames:v','1','-vf','scale=416:234','-f','image2pipe','-c:v','png','-'])
         with Image.open(io.BytesIO(png)) as frame:
             x=i%3*432+8; y=i//3*254+12
