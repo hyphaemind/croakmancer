@@ -158,6 +158,21 @@ def emblem(kit, dest):
     psd(dest/'G1_emblem.psd', src, emerald)
 
 
+def hsv_rgb(h, s, v):
+    """Standard HSV to RGB, vectorized, h/s/v in 0..1 (arrays broadcast)."""
+    h = np.clip(h, 0, 0.999999) * 6
+    i = np.floor(h)
+    f = h - i
+    p = v * (1 - s)
+    q = v * (1 - s * f)
+    t_ = v * (1 - s * (1 - f))
+    conds = [i == k for k in range(6)]
+    r = np.select(conds, [v, q, p, p, t_, v], default=v)
+    g = np.select(conds, [t_, v, v, q, p, p], default=t_)
+    b = np.select(conds, [p, p, t_, v, v, q], default=p)
+    return r, g, b
+
+
 def tint_metal(kit, im, tier, origin):
     q = np.asarray(im, dtype=np.float32)
     r, g, b, a = np.moveaxis(q, -1, 0)
@@ -169,10 +184,17 @@ def tint_metal(kit, im, tier, origin):
         new = luma[...,None]*[.88,1.02,1.14]+[0,4,10]
     elif tier == 'rainbow':
         y, x = np.mgrid[:im.height, :im.width]
-        # Interference bands drift across the metal and change with y and surface luma.
-        phase = (origin[None,:]*.71 + y/(im.height-1)*.23 + luma/255*.055)*math.tau
-        bands = np.cos(phase[...,None]+np.array([.1, -2.05, 2.12]))
-        new = luma[...,None]*(1.04+.34*bands) + 9 + (1+bands)*7
+        # Hue sweeps the full visible spectrum along the unrolled scrollwork,
+        # red at the left rail through orange, gold, green, blue to violet at
+        # the right rail. Value keeps the original relief so the sculpt still
+        # reads; a slow sheen band rides the metal for lighting-driven
+        # variation without flattening the rainbow into a solid gradient.
+        hue = np.clip(origin[None,:]*0.80 + (luma/255-.5)*.04 + (y/(im.height-1)-.5)*.04, 0, 1)
+        value = np.clip(luma/255*1.08, 0, 1)
+        rC, gC, bC = hsv_rgb(hue, 0.86, value)
+        sheen = np.cos((origin[None,:]*2.1 + y/(im.height-1)*.6 + luma/255*.5)*math.tau)
+        rgb = np.stack([rC, gC, bC], axis=-1)
+        new = np.clip(rgb*255*(1+.14*sheen[...,None]) + (1+sheen[...,None])*6, 0, 255)
     else:
         new = q[..., :3]
     rgb = q[..., :3]*(1-metal[...,None]) + new*metal[...,None]

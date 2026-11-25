@@ -35,6 +35,16 @@ python -B art/vfx/build_vfx.py --verify-only
 
 Si los ejecutables no están en `PATH`, añadir `--ffmpeg-bin RUTA_AL_DIRECTORIO_BIN`. El build lee el tablero una vez y escribe los atlas, JSON, partículas, MP4 y hoja QA. Los fotogramas de inspección de `_frames/` son regenerables e ignorados por Git.
 
+## Segunda pasada (revisión de calidad)
+
+X2, X3 y X5 se rehicieron para una lectura pintada a mano premium; X1, X4 y X6 no cambiaron (ya aprobados) y sus atlas, MP4 y JSON quedaron bit a bit idénticos a la primera entrega.
+
+- **X2 Transmute:** la fina línea tipo rayo se sustituyó por una lámina ancha y suave (vela violeta de 30 a 46 px) con desintegración de borde guiada por ruido, un filo delantero blanco violáceo pintado con trazo duro, cuatro estelas traseras con fragmentación propia y las mismas chispas sin runas. Conserva el aplastamiento tipo volteo de carta en las celdas que cruza (0,80 s, sin cambios de temporización).
+- **X3 Dud (aro de humo):** el disco torus difuso se sustituyó por un anillo de lóbulos pintados (9 exteriores, giro horario; un atisbo tenue de rizo interior, giro antihorario) con sombreado de falsa esfera por lóbulo (luz clave superior izquierda), núcleo oscuro visible a través del agujero y desintegración por ruido en el último tercio. Se añadió un leve hundimiento antes de ascender, para la lectura cómica de "fallo".
+- **X5 Royal Hoard (salpicadura):** se añadieron una capa inferior suave para dar volumen, un realce de cresta pintado y nítido, espuma blanca rota por ruido en la cresta y niebla fina de rociado iluminada en verde, sobre la corona, gotas y onda de anillo ya existentes.
+
+Verificación repetida: `ffprobe` confirma 24/18/15 fotogramas a 30 fps (0,80 s, 0,60 s, 0,50 s) sin cambios; `build_vfx.py --verify-only` pasó (alfa, márgenes, celdas sin uso, extremos transparentes, canal de brillo no recortado); `art/vfx` pesa 10,5 MB, muy por debajo de los 60 MB. Antes de sobrescribir los archivos comprometidos se archivó la versión previa en `art/_v2_rejected/vfx/`.
+
 ## Pendiente de artista e integración
 
 No hubo repintado manual ni validación dentro del juego. Para el acabado final, pintar a mano variaciones de las lenguas del fuego y de las crestas del agua, revisar la lectura del humo en el tablero móvil y probar el brillo sobre las variantes del pantano. En motor, usar los símbolos y celdas del evento (no los de la muestra), sincronizar varita, salto del sapo, contador, expansión de rodillos y sonido, y ajustar el modo de movimiento reducido para eliminar el destello. Validar la composición y la luminancia de la escena completa en móvil y escritorio, sobre todo si se superponen celebraciones.

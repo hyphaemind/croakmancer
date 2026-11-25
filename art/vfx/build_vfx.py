@@ -214,25 +214,35 @@ def fire(t):
 def transmute(t):
     p=Paint(); cx=133
     v=(Y-128)/94
-    curve=cx+22*(1-v*v)+7*np.sin(v*4.4+t*8)+3*np.sin(v*14-t*7)
+    curve=cx+26*(1-v*v)+10*np.sin(v*3.1+t*6)
     q=X-curve
-    n=marble(X+t*18,Y*.58-t*63,t*3.5)
-    top=1-ramp(np.abs(v),.62,1.25)
-    veil=gauss((q+22)/(22+8*n))*top
-    p.coat(pal(n,[(27,15,62),(46,21,107),(107,41,172),(160,74,225)]),veil*(.35+.46*n))
-    # Uneven parallel folds trail the sharp violet leading edge.
-    for i,(lag,w,col) in enumerate([(0,2,(234,177,255)),(6,4,(151,79,240)),(13,2,(196,109,252)),(24,2.4,(113,62,203)),(39,1.5,(91,201,155)),(51,1.0,(190,139,239))]):
-        shift=(i*.9+1.7)*np.sin(v*(7+i*.9)+t*(8+i*.4)+i*.77)
-        f=gauss((q+lag+shift+(n-.5)*6)/w)*top
-        cut=ramp(n,.17+i*.056,.59+i*.025)
-        p.coat(col,f*cut*(.92-i*.075))
-        p.glow(col,f*cut*(.19-i*.016))
-    p.glow((144,62,247),gauss((q+8)/18)*top*.43+veil*.16)
+    top=1-ramp(np.abs(v),.64,1.28)
+    n=marble(X*.8+t*20,Y*.6-t*58,t*3.2)
+    n2=marble(X*1.6-t*9,Y*1.1+t*33,t*1.7+11)
+    edge_break=smooth((n2-.28)/.55)
+    # Wide soft sheet: the body of the wave reads as a broad painted membrane,
+    # not a thin gradient line, with a ragged noise-driven dissolve at its edge.
+    sheet=gauss((q+34+(n2-.5)*14)/(30+16*n))*top
+    body=pal(n,[(18,9,42),(36,17,88),(84,36,148),(140,68,206)])
+    p.coat(body,sheet*(.55+.4*n)*(.6+.4*edge_break))
+    p.glow((96,40,170),sheet*.14)
+    # Trailing curling wisps, each with its own fragmented, decaying breakup.
+    for i,(lag,w,col) in enumerate([(14,10,(132,68,196)),(30,14,(103,52,172)),(50,20,(80,42,140)),(74,26,(63,36,112))]):
+        wob=(i*2.2+6)*np.sin(v*(5+i*1.3)+t*(7+i*.6)+i*1.1)
+        wisp=gauss((q+lag+wob+(n2-.5)*10)/w)*top
+        frag=smooth((n2-.15-i*.05)/.45)
+        p.coat(col,wisp*(.52-.07*i)*frag)
+        p.glow(col,wisp*.08*frag)
+    # Crisp bright leading-edge highlight: a hard painted stroke, not a blend.
+    rim=gauss((q+4)/3)*top*(.65+.35*edge_break)
+    p.coat((249,232,255),rim*.9)
+    p.glow((214,172,255),rim*.45)
+    p.glow((150,70,245),gauss((q+14)/20)*top*.3)
     rng=np.random.default_rng(442)
     for i in range(40):
         a,b,c,d=rng.random(4); age=(a+t*(.7+.5*b))%1
         y=29+197*c+(d-.5)*age*17; s=(y-128)/94
-        x=cx+22*(1-s*s)+7*m.sin(s*4.4+t*8)-(14+64*b)*age+8*d
+        x=cx+26*(1-s*s)+10*m.sin(s*3.1+t*6)-(16+70*b)*age+8*d
         o=env(age,.03,.14,.51,.95)*(.46+.49*d)
         diamond(p,x,y,2+5*d,1+1.3*b,.2*c,o,(188+int(d*50),119,251),True)
         if i%9==0:
@@ -240,33 +250,63 @@ def transmute(t):
     return p.finish(env(t,0,.09,.85,1))
 
 
+SMOKE_OUTER_SIZE=(1.00,0.80,1.14,0.90,1.22,0.84,1.06,0.94,1.16)
+SMOKE_INNER_SIZE=(0.86,1.06,0.76,1.16,0.92,1.02)
+
+
+def smoke_lobes(cx,cy,radius,squash,sizes,base_size,spin,disint,nfrag,tones):
+    dark,mid,lit=tones
+    for i,size_mul in enumerate(sizes):
+        ang=i*m.tau/len(sizes)+spin
+        lx=cx+radius*m.cos(ang); ly=cy+radius*m.sin(ang)*squash
+        sz=base_size*size_mul
+        dx=(X-lx)/sz; dy=(Y-ly)/(sz*.92)
+        r=np.hypot(dx,dy)
+        mask=smooth((1.08-r)*2.1)
+        if not mask.any():
+            continue
+        z=np.sqrt(np.clip(1-np.minimum(r,1)**2,0,1))
+        norm=np.sqrt(dx*dx+dy*dy+z*z)+1e-6
+        # Per-lobe fake-sphere shading with a top-left key light gives each
+        # cloud lobe its own rounded highlight and shadow, like a painted puff.
+        light=clip((dx/norm)*(-.62)+(dy/norm)*(-.5)+(z/norm)*.66)
+        frag=smooth((nfrag-disint*.85+.15*(i%3))/.4) if disint else 1.
+        p_mask=mask*frag
+        yield pal(light,[dark,mid,lit]),p_mask,light
+
+
 def smoke(t):
-    p=Paint(); cx=128-7*t; cy=175-74*t
-    a=12+66*ramp(t,.01,.8); b=a*(.46+.095*t)
-    u=(X-cx+.15*(Y-cy))/a; v=(Y-cy)/b
-    theta=np.arctan2(v,u)
-    n=marble(X+t*28,Y+t*81,t*2.9)
-    roll=.13*np.sin(theta*8+4*t)+.079*np.sin(theta*13-t*8)+.043*np.cos(theta*17+t*7)
-    r=np.hypot(u,v)-1-roll
-    tube=(.65-.27*t)*(.77+.23*np.sin(theta*3+4*t)**2)
-    f=r/tube+(.54+.27*t)*(n-.5)
-    h=gauss(f*1.38)
-    # Shaded rolling crests ride the smoke tube, not a flat ring outline.
-    rim=gauss((f-.42)/.34)*(1-ramp(np.sin(theta),-.59,.81))
-    strips=.5+.5*np.cos(15*f+theta*7+2*n+t*8)
-    light=clip(.14+.37*(1-n)+.30*rim+.17*strips+.22*np.maximum(0,-np.sin(theta+.73)))
-    color=pal(light,[(42,32,57),(73,58,94),(111,94,140),(161,145,184),(199,186,213)])
-    p.coat((87,71,117),gauss(f*.70)*(.15+.15*n))
-    p.coat(color,h*(.75+.21*n)*(.68+.32*ramp(n,.22,.52)))
-    p.coat((184,173,203),h*rim*strips*.21)
-    p.glow((172,127,209),h*rim*.087)
+    p=Paint()
+    sag=9*np.exp(-((t-.09)/.1)**2)
+    cx=128-6*t; cy=179+sag-92*t
+    grow=ramp(t,.02,.55)
+    ring_r=17+48*grow; inner_r=ring_r*.33
+    lobe_sz=8+13*grow
+    squash=.58+.06*np.sin(t*5)
+    n=marble(X+t*24,Y+t*70,t*2.4)
+    disint=float(ramp(t,.68,1.))
+    nfrag=noise(X*.15,Y*.14+t*8,6)
+    for shade,mask,light in smoke_lobes(cx,cy,ring_r,squash,SMOKE_OUTER_SIZE,lobe_sz,t*1.1,disint,nfrag,
+                                        ((46,38,64),(118,104,150),(214,205,228))):
+        p.coat(shade,mask*.92)
+        hot=clip(light-.55)
+        if hot.any():
+            p.glow((214,205,228),mask*hot*.5)
+    # A faint curling wisp peeks through the hole, rather than filling it,
+    # so the donut shape of the ring stays readable.
+    for shade,mask,light in smoke_lobes(cx,cy,inner_r,squash,SMOKE_INNER_SIZE,lobe_sz*.42,-t*2.3+1.2,disint,nfrag,
+                                        ((26,20,38),(74,64,98),(140,128,160))):
+        p.coat(shade,mask*.4)
+    # A darker glimpse through the hole at the very center, fading as it thins.
+    core=bell(cx,cy,ring_r*.42,ring_r*.36*squash)
+    p.coat((16,12,24),core*.55*(1-disint))
     rng=np.random.default_rng(130)
     for i in range(9):
         an,d,e=rng.random(3); an*=m.tau
-        x=cx+m.cos(an)*(a+8*d+22*t); y=cy+m.sin(an)*(b+4+14*t)-6*t
-        q=bell(x,y,3+7*t*d,2+5*t*e)
-        p.coat((130,116,151),q*(1-ramp(t,.49,.96))*(.13+.19*e)*ramp(n,.25,.62))
-    return p.finish(env(t,0,.12,.49,1))
+        x=cx+m.cos(an)*(ring_r+6*d+14*t); y=cy+m.sin(an)*(ring_r*squash+3+10*t)-10*t
+        q=bell(x,y,2.4+5*t*d,1.6+3.5*t*e)
+        p.coat((124,112,146),q*(1-ramp(t,.5,.95))*(.12+.18*e)*ramp(n,.2,.55))
+    return p.finish(env(t,0,.1,.5,1))
 
 
 def bolt_path(a,b,seed,amplitude,steps):
@@ -359,9 +399,25 @@ def splash(t):
     body=(1-ramp(y,base,base+4))*ramp(y,top-2,top+6)*(1-ramp(spread,.90,1.08))
     ribs=.5+.5*np.sin(x*.36+y*.116*np.sign(x)+n*1.8)
     grain=clip(.22+.35*n+.23*ribs+.38*gauss((y-top-3)/6)-.12*gauss((y+9)/11))
-    p.coat(pal(grain,[(10,56,53),(18,103,76),(37,166,113),(116,218,139),(229,248,180)]),body*env(t,0,.11,.51,.84)*(.72+.24*n))
+    env_body=env(t,0,.11,.51,.84)
+    p.coat(pal(grain,[(10,56,53),(18,103,76),(37,166,113),(116,218,139),(229,248,180)]),body*env_body*(.72+.24*n))
+    # A softer under-sheet sits behind the crest for volumetric depth.
+    under=(1-ramp(y,base+3,base+11))*ramp(y,top+5,top+15)*(1-ramp(spread,.95,1.15))
+    p.coat((12,70,62),under*.30*env_body)
     lip=gauss((y-top-2)/2)*(1-ramp(spread,.96,1.08))*ramp(ribs,.13,.75)
     p.coat((209,245,173),lip*env(t,0,.13,.48,.78)*.88)
+    # Crisp bright crest highlight, a hard painted stroke along the lip.
+    crest=gauss((y-top+1)/1.3)*(1-ramp(spread,.9,1.06))
+    p.coat((238,255,220),crest*env(t,0,.12,.46,.8)*.62)
+    # Foam: noise-broken white flecks cling to the crest, not a flat tint.
+    foam_n=noise(X*.32,Y*.34+t*7,4)
+    foam=smooth((foam_n-.4)/.32)*gauss((y-top-1)/5)*(1-ramp(spread,.92,1.08))*ramp(ribs,.18,.62)
+    p.coat((255,255,255),foam*env(t,0,.12,.5,.82)*.7)
+    # Fine green-lit spray mist drifting above the crown.
+    mist_n=noise(X*.52+t*9,Y*.5-t*5,0)
+    mist=smooth((mist_n-.56)/.24)*gauss((y-top+7)/24)*(1-ramp(spread,.85,1.22))
+    p.coat((150,230,180),mist*.20*env(t,0,.12,.5,.8))
+    p.glow((133,255,168),mist*.32*env(t,0,.12,.5,.8))
     p.glow((111,225,117),(lip*.44+body*.16)*env(t,0,.11,.5,.84))
     rng=np.random.default_rng(6365)
     for i in range(34):
