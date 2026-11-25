@@ -130,4 +130,3 @@ Full detail in `art/backgrounds/BACKGROUNDS_QA.md`. Checked by the orchestrator,
 | AMB1 to AMB6 | Pass | Procedural and seeded; toad rain reads small at thumbnail size |
 
 Not delivered: 2x masters and layered PSD sources for backgrounds (no AI upscaler; plain upscaling would fake detail). Hidden areas behind shelves and trees are code fills, safe only for the documented parallax offsets (up to 16 px at 1x on layer e).
-

@@ -315,4 +315,3 @@ Tool: Meshy image-to-image, nano-banana-pro, style reference `art/_raw/v3b/hall_
 - Shared tail: hand-painted epic fantasy environment, emerald and gold with deep night purple, darker and less saturated than the symbols, no characters, people, animals, text, letters, runes, watermark, frame or border.
 - Known take defects handled in code: BG1e right side erased by the remover (left element mirrored with variation); BG2e has candles at the reed base (cropped).
 - Brief deviation: BG1d asks for the judges table and cauldrons; the take is a cauldron on a balustrade segment, no table.
-
