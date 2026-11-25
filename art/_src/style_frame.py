@@ -28,23 +28,32 @@ def cover(im: Image.Image, w: int, h: int) -> Image.Image:
 
 
 def key_out(im: Image.Image, tol: float = 38, soft: float = 30) -> Image.Image:
-    """Remove a plain background: alpha from the color distance to the average corner color."""
+    """Remove a plain background. Only background-colored pixels connected to the image border are
+    cleared (flood fill), so blue rim light and dark details inside the subject stay opaque; the
+    edge gets a soft alpha from the color distance and is pulled in 1 px against navy fringes."""
     im = im.convert("RGBA")
     px = im.load()
     w, h = im.size
     cs = [px[x, y][:3] for x, y in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3))]
     bg = tuple(sum(c[i] for c in cs) / 4 for i in range(3))
-    a = Image.new("L", (w, h))
-    ap = a.load()
+    dist = Image.new("L", (w, h))
+    dp = dist.load()
     for y in range(h):
         for x in range(w):
             r, g, b, _ = px[x, y]
-            d = ((r - bg[0]) ** 2 + (g - bg[1]) ** 2 + (b - bg[2]) ** 2) ** 0.5
-            ap[x, y] = 0 if d < tol else 255 if d > tol + soft else int((d - tol) / soft * 255)
-    a = a.filter(ImageFilter.MinFilter(3))                    # pull the edge in: no navy fringe
+            dp[x, y] = min(255, int(((r - bg[0]) ** 2 + (g - bg[1]) ** 2 + (b - bg[2]) ** 2) ** 0.5))
+    near = dist.point(lambda d: 255 if d < tol + soft else 0)        # background-like pixels
+    region = near.copy()
+    for seed in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2)):
+        if region.getpixel(seed) == 255:
+            ImageDraw.floodfill(region, seed, 128)
+    outside = region.point(lambda v: 255 if v == 128 else 0)          # connected to the border
+    soft_a = dist.point(lambda d: 0 if d < tol else 255 if d > tol + soft else int((d - tol) / soft * 255))
+    a = Image.composite(soft_a, Image.new("L", (w, h), 255), outside)
+    a = a.filter(ImageFilter.MinFilter(3))
     im.putalpha(a)
     clear = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    return Image.composite(im, clear, a)                      # zero the RGB of cleared pixels
+    return Image.composite(im, clear, a)
 
 
 def fit(im: Image.Image, size: int) -> Image.Image:
@@ -57,15 +66,15 @@ def frame(sf: str) -> Image.Image:
     bg = cover(Image.open(d / "BG.png").convert("RGB"), W, H).convert("RGBA")
     # darken toward the center (calm area behind the reels)
     vig = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(vig).ellipse((W * 0.30, H * 0.12, W * 0.92, H * 0.92), fill=150)
+    ImageDraw.Draw(vig).ellipse((W * 0.30, H * 0.10, W * 0.70, H * 0.90), fill=150)
     vig = vig.filter(ImageFilter.GaussianBlur(120))
     bg = Image.composite(Image.new("RGBA", (W, H), (8, 6, 14, 255)), bg, vig)
     sym = {k: key_out(Image.open(d / f"{k}.png")) for k in ("H1", "L1", "L2", "L5", "S")}
     # H1 large on the left (the symbol at 4x the cell, as the hero of the frame)
     big = fit(sym["H1"], 560)
-    bg.alpha_composite(big, (110, (H - 560) // 2))
+    bg.alpha_composite(big, (90, (H - 560) // 2))
     # 3x3 board mock at the real 1x cell size, in a simple dark plate with a gold edge
-    bx, by = 1060, (H - 3 * CELL) // 2
+    bx, by = (W - 3 * CELL) // 2, (H - 3 * CELL) // 2              # reels own the center (brief 12.5)
     plate = Image.new("RGBA", (3 * CELL + 40, 3 * CELL + 40), (0, 0, 0, 0))
     pd = ImageDraw.Draw(plate)
     pd.rounded_rectangle((0, 0, plate.width - 1, plate.height - 1), 18, fill=(12, 10, 20, 215), outline=(201, 160, 64, 255), width=4)

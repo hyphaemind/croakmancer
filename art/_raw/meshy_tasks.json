@@ -1,0 +1,23 @@
+{
+ "SF-A/H1.png": "01a210f1-0152-70e4-a2e1-a21109bff88f",
+ "SF-A/L1.png": "01a210f1-d4d4-723c-9f67-a626956c8891",
+ "SF-A/L2.png": "01a210f1-d798-7054-9a8b-dacd9a821b10",
+ "SF-A/L5.png": "01a210f1-d8e9-76eb-b1fd-70efcb6ee1d4",
+ "SF-A/S.png": "01a210f1-da67-7311-a67b-1ca0577b9f19",
+ "SF-A/BG.png": "01a210f1-dc2c-7281-a551-9f0562c00f0e",
+ "param_test/H1_s100.png": "01a210f1-deac-7526-911a-615421122019",
+ "param_test/H1_s500.png": "01a210f1-e016-775e-bea3-7c65b047f69b",
+ "SF-B/H1.png": "01a210f2-44cf-734c-b0ed-ab859b2b3293",
+ "SF-B/L1.png": "01a210f2-4658-7097-8604-a269d4475d7e",
+ "SF-B/L2.png": "01a210f2-47dc-74f7-9a4f-4c3683781627",
+ "param_test/H1_s250.png": "01a210f1-0152-70e4-a2e1-a21109bff88f (same image as SF-A/H1)",
+ "SF-B/L5.png": "01a210f5-1772-74e4-9326-f69b8533a2d9",
+ "SF-B/S.png": "01a210f5-18ab-70fe-92cb-3ee7391ecfea",
+ "SF-B/BG.png": "01a210f5-19ee-7673-9711-c1dcc6247c72",
+ "SF-C/H1.png": "01a210f5-1b48-7427-ad4a-98c6cceba768",
+ "SF-C/L1.png": "01a210f5-1ccc-764d-b59d-83d0e3aace4e",
+ "SF-C/L2.png": "01a210f5-1e32-73ec-bb11-5808d7ec3ede",
+ "SF-C/L5.png": "01a210f5-1f8f-7613-9916-345b5c652794",
+ "SF-C/S.png": "01a210f5-20eb-726d-9a63-3efe46105df0",
+ "SF-C/BG.png": "01a210f5-387f-754a-b550-1e37363fd0c5"
+}

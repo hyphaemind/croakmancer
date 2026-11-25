@@ -3,9 +3,18 @@
 Brief v3 replaces every earlier look: premium stylized 2D slot art, no pixel art, no horror style.
 All earlier art and logs are in `art/_archive/` (untouched) and are not used as a style reference.
 
-## Generator status
+## Generator status (updated)
 
-I cannot run Midjourney myself. Brief section 0: "write the prompts, give them to the user, and
+Checkpoint 1 was generated with **Meshy text-to-image, model nano-banana-pro** (user's pick), after
+the user added a Meshy API key: 20 generations, 9 credits each, 180 credits (balance 1100 to 920, checked); the s250 test image is the SF-A H1 image. One
+result per prompt (Meshy returns one image per task, so there is no best-of-4 pick). Task IDs per
+file: `art/_raw/meshy_tasks.json`. Differences from the Midjourney plan below: no `--stylize` and no
+`--no`; the negatives are written into the prompt as "No pixel art, no photo, ...", and the
+parameter test uses wording instead of `--stylize` (see that section). Check Meshy's terms for
+commercial use on the user's plan before shipping (not verified here). Paint-over and real hand
+edits (brief section 7) start in phase 2; nothing in `_raw/` has been edited.
+
+Original note: I cannot run Midjourney myself. Brief section 0: "write the prompts, give them to the user, and
 continue from the images they send back". The other generators reachable from this machine were
 checked and not used: the Meshy MCP has no API key configured, and the free Pollinations tier is
 non-commercial only, which does not fit a commercial slot. So phase 1 is: the prompts below, run
@@ -65,6 +74,16 @@ premium slot game background, the grand contest hall of a wizard tower at night,
 
 ## Parameter test (brief section 3)
 
+Done on direction A with Meshy, which has no `--stylize`; the three levels were written into the
+prompt: s100 = "restrained stylization that stays close to the description, simpler shapes and
+calmer lighting"; s250 = the standard prompt (same image as SF-A H1); s500 = "very highly stylized
+bold artistic interpretation, dramatic exaggerated shapes, theatrical lighting and rich ornamental
+flourishes". Result: s100 lost the crown slipping over the eye; s250 has every brief detail; s500
+drifted toward a more realistic render with a thinner frame. Recommendation: s250. Files:
+`art/_raw/param_test/`, sheet `art/_anchor/param_test_H1.png`.
+
+Original plan:
+
 Run on the strongest direction (A unless the frames say otherwise): the H1 prompt above with that
 direction's block, three times, changing only `--stylize`: `100`, `250`, `500`. The user's pick is
 locked here for the rest of the project.
@@ -75,3 +94,22 @@ locked here for the rest of the project.
 (128 px cells, the 1x symbol size) on the background crop darkened toward the centre, and writes
 `art/_anchor/SF-A.png` (1920x1080) plus a phone-size preview and a side-by-side sheet of all three.
 Paint-over edits are logged here per asset.
+
+## Checkpoint 1 results
+
+Assembled with `art/_src/style_frame.py`: `art/_anchor/SF-A.png`, `SF-B.png`, `SF-C.png` (1920x1080),
+`SF-*_phone.png` (640x360), `SF_side_by_side.png`, `SF_phone_side_by_side.png`, raw symbol contact
+sheet `raw_symbols_contact.png`. Assembler changes after review: the board moved to the screen
+center (brief 12.5: the reels own the center), the dark vignette follows it, and background removal
+now only clears navy connected to the image border (flood fill), so blue rim light inside a symbol
+stays opaque.
+
+Review notes (vision, full size and phone size):
+- **SF-A painterly:** richest and most premium; H1 has every brief detail (crown over one eye, blank
+  stare, sash and lion medal, ornate gold frame with gems). L1 has a light beam in its background;
+  the background banner shows letter-like marks (would be painted out).
+- **SF-B stylized 3D:** clean and readable, but H1's eyes read closed and the crown sits on top; the
+  spellbook shows no teeth.
+- **SF-C cel-shaded:** punchy and very readable at phone size, but the rune stone is a plain letter
+  R (counts as text), the background banners carry letter-like runes, and the spellbook teeth are
+  not visible.
