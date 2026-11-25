@@ -1,0 +1,23 @@
+/* Shared portal geometry follows --board-top; the portal is behind the entire grid. */
+#stage.bonus{--board-top:107px;--hud-top:1020px}
+#gate-frame{position:absolute;left:512px;top:calc(var(--board-top) - var(--gate-rise));width:896px;height:var(--gate-height);pointer-events:none;z-index:1;filter:drop-shadow(0 7px 6px #030604) drop-shadow(0 0 10px #090b08)}
+#gate-frame svg{display:block;width:100%;height:100%;overflow:visible}
+#stage .king{top:calc(var(--board-top) - 167px);width:187px;height:142px;left:50%;transform:translateX(-50%)}
+#stage.b .king{top:calc(var(--board-top) - 184px);width:207px;height:159px}
+#stage.bonus .king{top:29px;width:112px;height:59px;z-index:10}
+#stage.bonus .reel-top{height:19px}
+#stage.bonus .rim{top:6px;bottom:7px}
+#stage .reels:before{content:none}
+#stage .reels{box-shadow:0 0 0 1px #ad8c5a,0 1px 10px #070906}
+.reel-top{left:0;right:0}
+#stage .ledger{top:490px}#stage.b .ledger{top:485px}#stage.bonus .ledger{top:477px}
+#candelabrum{width:100%;margin:12px auto 0;padding:8px 0 0;background:radial-gradient(ellipse at 50% 60%,#141c17e8,transparent 69%)}
+#candelabrum svg{width:234px;height:164px;margin:0 auto;overflow:visible;filter:drop-shadow(0 4px 6px #090b08)}
+.ledger .meter{margin-top:0;padding:13px 15px}.bonus .meter{border-color:#b98951}
+.bonus .meter #charge{color:#ffe5a0;text-shadow:0 0 8px #c98348}
+.hud-right a{min-height:48px;background:linear-gradient(#403422,#1d231a);border:1px solid #9d7b47;box-shadow:inset 0 0 0 2px #181d16;padding:0 19px;font-size:17px;white-space:nowrap;display:grid;place-items:center;text-decoration:none;color:inherit}
+.hud-right a:hover{filter:brightness(1.23)}.hud-right a:focus-visible{outline:2px solid #ffe7ac;outline-offset:4px}
+#stage.bonus .hud{height:47px}
+.bonus .value{height:40px}.bonus .value output{font-size:19px}.bonus .value button{height:18px;line-height:14px}
+.bonus #cast{height:46px;font-size:24px}.bonus .hud-right :is(a,button){min-height:37px}
+.cell .t{width:96px;height:101px}

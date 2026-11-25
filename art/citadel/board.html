@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toadally Miscast — The Citadel</title>
+<link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="board-architecture.css">
+<link rel="stylesheet" href="board-proclamation.css">
+<script src="board-architecture.js" defer></script>
+<script src="board.js" defer></script>
+</head>
+<body>
+<main id="stage" aria-label="Toadally Miscast: Citadel board prototype">
+  <!-- Painted sources: ../_raw/v3b/hall_{1,2}.png and isolated throne_1; see board-cutouts.py. -->
+  <div class="hall" aria-hidden="true"></div><div class="grade" aria-hidden="true"></div>
+  <div class="rim" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="banners" aria-hidden="true"><div><img src="crest.png" alt=""></div><div><img src="crest.png" alt=""></div></div>
+  <div id="gate-frame" aria-hidden="true"></div>
+  <div class="king"><img src="board-throne_1.webp" alt="King Croaksworth seated on his throne"></div>
+  <header class="identity">
+    <img class="crest" src="crest.png" alt="">
+    <div class="identity-copy"><p class="overline">The royal spellcasting trials</p><h1>Toadally<br><em>Miscast</em></h1><p class="location"><span></span><b id="room">The Gilded Court</b><span></span></p></div>
+  </header>
+  <aside class="wheel" aria-label="Spell wheel"><div id="astrolabe"></div><div class="wheel-name"><span class="overline">THE SPELL WHEEL</span><strong>Royal Astrolabe</strong></div></aside>
+  <section class="reels" aria-label="Symbol reels">
+    <div class="reel-top"><span>ROYAL REELS</span><span class="round-name">BASE GAME</span><span class="size">6 × 5</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <aside class="ledger" aria-label="Bonus status">
+    <div id="font" aria-hidden="true"></div>
+    <div class="pond"><div class="pond-title">Lily Font</div><div class="pond-line"><span>POND · BANKED TOADS</span><strong>0</strong></div></div>
+    <div id="candelabrum" aria-hidden="true"></div>
+    <div class="meter" aria-label="0 of 9 miscast charges"><div class="meter-line"><span>MISCAST METER</span><strong id="charge">0 / 9</strong></div></div>
+  </aside>
+  <div class="court-note"><span>◆</span> <b id="judge">Croaksworth presiding</b> <span>◆</span></div>
+  <footer class="hud" aria-label="Game controls">
+    <div class="hud-left">
+      <div class="value bet"><span>BET</span><div><button id="minus" type="button" aria-label="Decrease bet">−</button><output id="bet">$1.00</output><button id="plus" type="button" aria-label="Increase bet">+</button></div></div>
+      <div class="value balance"><span>BALANCE</span><output id="balance">$1,250.00</output></div>
+    </div>
+    <button type="button" id="cast" title="Cast (Space)"><span id="cast-icon" aria-hidden="true"></span><b>Cast</b></button>
+    <div class="hud-right"><button type="button" id="auto" aria-pressed="false">Autoplay</button><a id="buy" href="menus.html?menu=buy">Buy Bonus</a><a id="settings" href="menus.html?menu=settings" aria-label="Settings" title="Settings"></a></div>
+  </footer>
+  <div id="toast" role="status"></div>
+
+  <dialog id="proclamation" aria-labelledby="royal-title">
+    <div id="confetti" aria-hidden="true"></div><div id="trumpets" aria-hidden="true"></div>
+    <form method="dialog"><button class="close" aria-label="Close proclamation">×</button></form>
+    <article><img class="crest" src="crest.png" alt=""><p class="overline">By order of King Croaksworth</p><h2 id="royal-title">Royal<br>Proclamation</h2><p class="royal-decree">You are now legally a toad.</p><p>The court recognizes your distinguished service<br>to the ancient art of miscasting.</p><form method="dialog"><button class="decree-button">Accept the decree</button></form></article>
+  </dialog>
+</main>
+</body>
+</html>

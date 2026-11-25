@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-motion="full">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citadel Folios | Toadally Miscast</title>
+<link rel="stylesheet" href="menus.css"><script src="menus.js" defer></script>
+</head>
+<body>
+<img class="backdrop" src="base_A.png" alt="" hidden>
+<div class="screen">
+  <header class="masthead">
+    <p><span class="diamond" aria-hidden="true">◆</span> Toadally Miscast <span class="diamond" aria-hidden="true">◆</span></p>
+    <nav aria-label="Citadel folios"><a id="buy-tab" href="?menu=buy">Buy Bonus</a><a id="settings-tab" href="?menu=settings">Settings</a></nav>
+  </header>
+  <main>
+    <section id="buy" class="folio" aria-labelledby="buy-title">
+      <div class="folio-title"><p class="overline">The Royal Book of Decrees</p><h1 id="buy-title">Buy Bonus</h1></div>
+      <div class="spread">
+        <article class="decree bribe" aria-labelledby="bribe-title">
+          <div class="vignette"><svg viewBox="0 0 500 218" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="menus-illumination.svg#bribe"/></svg></div>
+          <p class="rubric">Decree I <span aria-hidden="true">◆</span> The Royal Offering</p>
+          <h2 id="bribe-title">Bribe the Toad</h2>
+          <dl class="terms"><div><dt>Free spins</dt><dd>10</dd></div><div><dt>Start stage</dt><dd>0</dd></div></dl>
+          <button class="seal-action" type="button" data-offer="bribe" aria-label="Preview Bribe the Toad, 100x bet"><span class="seal" aria-hidden="true"><span class="seal-mark">✦</span></span><span><strong>100x</strong> <small>bet</small><span class="action-label">Preview bonus</span></span></button>
+        </article>
+        <article class="decree super" aria-labelledby="super-title">
+          <div class="vignette"><svg viewBox="0 0 500 218" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="menus-illumination.svg#super"/></svg></div>
+          <p class="rubric">Decree II <span aria-hidden="true">◆</span> The Tempest Writ</p>
+          <h2 id="super-title">Super Miscast</h2>
+          <dl class="terms"><div><dt>Free spins</dt><dd>10</dd></div><div><dt>Start stage</dt><dd>1</dd></div><div><dt>Pond</dt><dd>5x</dd></div></dl>
+          <button class="seal-action" type="button" data-offer="super" aria-label="Preview Super Miscast, 300x bet"><span class="seal" aria-hidden="true"><span class="seal-mark">✦</span></span><span><strong>300x</strong> <small>bet</small><span class="action-label">Preview bonus</span></span></button>
+        </article>
+      </div>
+      <p class="colophon"><span aria-hidden="true">◇</span> Preview only. No purchase or wager. <span aria-hidden="true">◇</span></p>
+    </section>
+    <section id="settings" class="folio" aria-labelledby="settings-title" hidden>
+      <div class="folio-title"><p class="overline">The Royal Book of Preferences</p><h1 id="settings-title">Settings</h1></div>
+      <div class="settings-spread">
+        <figure class="frontispiece">
+          <svg viewBox="0 0 375 565" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="menus-illumination.svg#settings-art"/></svg>
+          <figcaption><span aria-hidden="true">✦</span> The Scriptorium <span aria-hidden="true">✦</span></figcaption>
+        </figure>
+        <form class="preferences decree" id="preferences" aria-label="Menu preferences">
+          <fieldset><legend><span aria-hidden="true">I.</span> Audio</legend>
+            <div class="control-row audio-row"><label for="music">Music volume</label><div class="range-set"><input id="music" type="range" min="0" max="100" step="5" value="70"><output for="music" id="music-value">70%</output></div></div>
+            <div class="control-row audio-row"><label for="effects">Effects volume</label><div class="range-set"><input id="effects" type="range" min="0" max="100" step="5" value="80"><output for="effects" id="effects-value">80%</output></div></div>
+          </fieldset>
+          <fieldset><legend><span aria-hidden="true">II.</span> Accessibility</legend>
+            <div class="control-row"><div><label for="motion">Reduced motion</label><small id="motion-help">Skip decorative movement.</small></div><input class="switch" id="motion" type="checkbox" role="switch" aria-describedby="motion-help"></div>
+            <div class="control-row"><div><label for="contrast">High contrast</label><small id="contrast-help">Strengthen text and control outlines.</small></div><input class="switch" id="contrast" type="checkbox" role="switch" aria-describedby="contrast-help"></div>
+          </fieldset>
+          <div class="prefs-footer"><p id="settings-status" role="status">Changes are saved on this device.</p><button type="button" class="reset" id="reset">Restore defaults</button></div>
+        </form>
+      </div>
+      <p class="colophon"><span aria-hidden="true">◇</span> Sound preferences are stored for this prototype. <span aria-hidden="true">◇</span></p>
+    </section>
+  </main>
+</div>
+<dialog id="preview" aria-labelledby="preview-title" aria-describedby="preview-details preview-note">
+  <form method="dialog" class="decree preview-page">
+    <p class="rubric">Decree Preview</p>
+    <h2 id="preview-title"></h2>
+    <p id="preview-details"></p>
+    <p id="preview-note">This preview does not place a wager, spend credits or start a spin.</p>
+    <button type="submit" class="reset" autofocus>Close preview</button>
+  </form>
+</dialog>
+</body>
+</html>

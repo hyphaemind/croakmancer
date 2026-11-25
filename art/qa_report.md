@@ -35,3 +35,24 @@ alpha are part of the phase 2 pipeline (brief section 7, steps 3 and 4).
 
 Open: Spine project not built (no editor here); previews are rendered from the layers and the rig
 plan describes the Spine setup. Meshy commercial terms not verified.
+
+## Citadel casting: section 2b scorecard
+
+Art-direction scores, not audience measurements. 5 = reads at the target size without explanation; 4 = reads with one minor loss; 3 = needs a second look. The six dimensions are phone thumbnail, instant read, light, alive at rest, win impact, and cohesion. A dash is not scored: a still cannot establish flicker, timing or impact. The half-second target is a visual review, not a timed player test.
+
+| Asset | Phone | Read | Light | Rest | Win | Cohesion | Evidence / reservation |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| H1 stoic, take 1 | 5 | 5 | 4 | n/a | n/a | 5 | The frontal eyes and flat mouth survive at 128 px. Upright scepter is readable; crown points merge a little with gold trim. Stillness is the performance. |
+| H1 wise, take 2 | 4 | 4 | 5 | n/a | n/a | 5 | Heavy lids and stacked hands sell patience; a darker face is deliberate, but the short visible scepter can read as a cane. |
+| H1 imperious, take 4 | 5 | 5 | 5 | n/a | n/a | 4 | Raised chin plus diagonal scepter is the strongest command silhouette. The jeweled head of the scepter competes with the face at 128. |
+| Lily Crown crest | 4 | 5 | 4 | n/a | n/a | 5 | The eyes and crown read as a single heraldic device. At seal size the split lily pad is secondary; the device does not depend on it. |
+| Base A: Gilded Court | 5 | 5 | 4 | n/a | n/a | 5 | Warm gold over a dark grid, with a clear center axis from king to Cast. Side instrument labels are small. |
+| Base B: Emerald Chapel | 4 | 5 | 5 | n/a | n/a | 5 | Stained glass separates the warm objects; the brighter glass competes with the wheel at thumbnail size. |
+| Buy bonus manuscript | 4 | 5 | 4 | n/a | n/a | 5 | Different decree illustrations, prices and seals distinguish the offers. On a scaled landscape thumbnail the small stage and Pond captions need a closer look. |
+| Settings manuscript | 4 | 5 | 4 | n/a | n/a | 5 | Facing pages separate illumination from controls. Slider diamonds read first; the explanatory text is secondary at phone size. |
+
+Menu verification: `node art/citadel/menus-render.mjs` captured both pages at 1920x1080 with both the hall backdrop and shared crest loaded. Browser tests passed for the two decree terms, keyboard preview and Escape/focus return, sliders, high contrast, reduced motion, local persistence, reset, and 390x844 mobile fit/target size. These are previews, not live wagers or an audio-engine integration.
+
+Casting checks: twelve different source hashes (four per performance); three registered 1024x1024 masters; three 128x128 exports verified pixel-for-pixel against a Lanczos reduction; transparent corners. User subsequently selected 02 / Wise; see `art/_anchor/approved_direction.md`. No H2 art in this checkpoint.
+
+Expanded board browser proof: 42 cells, each 128x128, in a 768x896 grid; centered throne above the grid, HUD below it, and nine lit candles in one iron stand. Both base layouts have 30 cells and zero lit candles. Both menu links were exercised from the board.
