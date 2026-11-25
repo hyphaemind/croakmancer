@@ -1,0 +1,4752 @@
+[
+ {
+  "file": "H1_wise",
+  "ok": true,
+  "bones": 7,
+  "slots": 12,
+  "animations": {
+   "idle": {
+    "duration": 3,
+    "nframes": 90,
+    "fps": 30,
+    "moved": false,
+    "samples": [
+     {
+      "frame": 0,
+      "time": 0,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_psd",
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 15,
+      "time": 0.5,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_psd",
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 30,
+      "time": 1,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0.121
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_psd",
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 45,
+      "time": 1.5,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0.979
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_psd",
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 60,
+      "time": 2,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0.044
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_psd",
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 75,
+      "time": 2.5,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_psd",
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 90,
+      "time": 3,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_psd",
+        "alpha": 0
+       }
+      }
+     }
+    ]
+   },
+   "max_win": {
+    "duration": 3,
+    "nframes": 90,
+    "fps": 30,
+    "moved": false,
+    "samples": [
+     {
+      "frame": 0,
+      "time": 0,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 15,
+      "time": 0.5,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 30,
+      "time": 1,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": "H1_lid_L_upper_96",
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": "H1_lid_L_lower_96",
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": "H1_lid_R_upper_96",
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": "H1_lid_R_lower_96",
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 45,
+      "time": 1.5,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": "H1_lid_L_upper_15",
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": "H1_lid_L_lower_15",
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": "H1_lid_R_upper_15",
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": "H1_lid_R_lower_15",
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 60,
+      "time": 2,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_psd",
+        "alpha": 1
+       }
+      }
+     },
+     {
+      "frame": 75,
+      "time": 2.5,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": "H1_gold_74",
+        "alpha": 1
+       }
+      }
+     },
+     {
+      "frame": 90,
+      "time": 3,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "portrait": [
+        0,
+        0,
+        0
+       ],
+       "crown": [
+        68,
+        335,
+        0
+       ],
+       "eye_L": [
+        -34,
+        192,
+        0
+       ],
+       "eye_R": [
+        187,
+        190,
+        0
+       ],
+       "frame": [
+        0,
+        0,
+        0
+       ],
+       "gold_side": [
+        0,
+        0,
+        0
+       ]
+      },
+      "slots": {
+       "H1_portrait": {
+        "attachment": "H1_portrait",
+        "alpha": 1
+       },
+       "H1_crown": {
+        "attachment": "H1_crown",
+        "alpha": 1
+       },
+       "H1_open_L": {
+        "attachment": "H1_open_L",
+        "alpha": 1
+       },
+       "H1_open_R": {
+        "attachment": "H1_open_R",
+        "alpha": 1
+       },
+       "H1_frame": {
+        "attachment": "H1_frame",
+        "alpha": 1
+       },
+       "H1_lid_L_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_L_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_upper": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_lid_R_lower": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "H1_emerald": {
+        "attachment": "H1_emerald",
+        "alpha": 0
+       },
+       "H1_glint": {
+        "attachment": "H1_glint",
+        "alpha": 0
+       },
+       "H1_gold": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "file": "H2_bucket_UNBOUND",
+  "ok": true,
+  "bones": 16,
+  "slots": 15,
+  "animations": {
+   "bucket_hoist_triple_flame_steam": {
+    "duration": 2,
+    "nframes": 60,
+    "fps": 30,
+    "moved": true,
+    "samples": [
+     {
+      "frame": 0,
+      "time": 0,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "body": [
+        0,
+        -170,
+        0
+       ],
+       "arms": [
+        65,
+        -98,
+        0
+       ],
+       "bucket": [
+        173,
+        -74,
+        0
+       ],
+       "handle": [
+        173,
+        -17,
+        0
+       ],
+       "bun": [
+        -60,
+        106,
+        0
+       ],
+       "cuff": [
+        147,
+        -102,
+        0
+       ],
+       "flame_1": [
+        128,
+        -8,
+        0
+       ],
+       "flame_tip_1": [
+        128,
+        61,
+        0
+       ],
+       "flame_2": [
+        173,
+        -8,
+        0
+       ],
+       "flame_tip_2": [
+        173,
+        61,
+        0
+       ],
+       "flame_3": [
+        217,
+        -8,
+        0
+       ],
+       "flame_tip_3": [
+        217,
+        61,
+        0
+       ],
+       "steam_1": [
+        110,
+        6,
+        0
+       ],
+       "steam_2": [
+        181,
+        6,
+        0
+       ],
+       "steam_3": [
+        234,
+        6,
+        0
+       ]
+      },
+      "slots": {
+       "bind_body": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_arms": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cuff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bun": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bucket": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_handle": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_steam_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_steam_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_steam_3": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 10,
+      "time": 0.3333,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "body": [
+        0,
+        -170,
+        -7
+       ],
+       "arms": [
+        73.29,
+        -106.458,
+        41
+       ],
+       "bucket": [
+        66.231,
+        66.282,
+        41
+       ],
+       "handle": [
+        31.079,
+        106.719,
+        13.608
+       ],
+       "bun": [
+        -25.917,
+        111.255,
+        -13.745
+       ],
+       "cuff": [
+        137.801,
+        -55.68,
+        56.885
+       ],
+       "flame_1": [
+        -11.49,
+        80.924,
+        41
+       ],
+       "flame_tip_1": [
+        -83.518,
+        163.784,
+        41
+       ],
+       "flame_2": [
+        25.529,
+        113.104,
+        41
+       ],
+       "flame_tip_2": [
+        -65.107,
+        217.369,
+        41
+       ],
+       "flame_3": [
+        61.725,
+        144.569,
+        41
+       ],
+       "flame_tip_3": [
+        28.534,
+        182.75,
+        41
+       ],
+       "steam_1": [
+        -34.931,
+        77.985,
+        41
+       ],
+       "steam_2": [
+        23.476,
+        128.757,
+        41
+       ],
+       "steam_3": [
+        67.076,
+        166.658,
+        41
+       ]
+      },
+      "slots": {
+       "bind_body": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_arms": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cuff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bun": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bucket": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_handle": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_steam_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_steam_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_steam_3": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 20,
+      "time": 0.6667,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "body": [
+        0,
+        -170,
+        2
+       ],
+       "arms": [
+        62.448,
+        -95.775,
+        41.223
+       ],
+       "bucket": [
+        67.067,
+        62.84,
+        41.223
+       ],
+       "handle": [
+        29.505,
+        105.713,
+        37.135
+       ],
+       "bun": [
+        -69.596,
+        103.738,
+        12.134
+       ],
+       "cuff": [
+        126.76,
+        -44.747,
+        33.655
+       ],
+       "flame_1": [
+        -10.273,
+        82.828,
+        41.223
+       ],
+       "flame_tip_1": [
+        -62.772,
+        142.75,
+        52.322
+       ],
+       "flame_2": [
+        23.574,
+        112.483,
+        41.223
+       ],
+       "flame_tip_2": [
+        -34,
+        178.196,
+        22.559
+       ],
+       "flame_3": [
+        56.669,
+        141.478,
+        41.223
+       ],
+       "flame_tip_3": [
+        -7.949,
+        215.231,
+        65.072
+       ],
+       "steam_1": [
+        -103.539,
+        122.327,
+        41.223
+       ],
+       "steam_2": [
+        -26.55,
+        181.833,
+        41.223
+       ],
+       "steam_3": [
+        36.431,
+        214.014,
+        41.223
+       ]
+      },
+      "slots": {
+       "bind_body": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_arms": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cuff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bun": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bucket": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_handle": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_steam_1": {
+        "attachment": null,
+        "alpha": 0.63
+       },
+       "bind_steam_2": {
+        "attachment": null,
+        "alpha": 0.665
+       },
+       "bind_steam_3": {
+        "attachment": null,
+        "alpha": 0.729
+       }
+      }
+     },
+     {
+      "frame": 30,
+      "time": 1,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "body": [
+        0,
+        -170,
+        -1.656
+       ],
+       "arms": [
+        67.053,
+        -99.908,
+        35.756
+       ],
+       "bucket": [
+        86.36,
+        58.107,
+        35.756
+       ],
+       "handle": [
+        53.053,
+        104.363,
+        39.595
+       ],
+       "bun": [
+        -51.999,
+        107.619,
+        -4.775
+       ],
+       "cuff": [
+        135.935,
+        -55.24,
+        36.367
+       ],
+       "flame_1": [
+        11.276,
+        85.372,
+        35.756
+       ],
+       "flame_tip_1": [
+        -35.897,
+        150.886,
+        31.135
+       ],
+       "flame_2": [
+        47.794,
+        111.667,
+        35.756
+       ],
+       "flame_tip_2": [
+        0.864,
+        176.844,
+        41.711
+       ],
+       "flame_3": [
+        83.501,
+        137.378,
+        35.756
+       ],
+       "flame_tip_3": [
+        37.162,
+        201.734,
+        28.473
+       ],
+       "steam_1": [
+        -134.282,
+        162.256,
+        35.756
+       ],
+       "steam_2": [
+        -26.956,
+        229.17,
+        35.756
+       ],
+       "steam_3": [
+        59.254,
+        276.815,
+        35.756
+       ]
+      },
+      "slots": {
+       "bind_body": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_arms": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cuff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bun": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bucket": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_handle": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_steam_1": {
+        "attachment": null,
+        "alpha": 0.452
+       },
+       "bind_steam_2": {
+        "attachment": null,
+        "alpha": 0.489
+       },
+       "bind_steam_3": {
+        "attachment": null,
+        "alpha": 0.527
+       }
+      }
+     },
+     {
+      "frame": 40,
+      "time": 1.3333,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "body": [
+        0,
+        -170,
+        2.051
+       ],
+       "arms": [
+        62.381,
+        -95.72,
+        1.839
+       ],
+       "bucket": [
+        169.443,
+        -64.753,
+        1.839
+       ],
+       "handle": [
+        167.613,
+        -7.783,
+        8.584
+       ],
+       "bun": [
+        -69.84,
+        103.676,
+        4.788
+       ],
+       "cuff": [
+        144.468,
+        -97.086,
+        -8.198
+       ],
+       "flame_1": [
+        122.348,
+        -0.232,
+        1.839
+       ],
+       "flame_tip_1": [
+        120.133,
+        68.733,
+        1.839
+       ],
+       "flame_2": [
+        167.324,
+        1.213,
+        1.839
+       ],
+       "flame_tip_2": [
+        165.11,
+        70.177,
+        1.839
+       ],
+       "flame_3": [
+        211.302,
+        2.625,
+        1.839
+       ],
+       "flame_tip_3": [
+        209.087,
+        71.589,
+        1.839
+       ],
+       "steam_1": [
+        39.343,
+        157.056,
+        1.839
+       ],
+       "steam_2": [
+        170.254,
+        159.255,
+        1.839
+       ],
+       "steam_3": [
+        281.608,
+        160.451,
+        1.839
+       ]
+      },
+      "slots": {
+       "bind_body": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_arms": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cuff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bun": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bucket": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_handle": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_steam_1": {
+        "attachment": null,
+        "alpha": 0.195
+       },
+       "bind_steam_2": {
+        "attachment": null,
+        "alpha": 0.214
+       },
+       "bind_steam_3": {
+        "attachment": null,
+        "alpha": 0.237
+       }
+      }
+     },
+     {
+      "frame": 50,
+      "time": 1.6667,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "body": [
+        0,
+        -170,
+        1.763
+       ],
+       "arms": [
+        62.755,
+        -96.035,
+        4.215
+       ],
+       "bucket": [
+        168.458,
+        -60.902,
+        4.215
+       ],
+       "handle": [
+        164.269,
+        -4.056,
+        -2.364
+       ],
+       "bun": [
+        -68.461,
+        104.024,
+        2.411
+       ],
+       "cuff": [
+        144.827,
+        -93.997,
+        10.916
+       ],
+       "flame_1": [
+        118.729,
+        1.613,
+        4.215
+       ],
+       "flame_tip_1": [
+        113.658,
+        70.426,
+        4.215
+       ],
+       "flame_2": [
+        163.608,
+        4.92,
+        4.215
+       ],
+       "flame_tip_2": [
+        158.536,
+        73.733,
+        4.215
+       ],
+       "flame_3": [
+        207.489,
+        8.154,
+        4.215
+       ],
+       "flame_tip_3": [
+        202.417,
+        76.967,
+        4.215
+       ],
+       "steam_1": [
+        23.51,
+        168.268,
+        4.215
+       ],
+       "steam_2": [
+        158.87,
+        178.053,
+        4.215
+       ],
+       "steam_3": [
+        276.13,
+        186.459,
+        4.215
+       ]
+      },
+      "slots": {
+       "bind_body": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_arms": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cuff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bun": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bucket": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_handle": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_steam_1": {
+        "attachment": null,
+        "alpha": 0.012
+       },
+       "bind_steam_2": {
+        "attachment": null,
+        "alpha": 0.013
+       },
+       "bind_steam_3": {
+        "attachment": null,
+        "alpha": 0.014
+       }
+      }
+     },
+     {
+      "frame": 60,
+      "time": 2,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "body": [
+        0,
+        -170,
+        0
+       ],
+       "arms": [
+        65,
+        -98,
+        0
+       ],
+       "bucket": [
+        173,
+        -74,
+        0
+       ],
+       "handle": [
+        173,
+        -17,
+        0
+       ],
+       "bun": [
+        -60,
+        106,
+        0
+       ],
+       "cuff": [
+        147,
+        -102,
+        0
+       ],
+       "flame_1": [
+        128,
+        -8,
+        0
+       ],
+       "flame_tip_1": [
+        128,
+        61,
+        0
+       ],
+       "flame_2": [
+        173,
+        -8,
+        0
+       ],
+       "flame_tip_2": [
+        173,
+        61,
+        0
+       ],
+       "flame_3": [
+        217,
+        -8,
+        0
+       ],
+       "flame_tip_3": [
+        217,
+        61,
+        0
+       ],
+       "steam_1": [
+        110,
+        6,
+        0
+       ],
+       "steam_2": [
+        181,
+        6,
+        0
+       ],
+       "steam_3": [
+        234,
+        6,
+        0
+       ]
+      },
+      "slots": {
+       "bind_body": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_arms": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cuff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bun": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_bucket": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_handle": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_flame_tip_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_steam_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_steam_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_steam_3": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "file": "H3_chair_UNBOUND",
+  "ok": true,
+  "bones": 9,
+  "slots": 8,
+  "animations": {
+   "chair_bow_collapse": {
+    "duration": 2,
+    "nframes": 60,
+    "fps": 30,
+    "moved": true,
+    "samples": [
+     {
+      "frame": 0,
+      "time": 0,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "wizard": [
+        -105,
+        -134,
+        0
+       ],
+       "hood": [
+        -105,
+        35,
+        0
+       ],
+       "beard": [
+        -87,
+        -4,
+        0
+       ],
+       "chair_base": [
+        132,
+        -166,
+        0
+       ],
+       "chair_back": [
+        132,
+        -113,
+        0
+       ],
+       "leg_L": [
+        86,
+        -166,
+        0
+       ],
+       "leg_R": [
+        180,
+        -166,
+        0
+       ],
+       "chair_eyes": [
+        132,
+        -8,
+        0
+       ]
+      },
+      "slots": {
+       "bind_wizard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_hood": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_base": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_back": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_eyes": {
+        "attachment": null,
+        "alpha": 1
+       }
+      }
+     },
+     {
+      "frame": 10,
+      "time": 0.3333,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "wizard": [
+        -105,
+        -134,
+        -5.278
+       ],
+       "hood": [
+        -89.455,
+        34.284,
+        -5.278
+       ],
+       "beard": [
+        -75.119,
+        -6.207,
+        -5.278
+       ],
+       "chair_base": [
+        136,
+        -78,
+        0
+       ],
+       "chair_back": [
+        136,
+        -25,
+        -8
+       ],
+       "leg_L": [
+        90,
+        -78,
+        2
+       ],
+       "leg_R": [
+        184,
+        -78,
+        -2
+       ],
+       "chair_eyes": [
+        150.613,
+        78.978,
+        -8
+       ]
+      },
+      "slots": {
+       "bind_wizard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_hood": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_base": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_back": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_eyes": {
+        "attachment": null,
+        "alpha": 1
+       }
+      }
+     },
+     {
+      "frame": 20,
+      "time": 0.6667,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "wizard": [
+        -105,
+        -134,
+        -0.591
+       ],
+       "hood": [
+        -103.256,
+        34.991,
+        -0.591
+       ],
+       "beard": [
+        -85.659,
+        -4.193,
+        -0.591
+       ],
+       "chair_base": [
+        148.89,
+        -97.976,
+        0
+       ],
+       "chair_back": [
+        148.89,
+        -44.976,
+        -42.593
+       ],
+       "leg_L": [
+        102.89,
+        -97.976,
+        8.818
+       ],
+       "leg_R": [
+        196.89,
+        -97.976,
+        -8.591
+       ],
+       "chair_eyes": [
+        219.953,
+        32.323,
+        -42.593
+       ]
+      },
+      "slots": {
+       "bind_wizard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_hood": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_base": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_back": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_eyes": {
+        "attachment": null,
+        "alpha": 1
+       }
+      }
+     },
+     {
+      "frame": 30,
+      "time": 1,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "wizard": [
+        -105,
+        -134,
+        15
+       ],
+       "hood": [
+        -148.74,
+        29.241,
+        8.255
+       ],
+       "beard": [
+        -125.327,
+        -6.77,
+        8.255
+       ],
+       "chair_base": [
+        132,
+        -194,
+        0
+       ],
+       "chair_back": [
+        132,
+        -157.96,
+        22.228
+       ],
+       "leg_L": [
+        72.2,
+        -194,
+        21.194
+       ],
+       "leg_R": [
+        194.4,
+        -194,
+        -28.443
+       ],
+       "chair_eyes": [
+        47.962,
+        -101.696,
+        22.228
+       ]
+      },
+      "slots": {
+       "bind_wizard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_hood": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_base": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_back": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_eyes": {
+        "attachment": null,
+        "alpha": 0.148
+       }
+      }
+     },
+     {
+      "frame": 40,
+      "time": 1.3333,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "wizard": [
+        -105,
+        -134,
+        0.099
+       ],
+       "hood": [
+        -105.291,
+        35,
+        7.304
+       ],
+       "beard": [
+        -82.479,
+        -1.396,
+        23.304
+       ],
+       "chair_base": [
+        133.577,
+        -166.731,
+        0
+       ],
+       "chair_back": [
+        133.577,
+        -106.311,
+        9.663
+       ],
+       "leg_L": [
+        89.877,
+        -166.731,
+        8.578
+       ],
+       "leg_R": [
+        179.177,
+        -166.731,
+        -4.211
+       ],
+       "chair_eyes": [
+        119.564,
+        12.202,
+        9.663
+       ]
+      },
+      "slots": {
+       "bind_wizard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_hood": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_base": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_back": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_eyes": {
+        "attachment": null,
+        "alpha": 0.541
+       }
+      }
+     },
+     {
+      "frame": 50,
+      "time": 1.6667,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "wizard": [
+        -105,
+        -134,
+        -1.763
+       ],
+       "hood": [
+        -99.802,
+        34.92,
+        -4.215
+       ],
+       "beard": [
+        -84.717,
+        -5.297,
+        -8.118
+       ],
+       "chair_base": [
+        132,
+        -163,
+        0
+       ],
+       "chair_back": [
+        132,
+        -111.59,
+        -4.193
+       ],
+       "leg_L": [
+        84.62,
+        -163,
+        4.282
+       ],
+       "leg_R": [
+        181.44,
+        -163,
+        -4.612
+       ],
+       "chair_eyes": [
+        140.394,
+        -10.047,
+        -4.193
+       ]
+      },
+      "slots": {
+       "bind_wizard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_hood": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_base": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_back": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_eyes": {
+        "attachment": null,
+        "alpha": 0.728
+       }
+      }
+     },
+     {
+      "frame": 60,
+      "time": 2,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "wizard": [
+        -105,
+        -134,
+        0
+       ],
+       "hood": [
+        -105,
+        35,
+        0
+       ],
+       "beard": [
+        -87,
+        -4,
+        0
+       ],
+       "chair_base": [
+        132,
+        -166,
+        0
+       ],
+       "chair_back": [
+        132,
+        -113,
+        0
+       ],
+       "leg_L": [
+        86,
+        -166,
+        0
+       ],
+       "leg_R": [
+        180,
+        -166,
+        0
+       ],
+       "chair_eyes": [
+        132,
+        -8,
+        0
+       ]
+      },
+      "slots": {
+       "bind_wizard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_hood": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_base": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_back": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_leg_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_chair_eyes": {
+        "attachment": null,
+        "alpha": 1
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "file": "H4_beard_UNBOUND",
+  "ok": true,
+  "bones": 12,
+  "slots": 11,
+  "animations": {
+   "beard_inflate_window_cascade": {
+    "duration": 2,
+    "nframes": 60,
+    "fps": 30,
+    "moved": true,
+    "samples": [
+     {
+      "frame": 0,
+      "time": 0,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -95,
+        0
+       ],
+       "head": [
+        0,
+        50,
+        0
+       ],
+       "beard_root": [
+        4,
+        -20,
+        0
+       ],
+       "beard_mid": [
+        4,
+        -96,
+        0
+       ],
+       "beard_tip": [
+        16,
+        -189,
+        0
+       ],
+       "staff": [
+        -205,
+        -130,
+        0
+       ],
+       "nest": [
+        -205,
+        170,
+        0
+       ],
+       "window_1": [
+        -56,
+        -55,
+        0
+       ],
+       "window_2": [
+        -30,
+        -111,
+        0
+       ],
+       "window_3": [
+        68,
+        -138,
+        0
+       ],
+       "window_4": [
+        19,
+        -231,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_root": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_mid": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_tip": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_staff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_nest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_window_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_3": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_4": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 10,
+      "time": 0.3333,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -95,
+        0
+       ],
+       "head": [
+        0,
+        83.35,
+        13.139
+       ],
+       "beard_root": [
+        20.682,
+        0.154,
+        13.139
+       ],
+       "beard_mid": [
+        43.335,
+        -116.885,
+        -3.408
+       ],
+       "beard_tip": [
+        45.926,
+        -265.077,
+        -8.685
+       ],
+       "staff": [
+        -205,
+        -130,
+        -1.984
+       ],
+       "nest": [
+        -194.615,
+        169.82,
+        -1.984
+       ],
+       "window_1": [
+        -64.196,
+        -75.994,
+        13.139
+       ],
+       "window_2": [
+        -13.968,
+        -137.35,
+        -3.408
+       ],
+       "window_3": [
+        138.6,
+        -189.413,
+        -3.408
+       ],
+       "window_4": [
+        36.92,
+        -331.551,
+        -8.685
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_root": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_mid": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_tip": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_staff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_nest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_window_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_window_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_3": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_4": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 20,
+      "time": 0.6667,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -95,
+        0
+       ],
+       "head": [
+        0,
+        68.463,
+        4.292
+       ],
+       "beard_root": [
+        9.61,
+        -9.929,
+        4.292
+       ],
+       "beard_mid": [
+        16.387,
+        -109.918,
+        5.011
+       ],
+       "beard_tip": [
+        41.97,
+        -230.766,
+        12.087
+       ],
+       "staff": [
+        -205,
+        -130,
+        1.412
+       ],
+       "nest": [
+        -212.39,
+        169.909,
+        -4.588
+       ],
+       "window_1": [
+        -66.134,
+        -61.895,
+        4.292
+       ],
+       "window_2": [
+        -26.677,
+        -133.547,
+        5.011
+       ],
+       "window_3": [
+        104.867,
+        -157.75,
+        5.011
+       ],
+       "window_4": [
+        57.043,
+        -284.12,
+        12.087
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_root": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_mid": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_tip": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_staff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_nest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_window_1": {
+        "attachment": null,
+        "alpha": 0.858
+       },
+       "bind_window_2": {
+        "attachment": null,
+        "alpha": 0.859
+       },
+       "bind_window_3": {
+        "attachment": null,
+        "alpha": 0.82
+       },
+       "bind_window_4": {
+        "attachment": null,
+        "alpha": 0.669
+       }
+      }
+     },
+     {
+      "frame": 30,
+      "time": 1,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -95,
+        0
+       ],
+       "head": [
+        0,
+        66.245,
+        5.035
+       ],
+       "beard_root": [
+        10.733,
+        -10.936,
+        5.035
+       ],
+       "beard_mid": [
+        18.905,
+        -109.458,
+        4.392
+       ],
+       "beard_tip": [
+        43.379,
+        -228.916,
+        6.352
+       ],
+       "staff": [
+        -205,
+        -130,
+        1.161
+       ],
+       "nest": [
+        -211.08,
+        169.938,
+        2.368
+       ],
+       "window_1": [
+        -64.843,
+        -63.298,
+        5.035
+       ],
+       "window_2": [
+        -24.707,
+        -132.379,
+        4.392
+       ],
+       "window_3": [
+        107.487,
+        -157.452,
+        4.392
+       ],
+       "window_4": [
+        53.155,
+        -282.792,
+        6.352
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_root": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_mid": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_tip": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_staff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_nest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_window_1": {
+        "attachment": null,
+        "alpha": 0.84
+       },
+       "bind_window_2": {
+        "attachment": null,
+        "alpha": 0.844
+       },
+       "bind_window_3": {
+        "attachment": null,
+        "alpha": 0.848
+       },
+       "bind_window_4": {
+        "attachment": null,
+        "alpha": 0.851
+       }
+      }
+     },
+     {
+      "frame": 40,
+      "time": 1.3333,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -95,
+        0
+       ],
+       "head": [
+        0,
+        51.131,
+        -2.827
+       ],
+       "beard_root": [
+        0.56,
+        -19.528,
+        -2.827
+       ],
+       "beard_mid": [
+        -3.746,
+        -107.503,
+        7.981
+       ],
+       "beard_tip": [
+        27.129,
+        -212.172,
+        13.371
+       ],
+       "staff": [
+        -205,
+        -130,
+        3.43
+       ],
+       "nest": [
+        -222.95,
+        169.462,
+        0.031
+       ],
+       "window_1": [
+        -73.577,
+        -56.48,
+        -2.827
+       ],
+       "window_2": [
+        -41.552,
+        -130.384,
+        7.981
+       ],
+       "window_3": [
+        79.945,
+        -144.994,
+        7.981
+       ],
+       "window_4": [
+        42.945,
+        -258.605,
+        13.371
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_root": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_mid": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_tip": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_staff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_nest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_window_1": {
+        "attachment": null,
+        "alpha": 0.823
+       },
+       "bind_window_2": {
+        "attachment": null,
+        "alpha": 0.825
+       },
+       "bind_window_3": {
+        "attachment": null,
+        "alpha": 0.829
+       },
+       "bind_window_4": {
+        "attachment": null,
+        "alpha": 0.832
+       }
+      }
+     },
+     {
+      "frame": 50,
+      "time": 1.6667,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -95,
+        0
+       ],
+       "head": [
+        0,
+        52.027,
+        1.913
+       ],
+       "beard_root": [
+        6.43,
+        -18.776,
+        1.913
+       ],
+       "beard_mid": [
+        9.136,
+        -99.647,
+        -3.75
+       ],
+       "beard_tip": [
+        15.342,
+        -199.291,
+        -8.736
+       ],
+       "staff": [
+        -205,
+        -130,
+        -2
+       ],
+       "nest": [
+        -194.53,
+        169.817,
+        -5.032
+       ],
+       "window_1": [
+        -56.831,
+        -58.174,
+        1.913
+       ],
+       "window_2": [
+        -28.433,
+        -113.19,
+        -3.75
+       ],
+       "window_3": [
+        74.815,
+        -148.769,
+        -3.75
+       ],
+       "window_4": [
+        11.571,
+        -243.968,
+        -8.736
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_root": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_mid": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_tip": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_staff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_nest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_window_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_2": {
+        "attachment": null,
+        "alpha": 0.073
+       },
+       "bind_window_3": {
+        "attachment": null,
+        "alpha": 0.35
+       },
+       "bind_window_4": {
+        "attachment": null,
+        "alpha": 0.82
+       }
+      }
+     },
+     {
+      "frame": 60,
+      "time": 2,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -95,
+        0
+       ],
+       "head": [
+        0,
+        50,
+        0
+       ],
+       "beard_root": [
+        4,
+        -20,
+        0
+       ],
+       "beard_mid": [
+        4,
+        -96,
+        0
+       ],
+       "beard_tip": [
+        16,
+        -189,
+        0
+       ],
+       "staff": [
+        -205,
+        -130,
+        0
+       ],
+       "nest": [
+        -205,
+        170,
+        0
+       ],
+       "window_1": [
+        -56,
+        -55,
+        0
+       ],
+       "window_2": [
+        -30,
+        -111,
+        0
+       ],
+       "window_3": [
+        68,
+        -138,
+        0
+       ],
+       "window_4": [
+        19,
+        -231,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_root": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_mid": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_beard_tip": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_staff": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_nest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_window_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_3": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_window_4": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "file": "H5_storm_UNBOUND",
+  "ok": true,
+  "bones": 15,
+  "slots": 14,
+  "animations": {
+   "forced_smile_thunderstorm": {
+    "duration": 2,
+    "nframes": 60,
+    "fps": 30,
+    "moved": true,
+    "samples": [
+     {
+      "frame": 0,
+      "time": 0,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -96,
+        0
+       ],
+       "head": [
+        0,
+        57,
+        0
+       ],
+       "mouth": [
+        0,
+        9,
+        0
+       ],
+       "smile_L": [
+        -39,
+        9,
+        0
+       ],
+       "smile_R": [
+        39,
+        9,
+        0
+       ],
+       "brow": [
+        0,
+        89,
+        0
+       ],
+       "cardigan": [
+        3,
+        -62,
+        0
+       ],
+       "cloud": [
+        53,
+        227,
+        0
+       ],
+       "lightning": [
+        68,
+        193,
+        0
+       ],
+       "storm_fill": [
+        0,
+        50,
+        0
+       ],
+       "rain_1": [
+        -15,
+        202,
+        0
+       ],
+       "rain_2": [
+        35,
+        202,
+        0
+       ],
+       "rain_3": [
+        80,
+        202,
+        0
+       ],
+       "rain_4": [
+        132,
+        202,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_mouth": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_brow": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cardigan": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cloud": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_lightning": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_storm_fill": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_3": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_4": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 10,
+      "time": 0.3333,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -96,
+        0
+       ],
+       "head": [
+        0,
+        57,
+        -6
+       ],
+       "mouth": [
+        -5.017,
+        9.263,
+        -6
+       ],
+       "smile_L": [
+        -83.055,
+        27.53,
+        -6
+       ],
+       "smile_R": [
+        75.113,
+        10.906,
+        -6
+       ],
+       "brow": [
+        4.172,
+        96.698,
+        -6
+       ],
+       "cardigan": [
+        3,
+        -62,
+        -1.034
+       ],
+       "cloud": [
+        50.619,
+        217.478,
+        0
+       ],
+       "lightning": [
+        66.869,
+        185.771,
+        0
+       ],
+       "storm_fill": [
+        0,
+        50,
+        0
+       ],
+       "rain_1": [
+        -23.046,
+        194.164,
+        0
+       ],
+       "rain_2": [
+        31.12,
+        194.164,
+        0
+       ],
+       "rain_3": [
+        79.869,
+        194.164,
+        0
+       ],
+       "rain_4": [
+        136.202,
+        194.164,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_mouth": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_brow": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cardigan": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cloud": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_lightning": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_storm_fill": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_3": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_4": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 20,
+      "time": 0.6667,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -96,
+        0
+       ],
+       "head": [
+        0,
+        57,
+        1
+       ],
+       "mouth": [
+        0.838,
+        9.007,
+        1
+       ],
+       "smile_L": [
+        -61.88,
+        14.634,
+        1
+       ],
+       "smile_R": [
+        63.321,
+        16.819,
+        1
+       ],
+       "brow": [
+        -0.684,
+        96.214,
+        1
+       ],
+       "cardigan": [
+        3,
+        -62,
+        0
+       ],
+       "cloud": [
+        54,
+        198,
+        0
+       ],
+       "lightning": [
+        75.9,
+        157.54,
+        0
+       ],
+       "storm_fill": [
+        0,
+        50,
+        0
+       ],
+       "rain_1": [
+        -99.3,
+        -16.2,
+        0
+       ],
+       "rain_2": [
+        -15.496,
+        20.69,
+        0
+       ],
+       "rain_3": [
+        61.008,
+        57.58,
+        0
+       ],
+       "rain_4": [
+        147.732,
+        94.47,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_mouth": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_brow": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cardigan": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cloud": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_lightning": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_storm_fill": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_1": {
+        "attachment": null,
+        "alpha": 0.61
+       },
+       "bind_rain_2": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_rain_3": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_rain_4": {
+        "attachment": null,
+        "alpha": 1
+       }
+      }
+     },
+     {
+      "frame": 30,
+      "time": 1,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -96,
+        0
+       ],
+       "head": [
+        0,
+        57,
+        4.182
+       ],
+       "mouth": [
+        3.5,
+        9.128,
+        4.182
+       ],
+       "smile_L": [
+        -62.665,
+        11.389,
+        4.182
+       ],
+       "smile_R": [
+        69.017,
+        21.078,
+        4.182
+       ],
+       "brow": [
+        -2.99,
+        97.891,
+        4.182
+       ],
+       "cardigan": [
+        3,
+        -62,
+        7.933
+       ],
+       "cloud": [
+        48.561,
+        195.659,
+        0
+       ],
+       "lightning": [
+        68.277,
+        161.234,
+        0
+       ],
+       "storm_fill": [
+        0,
+        50,
+        0
+       ],
+       "rain_1": [
+        -72.364,
+        71.123,
+        0
+       ],
+       "rain_2": [
+        -38.19,
+        -28.101,
+        0
+       ],
+       "rain_3": [
+        35.417,
+        13.411,
+        0
+       ],
+       "rain_4": [
+        113.492,
+        44.798,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_mouth": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_brow": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cardigan": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cloud": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_lightning": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_storm_fill": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_3": {
+        "attachment": null,
+        "alpha": 0.61
+       },
+       "bind_rain_4": {
+        "attachment": null,
+        "alpha": 0.61
+       }
+      }
+     },
+     {
+      "frame": 40,
+      "time": 1.3333,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -96,
+        0
+       ],
+       "head": [
+        0,
+        57,
+        -1.493
+       ],
+       "mouth": [
+        -1.25,
+        9.016,
+        -1.493
+       ],
+       "smile_L": [
+        -55.795,
+        13.155,
+        -1.493
+       ],
+       "smile_R": [
+        53.436,
+        10.309,
+        -1.493
+       ],
+       "brow": [
+        0.854,
+        89.763,
+        -1.493
+       ],
+       "cardigan": [
+        3,
+        -62,
+        -1.037
+       ],
+       "cloud": [
+        45,
+        201,
+        0
+       ],
+       "lightning": [
+        63.042,
+        169.122,
+        0
+       ],
+       "storm_fill": [
+        0,
+        50,
+        0
+       ],
+       "rain_1": [
+        -45.693,
+        148.495,
+        0
+       ],
+       "rain_2": [
+        23.349,
+        177.56,
+        0
+       ],
+       "rain_3": [
+        48.608,
+        85.676,
+        0
+       ],
+       "rain_4": [
+        82.288,
+        -6.208,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_mouth": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_brow": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cardigan": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cloud": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_lightning": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_storm_fill": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_1": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_rain_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_3": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_4": {
+        "attachment": null,
+        "alpha": 0.61
+       }
+      }
+     },
+     {
+      "frame": 50,
+      "time": 1.6667,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -96,
+        0
+       ],
+       "head": [
+        0,
+        57,
+        -1.763
+       ],
+       "mouth": [
+        -1.476,
+        9.023,
+        -1.763
+       ],
+       "smile_L": [
+        -40.713,
+        9.612,
+        -1.763
+       ],
+       "smile_R": [
+        37.722,
+        7.199,
+        -1.763
+       ],
+       "brow": [
+        0.984,
+        88.985,
+        -1.763
+       ],
+       "cardigan": [
+        3,
+        -62,
+        0
+       ],
+       "cloud": [
+        56.649,
+        232.21,
+        0
+       ],
+       "lightning": [
+        72.136,
+        198.55,
+        0
+       ],
+       "storm_fill": [
+        0,
+        50,
+        0
+       ],
+       "rain_1": [
+        -46.6,
+        78.1,
+        0
+       ],
+       "rain_2": [
+        2.664,
+        68.86,
+        0
+       ],
+       "rain_3": [
+        46.403,
+        58.198,
+        0
+       ],
+       "rain_4": [
+        96.916,
+        45.76,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_mouth": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_brow": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cardigan": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cloud": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_lightning": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_storm_fill": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_3": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_4": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     },
+     {
+      "frame": 60,
+      "time": 2,
+      "bones": {
+       "root": [
+        0,
+        0,
+        0
+       ],
+       "chest": [
+        0,
+        -96,
+        0
+       ],
+       "head": [
+        0,
+        57,
+        0
+       ],
+       "mouth": [
+        0,
+        9,
+        0
+       ],
+       "smile_L": [
+        -39,
+        9,
+        0
+       ],
+       "smile_R": [
+        39,
+        9,
+        0
+       ],
+       "brow": [
+        0,
+        89,
+        0
+       ],
+       "cardigan": [
+        3,
+        -62,
+        0
+       ],
+       "cloud": [
+        53,
+        227,
+        0
+       ],
+       "lightning": [
+        68,
+        193,
+        0
+       ],
+       "storm_fill": [
+        0,
+        50,
+        0
+       ],
+       "rain_1": [
+        -15,
+        202,
+        0
+       ],
+       "rain_2": [
+        35,
+        202,
+        0
+       ],
+       "rain_3": [
+        80,
+        202,
+        0
+       ],
+       "rain_4": [
+        132,
+        202,
+        0
+       ]
+      },
+      "slots": {
+       "bind_chest": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_head": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_mouth": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_L": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_smile_R": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_brow": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cardigan": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_cloud": {
+        "attachment": null,
+        "alpha": 1
+       },
+       "bind_lightning": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_storm_fill": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_1": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_2": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_3": {
+        "attachment": null,
+        "alpha": 0
+       },
+       "bind_rain_4": {
+        "attachment": null,
+        "alpha": 0
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+]

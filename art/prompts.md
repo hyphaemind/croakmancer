@@ -180,7 +180,7 @@ The historical environment pool contains two painted hall plates, two gate plate
 
 ## Citadel motion overhaul: same artwork
 
-No image-generation prompt, seed, model call or new character design. Source plates are the captured Citadel board, heraldry and props from baseline `44fd582`; the premium reference is the selected Wise portrait, registered eyelids and the original max-win clip in `citadel/wise-production/` (`746f7be`). The new direction changes timing, pose deformation, camera, light and particles. A missing historical animation is a static baseline, not an invented before clip. Motion review sources and exports will live in `spine/citadel-motion/` (in progress, not yet committed); this is a preview, not a change to payouts or an authorization to paint H2.
+No image-generation prompt, seed, model call or new character design. Source plates are the captured Citadel board, heraldry and props from baseline `44fd582`; the premium reference is the selected Wise portrait, registered eyelids and the original max-win clip in `citadel/wise-production/` (`746f7be`). The new direction changes timing, pose deformation, camera, light and particles. A missing historical animation is a static baseline, not an invented before clip. Motion review sources and exports live in `spine/citadel-motion/`; this is a preview, not a change to payouts or an authorization to paint H2.
 
 ## Rename pass: Croakmancer
 
@@ -194,3 +194,11 @@ Lettering is the only drawn text in the art set. Set in code from SIL Open Font 
 - **C, Carved Banner:** Uncial Antiqua capitals on an emerald ribbon with gold edges; the crest sits on the ribbon's top edge. Most compact for lobby tiles.
 - **Text-free emblem:** crest over crossed gold wands with an empty emerald ribbon (`CROAKMANCER_emblem_textfree_512.png`, brief asset G1).
 Lobby tiles (300x300) compose the approved Wise portrait on the hall plate with each wordmark. The tile size is a review size; the platform's thumbnail spec has not been checked.
+
+### Motion overhaul result
+
+No generator calls. Everything below is timing code over approved art; the full frame-by-frame sheet is `art/spine/citadel-motion/TIMING_SHEET.md`.
+- Runtime scenes (60 fps): `reels.js` (reel spin, symbol land, Hexbook tease and land, Hex Wheel, Fireball, Toad Storm, Transmute, Dud) and `payoffs.js` (King Croakus max win, winning line, candle, Backfire stage up, Hex Hour trigger, big win tiers), played by `review.html` through `motion-core.js` (Turbo, reduced motion, tap-to-skip over 2 s, win > bet gate, 64-sprite particle pool).
+- After the first agent pass, review of the rendered frames found the reels, Fireball and Hex Wheel still too safe and three rule breaks; fixed before commit: reel motion blur (stretch, ghosts, streaks), a new Fireball (charge, smear launch, 3-frame hit-stop, flash, rings, 10 px shake, lows burn and refill), Hex Wheel smear, tension glow, pop and spell burst, Hexbook darkening, auras, rattle and board-wide shockwave, banner jolt and punch-scale on tier upgrades, count-up punch on wins, Hex Hour white flash and camera swoop. The King was moving in Toad Storm, Dud and the winning line, which breaks "he stays perfectly still"; those now use the crest frog (Hex Toad stand-in), a deflating spell orb and a red potion line.
+- Spine (`rig/`): `H1_wise.json` bound to the registered Wise PSD layers (atlas `images.atlas` + `images/images.png`), H2 to H5 bone-only clips marked UNBOUND until their art exists. Validated with the official spine-core 4.2 runtime; no `.spine` project because no Spine editor is installed here.
+- Videos (`comparisons/`, 1968x656, 60 fps, procedural audio): reel spin and land, King max win, Hexbook anticipation and land, Hex Wheel, Fireball, stage up (Toadpocalypse), big win tier upgrade. Before = the real previous state: the board's instant Cast swap, the previous Wise max-win clip, or a labeled static baseline where no animation existed.

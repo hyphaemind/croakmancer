@@ -1,0 +1,110 @@
+{
+  "source": "/art/spine/citadel-motion/review.html",
+  "options": {
+    "reduce": false,
+    "turbo": false,
+    "win": 100,
+    "bet": 1,
+    "stage": 3
+  },
+  "videos": [
+    {
+      "id": "reelSpin",
+      "file": "reelSpin.mp4",
+      "baseline": "Original Cast demo",
+      "detail": "Actual Cast: instant grid swap and status toast; no reel animation.",
+      "frames": 96,
+      "fps": 60,
+      "duration": 1.6,
+      "width": 1968,
+      "height": 656,
+      "afterAudio": "Original procedural stereo",
+      "beforeAudio": "None in source",
+      "sha256": "5d1bbda0e4efb3018f6d25a331537cc2cd23f4774c90cd1c49e9574c7515f1b0"
+    },
+    {
+      "id": "premiumWin",
+      "file": "premiumWin.mp4",
+      "baseline": "Original Wise max-win clip",
+      "detail": "H1_wise_max_win.mp4 · 25 fps source · final pose held to match length.",
+      "frames": 204,
+      "fps": 60,
+      "duration": 3.4,
+      "width": 1968,
+      "height": 656,
+      "afterAudio": "Original procedural stereo",
+      "beforeAudio": "None in source",
+      "sha256": "7910020043154b82ac2fec94b67c2a5186d506cfa7ea97db06077cfa0ae60e68"
+    },
+    {
+      "id": "scatter",
+      "file": "scatter.mp4",
+      "baseline": "Original static baseline",
+      "detail": "Royal hexbook in the original board; no Scatter / landing event.",
+      "frames": 138,
+      "fps": 60,
+      "duration": 2.3,
+      "width": 1968,
+      "height": 656,
+      "afterAudio": "Original procedural stereo",
+      "beforeAudio": "None in source",
+      "sha256": "d388193b2711cbddc86b40579b28dfcb1966c04e37a9965ed540f2f6c51354af"
+    },
+    {
+      "id": "hexWheel",
+      "file": "hexWheel.mp4",
+      "baseline": "Original static baseline",
+      "detail": "Original brass Hex Wheel; no spin or result event.",
+      "frames": 144,
+      "fps": 60,
+      "duration": 2.4,
+      "width": 1968,
+      "height": 656,
+      "afterAudio": "Original procedural stereo",
+      "beforeAudio": "None in source",
+      "sha256": "9a86bf17f3ebc486aec24424cd7daf7af79f9fa40bccd5ac0daf8524a2f66ad2"
+    },
+    {
+      "id": "fireball",
+      "file": "fireball.mp4",
+      "baseline": "Original static baseline",
+      "detail": "Original base board; no Fireball event.",
+      "frames": 78,
+      "fps": 60,
+      "duration": 1.3,
+      "width": 1968,
+      "height": 656,
+      "afterAudio": "Original procedural stereo",
+      "beforeAudio": "None in source",
+      "sha256": "9374d4fa3276ee3c4fb3c8a8d03ae0fb63558ce1a1816972cb4b0537bc5551da"
+    },
+    {
+      "id": "stageUp",
+      "file": "stageUp.mp4",
+      "baseline": "Original static baseline",
+      "detail": "Original Stage III board (9 / 9); no stage transition event.",
+      "frames": 156,
+      "fps": 60,
+      "duration": 2.6,
+      "width": 1968,
+      "height": 656,
+      "afterAudio": "Original procedural stereo",
+      "beforeAudio": "None in source",
+      "sha256": "7e55871421e87f77fc92a435d3ec18c02aa4b13ef28f5220a904c33a0a9a6742"
+    },
+    {
+      "id": "tierUpgrade",
+      "file": "tierUpgrade.mp4",
+      "baseline": "Original static baseline",
+      "detail": "Original proclamation demo opened directly; no tier-upgrade event.",
+      "frames": 240,
+      "fps": 60,
+      "duration": 4,
+      "width": 1968,
+      "height": 656,
+      "afterAudio": "Original procedural stereo",
+      "beforeAudio": "None in source",
+      "sha256": "86e02f019ed19ccad485e371ab2513869f65e95e26023ea478e51c46a0ef8da1"
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "H1_wise": {
+    "idle": {
+      "end_frame": 90,
+      "cues": [
+        {
+          "frame": 0,
+          "event": "idle_start"
+        },
+        {
+          "frame": 27,
+          "event": "crown_glint_in"
+        },
+        {
+          "frame": 44,
+          "event": "crown_glint_peak"
+        },
+        {
+          "frame": 62,
+          "event": "crown_glint_out"
+        },
+        {
+          "frame": 90,
+          "event": "loop_end"
+        }
+      ]
+    },
+    "max_win": {
+      "end_frame": 90,
+      "cues": [
+        {
+          "frame": 0,
+          "event": "max_win_start"
+        },
+        {
+          "frame": 12,
+          "event": "blink_in"
+        },
+        {
+          "frame": 31,
+          "event": "eyes_closed"
+        },
+        {
+          "frame": 35,
+          "event": "blink_release"
+        },
+        {
+          "frame": 48,
+          "event": "eyes_open"
+        },
+        {
+          "frame": 50,
+          "event": "gold_in"
+        },
+        {
+          "frame": 60,
+          "event": "gold_hero"
+        },
+        {
+          "frame": 87,
+          "event": "gold_out"
+        },
+        {
+          "frame": 90,
+          "event": "max_win_end"
+        }
+      ]
+    }
+  },
+  "H2_bucket_UNBOUND": {
+    "bucket_hoist_triple_flame_steam": {
+      "end_frame": 60,
+      "cues": [
+        {
+          "frame": 0,
+          "event": "windup_in"
+        },
+        {
+          "frame": 5,
+          "event": "windup_loaded"
+        },
+        {
+          "frame": 6,
+          "event": "lift_smear_in"
+        },
+        {
+          "frame": 8,
+          "event": "lift_overshoot_stop_in"
+        },
+        {
+          "frame": 9,
+          "event": "flame_1"
+        },
+        {
+          "frame": 10,
+          "event": "flame_2"
+        },
+        {
+          "frame": 11,
+          "event": "flame_3_stop_out"
+        },
+        {
+          "frame": 12,
+          "event": "steam_1"
+        },
+        {
+          "frame": 14,
+          "event": "steam_2"
+        },
+        {
+          "frame": 16,
+          "event": "steam_3"
+        },
+        {
+          "frame": 22,
+          "event": "handle_rebound"
+        },
+        {
+          "frame": 32,
+          "event": "return_start"
+        },
+        {
+          "frame": 42,
+          "event": "bucket_dock"
+        },
+        {
+          "frame": 52,
+          "event": "steam_clear"
+        },
+        {
+          "frame": 60,
+          "event": "settled"
+        }
+      ]
+    }
+  },
+  "H3_chair_UNBOUND": {
+    "chair_bow_collapse": {
+      "end_frame": 60,
+      "cues": [
+        {
+          "frame": 0,
+          "event": "windup_in"
+        },
+        {
+          "frame": 4,
+          "event": "windup_loaded"
+        },
+        {
+          "frame": 5,
+          "event": "stand_smear_in"
+        },
+        {
+          "frame": 7,
+          "event": "stand_overshoot"
+        },
+        {
+          "frame": 10,
+          "event": "bow_in"
+        },
+        {
+          "frame": 16,
+          "event": "bow_overshoot"
+        },
+        {
+          "frame": 19,
+          "event": "bow_stop_out"
+        },
+        {
+          "frame": 25,
+          "event": "leg_buckle"
+        },
+        {
+          "frame": 26,
+          "event": "collapse_smear_in"
+        },
+        {
+          "frame": 28,
+          "event": "floor_stop_in"
+        },
+        {
+          "frame": 32,
+          "event": "floor_stop_out"
+        },
+        {
+          "frame": 35,
+          "event": "back_rebound"
+        },
+        {
+          "frame": 40,
+          "event": "beard_rebound"
+        },
+        {
+          "frame": 60,
+          "event": "settled"
+        }
+      ]
+    }
+  },
+  "H4_beard_UNBOUND": {
+    "beard_inflate_window_cascade": {
+      "end_frame": 60,
+      "cues": [
+        {
+          "frame": 0,
+          "event": "windup_in"
+        },
+        {
+          "frame": 5,
+          "event": "inhalation_loaded"
+        },
+        {
+          "frame": 6,
+          "event": "inflate_smear_in"
+        },
+        {
+          "frame": 8,
+          "event": "inflate_overshoot_stop_in"
+        },
+        {
+          "frame": 10,
+          "event": "window_1"
+        },
+        {
+          "frame": 11,
+          "event": "inflate_stop_out"
+        },
+        {
+          "frame": 12,
+          "event": "window_2"
+        },
+        {
+          "frame": 14,
+          "event": "window_3"
+        },
+        {
+          "frame": 16,
+          "event": "window_4"
+        },
+        {
+          "frame": 18,
+          "event": "beard_tip_rebound"
+        },
+        {
+          "frame": 20,
+          "event": "nest_rebound"
+        },
+        {
+          "frame": 33,
+          "event": "exhale_in"
+        },
+        {
+          "frame": 45,
+          "event": "window_douse_in"
+        },
+        {
+          "frame": 55,
+          "event": "windows_dark"
+        },
+        {
+          "frame": 60,
+          "event": "settled"
+        }
+      ]
+    }
+  },
+  "H5_storm_UNBOUND": {
+    "forced_smile_thunderstorm": {
+      "end_frame": 60,
+      "cues": [
+        {
+          "frame": 0,
+          "event": "windup_in"
+        },
+        {
+          "frame": 5,
+          "event": "grimace_loaded"
+        },
+        {
+          "frame": 6,
+          "event": "smile_smear_in"
+        },
+        {
+          "frame": 8,
+          "event": "smile_overshoot_stop_in"
+        },
+        {
+          "frame": 11,
+          "event": "smile_stop_out"
+        },
+        {
+          "frame": 13,
+          "event": "cloud_sag"
+        },
+        {
+          "frame": 15,
+          "event": "rain_surge_in"
+        },
+        {
+          "frame": 20,
+          "event": "lightning_primary"
+        },
+        {
+          "frame": 22,
+          "event": "thunder_recoil"
+        },
+        {
+          "frame": 26,
+          "event": "lightning_echo"
+        },
+        {
+          "frame": 29,
+          "event": "cardigan_rebound"
+        },
+        {
+          "frame": 36,
+          "event": "release_smile"
+        },
+        {
+          "frame": 53,
+          "event": "rain_clear"
+        },
+        {
+          "frame": 60,
+          "event": "settled"
+        }
+      ]
+    }
+  }
+}

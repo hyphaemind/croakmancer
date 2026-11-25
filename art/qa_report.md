@@ -68,3 +68,29 @@ Visual review of `art/branding/wordmark/CROAKMANCER_wordmark_options.jpg` (dark,
 | C Carved Banner | 5 | 5 | 5 | 4 | Uncial K and M are stylized; the small crest above the ribbon is minor at tile size. |
 
 Rename checks: grep over every active text file finds no old names outside the deliberate exceptions listed in `art/branding/NAMES.md`. Board and menu captures rerendered and their browser tests pass with the new copy (`node art/citadel/board-render.mjs`, `node art/citadel/menus-render.mjs`).
+
+## Motion overhaul: core rules scorecard
+
+Scored from rendered frames and the source timings (`art/spine/citadel-motion/TIMING_SHEET.md`), 1 to 5 per rule; n/a where the rule does not apply by design. Rules: 1 anticipation, 2 squash and stretch, 3 overshoot and settle, 4 smear, 5 hit-stop, 6 timing contrast, 7 follow-through, 8 layered payoff, 9 escalation, 10 easing. Not a player test; 60 fps is deterministic frame output in headless Edge, not a measured phone.
+
+| Animation | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Weakest point |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Reel spin + land | 4 | 5 | 4 | 5 | n/a | 4 | 3 | 3 | n/a | 5 | No shake or light on the last reel; dust is small at phone size |
+| Symbol land | 3 | 5 | 4 | n/a | n/a | 4 | 3 | 2 | n/a | 5 | Short drop (8 px), small dust |
+| Hexbook tease + land | 5 | 4 | 4 | 3 | 4 | 5 | 3 | 5 | n/a | 5 | Teeth snap is only 2.8 px |
+| Hex Wheel | 5 | 3 | 5 | 4 | 4 | 5 | 3 | 4 | n/a | 5 | Dial is small on the side panel (90 px) |
+| Fireball | 5 | 4 | 3 | 5 | 5 | 5 | 3 | 5 | n/a | 4 | Flight path is a straight drop; refill reuses one result grid |
+| Toad Storm | 4 | 5 | 4 | 3 | 3 | 4 | 3 | 3 | n/a | 5 | Crest frog stand-in until the Hex Toad is painted |
+| Transmute | 3 | 3 | 2 | 3 | n/a | 3 | 2 | 3 | n/a | 4 | Weakest scene: wave is faint and flips have no pop overshoot |
+| Dud | 5 | 3 | n/a | 3 | n/a | 5 | 3 | n/a | n/a | 5 | Works as intended; the puff could be smaller still |
+| King Croakus max win | 4 | n/a | 4 | n/a | 4 | 5 | 4 | 5 | 5 | 5 | Gold blast is radial rays; no coins |
+| Winning line | 4 | 5 | 4 | 2 | 3 | 4 | 2 | 3 | n/a | 5 | No burst into sparkles at the end |
+| Candle ignition | 4 | 4 | 4 | n/a | 3 | 4 | 3 | 2 | n/a | 5 | Small on the candelabrum at phone size |
+| Backfire stage up | 4 | 3 | 4 | 3 | 3 | 4 | 3 | 5 | 5 | 4 | Board cracks are implied by recoil, not drawn |
+| Hex Hour trigger | 5 | 4 | 4 | 4 | 5 | 5 | 3 | 5 | n/a | 5 | Swamp is a placeholder until BG2 is painted |
+| Big win tiers | 4 | 4 | 4 | n/a | 3 | 4 | 3 | 5 | 5 | 4 | Coins fall straight; no toads tumbling |
+| Spine H2 to H5 clips | 5 | 4 | 4 | 4 | 4 | 4 | 4 | n/a | n/a | 4 | Unbound: timing only until the art exists |
+
+Follow-through (rule 7) is the lowest column: capes, beards and steam belong to H2 to H5, which have keyed follow-through in the rig but no art yet.
+
+Checks: `test-core.cjs` 111 assertions; `reels.test.cjs` every frame of 9 scenes in normal and reduced modes; `test-browser.mjs` all 15 scenes, tap-to-skip, win > bet gate, particle ceiling 64, optical screen (one broad brightening in Turbo Fireball, none elsewhere); spine-core 4.2 parse of all 5 rig files.
