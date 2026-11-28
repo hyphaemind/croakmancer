@@ -75,7 +75,8 @@ toads per storm (1/2/3 at 80/17/3) and smaller plates (2/3/5/10/25/50/100 at 112
 
 | State | Entry trigger | Duration | Camera | VFX | On screen | Exit | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| idle | round end | until input | static, 7 px parallax drift | ambient dust, fireflies | HUD live, Croakus breathing | spin press | Built |
+| entry | first visit, after startup | until continue | centered wordmark over the library | three framed panels: Hex Hour, Royal Hoard, and theoretical base cap | one continue button | idle | Built, desktop and portrait |
+| idle | round end | until input | static, 7 px parallax drift | ambient dust, fireflies | bottom dock: bonus, credits and last payout, cast amount and arrows, Cast, Autoplay, Turbo | spin press | Built, desktop and portrait |
 | spin-start | CAST press | 120 ms | none | button squash, crest flash | balance debits | reels moving | Built |
 | spin-loop | reels moving | 600 ms base, 250 ms turbo | none | reel blur | none | first stop | Built |
 | reel-stop | per reel, 80 ms stagger | 90 ms each | 2 px drop bounce | dust puff on stop | symbols settle | last stop | Built |

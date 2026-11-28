@@ -55,7 +55,8 @@ export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'
 	const spread = courtColumns(layout);
 	const edge = portrait ? Math.max(6, width * .035) : Math.max(8, height * .018);
 	const top = height * (portrait ? .252 : compact ? .13 : .133);
-	const meterSpace = portrait ? Math.max(74, height * .115) : 0;
+	// The narrow dock stacks its ledger above cast controls; leave room for the settled receipt.
+	const meterSpace = portrait ? Math.max(width < 345 ? 94 : 74, height * .115) : 0;
 	const bottom = height - uiBarHeight - edge - meterSpace;
 	const widthLimit = spread ? spread.board - 10 : width * (portrait ? .915 : compact ? .61 : .62);
 	const cell = Math.max(1, Math.min(widthLimit / columns, (bottom - top) / rows));

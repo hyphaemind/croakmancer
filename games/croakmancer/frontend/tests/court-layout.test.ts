@@ -4,6 +4,11 @@ import { aperture, courtLayout, courtColumns } from '../src/game/presentation';
 const sizes = [[1280,720],[1366,768],[1920,1080],[2560,1440],[2560,1080],[3440,1440],[3840,2160],[390,844],[844,390],[320,568]] as const;
 
 describe('court aperture', () => {
+	it('reserves space for the stacked control dock and receipt on a narrow phone', () => {
+		const layout = courtLayout({ width: 320, height: 568 });
+		const board = aperture(layout, 6, 5);
+		expect(layout.height - board.y - board.height).toBeGreaterThanOrEqual(layout.uiBarHeight + 100);
+	});
 	it('gives the main court 61.8% of the usable width and contains the five-row board there', () => {
 		const layout = courtLayout({ width: 1440, height: 900 });
 		const columns = courtColumns(layout);

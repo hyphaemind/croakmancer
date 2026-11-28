@@ -16,6 +16,7 @@
 	import CourtScene from './CourtScene.svelte';
 	import { courtImage } from './court-art';
 	import CourtHud from './CourtHud.svelte';
+	import CourtDock from './CourtDock.svelte';
 	import BonusMenu from './BonusMenu.svelte';
 	import IntroOverlay from './IntroOverlay.svelte';
 	import HexbookTakeover from './HexbookTakeover.svelte';
@@ -150,7 +151,7 @@
 		helpReturn = undefined;
 	}
 	function openHelp() {
-		helpReturn = '.left .info';
+		helpReturn = '.info';
 		dialog = null;
 		help = true;
 	}
@@ -273,6 +274,14 @@
 		<MessageDialog open={c.replay.status === 'error'} title={t('connectionErrorTitle')} message={t('replayError')} />
 	{:else if c.ui.phase === 'ready' && session}
 		<div class="controls" bind:this={controls} inert={Boolean(guided)}>
+		{#if __STUDIO_DEMO__}
+			<CourtDock {controller} {castAmount} {ante} running={busy}
+				payout={c.money(busy && session.status !== 'betting' ? c.view.win : result?.payout ?? 0)}
+				profit={!busy && (result?.net ?? 0) > 0} feature={offeredModes.length > 0 && scene === 'base'}
+				blocked={Boolean(guided) || session.status === 'error'} onspin={onSpin}
+				onamount={() => (dialog = 'bet')} oninfo={() => (dialog = 'info')} onbonus={() => (dialog = 'feature')}
+				onauto={() => (c.ui.autoplayRemaining > 0 ? c.stopAutoplay() : (dialog = 'autoplay'))} />
+		{:else}
 		<ControlBar
 			labels={{
 				balance: t(__STUDIO_DEMO__ ? 'fictionalBalance' : 'balance'), bet: t(ante ? 'anteCastCost' : 'castAmount'), win: t(busy ? 'payoutRunning' : 'payoutLast'), spin: t('spin'), stop: t('stopReels'), stopAutoplay: t('stopScheduling'), finishing: t('casting'), menu: t('menu'), info: t('info'),
@@ -290,11 +299,10 @@
 			spinState={guided || session.status === 'error' ? 'disabled' : session.status === 'ready' ? 'idle' : 'spinning'}
 			autoplayRemaining={c.ui.autoplayRemaining}
 			canChangeBet={!busy && c.ui.autoplayRemaining === 0}
-			minimal={__STUDIO_DEMO__}
 			muted={c.ui.muted}
 			turbo={c.ui.turbo}
 			showTurbo={!jur?.disabledTurbo}
-			showAutoplay={!__STUDIO_DEMO__ && !jur?.disabledAutoplay && !ante}
+			showAutoplay={!jur?.disabledAutoplay && !ante}
 			showFeature={offeredModes.length > 0 && scene === 'base'}
 			showFullscreen={!jur?.disabledFullscreen}
 			featureLabel={t(ante ? 'anteActive' : 'featureTitle')}
@@ -319,6 +327,7 @@
 				<img class="feature-art" src={asset('symbols/S.png')} alt="" draggable="false" />
 			{/snippet}
 		</ControlBar>
+		{/if}
 		</div>
 		<div class="round-result" class:guide-active={Boolean(guided)} role="status" aria-atomic="true">
 			{#if result}
