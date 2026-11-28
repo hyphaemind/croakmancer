@@ -57,7 +57,9 @@ export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'
 	const top = height * (portrait ? .252 : compact ? .13 : .133);
 	// The narrow dock stacks its ledger above cast controls; leave room for the settled receipt.
 	const meterSpace = portrait ? Math.max(width < 345 ? 94 : 74, height * .115) : 0;
-	const bottom = height - uiBarHeight - edge - meterSpace;
+	// On short landscape screens the dock's minimum button height can exceed the layout bar.
+	const dockSpace = portrait ? 0 : 7 + (height <= 600 ? 56 : 2 * Math.min(46, Math.max(38, height * .042)) + 2);
+	const bottom = height - Math.max(uiBarHeight, dockSpace) - edge - meterSpace;
 	const widthLimit = spread ? spread.board - 10 : width * (portrait ? .915 : compact ? .61 : .62);
 	const cell = Math.max(1, Math.min(widthLimit / columns, (bottom - top) / rows));
 	const w = cell * columns;
