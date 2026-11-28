@@ -1,0 +1,980 @@
+[
+ {
+  "kind": "CRIT",
+  "check": "index.json modes list",
+  "status": "PASS",
+  "detail": "6 modes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "index.json base keys",
+  "status": "PASS",
+  "detail": "['cost', 'events', 'name', 'weights']"
+ },
+ {
+  "kind": "CRIT",
+  "check": "mode name base",
+  "status": "PASS",
+  "detail": "no restricted words (buy/bet/pay)"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base cost matches game.yaml",
+  "status": "PASS",
+  "detail": "1.0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base files exist",
+  "status": "PASS",
+  "detail": "books_base.jsonl.zst, lookUpTable_base_0.csv"
+ },
+ {
+  "kind": "CRIT",
+  "check": "index.json ante keys",
+  "status": "PASS",
+  "detail": "['cost', 'events', 'name', 'weights']"
+ },
+ {
+  "kind": "CRIT",
+  "check": "mode name ante",
+  "status": "PASS",
+  "detail": "no restricted words (buy/bet/pay)"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante cost matches game.yaml",
+  "status": "PASS",
+  "detail": "1.25"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante files exist",
+  "status": "PASS",
+  "detail": "books_ante.jsonl.zst, lookUpTable_ante_0.csv"
+ },
+ {
+  "kind": "CRIT",
+  "check": "index.json bribe keys",
+  "status": "PASS",
+  "detail": "['cost', 'events', 'name', 'weights']"
+ },
+ {
+  "kind": "CRIT",
+  "check": "mode name bribe",
+  "status": "PASS",
+  "detail": "no restricted words (buy/bet/pay)"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe cost matches game.yaml",
+  "status": "PASS",
+  "detail": "120.0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe files exist",
+  "status": "PASS",
+  "detail": "books_bribe.jsonl.zst, lookUpTable_bribe_0.csv"
+ },
+ {
+  "kind": "CRIT",
+  "check": "index.json backfire keys",
+  "status": "PASS",
+  "detail": "['cost', 'events', 'name', 'weights']"
+ },
+ {
+  "kind": "CRIT",
+  "check": "mode name backfire",
+  "status": "PASS",
+  "detail": "no restricted words (buy/bet/pay)"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire cost matches game.yaml",
+  "status": "PASS",
+  "detail": "405.0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire files exist",
+  "status": "PASS",
+  "detail": "books_backfire.jsonl.zst, lookUpTable_backfire_0.csv"
+ },
+ {
+  "kind": "CRIT",
+  "check": "index.json decree keys",
+  "status": "PASS",
+  "detail": "['cost', 'events', 'name', 'weights']"
+ },
+ {
+  "kind": "CRIT",
+  "check": "mode name decree",
+  "status": "PASS",
+  "detail": "no restricted words (buy/bet/pay)"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree cost matches game.yaml",
+  "status": "PASS",
+  "detail": "645.0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree files exist",
+  "status": "PASS",
+  "detail": "books_decree.jsonl.zst, lookUpTable_decree_0.csv"
+ },
+ {
+  "kind": "CRIT",
+  "check": "index.json toadpocalypse keys",
+  "status": "PASS",
+  "detail": "['cost', 'events', 'name', 'weights']"
+ },
+ {
+  "kind": "CRIT",
+  "check": "mode name toadpocalypse",
+  "status": "PASS",
+  "detail": "no restricted words (buy/bet/pay)"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse cost matches game.yaml",
+  "status": "PASS",
+  "detail": "835.0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse files exist",
+  "status": "PASS",
+  "detail": "books_toadpocalypse.jsonl.zst, lookUpTable_toadpocalypse_0.csv"
+ },
+ {
+  "kind": "CRIT",
+  "check": "cheapest mode costs 1.0x",
+  "status": "PASS",
+  "detail": "[1.0, 1.25, 120.0, 405.0, 645.0, 835.0]"
+ },
+ {
+  "kind": "CRIT",
+  "check": "max cost <= 50,000x",
+  "status": "PASS",
+  "detail": "835x"
+ },
+ {
+  "kind": "INFO",
+  "check": "max cost <= 5,000x (non-critical)",
+  "status": "PASS",
+  "detail": "835x"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base CSV id,weight,payout base-10 uint64, no header/spaces",
+  "status": "PASS",
+  "detail": "100,000 rows, 0 malformed"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base ids sequential 0..n-1",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "CRIT",
+  "check": "base weight sum > 0 and < 2^64",
+  "status": "PASS",
+  "detail": "1,125,899,880,000,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base values fit uint64",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "INFO",
+  "check": "base zero-weight rows",
+  "status": "PASS",
+  "detail": "0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base rows == books (by position, replayed)",
+  "status": "PASS",
+  "detail": "books 100,000, replay failures 0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base <= 10,000,000 rounds",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "INFO",
+  "check": "base >= 100,000 rounds (slot guidance)",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base books file < 4 GiB",
+  "status": "PASS",
+  "detail": "57,681,198 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base every round <= 1 MiB",
+  "status": "PASS",
+  "detail": "largest 174,550 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base RTP in [96.0%, 96.7%]",
+  "status": "PASS",
+  "detail": "96.200000%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base max payout <= 1,000,000x",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base max payout == game.yaml wincap",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "INFO",
+  "check": "base max win more frequent than 1 in 10,000,000",
+  "status": "PASS",
+  "detail": "1 in 5,000,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "base std >= 0.6 (1.0x mode)",
+  "status": "PASS",
+  "detail": "12.82"
+ },
+ {
+  "kind": "INFO",
+  "check": "base std <= 60",
+  "status": "PASS",
+  "detail": "12.82"
+ },
+ {
+  "kind": "INFO",
+  "check": "base max payout <= 100,000x",
+  "status": "PASS",
+  "detail": "10,000x"
+ },
+ {
+  "kind": "INFO",
+  "check": "base CVaR99.9 per stake <= 700",
+  "status": "PASS",
+  "detail": "238.96"
+ },
+ {
+  "kind": "INFO",
+  "check": "base CVaR99.9 absolute <= 50,000",
+  "status": "PASS",
+  "detail": "238.96x"
+ },
+ {
+  "kind": "INFO",
+  "check": "base tail probabilities",
+  "status": "PASS",
+  "detail": "P(>=5,000x)=0.000049%, P(>=10,000x)=0.000020%, P(>=25,000x)=0.000000%, P(>=50,000x)=0.000000%, P(>=100,000x)=0.000000%"
+ },
+ {
+  "kind": "INFO",
+  "check": "base ETL>40x <= 0.9, ETL>10kx <= 0.8, sum <= 1.5, abs sum <= 10,000",
+  "status": "PASS",
+  "detail": "0.3851, 0.0000, 0.3851, 0.3851"
+ },
+ {
+  "kind": "INFO",
+  "check": "base hit rate at least 1 in 50",
+  "status": "PASS",
+  "detail": "1 in 3.46"
+ },
+ {
+  "kind": "INFO",
+  "check": "base no dominant single outcome",
+  "status": "PASS",
+  "detail": "largest row 0.0054%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante CSV id,weight,payout base-10 uint64, no header/spaces",
+  "status": "PASS",
+  "detail": "100,000 rows, 0 malformed"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante ids sequential 0..n-1",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante weight sum > 0 and < 2^64",
+  "status": "PASS",
+  "detail": "1,125,899,565,000,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante values fit uint64",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "INFO",
+  "check": "ante zero-weight rows",
+  "status": "PASS",
+  "detail": "0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante rows == books (by position, replayed)",
+  "status": "PASS",
+  "detail": "books 100,000, replay failures 0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante <= 10,000,000 rounds",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante >= 100,000 rounds (slot guidance)",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante books file < 4 GiB",
+  "status": "PASS",
+  "detail": "57,681,198 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante every round <= 1 MiB",
+  "status": "PASS",
+  "detail": "largest 174,550 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante RTP in [96.0%, 96.7%]",
+  "status": "PASS",
+  "detail": "96.200000%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante max payout <= 1,000,000x",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "CRIT",
+  "check": "ante max payout == game.yaml wincap",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante max win more frequent than 1 in 10,000,000",
+  "status": "PASS",
+  "detail": "1 in 5,000,000"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante std <= 60",
+  "status": "PASS",
+  "detail": "12.74"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante max payout <= 100,000x",
+  "status": "PASS",
+  "detail": "10,000x"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante CVaR99.9 per stake <= 700",
+  "status": "PASS",
+  "detail": "251.56"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante CVaR99.9 absolute <= 50,000",
+  "status": "PASS",
+  "detail": "314.46x"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante tail probabilities",
+  "status": "PASS",
+  "detail": "P(>=5,000x)=0.000068%, P(>=10,000x)=0.000020%, P(>=25,000x)=0.000000%, P(>=50,000x)=0.000000%, P(>=100,000x)=0.000000%"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante ETL>40x <= 0.9, ETL>10kx <= 0.8, sum <= 1.5, abs sum <= 10,000",
+  "status": "PASS",
+  "detail": "0.4611, 0.0000, 0.4611, 0.5763"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante hit rate at least 1 in 50",
+  "status": "PASS",
+  "detail": "1 in 3.43"
+ },
+ {
+  "kind": "INFO",
+  "check": "ante no dominant single outcome",
+  "status": "PASS",
+  "detail": "largest row 0.0054%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe CSV id,weight,payout base-10 uint64, no header/spaces",
+  "status": "PASS",
+  "detail": "100,000 rows, 0 malformed"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe ids sequential 0..n-1",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe weight sum > 0 and < 2^64",
+  "status": "PASS",
+  "detail": "1,125,899,906,750,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe values fit uint64",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe zero-weight rows",
+  "status": "PASS",
+  "detail": "0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe rows == books (by position, replayed)",
+  "status": "PASS",
+  "detail": "books 100,000, replay failures 0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe <= 10,000,000 rounds",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe >= 100,000 rounds (slot guidance)",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe books file < 4 GiB",
+  "status": "PASS",
+  "detail": "399,868,694 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe every round <= 1 MiB",
+  "status": "PASS",
+  "detail": "largest 262,762 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe RTP in [96.0%, 96.7%]",
+  "status": "PASS",
+  "detail": "96.200000%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe max payout <= 1,000,000x",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "CRIT",
+  "check": "bribe max payout == game.yaml wincap",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe max win more frequent than 1 in 10,000,000",
+  "status": "PASS",
+  "detail": "1 in 41,667"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe std <= 60",
+  "status": "PASS",
+  "detail": "1.41"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe max payout <= 100,000x",
+  "status": "PASS",
+  "detail": "10,000x"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe CVaR99.9 per stake <= 700",
+  "status": "PASS",
+  "detail": "24.08"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe CVaR99.9 absolute <= 50,000",
+  "status": "PASS",
+  "detail": "2,889.16x"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe tail probabilities",
+  "status": "PASS",
+  "detail": "P(>=5,000x)=0.003424%, P(>=10,000x)=0.002400%, P(>=25,000x)=0.000000%, P(>=50,000x)=0.000000%, P(>=100,000x)=0.000000%"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe ETL>40x <= 0.9, ETL>10kx <= 0.8, sum <= 1.5, abs sum <= 10,000",
+  "status": "PASS",
+  "detail": "0.0034, 0.0000, 0.0034, 0.4030"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe hit rate at least 1 in 50",
+  "status": "PASS",
+  "detail": "1 in 1.00"
+ },
+ {
+  "kind": "INFO",
+  "check": "bribe no dominant single outcome",
+  "status": "PASS",
+  "detail": "largest row 0.0010%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire CSV id,weight,payout base-10 uint64, no header/spaces",
+  "status": "PASS",
+  "detail": "100,000 rows, 0 malformed"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire ids sequential 0..n-1",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire weight sum > 0 and < 2^64",
+  "status": "PASS",
+  "detail": "1,125,899,900,000,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire values fit uint64",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire zero-weight rows",
+  "status": "PASS",
+  "detail": "0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire rows == books (by position, replayed)",
+  "status": "PASS",
+  "detail": "books 100,000, replay failures 0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire <= 10,000,000 rounds",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire >= 100,000 rounds (slot guidance)",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire books file < 4 GiB",
+  "status": "PASS",
+  "detail": "458,483,614 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire every round <= 1 MiB",
+  "status": "PASS",
+  "detail": "largest 231,198 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire RTP in [96.0%, 96.7%]",
+  "status": "PASS",
+  "detail": "96.200000%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire max payout <= 1,000,000x",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "CRIT",
+  "check": "backfire max payout == game.yaml wincap",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire max win more frequent than 1 in 10,000,000",
+  "status": "PASS",
+  "detail": "1 in 35,273"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire std <= 60",
+  "status": "PASS",
+  "detail": "1.17"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire max payout <= 100,000x",
+  "status": "PASS",
+  "detail": "10,000x"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire CVaR99.9 per stake <= 700",
+  "status": "PASS",
+  "detail": "14.36"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire CVaR99.9 absolute <= 50,000",
+  "status": "PASS",
+  "detail": "5,814.33x"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire tail probabilities",
+  "status": "PASS",
+  "detail": "P(>=5,000x)=0.062720%, P(>=10,000x)=0.002835%, P(>=25,000x)=0.000000%, P(>=50,000x)=0.000000%, P(>=100,000x)=0.000000%"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire ETL>40x <= 0.9, ETL>10kx <= 0.8, sum <= 1.5, abs sum <= 10,000",
+  "status": "PASS",
+  "detail": "0.0000, 0.0000, 0.0000, 0.0000"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire hit rate at least 1 in 50",
+  "status": "PASS",
+  "detail": "1 in 1.00"
+ },
+ {
+  "kind": "INFO",
+  "check": "backfire no dominant single outcome",
+  "status": "PASS",
+  "detail": "largest row 0.0010%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree CSV id,weight,payout base-10 uint64, no header/spaces",
+  "status": "PASS",
+  "detail": "100,000 rows, 0 malformed"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree ids sequential 0..n-1",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree weight sum > 0 and < 2^64",
+  "status": "PASS",
+  "detail": "1,125,899,905,000,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree values fit uint64",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "INFO",
+  "check": "decree zero-weight rows",
+  "status": "PASS",
+  "detail": "0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree rows == books (by position, replayed)",
+  "status": "PASS",
+  "detail": "books 100,000, replay failures 0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree <= 10,000,000 rounds",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree >= 100,000 rounds (slot guidance)",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree books file < 4 GiB",
+  "status": "PASS",
+  "detail": "572,602,967 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree every round <= 1 MiB",
+  "status": "PASS",
+  "detail": "largest 385,433 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree RTP in [96.0%, 96.7%]",
+  "status": "PASS",
+  "detail": "96.200000%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree max payout <= 1,000,000x",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "CRIT",
+  "check": "decree max payout == game.yaml wincap",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree max win more frequent than 1 in 10,000,000",
+  "status": "PASS",
+  "detail": "1 in 38,760"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree std <= 60",
+  "status": "PASS",
+  "detail": "0.89"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree max payout <= 100,000x",
+  "status": "PASS",
+  "detail": "10,000x"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree CVaR99.9 per stake <= 700",
+  "status": "PASS",
+  "detail": "9.00"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree CVaR99.9 absolute <= 50,000",
+  "status": "PASS",
+  "detail": "5,802.96x"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree tail probabilities",
+  "status": "PASS",
+  "detail": "P(>=5,000x)=0.075781%, P(>=10,000x)=0.002580%, P(>=25,000x)=0.000000%, P(>=50,000x)=0.000000%, P(>=100,000x)=0.000000%"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree ETL>40x <= 0.9, ETL>10kx <= 0.8, sum <= 1.5, abs sum <= 10,000",
+  "status": "PASS",
+  "detail": "0.0000, 0.0000, 0.0000, 0.0000"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree hit rate at least 1 in 50",
+  "status": "PASS",
+  "detail": "1 in 1.00"
+ },
+ {
+  "kind": "INFO",
+  "check": "decree no dominant single outcome",
+  "status": "PASS",
+  "detail": "largest row 0.0010%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse CSV id,weight,payout base-10 uint64, no header/spaces",
+  "status": "PASS",
+  "detail": "100,000 rows, 0 malformed"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse ids sequential 0..n-1",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse weight sum > 0 and < 2^64",
+  "status": "PASS",
+  "detail": "1,125,899,900,000,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse values fit uint64",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse zero-weight rows",
+  "status": "PASS",
+  "detail": "0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse rows == books (by position, replayed)",
+  "status": "PASS",
+  "detail": "books 100,000, replay failures 0"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse <= 10,000,000 rounds",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse >= 100,000 rounds (slot guidance)",
+  "status": "PASS",
+  "detail": "100,000"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse books file < 4 GiB",
+  "status": "PASS",
+  "detail": "439,313,526 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse every round <= 1 MiB",
+  "status": "PASS",
+  "detail": "largest 224,259 bytes"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse RTP in [96.0%, 96.7%]",
+  "status": "PASS",
+  "detail": "96.200000%"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse max payout <= 1,000,000x",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "CRIT",
+  "check": "toadpocalypse max payout == game.yaml wincap",
+  "status": "PASS",
+  "detail": "10,000.00x"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse max win more frequent than 1 in 10,000,000",
+  "status": "PASS",
+  "detail": "1 in 39,920"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse std <= 60",
+  "status": "PASS",
+  "detail": "0.85"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse max payout <= 100,000x",
+  "status": "PASS",
+  "detail": "10,000x"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse CVaR99.9 per stake <= 700",
+  "status": "PASS",
+  "detail": "8.68"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse CVaR99.9 absolute <= 50,000",
+  "status": "PASS",
+  "detail": "7,247.12x"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse tail probabilities",
+  "status": "PASS",
+  "detail": "P(>=5,000x)=0.223312%, P(>=10,000x)=0.002505%, P(>=25,000x)=0.000000%, P(>=50,000x)=0.000000%, P(>=100,000x)=0.000000%"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse ETL>40x <= 0.9, ETL>10kx <= 0.8, sum <= 1.5, abs sum <= 10,000",
+  "status": "PASS",
+  "detail": "0.0000, 0.0000, 0.0000, 0.0000"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse hit rate at least 1 in 50",
+  "status": "PASS",
+  "detail": "1 in 1.00"
+ },
+ {
+  "kind": "INFO",
+  "check": "toadpocalypse no dominant single outcome",
+  "status": "PASS",
+  "detail": "largest row 0.0010%"
+ },
+ {
+  "kind": "INFO",
+  "check": "RTP spread between modes (Stake: modes need not match inside the band)",
+  "status": "PASS",
+  "detail": "0.000000 percentage points"
+ },
+ {
+  "kind": "CRIT",
+  "check": "viable bet-level template (0 failed classes assumed from the checks above)",
+  "status": "PASS",
+  "detail": "largest base bet $599 -> $1,000 template fits: False"
+ }
+]

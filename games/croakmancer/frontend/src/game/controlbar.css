@@ -1,0 +1,124 @@
+/* Croakmancer skin over the shared ControlBar DOM. Layout allocates the height. */
+.croak .controls .bar {
+	--gold: #f2d393;
+	--lit: #a5ffbd;
+	--tool: clamp(38px, 3.2vw, 48px);
+	--gap: clamp(4px, 0.65vw, 12px);
+	--spin-d: min(76px, calc(var(--ui-bar-height) - 12px));
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	padding: 4px max(8px, env(safe-area-inset-right), 2.25vw) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left), 2.25vw);
+	gap: var(--gap);
+	pointer-events: auto;
+	border-top: 2px solid #a48550;
+	background: linear-gradient(180deg, #121714c9, #0a1011f2), var(--c1-plinth) center / auto 100%, #131817;
+	box-shadow: inset 0 1px #f2ce7540, 0 -4px 12px #07070b8c;
+	font-family: 'Cinzel', Georgia, serif;
+}
+.croak .controls .bar :is(.left, .values, .bet, .right) { align-items: center; gap: var(--gap); }
+.croak .controls .bar .values { flex: 1; display: flex; justify-content: center; min-width: 0; }
+.croak .controls .bar .values > .value, .croak .controls .bar .bet-value {
+	box-sizing: border-box;
+	min-width: 0;
+	width: clamp(60px, 12vw, 178px);
+	min-height: 38px;
+	padding: 3px 6px;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+}
+.croak .controls .bar .bet-value { border-color: #a485506f; background: #0b100f; }
+.croak .controls .bar .bet-value .value { align-items: center; padding: 0; }
+.croak .controls .bar .label { color: #d9bf8d; font: 700 clamp(10px, 0.72vw, 13px)/1.15 'Cinzel', Georgia, serif; letter-spacing: .07em; }
+.croak .controls .bar .amount { color: #fff0cc; font: 700 clamp(13px, 1.22vw, 23px)/1.2 system-ui, sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.croak .controls .bar .highlight .amount { color: var(--lit); text-shadow: 0 0 8px #71bb8680; }
+.croak .controls .bar .icon {
+	width: var(--tool);
+	height: var(--tool);
+	flex: none;
+	color: var(--gold);
+	border: 1px solid #bd9a5b62;
+	border-radius: 7px;
+	background: #151c1b;
+	box-shadow: none;
+}
+.croak .controls .bar .icon svg { width: 19px; height: 19px; }
+.croak .controls .bar .icon.active { color: var(--lit); border-color: #79d69aaf; background: #1c392a; }
+.croak .controls .bar .feature {
+	position: static;
+	margin: 0;
+	min-width: 0;
+	max-width: none;
+	width: auto;
+	min-height: var(--tool);
+	padding: 4px 10px 4px 34px;
+	border: 1px solid #c9a56c;
+	border-radius: 7px;
+	background: var(--c1-book) 5px center / 27px no-repeat, #30243b;
+	backdrop-filter: none;
+	color: #ffe8b2;
+	box-shadow: none;
+	font: 800 clamp(10px, 0.8vw, 14px)/1.15 'Cinzel', Georgia, serif;
+	text-align: center;
+}
+.croak .controls .bar .spin {
+	position: relative;
+	width: var(--spin-d);
+	height: var(--spin-d);
+	flex: none;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	box-shadow: none;
+	background: var(--c1-ring) center / contain no-repeat, var(--c1-enamel) center / 79% no-repeat, radial-gradient(circle, #185437 51%, transparent 54%);
+	color: var(--gold);
+}
+.croak .controls .bar .spin .ring { display: none; }
+.croak .controls .bar .spin.spinning { box-shadow: 0 0 10px #79d69a80; }
+.croak .controls .bar .spin:not(.spinning) .core svg { display: none; }
+.croak .controls .bar .spin:not(.spinning):not(:has(.count))::after { content: var(--cast); position: relative; display: grid; place-items: center; height: 100%; font: 800 clamp(10px, calc(var(--spin-d) * .20), 17px)/1 'Cinzel', Georgia, serif; color: #fff1c6; text-shadow: 0 1px 3px #091510; }
+.croak .controls .bar .spin .count { font: 800 calc(var(--spin-d) * .26)/1 system-ui, sans-serif; color: #fff1c6; translate: 0 -14%; }
+.croak .controls .bar .spin:has(.count)::after { content: var(--auto-label); position: absolute; inset: auto 0 23%; font: 700 clamp(6px, calc(var(--spin-d) * .1), 10px)/1 system-ui, sans-serif; color: var(--lit); }
+.croak .controls .bar button:disabled { opacity: .55; }
+.croak .controls .bar button:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
+@media (hover: hover) { .croak .controls .bar button:enabled:hover { filter: brightness(1.25); } }
+.croak .controls .bar button:enabled:active { filter: brightness(.85); }
+
+@media (max-width: 1400px) { .croak .controls .bar .left .wide-only { display: none; } }
+.croak .controls .bar.compact { --tool: min(44px, calc(var(--ui-bar-height) - 10px)); --spin-d: min(54px, calc(var(--ui-bar-height) - 12px)); }
+@media (orientation: landscape) and (max-width: 700px) {
+	.croak .controls .bar { --gap: 4px; }
+	.croak .controls .bar .values > .value, .croak .controls .bar .bet-value { width: clamp(55px, 13vw, 91px); padding-inline: 2px; }
+	.croak .controls .bar .feature { width: var(--tool); min-height: var(--tool); padding: 0; font-size: 0; background-position: center; }
+}
+
+/* Readouts first, then fixed thumb targets; the feature no longer floats over the board. */
+.croak .controls .bar.portrait {
+	--tool: min(44px, calc((var(--ui-bar-height) - 38px - 19px) / 2));
+	--spin-d: min(79px, calc(var(--tool) * 1.65));
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) var(--spin-d) repeat(2, minmax(0, 1fr));
+	grid-template-rows: minmax(38px, 1fr) var(--tool) var(--tool);
+	grid-template-areas: 'bal bal bet bet win win' 'menu info minus cast plus feat' 'turbo auto minus cast plus feat';
+	justify-items: center;
+	padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+}
+.croak .controls .bar.portrait :is(.left, .right, .values, .bet) { display: contents; }
+.croak .controls .bar.portrait .wide-only { display: none; }
+.croak .controls .bar.portrait .left > .icon:first-child { grid-area: menu; }
+.croak .controls .bar.portrait .left > .icon:nth-child(2) { grid-area: info; }
+.croak .controls .bar.portrait .values > .value:first-child { grid-area: bal; }
+.croak .controls .bar.portrait .values > .value:last-child { grid-area: win; }
+.croak .controls .bar.portrait .bet-value { grid-area: bet; }
+.croak .controls .bar.portrait :is(.values > .value, .bet-value) { width: 100%; }
+.croak .controls .bar.portrait .bet > .icon:first-child { grid-area: minus; }
+.croak .controls .bar.portrait .bet > .icon:last-child { grid-area: plus; }
+.croak .controls .bar.portrait .right > .icon:not(.spin ~ .icon) { grid-area: turbo; }
+.croak .controls .bar.portrait .right > .spin ~ .icon { grid-area: auto; }
+.croak .controls .bar.portrait .spin { grid-area: cast; }
+.croak .controls .bar.portrait .feature { grid-area: feat; width: 100%; max-width: 78px; height: calc(2 * var(--tool) + var(--gap)); padding: 27px 2px 4px; font-size: 9px; white-space: normal; background-position: center 5px; }
+@media (prefers-reduced-motion: reduce) { .croak .controls .bar button { animation: none; transition: none; transform: none; } }

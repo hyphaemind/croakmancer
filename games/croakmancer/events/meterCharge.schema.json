@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "meterCharge",
+  "description": "Dead Hex Hour spin: one Backfire Candle lights. charges = candles lit after this spin (1-9). nextStageAt = charges needed for the next stage (3, 6, 9) or null after stage 3. The meter stops at 9 (no event once full).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "index",
+    "type",
+    "charges",
+    "nextStageAt"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "const": "meterCharge"
+    },
+    "charges": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9
+    },
+    "nextStageAt": {
+      "enum": [
+        3,
+        6,
+        9,
+        null
+      ]
+    }
+  }
+}

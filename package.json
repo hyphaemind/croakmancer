@@ -1,0 +1,10 @@
+{
+  "name": "croakmancer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Croakmancer game source and recorded demo",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "packageManager": "pnpm@12.15.0"
+}

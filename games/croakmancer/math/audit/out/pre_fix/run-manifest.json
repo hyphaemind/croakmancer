@@ -1,0 +1,144 @@
+{
+  "game": "croakmancer",
+  "profile": "production",
+  "modes_simulated": [
+    "base",
+    "bribe",
+    "backfire"
+  ],
+  "sims": {
+    "base": 100000,
+    "bribe": 100000,
+    "backfire": 100000
+  },
+  "threads": 10,
+  "batching": 10000,
+  "optimized": true,
+  "optimizer_runs": [
+    {
+      "mode": "base",
+      "seconds": 46.3,
+      "setup": {
+        "num_show_pigs": 5000,
+        "num_pigs_per_fence": 10000,
+        "min_mean_to_median": 4,
+        "max_mean_to_median": 8,
+        "pmb_rtp": 1.0,
+        "simulation_trials": 5000,
+        "test_spins": [
+          50,
+          100,
+          200
+        ],
+        "test_spins_weights": [
+          0.3,
+          0.4,
+          0.3
+        ],
+        "score_type": "rtp",
+        "max_trial_dist": 15,
+        "game_name": "croakmancer",
+        "path_to_games": "C:\\Users\\Garza\\stake-slot-studio\\games\\croakmancer\\math",
+        "run_1000_batch": false,
+        "bet_type": "base",
+        "threads_for_fence_construction": 8,
+        "threads_for_show_construction": 8
+      }
+    },
+    {
+      "mode": "bribe",
+      "seconds": 82.3,
+      "setup": {
+        "num_show_pigs": 5000,
+        "num_pigs_per_fence": 10000,
+        "min_mean_to_median": 4,
+        "max_mean_to_median": 8,
+        "pmb_rtp": 1.0,
+        "simulation_trials": 5000,
+        "test_spins": [
+          10,
+          20,
+          50
+        ],
+        "test_spins_weights": [
+          0.6,
+          0.2,
+          0.2
+        ],
+        "score_type": "rtp",
+        "max_trial_dist": 15,
+        "game_name": "croakmancer",
+        "path_to_games": "C:\\Users\\Garza\\stake-slot-studio\\games\\croakmancer\\math",
+        "run_1000_batch": false,
+        "bet_type": "bribe",
+        "threads_for_fence_construction": 8,
+        "threads_for_show_construction": 8
+      }
+    },
+    {
+      "mode": "backfire",
+      "seconds": 116.3,
+      "setup": {
+        "num_show_pigs": 5000,
+        "num_pigs_per_fence": 10000,
+        "min_mean_to_median": 4,
+        "max_mean_to_median": 8,
+        "pmb_rtp": 1.0,
+        "simulation_trials": 5000,
+        "test_spins": [
+          10,
+          20,
+          50
+        ],
+        "test_spins_weights": [
+          0.6,
+          0.2,
+          0.2
+        ],
+        "score_type": "rtp",
+        "max_trial_dist": 15,
+        "game_name": "croakmancer",
+        "path_to_games": "C:\\Users\\Garza\\stake-slot-studio\\games\\croakmancer\\math",
+        "run_1000_batch": false,
+        "bet_type": "backfire",
+        "threads_for_fence_construction": 8,
+        "threads_for_show_construction": 8
+      }
+    }
+  ],
+  "versions": {
+    "game": "0.1.0",
+    "math": "0.2.0",
+    "frontend": "0.1.0"
+  },
+  "math_sdk_commit": "141b4e89065ac4400769709a919259a923430c4d",
+  "python": "3.12.10",
+  "inputs": {
+    "game.yaml": "c6217c27e3c7b3d9df83051a0908e4f38838d6ab2baff87ee1321ebf772695cd",
+    "reels.lock.json": "26ad2f7cfe43c68e6768f932ba000db68078495f4dfb8af2caad5fff9bed4776",
+    "reels/BR0.csv": "b462629b3a8087b7b7029009ea36469b912011397b69a457507ffc2b3669923d",
+    "reels/FB5.csv": "ab1a554b514e951501d6c01ba655a4da0910a2069aea616af60f450c3a5c6f03",
+    "reels/FB6.csv": "13d8d3ba513c5660653317a98086d72dca4ca96e4f941ab93d46efc1d5ec6788",
+    "reels/FB7.csv": "b1d4829722aa7571cbbfeb7067f2f0571ca12b4e94d772384289d65f9358ab34",
+    "reels/FR5.csv": "17b62ed1a679a3ffa790a401435903bb599962c2a5fba9468f8a0a7712c79a61",
+    "reels/FR6.csv": "a56ff9812e5ce1a9ee72bf10cb6322809e373369e11e322a957c58106c012e0f",
+    "reels/FR7.csv": "d58b6f9dbe428457e9fef362838bd6ebf04ad5e44f71191e0ccb91d683725eeb",
+    "reels/WCAP.csv": "1235bda68b6005f79a3e42406b6e468dd7176c8c7a0a50847b24d827aeecafde"
+  },
+  "outputs": {
+    "books_backfire.jsonl.zst": "20016a9a6fcd36eebca35768bdf1db639e18a60ff5830435d04308d347a72bec",
+    "books_base.jsonl.zst": "d1a5c230093684ac193e6bb11f286f12ec5b6473d4088b9c77a0770dbb7bd767",
+    "books_bribe.jsonl.zst": "6315ad65a3b02e1667459220758552e82a44f8bd408d6bd32ed13021972da169",
+    "index.json": "0db9c87c7c591d17fc5e8cdf9ecf1c1c43f883b8d00b9ab650d1a4652d02b66e",
+    "lookUpTable_backfire_0.csv": "3c5146e4175c0ba5016822fe590b783c576af3dd757831d9337c97ae1ae723fe",
+    "lookUpTable_base_0.csv": "89e0d858c0c4a399c480787a52872bf27bdfc54b45384a44cfff09c974d7b31b",
+    "lookUpTable_bribe_0.csv": "36e6eff28961fe51444e24f64ca4b150cdb8ca1c060519288e11f5dd2d40ffbf"
+  },
+  "timings": {
+    "simulation_s": 170.1,
+    "optimize_base_s": 46.3,
+    "optimize_bribe_s": 82.3,
+    "optimize_backfire_s": 116.3,
+    "total_s": 702.9
+  }
+}

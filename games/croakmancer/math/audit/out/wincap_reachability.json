@@ -1,0 +1,26 @@
+{
+ "base": {
+  "books": 100,
+  "reveals": 212,
+  "reels_checked": 1272,
+  "reels_unreachable": 1271,
+  "reveals_unreachable": 212,
+  "books_with_unreachable_reveal": 100
+ },
+ "bribe": {
+  "books": 100,
+  "reveals": 211,
+  "reels_checked": 1266,
+  "reels_unreachable": 1262,
+  "reveals_unreachable": 211,
+  "books_with_unreachable_reveal": 100
+ },
+ "backfire": {
+  "books": 200,
+  "reveals": 421,
+  "reels_checked": 2526,
+  "reels_unreachable": 2515,
+  "reveals_unreachable": 421,
+  "books_with_unreachable_reveal": 200
+ }
+}

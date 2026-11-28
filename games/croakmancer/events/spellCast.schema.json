@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "spellCast",
+  "description": "A spell hits the board right after the reveal, before any win is evaluated. source royalSneeze: base game (Croakus sneezes; fireball or transmute only). source hexWheel: the spell that opens every Hex Hour spin. fireball: every low symbol in `positions` burns; a tumbleBoard event with exactly these cells follows (no tumbleBoard when nothing burned). transmute: every cell in `positions` changes in place from transmute.from to transmute.to (no tumble). toadStorm: the toads follow in a toadDrop event (positions empty). dud: nothing happens (positions empty). Rows include the SDK padding offset (1 = first visible row), like winInfo and tumbleBoard. guaranteed: true when the Toad Storm was cast by rule instead of drawn from the Hex Wheel: the spin right after a stageUp always casts Toad Storm, and a bought bonus with openingToadStorm (hexHourStart) opens with one; stage the ceremony on it. Always false for other spells and in the base game. combo/comboIndex: Double Hex, a Hex Wheel segment that casts two different spells on one spin (Dud never pairs). The two spellCast events have combo true and comboIndex 0 then 1 and always resolve in the order fireball, transmute, toadStorm (each spell's own follow-up events, tumbleBoard or toadDrop, come right after its spellCast); show both on the wheel. combo false and comboIndex null for a single spell.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "index",
+    "type",
+    "spell",
+    "source",
+    "gameType",
+    "positions",
+    "transmute",
+    "guaranteed",
+    "combo",
+    "comboIndex"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "const": "spellCast"
+    },
+    "spell": {
+      "enum": [
+        "fireball",
+        "transmute",
+        "toadStorm",
+        "dud"
+      ]
+    },
+    "source": {
+      "enum": [
+        "royalSneeze",
+        "hexWheel"
+      ]
+    },
+    "gameType": {
+      "enum": [
+        "basegame",
+        "freegame"
+      ]
+    },
+    "positions": {
+      "type": "array",
+      "maxItems": 42,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reel",
+          "row",
+          "from"
+        ],
+        "properties": {
+          "reel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "from": {
+            "enum": [
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5"
+            ]
+          }
+        }
+      }
+    },
+    "transmute": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "enum": [
+                "L1",
+                "L2",
+                "L3",
+                "L4",
+                "L5"
+              ]
+            },
+            "to": {
+              "enum": [
+                "H1",
+                "H2",
+                "H3",
+                "H4",
+                "H5"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "guaranteed": {
+      "type": "boolean"
+    },
+    "combo": {
+      "type": "boolean"
+    },
+    "comboIndex": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ]
+    }
+  }
+}

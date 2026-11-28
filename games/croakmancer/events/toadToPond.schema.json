@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "toadToPond",
+  "description": "Dead Hex Hour spin (no win) with Hex Toads on the board: the toads hop into the Royal Hoard. added = sum of their plates, hoard = the new Royal Hoard value. Emitted before meterCharge. The Crown Toad never goes to the pond: it is not listed and its plate is not added.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "index",
+    "type",
+    "toads",
+    "added",
+    "hoard"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "const": "toadToPond"
+    },
+    "toads": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reel",
+          "row",
+          "plate"
+        ],
+        "properties": {
+          "reel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "plate": {
+            "type": "integer",
+            "enum": [
+              2,
+              3,
+              5,
+              10,
+              25,
+              50,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "added": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "hoard": {
+      "type": "integer",
+      "minimum": 2
+    }
+  }
+}

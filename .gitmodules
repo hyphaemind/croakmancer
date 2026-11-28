@@ -1,0 +1,4 @@
+[submodule "upstream/math-sdk"]
+	path = upstream/math-sdk
+	url = https://github.com/engineio/math-sdk.git
+	ignore = untracked

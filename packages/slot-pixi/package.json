@@ -1,0 +1,27 @@
+{
+  "name": "studio-slot-pixi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PixiJS 8 slot presentation: stage/layout, reels, symbols, win presentation, particles, celebrations.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "pixi.js": "8.8.1",
+    "studio-slot-animation": "workspace:*",
+    "studio-slot-core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "vitest": "3.0.9"
+  }
+}

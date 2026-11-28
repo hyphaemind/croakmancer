@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hexHourStart",
+  "description": "Hex Hour state at the start of the bonus, right after freeSpinTrigger (every bonus, triggered or bought). Bribe the King and natural triggers start at stage 0 with an empty Royal Hoard; Royal Backfire starts at stage 1 (3 charges) with the Royal Hoard at 5. hoardCashOut: the Royal Hoard pays its value x the base bet when Hex Hour ends (hoardPayout). crownToad: the Crown Toad rule is active in this bonus (Toadpocalypse buy). openingToadStorm: the first spin casts a guaranteed Toad Storm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "index",
+    "type",
+    "stage",
+    "charges",
+    "hoard",
+    "hoardActive",
+    "rows",
+    "minToads",
+    "totalFs",
+    "hoardCashOut",
+    "crownToad",
+    "openingToadStorm"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "const": "hexHourStart"
+    },
+    "stage": {
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "charges": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9
+    },
+    "hoard": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hoardActive": {
+      "type": "boolean"
+    },
+    "rows": {
+      "enum": [
+        5,
+        6,
+        7
+      ]
+    },
+    "minToads": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "totalFs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "hoardCashOut": {
+      "type": "boolean"
+    },
+    "crownToad": {
+      "type": "boolean"
+    },
+    "openingToadStorm": {
+      "type": "boolean"
+    }
+  }
+}

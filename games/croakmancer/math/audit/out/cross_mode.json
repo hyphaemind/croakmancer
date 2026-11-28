@@ -1,0 +1,54 @@
+{
+ "base_natural_10spin_books": 9226,
+ "bribe_natural_books": 99900,
+ "mean_hexhour_x": [
+  114.20831346195536,
+  115.93636536536536
+ ],
+ "ks_D": 0.006597445049645323,
+ "ks_p": 0.8547188927060675,
+ "quantiles_unweighted_base10": [
+  37.0,
+  50.4,
+  74.4,
+  119.5,
+  209.1,
+  756.3
+ ],
+ "quantiles_unweighted_bribe": [
+  37.1,
+  50.2,
+  74.4,
+  120.9,
+  209.9,
+  759.9
+ ],
+ "stage_reach_unweighted_base10": [
+  0.5962497290266637,
+  0.15640580966832865,
+  0.03771948840234121
+ ],
+ "stage_reach_unweighted_bribe": [
+  0.5971771771771772,
+  0.157987987987988,
+  0.03962962962962963
+ ],
+ "served_mean_hexhour_x_base10": 107.44615341169902,
+ "served_mean_payout_x_bribe": 115.44,
+ "quantiles_served_base10": [
+  36.0,
+  48.6,
+  70.8,
+  111.1,
+  193.5,
+  687.8
+ ],
+ "quantiles_served_bribe": [
+  37.0,
+  50.0,
+  74.1,
+  120.1,
+  208.1,
+  746.6
+ ]
+}

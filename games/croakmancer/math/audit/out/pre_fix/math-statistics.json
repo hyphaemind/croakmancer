@@ -1,0 +1,372 @@
+{
+  "game": "croakmancer",
+  "profile": "production",
+  "modes": {
+    "base": {
+      "name": "base",
+      "cost": 1.0,
+      "outcomes": 100000,
+      "nonzero_weight_outcomes": 100000,
+      "total_weight": 1125899906792566,
+      "rtp": 0.9619999987407951,
+      "rtp_studio_rounded": 0.962,
+      "hit_rate": 0.28904781903718935,
+      "hit_frequency_1_in": 3.4596351680873205,
+      "win_rate": 0.038318074127094204,
+      "mean_payout_x": 0.9619999987407951,
+      "average_win_x": 3.328169027343612,
+      "std": 8.765032676129781,
+      "variance_x": 76.8257978136228,
+      "median_payout_x": 0.0,
+      "mean_to_median": null,
+      "min_nonzero_win_x": 0.4,
+      "max_win_x": 10000.0,
+      "max_win_probability": 1.999999277391243e-07,
+      "max_win_1_in": 5000001.806522545,
+      "unique_payouts": 2867,
+      "dominant_outcome_probability": 0.0003234355632184021,
+      "p_ge": {
+        "5,000x": 2.0334796869485955e-07,
+        "10,000x": 1.999999277391243e-07,
+        "25,000x": 0.0,
+        "50,000x": 0.0,
+        "100,000x": 0.0
+      },
+      "cvar_absolute": 163.38071514014408,
+      "cvar_per_stake": 163.38071514014408,
+      "etl_40": 0.40638181918669064,
+      "etl_10k": 0.001999999277391243,
+      "etl_sum": 0.4083818184640819,
+      "etl_abs_sum": 0.4083818184640819,
+      "buckets": [
+        {
+          "range": "0x",
+          "probability": 0.7109521809628107,
+          "rtp_contribution": 0.0,
+          "outcomes_weighted_share": 0.7109521809628107
+        },
+        {
+          "range": "[0x, 1x)",
+          "probability": 0.21221365040360407,
+          "rtp_contribution": 0.13567893867610883,
+          "outcomes_weighted_share": 0.21221365040360407
+        },
+        {
+          "range": "[1x, 2x)",
+          "probability": 0.04034030088247529,
+          "rtp_contribution": 0.04131365090050181,
+          "outcomes_weighted_share": 0.04034030088247529
+        },
+        {
+          "range": "[2x, 5x)",
+          "probability": 0.005733004346771138,
+          "rtp_contribution": 0.019691197811577424,
+          "outcomes_weighted_share": 0.005733004346771138
+        },
+        {
+          "range": "[5x, 10x)",
+          "probability": 0.01069523478533297,
+          "rtp_contribution": 0.07848541375020812,
+          "outcomes_weighted_share": 0.01069523478533297
+        },
+        {
+          "range": "[10x, 20x)",
+          "probability": 0.012210722686449177,
+          "rtp_contribution": 0.17017042517917502,
+          "outcomes_weighted_share": 0.012210722686449177
+        },
+        {
+          "range": "[20x, 50x)",
+          "probability": 0.004163232338615511,
+          "rtp_contribution": 0.11373445997463377,
+          "outcomes_weighted_share": 0.004163232338615511
+        },
+        {
+          "range": "[50x, 100x)",
+          "probability": 0.0015715922905356467,
+          "rtp_contribution": 0.11104641353308105,
+          "outcomes_weighted_share": 0.0015715922905356467
+        },
+        {
+          "range": "[100x, 250x)",
+          "probability": 0.0020990151967348967,
+          "rtp_contribution": 0.28303845757707996,
+          "outcomes_weighted_share": 0.0020990151967348967
+        },
+        {
+          "range": "[250x, 500x)",
+          "probability": 1.9339057063277276e-05,
+          "rtp_contribution": 0.0055529068485374354,
+          "outcomes_weighted_share": 1.9339057063277276e-05
+        },
+        {
+          "range": "[500x, 1000x)",
+          "probability": 1.2587142688707054e-06,
+          "rtp_contribution": 0.0008503517426253698,
+          "outcomes_weighted_share": 1.2587142688707054e-06
+        },
+        {
+          "range": "[1000x, 2500x)",
+          "probability": 2.420867284521563e-07,
+          "rtp_contribution": 0.00034688793091902827,
+          "outcomes_weighted_share": 2.420867284521563e-07
+        },
+        {
+          "range": "[2500x, 5000x)",
+          "probability": 2.2900641384234853e-08,
+          "rtp_contribution": 6.733872279142869e-05,
+          "outcomes_weighted_share": 2.2900641384234853e-08
+        },
+        {
+          "range": "[5000x, 10000x)",
+          "probability": 3.3480409557352397e-09,
+          "rtp_contribution": 2.355681616455315e-05,
+          "outcomes_weighted_share": 3.3480409557352397e-09
+        },
+        {
+          "range": "[10000x, 25000x)",
+          "probability": 1.999999277391243e-07,
+          "rtp_contribution": 0.001999999277391243,
+          "outcomes_weighted_share": 1.999999277391243e-07
+        }
+      ],
+      "volatility_label": "medium-high",
+      "risk_failures": []
+    },
+    "bribe": {
+      "name": "bribe",
+      "cost": 100.0,
+      "outcomes": 100000,
+      "nonzero_weight_outcomes": 100000,
+      "total_weight": 1125899906792458,
+      "rtp": 0.9619999999860874,
+      "rtp_studio_rounded": 0.962,
+      "hit_rate": 1.0,
+      "hit_frequency_1_in": 1.0,
+      "win_rate": 0.292157965965098,
+      "mean_payout_x": 96.19999999860875,
+      "average_win_x": 96.19999999860875,
+      "std": 1.2769315875763416,
+      "variance_x": 16305.54279350236,
+      "median_payout_x": 40.1,
+      "mean_to_median": 2.3990024937308916,
+      "min_nonzero_win_x": 9.9,
+      "max_win_x": 10000.0,
+      "max_win_probability": 1.9999999946843267e-05,
+      "max_win_1_in": 50000.00013289184,
+      "unique_payouts": 6287,
+      "dominant_outcome_probability": 0.001805352846473489,
+      "p_ge": {
+        "5,000x": 2.1826206542647715e-05,
+        "10,000x": 1.9999999946843267e-05,
+        "25,000x": 0.0,
+        "50,000x": 0.0,
+        "100,000x": 0.0
+      },
+      "cvar_absolute": 1123.0284765324282,
+      "cvar_per_stake": 11.230284765324281,
+      "etl_40": 0.0022426610711601697,
+      "etl_10k": 0.001999999994684327,
+      "etl_sum": 0.0042426610658444965,
+      "etl_abs_sum": 0.42426610658444963,
+      "buckets": [
+        {
+          "range": "0x",
+          "probability": 0.0,
+          "rtp_contribution": 0.0,
+          "outcomes_weighted_share": 0.0
+        },
+        {
+          "range": "[5x, 10x)",
+          "probability": 0.0017737719692671866,
+          "rtp_contribution": 0.00017560342495745145,
+          "outcomes_weighted_share": 0.0017737719692671866
+        },
+        {
+          "range": "[10x, 20x)",
+          "probability": 0.13646900753645594,
+          "rtp_contribution": 0.021620901389639662,
+          "outcomes_weighted_share": 0.13646900753645594
+        },
+        {
+          "range": "[20x, 50x)",
+          "probability": 0.507331059536823,
+          "rtp_contribution": 0.17301768877237972,
+          "outcomes_weighted_share": 0.507331059536823
+        },
+        {
+          "range": "[50x, 100x)",
+          "probability": 0.062035918391911776,
+          "rtp_contribution": 0.047227082867409544,
+          "outcomes_weighted_share": 0.062035918391911776
+        },
+        {
+          "range": "[100x, 250x)",
+          "probability": 0.17446640013822037,
+          "rtp_contribution": 0.2846865908494658,
+          "outcomes_weighted_share": 0.17446640013822037
+        },
+        {
+          "range": "[250x, 500x)",
+          "probability": 0.10582207679454274,
+          "rtp_contribution": 0.3604267466785957,
+          "outcomes_weighted_share": 0.10582207679454274
+        },
+        {
+          "range": "[500x, 1000x)",
+          "probability": 0.011924554419434592,
+          "rtp_contribution": 0.07020079318277345,
+          "outcomes_weighted_share": 0.011924554419434592
+        },
+        {
+          "range": "[1000x, 2500x)",
+          "probability": 0.00013704248193213686,
+          "rtp_contribution": 0.001930803253270553,
+          "outcomes_weighted_share": 0.00013704248193213686
+        },
+        {
+          "range": "[2500x, 5000x)",
+          "probability": 1.8342524869581362e-05,
+          "rtp_contribution": 0.0005795989635236662,
+          "outcomes_weighted_share": 1.8342524869581362e-05
+        },
+        {
+          "range": "[5000x, 10000x)",
+          "probability": 1.826206595804448e-06,
+          "rtp_contribution": 0.00013419060938761067,
+          "outcomes_weighted_share": 1.826206595804448e-06
+        },
+        {
+          "range": "[10000x, 25000x)",
+          "probability": 1.9999999946843267e-05,
+          "rtp_contribution": 0.001999999994684327,
+          "outcomes_weighted_share": 1.9999999946843267e-05
+        }
+      ],
+      "volatility_label": "low",
+      "risk_failures": []
+    },
+    "backfire": {
+      "name": "backfire",
+      "cost": 300.0,
+      "outcomes": 100000,
+      "nonzero_weight_outcomes": 100000,
+      "total_weight": 1125899906793643,
+      "rtp": 0.9619999999928527,
+      "rtp_studio_rounded": 0.962,
+      "hit_rate": 1.0,
+      "hit_frequency_1_in": 1.0,
+      "win_rate": 0.2844854505938613,
+      "mean_payout_x": 288.59999999785583,
+      "average_win_x": 288.59999999785583,
+      "std": 1.2542548663027238,
+      "variance_x": 141583.97426796574,
+      "median_payout_x": 121.4,
+      "mean_to_median": 2.377265238862074,
+      "min_nonzero_win_x": 8.9,
+      "max_win_x": 10000.0,
+      "max_win_probability": 2.999999987227169e-05,
+      "max_win_1_in": 33333.333475253676,
+      "unique_payouts": 13589,
+      "dominant_outcome_probability": 0.0004283900961148239,
+      "p_ge": {
+        "5,000x": 4.097341816678483e-05,
+        "10,000x": 2.999999987227169e-05,
+        "25,000x": 0.0,
+        "50,000x": 0.0,
+        "100,000x": 0.0
+      },
+      "cvar_absolute": 3131.5286303530784,
+      "cvar_per_stake": 10.438428767843595,
+      "etl_40": 0.0,
+      "etl_10k": 0.0009999999957423895,
+      "etl_sum": 0.0009999999957423895,
+      "etl_abs_sum": 0.2999999987227169,
+      "buckets": [
+        {
+          "range": "0x",
+          "probability": 0.0,
+          "rtp_contribution": 0.0,
+          "outcomes_weighted_share": 0.0
+        },
+        {
+          "range": "[5x, 10x)",
+          "probability": 0.0003731827322444293,
+          "rtp_contribution": 1.1071087723251404e-05,
+          "outcomes_weighted_share": 0.0003731827322444293
+        },
+        {
+          "range": "[10x, 20x)",
+          "probability": 0.025749465736511143,
+          "rtp_contribution": 0.0013968184037777785,
+          "outcomes_weighted_share": 0.025749465736511143
+        },
+        {
+          "range": "[20x, 50x)",
+          "probability": 0.12715119577079914,
+          "rtp_contribution": 0.014907339433351798,
+          "outcomes_weighted_share": 0.12715119577079914
+        },
+        {
+          "range": "[50x, 100x)",
+          "probability": 0.2362287915524763,
+          "rtp_contribution": 0.05943982052229215,
+          "outcomes_weighted_share": 0.2362287915524763
+        },
+        {
+          "range": "[100x, 250x)",
+          "probability": 0.29774686564819136,
+          "rtp_contribution": 0.1373935162334132,
+          "outcomes_weighted_share": 0.29774686564819136
+        },
+        {
+          "range": "[250x, 500x)",
+          "probability": 0.11804877833880946,
+          "rtp_contribution": 0.14372588731880084,
+          "outcomes_weighted_share": 0.11804877833880946
+        },
+        {
+          "range": "[500x, 1000x)",
+          "probability": 0.12975742838384244,
+          "rtp_contribution": 0.30937352099708626,
+          "outcomes_weighted_share": 0.12975742838384244
+        },
+        {
+          "range": "[1000x, 2500x)",
+          "probability": 0.06394309860656389,
+          "rtp_contribution": 0.28530114177634047,
+          "outcomes_weighted_share": 0.06394309860656389
+        },
+        {
+          "range": "[2500x, 5000x)",
+          "probability": 0.0009602198123950534,
+          "rtp_contribution": 0.0092289259674306,
+          "outcomes_weighted_share": 0.0009602198123950534
+        },
+        {
+          "range": "[5000x, 10000x)",
+          "probability": 1.0973418294513139e-05,
+          "rtp_contribution": 0.00022195825689396798,
+          "outcomes_weighted_share": 1.0973418294513139e-05
+        },
+        {
+          "range": "[10000x, 25000x)",
+          "probability": 2.999999987227169e-05,
+          "rtp_contribution": 0.0009999999957423895,
+          "outcomes_weighted_share": 2.999999987227169e-05
+        }
+      ],
+      "volatility_label": "low",
+      "risk_failures": []
+    }
+  },
+  "game_checks": {
+    "critical_failures": [],
+    "risk_failed_classes": [],
+    "max_exposure_usd": 50000000,
+    "max_bet_cost_usd": 500000,
+    "max_base_bet_usd": 1000.0,
+    "viable_bet_template": true,
+    "advisories": []
+  }
+}

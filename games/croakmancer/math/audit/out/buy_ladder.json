@@ -1,0 +1,58 @@
+[
+ {
+  "mode": "bribe",
+  "label": "Bribe the King",
+  "price": 120.0,
+  "start": "10 spins at stage 0, Hoard 0",
+  "served_mean": 115.44,
+  "rtp": 0.962,
+  "median_per_price": 0.6166666666666667,
+  "gt2": 0.07733634749746816,
+  "gt5": 0.017419525750870215,
+  "gt10": 0.003949058405717822,
+  "q999": 1942.2,
+  "max_win_1_in": 41666.666666666664
+ },
+ {
+  "mode": "backfire",
+  "label": "Royal Backfire",
+  "price": 405.0,
+  "start": "10 spins at stage 1, Hoard 5",
+  "served_mean": 389.61,
+  "rtp": 0.9620000000000001,
+  "median_per_price": 0.5520987654320988,
+  "gt2": 0.1207671595001696,
+  "gt5": 0.013564654303832871,
+  "gt10": 0.0012962036595997567,
+  "q999": 4336.2,
+  "max_win_1_in": 35273.36860670194
+ },
+ {
+  "mode": "decree",
+  "label": "Royal Decree",
+  "price": 645.0,
+  "start": "10 spins at stage 2, Hoard 15",
+  "served_mean": 620.49,
+  "rtp": 0.962,
+  "median_per_price": 0.7105426356589147,
+  "gt2": 0.10260270019972158,
+  "gt5": 0.005530312556002037,
+  "gt10": 0.00018625126261112882,
+  "q999": 4801.1,
+  "max_win_1_in": 38759.68992248062
+ },
+ {
+  "mode": "toadpocalypse",
+  "label": "Toadpocalypse Now",
+  "price": 835.0,
+  "start": "7 spins at stage 3, Hoard 0, opening Toad Storm, Crown Toad",
+  "served_mean": 803.2700000000001,
+  "rtp": 0.9620000000000001,
+  "median_per_price": 0.7039520958083831,
+  "gt2": 0.09757777369363475,
+  "gt5": 0.004761788045724136,
+  "gt10": 0.00015696954042539662,
+  "q999": 5974.6,
+  "max_win_1_in": 39920.159680638724
+ }
+]

@@ -1,0 +1,21 @@
+{
+  "name": "studio-slot-animation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Renderer-agnostic tweens, easing, timelines and speed control for slot presentation.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "vitest": "3.0.9"
+  }
+}

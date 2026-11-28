@@ -1,0 +1,6 @@
+packages:
+  - "packages/slot-*"
+  - "games/croakmancer/frontend"
+
+allowBuilds:
+  esbuild: true
