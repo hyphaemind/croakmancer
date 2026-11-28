@@ -11,7 +11,7 @@ import json
 import re
 import subprocess
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from studio_cli import frontend
 from studio_cli.registry import STUDIO_ROOT, last_report
@@ -62,13 +62,14 @@ def check_reels(spec, result: ValidationResult) -> None:
     if not lock.exists():
         result.add("reels", "fail", f"{lock.relative_to(STUDIO_ROOT)} missing (run `studio math {spec.id} --generate-reels`)")
         return
-    from studio_math.reels import file_sha256  # noqa: PLC0415
+    from studio_math.reels import matches_reel_hash  # noqa: PLC0415
 
     data = json.loads(lock.read_text(encoding="utf-8"))
     bad = []
     for name, info in data.get("sets", {}).items():
-        path = lock.parent / Path(info["file"]).name
-        if not path.exists() or file_sha256(path) != info["sha256"]:
+        # Earlier locks may use Windows separators even in a Linux checkout.
+        path = lock.parent / PureWindowsPath(info["file"]).name
+        if not path.exists() or not matches_reel_hash(path, info["sha256"]):
             bad.append(name)
     if bad:
         result.add("reels", "fail", f"reel files changed since generation: {', '.join(bad)} (regenerate explicitly or restore)")

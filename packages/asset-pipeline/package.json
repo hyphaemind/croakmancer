@@ -1,0 +1,35 @@
+{
+  "name": "asset-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generic, game-agnostic asset pipeline: SVG rasterisation (resvg), WebP/PNG encoding (sharp), contact sheets, sha256 hashing, licence manifest sync and verification.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "studio-assets": "./bin/studio-assets.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "audio",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "studio-assets": "node ./bin/studio-assets.mjs",
+    "build:obsidian-forge": "node ./bin/studio-assets.mjs build ../../games/obsidian-forge",
+    "verify:obsidian-forge": "node ./bin/studio-assets.mjs verify ../../games/obsidian-forge"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "sharp": "0.35.5",
+    "wawoff2": "2.0.1",
+    "yaml": "2.9.1"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  }
+}

@@ -114,7 +114,7 @@ def write_reels_csv(path: Path, strips: list[list[str]]) -> None:
         raise ValueError("all reels in a set must have the same length")
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [",".join(strip[i] for strip in strips) for i in range(length)]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def read_reels_csv(path: Path) -> list[list[str]]:
@@ -133,6 +133,13 @@ def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def matches_reel_hash(path: Path, expected: str) -> bool:
+    """Verify the CSV contents across Git's LF and CRLF checkout formats."""
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    return any(hashlib.sha256(data).hexdigest() == expected for data in (raw, lf, lf.replace(b"\n", b"\r\n")))
+
+
 def generate_all(spec, force: bool = False) -> dict[str, Any]:
     """Generate every reel set declared in game.yaml. Refuses to overwrite unless ``force``."""
     math = spec.math
@@ -145,7 +152,7 @@ def generate_all(spec, force: bool = False) -> dict[str, Any]:
             raise FileExistsError(f"{target} exists; pass --force to regenerate (this changes the math)")
         strips = generate_reelset(name, recipe, len(spec.rows()), seed)
         write_reels_csv(target, strips)
-        report["sets"][name] = {"file": str(target.relative_to(spec.root)), "sha256": file_sha256(target),
+        report["sets"][name] = {"file": target.relative_to(spec.root).as_posix(), "sha256": file_sha256(target),
                                 **reelset_summary(strips)}
     (reel_dir / "reels.lock.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report

@@ -18,7 +18,8 @@ Runtime assets and art sources use Git LFS. To work on the demo, hydrate the gam
 `git lfs pull --include="games/croakmancer/**"` and follow the [build guide](games/croakmancer/demo/README.md).
 
 The engine snapshot comes from [Slot Template at `918e46f`](https://github.com/hyphaemind/slot-template/commit/918e46fe0646621bf3d1e341612e455d6fde470f).
-It includes the packages required to install and build this game with the committed lockfile.
+It includes the packages required to install, validate and build this game with the committed lockfile.
+The snapshot includes the asset validator and the shared fix for checking Windows-generated reel locks.
 Submit changes that apply to other games to Slot Template first and record the source revision when
 updating the snapshot. The [public Pages repository](https://github.com/arrojchino/arrojchino.github.io)
 publishes the built demo.
