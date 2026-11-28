@@ -5,20 +5,23 @@
 ## Build and play
 
 From the repository root, use Node 22.16 or later, the pnpm version pinned in `package.json`,
-Python 3.12 or later, and Git LFS. For the public-style demo, leave `CROAKMANCER_PRIVATE_DEMO`
+Python 3.12, and Git LFS. Use a fresh virtual environment without a `PYTHONPATH` that points
+to another studio checkout. For the public-style demo, leave `CROAKMANCER_PRIVATE_DEMO`
 and `CROAKMANCER_SEAL_MIX` unset. The recorded sample provides the outcomes.
 
 ```sh
 git lfs pull --include="games/croakmancer/**"
 pnpm install --frozen-lockfile
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
 python games/croakmancer/demo/build.py
 python -m http.server 8624 --bind 127.0.0.1 --directory artifacts/croakmancer/demo
 ```
 
-In PowerShell, activate the virtual environment with `.venv\Scripts\Activate.ps1`.
+On Windows, create the virtual environment with `py -3.12 -m venv .venv`.
+Activate it with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/Scripts/activate`
+in Git Bash, then run the same install and build commands.
 
 Open `http://127.0.0.1:8624/croakmancer/`. Each build replaces the isolated output directory.
 `fixture-checksums.json` records the expected SHA-256 for each generated fixture. Reloading starts

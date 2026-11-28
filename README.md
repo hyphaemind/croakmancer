@@ -1,6 +1,6 @@
 # Croakmancer
 
-**[Play the live demo](https://arrojchino.github.io/croakmancer/)** · [Build and test locally](games/croakmancer/demo/README.md)
+**[Jugar la demo en vivo](https://arrojchino.github.io/croakmancer/)** · [Build and test locally](games/croakmancer/demo/README.md)
 
 Cast spells, chain cascading matches, and meet the frog king in his royal library. The demo plays
 recorded rounds with fictional credits.
