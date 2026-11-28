@@ -66,20 +66,20 @@
 	.eyebrow { color: #f6d58c; font: 750 clamp(.61rem, 1vw, .85rem)/1.3 var(--ui-font); letter-spacing: .25em; margin: 0 0 -5px; text-align: center; text-transform: uppercase; text-shadow: 0 2px 8px #000; }
 	h1 { width: min(94vw, 730px, 89dvh); margin: 0; line-height: 0; }
 	h1 img { display: block; width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 4px 3px #120f06) drop-shadow(0 10px 26px #070603de); }
-	.cabinets { width: min(100%, 1050px, 156dvh); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2.2vw, 32px); padding-bottom: clamp(3px, 2dvh, 19px); }
-	section { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid #b68e53; border-radius: 7px; padding: 10px; text-align: center; background: linear-gradient(160deg, #2e2821, #121715 64%, #101211); box-shadow: inset 0 0 0 3px #120d0a, 0 12px 24px #030302b8; }
+	.cabinets { width: min(100%, 1300px, 165dvh); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2.2vw, 32px); padding-bottom: clamp(3px, 2dvh, 19px); }
+	section { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid #b68e53; border-radius: 7px; padding: clamp(10px, 1vw, 15px); text-align: center; background: linear-gradient(160deg, #2e2821, #121715 64%, #101211); box-shadow: inset 0 0 0 3px #120d0a, 0 12px 24px #030302b8; }
 	section::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 8px solid transparent; border-image: var(--carving) 32 round; pointer-events: none; }
 	section::after { content: ''; position: absolute; width: 11px; aspect-ratio: 1; top: -5px; left: 50%; translate: -50%; rotate: 45deg; background: #bc8846; box-shadow: inset 0 0 0 2px #f3ca80; }
 	.hoard-card { translate: 0 clamp(3px, 2dvh, 19px); }
-	.illustration { display: grid; place-items: center; height: clamp(88px, 24dvh, 232px); position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #67417d, #241830 65%, #111014); border-bottom: 1px solid #a0804c8c; }
+	.illustration { display: grid; place-items: center; height: clamp(95px, 28dvh, 290px); position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #67417d, #241830 65%, #111014); border-bottom: 1px solid #a0804c8c; }
 	.hoard-card .illustration { background: radial-gradient(ellipse at 48% 63%, #3c654f, #1f362c 55%, #111914); }
 	.cap-card .illustration { background: radial-gradient(ellipse at 50% 68%, #79582d, #392b22 59%, #151515); }
-	.mini-board { width: min(95%, 198px, 43dvh); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; transform: rotate(-3deg); }
+	.mini-board { width: min(95%, 254px, 43dvh); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; transform: rotate(-3deg); }
 	.mini-board > div { background: #16191c; border: 1px solid #91724b65; aspect-ratio: 1; }
 	.mini-board > div.scatter { background: #603a73; border-color: #d5a6f2; box-shadow: 0 0 9px #e8a2fb80; }
 	.mini-board img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
 	.toads { display: flex; align-items: end; justify-content: center; max-width: 95%; transform: translateY(-7%); }
-	.toads span { display: grid; place-items: center; width: min(8vw, 92px); }
+	.toads span { display: grid; place-items: center; width: min(8vw, 116px); }
 	.toads span:first-child { transform: rotate(-11deg) translateY(8%); }
 	.toads span:last-child { transform: rotate(11deg) translateY(8%); }
 	.toads img { width: 100%; height: auto; filter: drop-shadow(0 3px 6px #070e0b); }
@@ -88,9 +88,9 @@
 	.max-win { font-size: clamp(.95rem, 3vw, 2.2rem); background: linear-gradient(#62502b, #2d2115); }
 	.throne { display: block; width: 87%; height: 94%; object-fit: contain; object-position: center top; position: absolute; inset: 3% 6.5%; filter: drop-shadow(0 5px 10px #141008); }
 	.copy { padding: clamp(6px, 1.9dvh, 17px) 4px 4px; }
-	h2 { margin: 0 0 7px; color: #ffdb8c; font: 700 clamp(.85rem, 3.05vw, 2.35rem)/1 var(--ui-font-display); text-shadow: 0 2px #5c2d17, 0 4px 6px #070401; text-wrap: balance; }
+	h2 { margin: 0 0 7px; color: #ffdb8c; font: 700 clamp(.85rem, 3.05vw, 2.9rem)/1 var(--ui-font-display); text-shadow: 0 2px #5c2d17, 0 4px 6px #070401; text-wrap: balance; }
 	.hoard-card h2 { color: #ebd996; }
-	p, ul { margin: 0; font: 500 clamp(.7rem, 1.5vw, 1rem)/1.24 Georgia, serif; text-wrap: pretty; }
+	p, ul { margin: 0; font: 500 clamp(.7rem, 1.5vw, 1.12rem)/1.24 Georgia, serif; text-wrap: pretty; }
 	ul { display: flex; justify-content: center; gap: 3px 9px; flex-wrap: wrap; list-style: none; padding: 0; font-variant-numeric: tabular-nums; }
 	.hex-rule { margin-bottom: 4px; }
 	li { color: #ead2ff; white-space: nowrap; }
@@ -99,23 +99,23 @@
 	button:focus-visible { outline: 3px solid #fff4da; outline-offset: 4px; }
 	@media (max-height: 545px) and (orientation: landscape) {
 		.composition { gap: 9px; }
-		.cabinets { width: min(100%, 788px); gap: 10px; }
-		.illustration { height: clamp(62px, 24dvh, 127px); }
-		.mini-board { width: clamp(62px, 35dvh, 157px); }
+		.cabinets { width: min(100%, 890px); gap: 10px; }
+		.illustration { height: clamp(68px, 28dvh, 150px); }
+		.mini-board { width: clamp(70px, 39dvh, 174px); }
 		.toads span { width: 51px; }
 		.hoard-sum, .max-win { font-size: 1rem; }
 		h2 { font-size: clamp(.74rem, 2.4vw, 1.4rem); margin-bottom: 4px; }
 	}
 	@media (orientation: portrait) and (max-width: 645px) {
 		.composition { gap: clamp(8px, 2dvh, 17px); }
-		.cabinets { width: min(100%, 416px); grid-template-columns: 1fr; padding: 0; gap: 7px; }
+		.cabinets { width: min(100%, 455px); grid-template-columns: 1fr; padding: 0; gap: 7px; }
 		section { padding: 6px; grid-template-columns: minmax(95px, .78fr) 1fr; grid-template-rows: 1fr; align-items: center; translate: none; }
 		.hoard-card { translate: none; }
 		section::before { border-width: 6px; }
 		section::after { display: none; }
 		.copy { padding: 4px 5px; }
-		.illustration { height: clamp(72px, 13.7dvh, 105px); border-bottom: none; border-inline-end: 1px solid #a0804c8c; }
-		.mini-board { width: min(86%, 110px, 19dvh); }
+		.illustration { height: clamp(80px, 15dvh, 126px); border-bottom: none; border-inline-end: 1px solid #a0804c8c; }
+		.mini-board { width: min(88%, 142px, 22dvh); }
 		.toads span { width: min(11vw, 48px); }
 		.hoard-sum, .max-win { padding-inline: 5px; }
 		ul { column-gap: 5px; }

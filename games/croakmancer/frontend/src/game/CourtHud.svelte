@@ -263,11 +263,11 @@
 	.spread .hint small, .spread .hint .caption { font-size: 13px; }
 	.architecture { position: absolute; z-index: 1; pointer-events: none; }
 	/* Recessed compartments use the same square aperture as the reel mask. */
-	.slate { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); background: #080e0d; }
-	.slate span { min-width: 0; border: 1px solid #88704662; border-right-color: #080906; border-bottom-color: #070907; background: radial-gradient(ellipse at 50% 28%, #344239 0%, #1e2b26 48%, #101816 100%); box-shadow: inset 0 1px 2px #060807c9, inset 0 -1px #8d73412c; }
-	.slate span.alternate { background: radial-gradient(ellipse at 50% 28%, #2b382f 0%, #1b2721 48%, #101816 100%); }
-	.enchanted .slate span { border-top-color: #9978b27a; border-left-color: #9978b27a; background: radial-gradient(ellipse at 50% 30%, #443651, #2b1e3b 52%, #171220 100%); }
-	.enchanted .slate span.alternate { background: radial-gradient(ellipse at 50% 30%, #3c2e48, #281c34 52%, #171220 100%); }
+	.slate { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); background: #0b0a0d; }
+	.slate span { min-width: 0; border: 1px solid #5e55484f; border-right-color: #080709; border-bottom-color: #080709; background: radial-gradient(ellipse at 50% 28%, #242226 0%, #19181b 50%, #101013 100%); box-shadow: inset 0 1px 2px #050406cc, inset 0 -1px #6f604625; }
+	.slate span.alternate { background: radial-gradient(ellipse at 50% 28%, #201e23 0%, #171619 50%, #0d0c10 100%); }
+	.enchanted .slate span { border-top-color: #84659658; border-left-color: #84659658; background: radial-gradient(ellipse at 50% 30%, #302539, #201728 52%, #100e17 100%); }
+	.enchanted .slate span.alternate { background: radial-gradient(ellipse at 50% 30%, #2b2133, #1d1524 52%, #100e17 100%); }
 	.frame { position: absolute; inset: calc(-1 * var(--rail)); border: var(--rail) solid transparent; border-image: var(--f1) 32 round; box-shadow: 0 0 0 1px #342112, 0 0 0 3px #100d0a, 0 0 0 4px #ba934f80, 0 16px 35px #070604c7; }
 	.frame::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px #ddbe8059, inset 0 1px 13px #040302aa; }
 	.spread .hint { display: none; }

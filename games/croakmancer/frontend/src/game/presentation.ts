@@ -10,7 +10,7 @@ import { computeLayout, ReelSet, type Layout, type LayoutInput, type SymbolView 
 import { courtOf, reducedMotion } from './court.svelte';
 import { ROYAL_SEAL_ART } from './hexbook';
 
-export const asset = (name: string) => `./assets/${name}`;
+export const asset = (name: string) => `./assets/${name}${/^symbols\/H[1-5](?:_glow)?\.png$/.test(name) ? '?v=original-portraits' : ''}`;
 export const symbolIds = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'T'];
 export const winMetal: Record<string, string> = { big: 'bronze', mega: 'silver', epic: 'gold', croakmancer: 'rainbow' };
 export const buyCards = {

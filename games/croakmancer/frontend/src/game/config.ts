@@ -9,13 +9,13 @@ import { messages, social } from '../i18n';
 import { guards } from './events';
 import { handlers } from './handlers';
 import { courtArt } from './court-art';
-import { courtLayout, decorate, symbolIds } from './presentation';
+import { asset, courtLayout, decorate, symbolIds } from './presentation';
 import { rules } from './rules';
 
 const src = (name: string) => ['ogg', 'm4a'].map((ext) => `assets/audio/${ext}/${name}.${ext}`);
 const sfx = (name: string, volume: number) => ({ src: src(name), channel: 'sfx' as const, volume });
 const music = (name: string, volume: number) => ({ src: src(name), channel: 'music' as const, loop: true, volume });
-const symbols = Object.fromEntries(symbolIds.map((id) => [id, `assets/symbols/${id}.png`]));
+const symbols = Object.fromEntries(symbolIds.map((id) => [id, asset(`symbols/${id}.png`)]));
 // Vendor cues are for local development and explicitly private demos only.
 declare const __CROAK_DEV_AUDIO__: boolean;
 declare const __CROAK_SEAL_MIX__: Record<'seal_drive' | 'seal_contact' | 'seal_release', string[]> | null;

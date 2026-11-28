@@ -253,7 +253,6 @@
 	style:--cast-bezel={art('ui/C1_bezel_ring_2x.png')} style:--f1={art('ui/F1_reel_frame_9slice.png')} style:--u1={art('ui/U1_panel_9slice.png')}
 	style:--p1={art('ui/P1_royal_hoard_9slice.png')} style:--m1={art('ui/M1_candle_frame_9slice.png')}>
 	<CourtScene {portrait} {scene} coveredEntry={court.takeover !== null} />
-	{#if spread}<div class="court-spread" aria-hidden="true"><div class="support-column"></div><div class="board-column"></div></div>{/if}
 	<div class="canvas" bind:this={host}></div>
 	<div class="court-layer"><CourtHud {controller} /></div>
 
@@ -438,9 +437,6 @@
 	}
 	.controls { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 	.court-layer { display: contents; }
-	.court-spread { position: absolute; z-index: 1; inset: 4% var(--court-edge) 10%; display: grid; grid-template-columns: var(--support-width) var(--stage-width); gap: 21px; pointer-events: none; }
-	.support-column { background: radial-gradient(ellipse at 55% 61%, #8bcbb325, transparent 63%); }
-	.board-column { border-inline: 1px solid #c6a76833; background: linear-gradient(#c6a76812, transparent 19%, transparent 86%, #c6a76815); }
 	.guide-strip { position: absolute; z-index: 7; bottom: max(8px, env(safe-area-inset-bottom)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); width: max-content; max-width: calc(100% - 16px); display: flex; align-items: center; gap: 8px; color: var(--paper); background: #241b32; border: 1px solid var(--amethyst); padding: 4px 4px 4px 8px; border-radius: 6px; font: 650 12px/1.25 system-ui, sans-serif; }
 	.guide-exit, .guide-summary button { min-height: 44px; flex-shrink: 0; padding: 6px 12px; background: #231932; color: var(--amethyst); border: 1px solid var(--amethyst); border-radius: 4px; font: 750 13px/1.2 system-ui, sans-serif; cursor: pointer; }
 	.guide-exit:focus-visible, .guide-summary button:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
