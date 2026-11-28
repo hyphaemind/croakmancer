@@ -1,15 +1,24 @@
 # Croakmancer
 
-8-bit wizard slot for Stake Engine. Pixeldorf is a kingdom inside a cursed game cartridge, ruled for 43
-years by a toad nobody noticed was a toad. In the bonus, botched spells charge the Backfire Candles.
+**[Play the live demo](https://arrojchino.github.io/croakmancer/)** · [Build and test locally](games/croakmancer/demo/README.md)
 
-Private repo. Status: concept and art pre-production (phase 0 of the art brief).
+Cast spells, chain cascading matches, and meet the frog king in his royal library. The demo plays
+recorded rounds with fictional credits.
 
 | Folder | Content |
 | --- | --- |
-| `docs/` | Art brief (`ART_BRIEF_croakmancer.md`), `diagrams/`, concept doc export |
-| `art/` | Art deliverables, structure from brief section 8 (empty until phase 1) |
-| `math/` | Stake Engine math SDK game (not started) |
-| `frontend/` | Game frontend (not started) |
+| [`docs/`](docs/) | Art brief, diagrams, and licensing review |
+| [`art/`](art/) | Original art, source files, and audio masters |
+| [`games/croakmancer/`](games/croakmancer/) | Game frontend, math, rules, runtime assets, event schemas, and tests |
+| [`games/croakmancer/demo/`](games/croakmancer/demo/) | Recorded rounds, fixture checksums, and the demo builder |
+| [`packages/`](packages/) | Shared engine sources pinned to the revision used by the game |
 
-Images and art sources are stored with Git LFS (`.gitattributes`).
+The game keeps its source layout from the studio so the existing math and fixture tools can find it.
+Runtime assets and art sources use Git LFS. To work on the demo, hydrate the game assets with
+`git lfs pull --include="games/croakmancer/**"` and follow the [build guide](games/croakmancer/demo/README.md).
+
+The engine snapshot comes from [Slot Template at `918e46f`](https://github.com/hyphaemind/slot-template/commit/918e46fe0646621bf3d1e341612e455d6fde470f).
+It includes the packages required to install and build this game with the committed lockfile.
+Submit changes that apply to other games to Slot Template first and record the source revision when
+updating the snapshot. The [public Pages repository](https://github.com/arrojchino/arrojchino.github.io)
+publishes the built demo.
