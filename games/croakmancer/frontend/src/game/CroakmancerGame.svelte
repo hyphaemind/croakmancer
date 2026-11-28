@@ -331,9 +331,12 @@
 		<div class="round-result" class:guide-active={Boolean(guided)} role="status" aria-atomic="true">
 			{#if result}
 				{#key result}
+					{@const outcome = resultKind(result)}
 					<span class="result-heading">{t('roundResult')}.</span>
-					<div class="receipt" data-outcome={resultKind(result)}>
-					<p class="result-verdict">{t(`result_${resultKind(result)}`)}</p>
+					<div class="receipt" data-outcome={outcome}>
+					{#if outcome !== 'even'}
+						<p class="result-verdict">{t(`result_${outcome}`)}</p>
+					{/if}
 					<dl>
 						<div><dt>{t('roundStake')}</dt><dd>{c.money(result.stake)}</dd></div>
 						<div><dt>{t('roundPayout')}</dt><dd>{c.money(result.payout)}</dd></div>

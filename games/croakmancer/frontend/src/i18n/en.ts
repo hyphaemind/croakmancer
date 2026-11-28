@@ -128,7 +128,6 @@ export const en: Record<string, string> = {
 	guidedUnavailable: 'Could not load or play the scripted example. You can return to the library.',
 	roundResult: 'Round result',
 	result_profit: 'Profit',
-	result_even: 'Break-even',
 	result_partial: 'Partial return',
 	result_empty: 'No payout',
 	payoutRunning: 'Payout',
