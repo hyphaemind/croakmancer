@@ -154,5 +154,5 @@ def generate_all(spec, force: bool = False) -> dict[str, Any]:
         write_reels_csv(target, strips)
         report["sets"][name] = {"file": target.relative_to(spec.root).as_posix(), "sha256": file_sha256(target),
                                 **reelset_summary(strips)}
-    (reel_dir / "reels.lock.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (reel_dir / "reels.lock.json").write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     return report
