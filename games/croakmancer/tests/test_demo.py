@@ -1,7 +1,18 @@
+import hashlib
 import json
 from pathlib import Path
 
 from games.croakmancer.demo.build import write_croakmancer_books
+
+
+def test_recorded_sample_matches_published_checksums(tmp_path: Path):
+    source = Path(__file__).resolve().parents[1] / "demo"
+    books = json.loads((source / "reference-books.json").read_bytes())
+    expected = json.loads((source / "fixture-checksums.json").read_bytes())
+    write_croakmancer_books(tmp_path, books)
+    actual = {file.name: hashlib.sha256(file.read_bytes()).hexdigest()
+              for file in (tmp_path / "demo").iterdir()}
+    assert actual == expected
 
 
 def test_demo_chunks_reassemble_without_changing_books(tmp_path: Path):
