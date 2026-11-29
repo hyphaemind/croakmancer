@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="robots" content="noindex" />
+		<title>Croakmancer</title>
+		<link rel="icon" href="./assets/branding/logo.png" />
+		<!-- Match the court image candidates and its 1.05 portrait threshold. -->
+		<link rel="preload" as="image" fetchpriority="high" media="(aspect-ratio < 20/21)"
+			imagesrcset="./assets/backgrounds/royal-court/base-tall.webp 768w, ./assets/backgrounds/royal-court/base-tall-hd.webp 2160w"
+			imagesizes="max(100vw, 56.25vh)" />
+		<link rel="preload" as="image" fetchpriority="high" media="(aspect-ratio >= 20/21)"
+			imagesrcset="./assets/backgrounds/royal-court/base-wide.webp 1376w, ./assets/backgrounds/royal-court/base-wide-hd.webp 3840w"
+			imagesizes="max(100vw, 177.78vh)" />
+		%sveltekit.head%
+		<style>
+			html,
+			body {
+				margin: 0;
+				height: 100%;
+				overflow: hidden;
+				background: #000;
+				overscroll-behavior: none;
+				touch-action: manipulation;
+			}
+			#croak-preflight { box-sizing: border-box; min-height: 100%; padding: 1rem; place-content: center; text-align: center; background: #181325; color: #efe4d3; font: 1rem/1.5 system-ui, sans-serif; }
+			#croak-preflight:not([hidden]) { display: grid; }
+			#croak-preflight h1 { margin: 0; color: #ffe6ae; font: 700 clamp(1.75rem, 1rem + 4vw, 4rem)/1.1 Georgia, serif; }
+			#croak-preflight p { margin: .8rem 0 0; }
+		</style>
+	</head>
+	<body>
+		<div id="croak-preflight">
+			<h1>Croakmancer</h1>
+			<p>Loading the game…</p>
+		</div>
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

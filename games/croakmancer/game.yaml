@@ -1,0 +1,408 @@
+# game.yaml - Croakmancer (development title; not approved for real-money publication).
+# Single source of truth for the CLI, studio_math (SDK config), the frontend codegen and packaging.
+# Design reference: hyphaemind/toadally-miscast docs/ART_BRIEF_croakmancer.md section 12 (12.1, 12.3, 12.4, 12.8).
+schema_version: 1
+id: croakmancer
+title: Croakmancer
+working_name: croakmancer
+description: >
+  Pixeldorf has been ruled for 43 years by a toad nobody noticed was a toad, and every spell in the
+  kingdom now makes toads. Eight or more matching symbols anywhere on the 6x5 board win and tumble away.
+  Four or more Hexbooks start Hex Hour, where every spin opens with a spell, Hex Toads multiply wins,
+  and dead spins light the Backfire Candles that grow the board and power up the Royal Hoard.
+theme:
+  setting: Pixeldorf, a magical kingdom ruled by a toad king; contest hall in the base game, night swamp in Hex Hour.
+  palette: ["#0e1a12", "#1f3b25", "#6fbf4a", "#d9b44a", "#7a3fa0", "#f2ead3"]
+  art_direction: design/ART_DIRECTION.md
+
+status:
+  release: in_development
+  legal: LEGAL_REVIEW_PENDING
+  real_money_approved: false
+
+versions:
+  game: 0.1.0
+  math: 0.4.0
+  frontend: 0.1.0
+
+# Base board. Hex Hour grows it to 6x6 (stage 2) and 6x7 (stage 3): mechanics.backfire.rows.
+board:
+  reels: 6
+  rows: 5
+
+# Scatter pays (multiples of the base bet) by symbol count anywhere on the board: 8-9, 10-11, 12+.
+# 12+ is written as 12-42 because the board can grow to 6x7 = 42 cells.
+symbols:
+  - {id: H1, name: King Croakus the Unblinking, kind: high, pays: {"8-9": 10, "10-11": 25, "12-42": 50}}
+  - {id: H2, name: Ignatia Soot, kind: high, pays: {"8-9": 4, "10-11": 10, "12-42": 25}}
+  - {id: H3, name: Grimsby the Necromancer, kind: high, pays: {"8-9": 3, "10-11": 6, "12-42": 15}}
+  - {id: H4, name: Old Mossbeard, kind: high, pays: {"8-9": 2, "10-11": 4, "12-42": 12}}
+  - {id: H5, name: Gerald the Mildly Inconvenient, kind: high, pays: {"8-9": 1.5, "10-11": 3, "12-42": 10}}
+  - {id: L1, name: Red Potion, kind: low, pays: {"8-9": 1, "10-11": 2, "12-42": 8}}
+  - {id: L2, name: Blue Potion, kind: low, pays: {"8-9": 0.8, "10-11": 1.5, "12-42": 6}}
+  - {id: L3, name: Green Potion, kind: low, pays: {"8-9": 0.6, "10-11": 1.2, "12-42": 5}}
+  - {id: L4, name: Scroll, kind: low, pays: {"8-9": 0.5, "10-11": 1, "12-42": 4}}
+  - {id: L5, name: Rune Stone, kind: low, pays: {"8-9": 0.4, "10-11": 0.8, "12-42": 3}}
+  - {id: S, name: Hexbook, kind: scatter}
+  - {id: T, name: Hex Toad, kind: multiplier}   # never on reel strips: placed by Toad Storm, carries a plate
+
+mechanics:
+  win_type: scatter
+  multiplier_strategy: symbol   # unused by scatter pays (toads are applied per spin in game_executables.py)
+  wild_multipliers: false
+  include_padding: true         # SDK board convention: rows +1 in every event position
+  free_spins:
+    enabled: true
+    triggers:
+      # every reachable Hexbook count (tumbles add Hexbooks): 4/5/6+ -> 10/12/15 spins; 3+ in Hex Hour -> +5
+      basegame: {4: 10, 5: 12, 6: 15, 7: 15, 8: 15, 9: 15, 10: 15, 11: 15, 12: 15, 13: 15, 14: 15, 15: 15, 16: 15, 17: 15, 18: 15, 19: 15, 20: 15, 21: 15, 22: 15, 23: 15, 24: 15, 25: 15, 26: 15, 27: 15, 28: 15, 29: 15, 30: 15}
+      freegame: {3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5, 9: 5, 10: 5, 11: 5, 12: 5, 13: 5, 14: 5, 15: 5, 16: 5, 17: 5, 18: 5, 19: 5, 20: 5, 21: 5, 22: 5, 23: 5, 24: 5, 25: 5, 26: 5, 27: 5, 28: 5, 29: 5, 30: 5, 31: 5, 32: 5, 33: 5, 34: 5, 35: 5, 36: 5, 37: 5, 38: 5, 39: 5, 40: 5, 41: 5, 42: 5}
+  # ---- Croakmancer mechanics (math/croakmancer/game_executables.py). A distribution can override any of
+  # ---- royal_sneeze / hex_wheel / stage_reels / hex_hour through its `extra` block (merged per key).
+  lows: [L1, L2, L3, L4, L5]
+  premiums: [H1, H2, H3, H4, H5]
+  toad_symbol: T
+  royal_sneeze:                 # base game only (base and ante): before resolution of a random base spin
+    modes: [base, ante]
+    chance: 0.05
+    spells: {fireball: 1, transmute: 1}
+    transmute_to: {H1: 1, H2: 2, H3: 3, H4: 4, H5: 5}
+  hex_wheel:                    # opens every Hex Hour spin (except a guaranteed Toad Storm, hex_hour_rules)
+    # math 0.4.0 (weights out of 200, was fireball 44, transmute 44, toadStorm 56, dud 56): every normal segment is
+    # 25%, so Dud is at most 1 spin in 4 and Toad Storm at least 1 in 4. The guaranteed Toad Storm after every
+    # stage-up, the Royal Hoard cash-out, the Double Hex segment and the extra Toad Storms are funded by fewer toads
+    # per storm (toad_count, was {1: 60, 2: 27, 3: 10, 4: 3}) and smaller plates (was {2: 420, 3: 260, 5: 150,
+    # 10: 50, 25: 10, 50: 3, 100: 1}): value-neutral for a natural Hex Hour (math/audit/AUDIT.md, math 0.4.0)
+    spells: {fireball: 50, transmute: 50, toadStorm: 50, dud: 50}
+    transmute_to: {H1: 1, H2: 2, H3: 3, H4: 4, H5: 5}
+    toad_count: {1: 80, 2: 17, 3: 3}
+    plates: {2: 1120, 3: 520, 5: 220, 10: 50, 25: 10, 50: 3, 100: 1}
+    double_hex:                 # math 0.4.0 Double Hex segment: weight per stage, on top of `spells`
+      weight: {0: 6, 1: 8, 2: 12, 3: 16}   # out of 206 / 208 / 212 / 216 segments in total
+      # two different spells (Dud never pairs), resolved Fireball -> Transmute -> Toad Storm
+      pairs: {fireball+toadStorm: 2, transmute+toadStorm: 2, fireball+transmute: 1}
+  backfire:                     # Backfire Candles: +1 charge per dead Hex Hour spin
+    thresholds: {1: 3, 2: 6, 3: 9}
+    names: {1: backfire, 2: toadquake, 3: toadpocalypse}
+    extra_spins: 3
+    rows: {0: 5, 1: 5, 2: 6, 3: 7}
+    hoard_active_from: 1        # stage 1+: the Royal Hoard adds to a winning spin's Hex Toads
+    hoard_doubles_at: 2         # stage 2: Royal Hoard x2 (once)
+    min_toads: {0: 1, 1: 1, 2: 1, 3: 2}
+    max_charges: 9
+  hex_hour_rules:               # math 0.4.0 (game_executables.py docstring, design/GDD.md)
+    toad_storm_after_stage_up: true   # the spin after a stage-up always casts Toad Storm
+    hoard_cash_out: true              # Hex Hour end: the Royal Hoard pays hoard x base bet
+    crown_toad: false                 # Crown Toad: enabled per distribution (Toadpocalypse buy only)
+    crown_from_stage: 3
+    double_hex_every_spin: false      # every spin a Double Hex: enabled per distribution
+
+math:
+  rtp: 0.962
+  wincap: 10000
+  volatility: high
+  reel_seed: 43
+  reelsets:
+    BR0:                        # base game, 6x5
+      length: 200
+      weights: {H1: 6, H2: 7, H3: 8, H4: 9, H5: 10, L1: 12, L2: 13, L3: 14, L4: 15, L5: 16, S: 2.7}
+      spacing: {S: 6}
+      runs: {1: 70, 2: 20, 3: 10}
+    FR5:                        # Hex Hour, 6x5 (stages 0-1)
+      length: 160
+      weights: {H1: 3, H2: 4, H3: 5, H4: 6, H5: 7, L1: 24, L2: 23, L3: 20, L4: 14, L5: 8, S: 1.0}
+      spacing: {S: 7}
+      runs: {1: 30, 2: 30, 3: 40}
+    FR6:                        # Hex Hour, 6x6 (stage 2)
+      length: 160
+      weights: {H1: 5, H2: 6, H3: 7, H4: 8, H5: 9, L1: 15, L2: 15, L3: 14, L4: 13, L5: 12, S: 0.8}
+      spacing: {S: 8}
+      runs: {1: 65, 2: 25, 3: 10}
+    FR7:                        # Hex Hour, 6x7 (stage 3)
+      length: 160
+      weights: {H1: 4, H2: 5, H3: 6, H4: 7, H5: 8, L1: 16, L2: 16, L3: 15, L4: 14, L5: 13, S: 0.7}
+      spacing: {S: 9}
+      runs: {1: 60, 2: 25, 3: 15}
+    # Royal Backfire (300x) strips: same symbols and pays as FR5/FR6/FR7, more premium weight, so the bought
+    # bonus that starts at stage 1 with Royal Hoard 5 is worth its price before optimisation (design/GDD.md).
+    FB5:                        # Royal Backfire, 6x5 (stage 1)
+      length: 160
+      weights: {H1: 6, H2: 7, H3: 8, H4: 9, H5: 10, L1: 24, L2: 23, L3: 20, L4: 14, L5: 8, S: 1.0}
+      spacing: {S: 7}
+      runs: {1: 30, 2: 30, 3: 40}
+    FB6:                        # Royal Backfire, 6x6 (stage 2)
+      length: 160
+      weights: {H1: 10, H2: 10, H3: 11, H4: 12, H5: 13, L1: 15, L2: 15, L3: 14, L4: 13, L5: 12, S: 0.8}
+      spacing: {S: 8}
+      runs: {1: 65, 2: 25, 3: 10}
+    FB7:                        # Royal Backfire, 6x7 (stage 3)
+      length: 160
+      weights: {H1: 8, H2: 9, H3: 10, H4: 11, H5: 12, L1: 16, L2: 16, L3: 15, L4: 14, L5: 13, S: 0.7}
+      spacing: {S: 9}
+      runs: {1: 60, 2: 25, 3: 15}
+    WCAP:                       # max-win search reels (wincap distributions only, every board size)
+      length: 80
+      weights: {H1: 40, H2: 10, H3: 6, L1: 4, L5: 4, S: 1}
+      spacing: {S: 8}
+      runs: {1: 40, 2: 30, 3: 30}
+  padding_reels: {basegame: BR0, freegame: FR5}
+  bet_modes:
+    base:
+      cost: 1.0
+      distributions:
+        wincap:
+          quota: 0.001
+          win_criteria: wincap
+          force_wincap: true
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {WCAP: 1}}
+          scatter_triggers: {4: 3, 5: 2, 6: 1}
+          extra:
+            stage_reels: {5: {WCAP: 1}, 6: {WCAP: 1}, 7: {WCAP: 1}}
+            hex_wheel: {spells: {fireball: 10, transmute: 20, toadStorm: 60, dud: 10},
+                        plates: {10: 10, 25: 10, 50: 20, 100: 20}}
+        freegame:
+          quota: 0.1
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {FR5: 1}}
+          extra:
+            # unforced entry reveal, repeated until Hex Hour triggers: triggers completed by tumble or
+            # Fireball Hexbooks (about 47% of natural triggers) appear at their natural rate (math/audit/AUDIT.md)
+            natural_trigger: true
+            stage_reels: {5: {FR5: 1}, 6: {FR6: 1}, 7: {FR7: 1}}
+        "0":
+          quota: 0.4
+          win_criteria: 0
+          reels: {basegame: {BR0: 1}}
+        basegame:
+          quota: 0.499
+          reels: {basegame: {BR0: 1}}
+      optimization:
+        conditions:
+          wincap: {rtp: 0.002, av_win: 10000, search: 10000}
+          "0": {rtp: 0, av_win: 0, search: 0}
+          freegame: {rtp: 0.38, hr: 300}  # SDK segmented lookup identifies the triggering criterion
+          basegame: {rtp: 0.58, hr: 3.5}
+        strategy: natural
+        natural: {criteria: {freegame: {tilt: capped, cap: 150}}}
+    ante:
+      # "Hex Hour Ante": the base game at 1.25x cost with Hex Hour served about 1.6 times as often (1 in 184
+      # spins vs 1 in 300); base spins, Royal Sneeze, pays, Hex Hour rules and its average value equal base.
+      cost: 1.25
+      label: Royal Petition
+      is_buybonus: false
+      is_feature: true
+      distributions:
+        wincap:
+          quota: 0.001
+          win_criteria: wincap
+          force_wincap: true
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {WCAP: 1}}
+          scatter_triggers: {4: 3, 5: 2, 6: 1}
+          extra:
+            stage_reels: {5: {WCAP: 1}, 6: {WCAP: 1}, 7: {WCAP: 1}}
+            hex_wheel: {spells: {fireball: 10, transmute: 20, toadStorm: 60, dud: 10},
+                        plates: {10: 10, 25: 10, 50: 20, 100: 20}}
+        freegame:
+          quota: 0.1
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {FR5: 1}}
+          extra:
+            natural_trigger: true
+            stage_reels: {5: {FR5: 1}, 6: {FR6: 1}, 7: {FR7: 1}}
+        "0":
+          quota: 0.4
+          win_criteria: 0
+          reels: {basegame: {BR0: 1}}
+        basegame:
+          quota: 0.499
+          reels: {basegame: {BR0: 1}}
+      optimization:
+        # Same served base value per spin as `base` in base bets: wincap 0.002 (1 in 5,000,000 spins),
+        # base spins 0.58 (hit 1 in 3.5), Hex Hour 114.2x average; the extra 0.25x of cost x 0.962 buys Hex Hour
+        # frequency: 0.962 x 1.25 - 0.58 - 0.002 = 0.6205 base bets = 1 in 184 at 114.2x.
+        conditions:
+          wincap: {rtp: 0.0016, av_win: 10000, search: 10000}
+          "0": {rtp: 0, av_win: 0, search: 0}
+          freegame: {rtp: 0.4964, hr: 184}
+          basegame: {rtp: 0.464, hr: 3.5}
+        strategy: natural
+        natural: {criteria: {freegame: {tilt: capped, cap: 150}}}
+    bribe:
+      cost: 120.0         # owner 2026-11-25: priced to the natural bonus value (audit flag 2)
+      label: Bribe the King
+      distributions:
+        wincap:
+          quota: 0.001
+          win_criteria: wincap
+          force_wincap: true
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {WCAP: 1}}
+          scatter_triggers: {4: 1}
+          extra:
+            hex_hour: {spins: 10, stage: 0, hoard: 0}
+            stage_reels: {5: {WCAP: 1}, 6: {WCAP: 1}, 7: {WCAP: 1}}
+            hex_wheel: {spells: {fireball: 10, transmute: 20, toadStorm: 60, dud: 10},
+                        plates: {10: 10, 25: 10, 50: 20, 100: 20}}
+        freegame:
+          quota: 0.999
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {FR5: 1}}
+          scatter_triggers: {4: 1}
+          extra:
+            hex_hour: {spins: 10, stage: 0, hoard: 0}
+            stage_reels: {5: {FR5: 1}, 6: {FR6: 1}, 7: {FR7: 1}}
+      optimization:
+        conditions:
+          wincap: {rtp: 0.002, av_win: 10000, search: 10000}
+          freegame: {rtp: 0.96, hr: x}
+        strategy: natural
+        natural: {criteria: {freegame: {tilt: log}}}
+    backfire:
+      # math 0.4.0: natural value rose with the new Hex Hour rules (Hoard cash-out, guaranteed Toad Storm, Double
+      # Hex, 25% Toad Storm wheel): 391.7x natural (probe) / 0.9613 = 407 -> 405x (was 315x at 304.9x natural)
+      cost: 405.0
+      label: Royal Backfire
+      distributions:
+        wincap:
+          quota: 0.002
+          win_criteria: wincap
+          force_wincap: true
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {WCAP: 1}}
+          scatter_triggers: {4: 1}
+          extra:
+            hex_hour: {spins: 10, stage: 1, hoard: 5}
+            stage_reels: {5: {WCAP: 1}, 6: {WCAP: 1}, 7: {WCAP: 1}}
+            hex_wheel: {spells: {fireball: 10, transmute: 20, toadStorm: 60, dud: 10},
+                        plates: {10: 10, 25: 10, 50: 20, 100: 20}}
+        freegame:
+          quota: 0.998
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {FB5: 1}}
+          scatter_triggers: {4: 1}
+          extra:
+            hex_hour: {spins: 10, stage: 1, hoard: 5}
+            stage_reels: {5: {FB5: 1}, 6: {FB6: 1}, 7: {FB7: 1}}
+      optimization:
+        conditions:
+          # (math 0.2.2 note) wincap share 0.1% of RTP: max win 1 in 33,333 buys (0.001 x 300 / 10,000), owner target 1 in
+          # 30,000 to 1 in 500,000. The search fence holds every 10,000x book, so this fixes the max-win odds.
+          # math 0.4.0: 0.0007 x 405 / 10,000 = 1 in 35,273 buys (inside 1 in 30,000 to 1 in 500,000)
+          wincap: {rtp: 0.0007, av_win: 10000, search: 10000}
+          freegame: {rtp: 0.9613, hr: x}
+        strategy: natural
+        natural: {criteria: {freegame: {tilt: log}}}
+    decree:
+      # Royal Decree: 10 spins from Toadquake (stage 2, 6x6, 6 candles) with the Royal Hoard at 15; from
+      # Toadpocalypse (stage 3) heavier plates. Natural 620.0x (probe) / 0.9616 = 645 -> 645x.
+      cost: 645.0
+      label: Royal Decree
+      distributions:
+        wincap:
+          quota: 0.002
+          win_criteria: wincap
+          force_wincap: true
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {WCAP: 1}}
+          scatter_triggers: {4: 1}
+          extra:
+            hex_hour: {spins: 10, stage: 2, hoard: 15}
+            stage_reels: {5: {WCAP: 1}, 6: {WCAP: 1}, 7: {WCAP: 1}}
+            hex_wheel: {spells: {fireball: 10, transmute: 20, toadStorm: 60, dud: 10},
+                        plates: {10: 10, 25: 10, 50: 20, 100: 20}}
+        freegame:
+          quota: 0.998
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {FR6: 1}}
+          scatter_triggers: {4: 1}
+          extra:
+            hex_hour: {spins: 10, stage: 2, hoard: 15}
+            stage_reels: {5: {FR5: 1}, 6: {FR6: 1}, 7: {FR7: 1}}
+            # Royal Decree volatility: from Toadpocalypse (stage 3) heavier plates, 50x and 100x kept
+            hex_wheel: {plates_by_stage: {3: {2: 300, 3: 250, 5: 200, 10: 120, 25: 40, 50: 15, 100: 5}}}
+      optimization:
+        conditions:
+          # 0.0004 x 645 / 10,000 = 1 in 38,760 buys
+          wincap: {rtp: 0.0004, av_win: 10000, search: 10000}
+          freegame: {rtp: 0.9616, hr: x}
+        strategy: natural
+        natural: {criteria: {freegame: {tilt: log}}}
+    toadpocalypse:
+      # Toadpocalypse Now (super buy): 7 spins at stage 3 (6x7, 9 candles, 2+ toads per Toad Storm), Royal Hoard 0,
+      # opens with a guaranteed Toad Storm whose biggest toad becomes the Crown Toad (plate on every winning
+      # spin), Double Hex on 1 spin in 5. Natural 798.2x (probe) / 0.9617 = 830x; production natural mean 801.21x
+      # (99,800 books) / 0.9617 = 833.1 -> 835x (math/audit/AUDIT.md, math 0.4.0).
+      cost: 835.0
+      label: Toadpocalypse Now
+      distributions:
+        wincap:
+          quota: 0.002
+          win_criteria: wincap
+          force_wincap: true
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {WCAP: 1}}
+          scatter_triggers: {4: 1}
+          extra:
+            hex_hour: {spins: 7, stage: 3, hoard: 0, opening_toad_storm: true}
+            hex_hour_rules: {crown_toad: true}
+            stage_reels: {5: {WCAP: 1}, 6: {WCAP: 1}, 7: {WCAP: 1}}
+            hex_wheel: {spells: {fireball: 10, transmute: 20, toadStorm: 60, dud: 10},
+                        plates: {10: 10, 25: 10, 50: 20, 100: 20},
+                        double_hex: {weight: {0: 6, 1: 8, 2: 12, 3: 50}, pairs: {fireball+toadStorm: 2, transmute+toadStorm: 2, fireball+transmute: 1}}}
+        freegame:
+          quota: 0.998
+          force_freegame: true
+          reels: {basegame: {BR0: 1}, freegame: {FR7: 1}}
+          scatter_triggers: {4: 1}
+          extra:
+            hex_hour: {spins: 7, stage: 3, hoard: 0, opening_toad_storm: true}
+            hex_hour_rules: {crown_toad: true}
+            stage_reels: {5: {FR5: 1}, 6: {FR6: 1}, 7: {FR7: 1}}
+            # super-buy wheel: Double Hex on 50 of 250 segments at stage 3 (1 spin in 5); plates without
+            # 50x/100x but heavier 5x-25x, so a 100x Crown Toad cannot push 1 buy in a few thousand to the cap
+            hex_wheel:
+              plates_by_stage: {3: {2: 300, 3: 260, 5: 220, 10: 150, 25: 70}}
+              double_hex: {weight: {0: 6, 1: 8, 2: 12, 3: 50}, pairs: {fireball+toadStorm: 2, transmute+toadStorm: 2, fireball+transmute: 1}}
+      optimization:
+        conditions:
+          # 0.0003 x 835 / 10,000 = 1 in 39,920 buys
+          wincap: {rtp: 0.0003, av_win: 10000, search: 10000}
+          freegame: {rtp: 0.9617, hr: x}
+        strategy: natural
+        natural: {criteria: {freegame: {tilt: log}}}
+
+profiles:
+  development:                  # fast iteration; statistics are indicative only (no optimiser)
+    sims: {base: 10000, ante: 10000, bribe: 2000, backfire: 2000, decree: 2000, toadpocalypse: 2000}
+    threads: 4
+    batching: 500
+    optimize: false
+  production:                   # >= 100,000 per mode; optimised weights
+    sims: {base: 100000, ante: 100000, bribe: 100000, backfire: 100000, decree: 100000, toadpocalypse: 100000}
+    threads: 10
+    batching: 10000
+    optimize: true
+    optimizer_threads: 8
+
+events:
+  custom:
+    hexHourStart: events/hexHourStart.schema.json
+    spellCast: events/spellCast.schema.json
+    toadDrop: events/toadDrop.schema.json
+    toadMultiply: events/toadMultiply.schema.json
+    toadToPond: events/toadToPond.schema.json
+    meterCharge: events/meterCharge.schema.json
+    stageUp: events/stageUp.schema.json
+    crownToad: events/crownToad.schema.json
+    hoardPayout: events/hoardPayout.schema.json
+
+languages: [en]
+social:
+  supported: true
+assets:
+  manifest: assets/manifest.yaml
+frontend:
+  app: frontend
+  package: croakmancer-frontend

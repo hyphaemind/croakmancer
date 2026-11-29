@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "stageUp",
+  "description": "Backfire Candles reached a stage threshold (3, 6, 9 charges). stage 1 Backfire: the Royal Hoard adds to every later winning spin's Hex Toads. stage 2 Toadquake: board grows to 6x6 (rows 6) and the Royal Hoard doubles. stage 3 Toadpocalypse: board grows to 6x7 (rows 7), every Toad Storm drops at least 2 toads. Each stage adds extraSpins (3); totalFs is the new spin total. rows/hoard/minToads are the state from the next spin on.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "index",
+    "type",
+    "stage",
+    "name",
+    "extraSpins",
+    "totalFs",
+    "rows",
+    "hoard",
+    "hoardDoubled",
+    "hoardActive",
+    "minToads"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "const": "stageUp"
+    },
+    "stage": {
+      "enum": [
+        1,
+        2,
+        3
+      ]
+    },
+    "name": {
+      "enum": [
+        "backfire",
+        "toadquake",
+        "toadpocalypse"
+      ]
+    },
+    "extraSpins": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "totalFs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "rows": {
+      "enum": [
+        5,
+        6,
+        7
+      ]
+    },
+    "hoard": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hoardDoubled": {
+      "type": "boolean"
+    },
+    "hoardActive": {
+      "type": "boolean"
+    },
+    "minToads": {
+      "enum": [
+        1,
+        2
+      ]
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "game": "croakmancer",
+  "profile": "production",
+  "modes_simulated": [],
+  "sims": {
+    "base": 100000,
+    "bribe": 100000,
+    "backfire": 100000
+  },
+  "threads": 10,
+  "batching": 10000,
+  "optimized": true,
+  "optimizer_runs": [
+    {
+      "mode": "base",
+      "strategy": "natural",
+      "total_weight": 1125899880000000,
+      "rtp": "481/500",
+      "criteria": {
+        "wincap": {
+          "books": 100,
+          "weight": 225179976,
+          "payout_moment": 225179976000000,
+          "share": "1/5000000",
+          "tilt": "linear",
+          "theta": 0.0
+        },
+        "0": {
+          "books": 40000,
+          "weight": 800460975220024,
+          "payout_moment": 0,
+          "share": "74649979/105000000",
+          "tilt": "linear",
+          "theta": 0.0
+        },
+        "freegame": {
+          "books": 10000,
+          "weight": 3752999600000,
+          "payout_moment": 42784195440000000,
+          "share": "1/300",
+          "tilt": "capped",
+          "theta": -0.001955274585708302
+        },
+        "basegame": {
+          "books": 49900,
+          "weight": 321685680000000,
+          "payout_moment": 65302193040000000,
+          "share": "2/7",
+          "tilt": "linear",
+          "theta": 0.04398299276849767
+        }
+      }
+    },
+    {
+      "mode": "bribe",
+      "strategy": "natural",
+      "total_weight": 1125899906750000,
+      "rtp": "481/500",
+      "criteria": {
+        "wincap": {
+          "books": 101,
+          "weight": 27021597762,
+          "payout_moment": 27021597762000000,
+          "share": "3/125000",
+          "tilt": "linear",
+          "theta": 0.0
+        },
+        "freegame": {
+          "books": 99899,
+          "weight": 1125872885152238,
+          "payout_moment": 12970366925760000000,
+          "share": "124997/125000",
+          "tilt": "log",
+          "theta": -0.010323216740481936
+        }
+      }
+    },
+    {
+      "mode": "backfire",
+      "strategy": "natural",
+      "total_weight": 1125899906000000,
+      "rtp": "481/500",
+      "criteria": {
+        "wincap": {
+          "books": 204,
+          "weight": 35465847039,
+          "payout_moment": 35465847039000000,
+          "share": "63/2000000",
+          "tilt": "linear",
+          "theta": 0.0
+        },
+        "freegame": {
+          "books": 99796,
+          "weight": 1125864440152961,
+          "payout_moment": 34082679004479000000,
+          "share": "1999937/2000000",
+          "tilt": "log",
+          "theta": -0.005315575819414994
+        }
+      }
+    }
+  ],
+  "versions": {
+    "game": "0.1.0",
+    "math": "0.3.1",
+    "frontend": "0.1.0"
+  },
+  "math_sdk_commit": "141b4e89065ac4400769709a919259a923430c4d",
+  "python": "3.12.10",
+  "inputs": {
+    "game.yaml": "0fcb5b51b849e24bea32b8eaf65614cce4894f85d136b25689891548133a8a0a",
+    "reels.lock.json": "26ad2f7cfe43c68e6768f932ba000db68078495f4dfb8af2caad5fff9bed4776",
+    "reels/BR0.csv": "b462629b3a8087b7b7029009ea36469b912011397b69a457507ffc2b3669923d",
+    "reels/FB5.csv": "ab1a554b514e951501d6c01ba655a4da0910a2069aea616af60f450c3a5c6f03",
+    "reels/FB6.csv": "13d8d3ba513c5660653317a98086d72dca4ca96e4f941ab93d46efc1d5ec6788",
+    "reels/FB7.csv": "b1d4829722aa7571cbbfeb7067f2f0571ca12b4e94d772384289d65f9358ab34",
+    "reels/FR5.csv": "17b62ed1a679a3ffa790a401435903bb599962c2a5fba9468f8a0a7712c79a61",
+    "reels/FR6.csv": "a56ff9812e5ce1a9ee72bf10cb6322809e373369e11e322a957c58106c012e0f",
+    "reels/FR7.csv": "d58b6f9dbe428457e9fef362838bd6ebf04ad5e44f71191e0ccb91d683725eeb",
+    "reels/WCAP.csv": "1235bda68b6005f79a3e42406b6e468dd7176c8c7a0a50847b24d827aeecafde"
+  },
+  "outputs": {
+    "books_backfire.jsonl.zst": "20016a9a6fcd36eebca35768bdf1db639e18a60ff5830435d04308d347a72bec",
+    "books_base.jsonl.zst": "bedc9ef0bb1d1fc272d2e14bdcc15e6181ad8f524d766690b10f6bee4d1e81b1",
+    "books_bribe.jsonl.zst": "6315ad65a3b02e1667459220758552e82a44f8bd408d6bd32ed13021972da169",
+    "index.json": "7038718bf0fc90895d7c85f0b2bee34d465062e3e8352dd239096f1779196752",
+    "lookUpTable_backfire_0.csv": "b3f0f57f366f146ff5dc964d22f3a5f54cdbd953e32c15722c907e3da0682bfb",
+    "lookUpTable_base_0.csv": "c0cc1686221f9b49f6bc97f3fefc371799c9322293b1a6db5f94bfde07ddc987",
+    "lookUpTable_bribe_0.csv": "b9be0d56193a35ab691afa0038281f40b104d6211e6c7c4afcade22de8c60043"
+  },
+  "timings": {
+    "optimize_base_s": 0.2,
+    "optimize_bribe_s": 0.3,
+    "optimize_backfire_s": 0.3,
+    "total_s": 421.6
+  }
+}

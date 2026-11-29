@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hoardPayout",
+  "description": "Royal Hoard cash-out: after the last Hex Hour spin (never after a win cap), the Royal Hoard pays hoard x the base bet as a separate award. amount is in hundredths of the base bet as paid; it equals hoard x 100 unless capped is true, in which case it is truncated so the round total equals the win cap (a wincap event follows). Followed by setTotalWin, then freeSpinEnd. Not emitted when the Royal Hoard is 0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "index",
+    "type",
+    "hoard",
+    "amount",
+    "capped"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "const": "hoardPayout"
+    },
+    "hoard": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "capped": {
+      "type": "boolean"
+    }
+  }
+}

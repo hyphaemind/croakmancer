@@ -1,0 +1,13 @@
+# Hexbook takeover — Hex Hour entry
+
+Only the delivered `freeSpinTrigger` starts entry. `hexHourStart` supplies the starting court state when present; the intro uses `totalFs` from the trigger. Natural strength is the number of distinct visible trigger positions reported by the book, not a board scan. Purchased entry is identified by the configured buy mode matching the presented round cost; Royal Petition is not a buy. Retriggers retain their extra-spins presentation. Resume catch-up applies state without replaying the takeover. No outcome, cost, spin award, or purchase control is changed.
+
+| Beat (minimum natural, 1×) | Picture | Audio (existing Croakmancer cues) |
+| --- | --- | --- |
+| 0–370 ms: Binding | Dim the court; licensed Hexbooks coil out from the reported cells. A larger, chained book forms near the board; portrait approaches from above the board rather than the side. | Duck the hall bed to 0.4 gain and play the Hexbook riser. |
+| 370–1160 ms: Pages open | Front cover turns edge-on, revealing two jagged parchment jaws and a violet throat. The spread lunges at the lens; the mouth consumes the court and UI. | Existing book-flight/Hexbook-drop cue at opening; strong natural adds a second surge and higher page-clap. |
+| 1160–1530 ms: Swallow | The throat expands past every edge. Hold full ink coverage before swapping to the bonus court behind it. | Existing shockwave (or procedural book-drop) at the bite; cut the hall bed at full coverage. |
+| 1530–2530 ms: Unbind | An irregular iris opens from inside the book. Page slivers trail the edge and vanish; the real bonus court remains. | Arrival stinger and starting-stage bed on the iris beat, respecting the existing music/effects settings. |
+| Landing | Hex Hour card shows the book's spin count and the starting-stage rule; continue by tap or keyboard, with a timed fallback. | No duplicate intro sting. |
+
+Strong naturals (more than four visible event positions) get a gold second surge and longer windup. Bought books skip the cell ritual, enter from above like a royal writ, and use distinct ink: Bribe (jade), Backfire (ember), Decree (silver), Toadpocalypse (crimson). Turbo uses the existing presenter clock; after 400 ms in real time the player can tap, press Escape, or activate the focused skip button. Skipping seals the screen briefly, swaps once, and lands on the same intro without stale opening/impact cues. Reduced motion uses a quick shaped ink wipe without the lunge, trails, flashes or shake. Existing title assets only (the Hexbook sprite and existing licensed court layers/cues); book binding, pages and ink geometry are drawn in code.

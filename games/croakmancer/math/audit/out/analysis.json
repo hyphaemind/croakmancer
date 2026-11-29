@@ -1,0 +1,2297 @@
+{
+ "base": {
+  "mode": "base",
+  "cost": 1.0,
+  "books": 100000,
+  "total_weight": 1125899880000000,
+  "rtp_exact": "96.200000%",
+  "rtp_from_books": 0.9620000000000001,
+  "hit_rate": "1 in 3.5",
+  "win_gt_cost": 0.14359366302439255,
+  "max_win_odds": "1 in 5,000,000.0",
+  "distinct_max_win_books": 100,
+  "natural_max_win_books": 0,
+  "mean_x": 0.9620000000000001,
+  "std_per_cost": 12.816103233829267,
+  "median_x": 0.0,
+  "rtp_split": {
+   "base_game_spin": 0.5850637184699526,
+   "hex_hour_total": 0.3769362815300044,
+   "hex_hour_toad_extra": 0.2162615676998634,
+   "hex_hour_hoard_extra": 0.11875831567279588,
+   "hex_hour_hoard_cash_out": 0.018805522608256253,
+   "hex_hour_crown_toad_extra": 0.0,
+   "hex_hour_scatter_pays": 0.14186919122188404,
+   "base_spins_with_sneeze_fireball": 0.03448771562683748,
+   "base_spins_with_sneeze_transmute": 0.07138036845167467
+  },
+  "sneeze_rate_weighted": 0.05051965905201535,
+  "double_hex_per_bonus_weighted": 0.3896430858282758,
+  "double_hex_per_bonus_natural": 0.4014,
+  "bonus_with_double_hex_weighted": 0.3217818585181362,
+  "hoard_payout_mean_x_weighted": 5.641318303378673,
+  "bonus_frequency": "1 in 300.0",
+  "bonus_avg_payout_x_weighted": 114.59312441253525,
+  "bonus_avg_hexhour_x_weighted": 113.07411017928118,
+  "bonus_avg_payout_x_natural": 121.60658,
+  "bonus_avg_hexhour_x_natural": 120.06947,
+  "bonus_books_natural": 10000,
+  "stage_reach_weighted": {
+   "stage1": "1 in 1.7",
+   "stage2": "1 in 6.6",
+   "stage3": "1 in 24.9"
+  },
+  "start_spins_weighted": {
+   "10": 0.9255377986679532,
+   "12": 0.07108923784940643,
+   "15": 0.003372963482640374
+  },
+  "reveal_S_lt4_weighted": 0.46515028155685456,
+  "retrigger_rate_weighted": 0.041625689813067634,
+  "spins_played_mean_weighted": 12.707344464050985,
+  "bonus_below_cost_weighted": 0.0,
+  "bonus_below_half_cost_weighted": 0.0,
+  "stage_reach_natural": {
+   "stage1": "1 in 1.6",
+   "stage2": "1 in 6.0",
+   "stage3": "1 in 21.9"
+  },
+  "start_spins_natural": {
+   "10": 0.9226,
+   "12": 0.0738,
+   "15": 0.0036
+  },
+  "reveal_S_lt4_natural": 0.4655,
+  "retrigger_rate_natural": 0.0456,
+  "spins_played_mean_natural": 12.8491,
+  "bonus_below_cost_natural": 0.0,
+  "bonus_below_half_cost_natural": 0.0,
+  "max_spins_played": 36,
+  "max_final_fs": 36,
+  "max_events": 450,
+  "max_round_bytes": 174550,
+  "max_multiplier_seen": 276,
+  "max_hoard_seen": 271,
+  "toad_win_over_cap_books": 91,
+  "toads_unused_at_cap_books": 0,
+  "spins_by_rows": {
+   "5": 118793,
+   "6": 7658,
+   "7": 2267
+  },
+  "fireball_no_lows": 2,
+  "natural_10spin_bonus_books": 9226,
+  "natural_10spin_hexhour_mean_x": 115.71914155647084,
+  "natural_10spin_hexhour_std_x": 171.73524082623027,
+  "natural_12spin_bonus_books": 738,
+  "natural_12spin_hexhour_mean_x": 170.04850948509483,
+  "natural_12spin_hexhour_std_x": 270.29530308860734,
+  "natural_15spin_bonus_books": 36,
+  "natural_15spin_hexhour_mean_x": 210.39166666666668,
+  "natural_15spin_hexhour_std_x": 221.1297926746492,
+  "top1pct_books_weight_share": 0.017974866170128733,
+  "largest_single_weight_share": 5.427805546528702e-05,
+  "zero_weight_books": 0,
+  "top1pct_books_rtp_share": 0.20116844698247716,
+  "buckets_weighted": [
+   [
+    "0",
+    40000,
+    0.710952180952381,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    22042,
+    0.11930321833174012,
+    0.06977369473203372
+   ],
+   [
+    "[1, 2) x cost",
+    14979,
+    0.08373014292498371,
+    0.11042527921826975
+   ],
+   [
+    "[2, 5) x cost",
+    10108,
+    0.060733221080625746,
+    0.18058868297025904
+   ],
+   [
+    "[5, 10) x cost",
+    1672,
+    0.01166030625632805,
+    0.0744099381562246
+   ],
+   [
+    "[10, 20) x cost",
+    1048,
+    0.008782913357195669,
+    0.09837052421828352
+   ],
+   [
+    "[20, 50) x cost",
+    2128,
+    0.0019769391375163837,
+    0.061738195570454985
+   ],
+   [
+    "[50, 100) x cost",
+    4472,
+    0.001825395409757038,
+    0.12413107994750386
+   ],
+   [
+    "[100, 200) x cost",
+    2337,
+    0.0007106387563812512,
+    0.09697756621951349
+   ],
+   [
+    "[200, 500) x cost",
+    856,
+    0.00024961067044966735,
+    0.0733608676472027
+   ],
+   [
+    "[500, 1000) x cost",
+    189,
+    5.511263635359833e-05,
+    0.03743136536648685
+   ],
+   [
+    "[1000, 2500) x cost",
+    63,
+    1.837087878453278e-05,
+    0.026100878015063292
+   ],
+   [
+    "[2500, 5000) x cost",
+    5,
+    1.4580062527406967e-06,
+    0.00478465163924398
+   ],
+   [
+    "[5000, 10000) x cost",
+    1,
+    2.9160125054813934e-07,
+    0.001907276299460215
+   ],
+   [
+    ">= 10000 x cost",
+    100,
+    2e-07,
+    0.002
+   ]
+  ],
+  "buckets_unweighted": [
+   [
+    "0",
+    40000,
+    0.4,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    22042,
+    0.22042,
+    0.128651
+   ],
+   [
+    "[1, 2) x cost",
+    14979,
+    0.14979,
+    0.19702000000000003
+   ],
+   [
+    "[2, 5) x cost",
+    10108,
+    0.10108,
+    0.297626
+   ],
+   [
+    "[5, 10) x cost",
+    1672,
+    0.01672,
+    0.105546
+   ],
+   [
+    "[10, 20) x cost",
+    1048,
+    0.01048,
+    0.117961
+   ],
+   [
+    "[20, 50) x cost",
+    2128,
+    0.02128,
+    0.836001
+   ],
+   [
+    "[50, 100) x cost",
+    4472,
+    0.04472,
+    3.206141
+   ],
+   [
+    "[100, 200) x cost",
+    2337,
+    0.02337,
+    3.211621
+   ],
+   [
+    "[200, 500) x cost",
+    856,
+    0.00856,
+    2.515794
+   ],
+   [
+    "[500, 1000) x cost",
+    189,
+    0.00189,
+    1.283649
+   ],
+   [
+    "[1000, 2500) x cost",
+    63,
+    0.00063,
+    0.8950879999999999
+   ],
+   [
+    "[2500, 5000) x cost",
+    5,
+    5e-05,
+    0.164082
+   ],
+   [
+    "[5000, 10000) x cost",
+    1,
+    1e-05,
+    0.065407
+   ],
+   [
+    ">= 10000 x cost",
+    100,
+    0.001,
+    10.0
+   ]
+  ],
+  "criteria": {
+   "basegame": {
+    "books": 49900,
+    "weight_share": 0.2857142857142857,
+    "mean_x_unweighted": 1.731320641282565,
+    "mean_x_weighted": 2.03,
+    "rtp_share": 0.58
+   },
+   "freegame": {
+    "books": 10000,
+    "weight_share": 0.0033333333333333335,
+    "mean_x_unweighted": 121.60658,
+    "mean_x_weighted": 114.0,
+    "rtp_share": 0.38
+   },
+   "0": {
+    "books": 40000,
+    "weight_share": 0.710952180952381,
+    "mean_x_unweighted": 0.0,
+    "mean_x_weighted": 0.0,
+    "rtp_share": 0.0
+   },
+   "wincap": {
+    "books": 100,
+    "weight_share": 2e-07,
+    "mean_x_unweighted": 10000.0,
+    "mean_x_weighted": 10000.0,
+    "rtp_share": 0.002
+   }
+  },
+  "reweight_base_freegame": [
+   {
+    "range_x_cost": "[10, 20)",
+    "books": 29,
+    "unweighted": 0.0029,
+    "weighted": 0.0033421595064918206,
+    "factor": 1.1524687953420072
+   },
+   {
+    "range_x_cost": "[20, 50)",
+    "books": 2054,
+    "unweighted": 0.2054,
+    "weighted": 0.22603063751645483,
+    "factor": 1.1004412732057198
+   },
+   {
+    "range_x_cost": "[50, 100)",
+    "books": 4466,
+    "unweighted": 0.4466,
+    "weighted": 0.4599824381353518,
+    "factor": 1.0299651548037434
+   },
+   {
+    "range_x_cost": "[100, 200)",
+    "books": 2337,
+    "unweighted": 0.2337,
+    "weighted": 0.21319162691437538,
+    "factor": 0.9122448734034034
+   },
+   {
+    "range_x_cost": "[200, 500)",
+    "books": 856,
+    "unweighted": 0.0856,
+    "weighted": 0.0748832011349002,
+    "factor": 0.8748037515759369
+   },
+   {
+    "range_x_cost": "[500, 1000)",
+    "books": 189,
+    "unweighted": 0.0189,
+    "weighted": 0.0165337909060795,
+    "factor": 0.8748037516444179
+   },
+   {
+    "range_x_cost": "[1000, 2500)",
+    "books": 63,
+    "unweighted": 0.0063,
+    "weighted": 0.005511263635359833,
+    "factor": 0.8748037516444179
+   },
+   {
+    "range_x_cost": "[2500, 5000)",
+    "books": 5,
+    "unweighted": 0.0005,
+    "weighted": 0.000437401875822209,
+    "factor": 0.8748037516444179
+   },
+   {
+    "range_x_cost": "[5000, 10000)",
+    "books": 1,
+    "unweighted": 0.0001,
+    "weighted": 8.74803751644418e-05,
+    "factor": 0.8748037516444179
+   }
+  ],
+  "reweight_basegame": [
+   {
+    "range_x_cost": "[0.01, 1)",
+    "books": 22042,
+    "unweighted": 0.44172344689378756,
+    "weighted": 0.4175612641610904,
+    "factor": 0.9453002033226754
+   },
+   {
+    "range_x_cost": "[1, 2)",
+    "books": 14979,
+    "unweighted": 0.3001803607214429,
+    "weighted": 0.293055500237443,
+    "factor": 0.9762647347518796
+   },
+   {
+    "range_x_cost": "[2, 5)",
+    "books": 10108,
+    "unweighted": 0.20256513026052103,
+    "weighted": 0.21256627378219012,
+    "factor": 1.0493724833529172
+   },
+   {
+    "range_x_cost": "[5, 10)",
+    "books": 1672,
+    "unweighted": 0.033507014028056115,
+    "weighted": 0.04081107189714817,
+    "factor": 1.2179859376002953
+   },
+   {
+    "range_x_cost": "[10, 20)",
+    "books": 1019,
+    "unweighted": 0.020420841683366733,
+    "weighted": 0.030701204889275767,
+    "factor": 1.5034250480616886
+   },
+   {
+    "range_x_cost": "[20, 50)",
+    "books": 74,
+    "unweighted": 0.0014829659318637274,
+    "weighted": 0.004282262876948703,
+    "factor": 2.8876340210775715
+   },
+   {
+    "range_x_cost": "[50, 100)",
+    "books": 6,
+    "unweighted": 0.00012024048096192385,
+    "weighted": 0.0010224221559038623,
+    "factor": 8.50314426326712
+   }
+  ],
+  "max_win_largest_book_share_of_maxwin_prob": 0.01000000106581413,
+  "max_win_books_with_zero_weight": 0,
+  "tail_x_bet": {
+   "[1,000x, 2,500x)": {
+    "books": 63,
+    "weighted": "1 in 54,434.0",
+    "unweighted_natural": "1 in 1,587.3"
+   },
+   "[2,500x, 5,000x)": {
+    "books": 5,
+    "weighted": "1 in 685,868.1",
+    "unweighted_natural": "1 in 20,000.0"
+   },
+   "[5,000x, 10,000x)": {
+    "books": 1,
+    "weighted": "1 in 3,429,340.6",
+    "unweighted_natural": "1 in 100,000.0"
+   },
+   "10,000x": {
+    "books": 100,
+    "weighted": "1 in 5,000,000.0"
+   }
+  }
+ },
+ "ante": {
+  "mode": "ante",
+  "cost": 1.25,
+  "books": 100000,
+  "total_weight": 1125899565000000,
+  "rtp_exact": "96.200000%",
+  "rtp_from_books": 0.962,
+  "hit_rate": "1 in 3.4",
+  "win_gt_cost": 0.13205089296789008,
+  "max_win_odds": "1 in 5,000,000.0",
+  "distinct_max_win_books": 100,
+  "natural_max_win_books": 0,
+  "mean_x": 1.2025,
+  "std_per_cost": 12.735306417236533,
+  "median_x": 0.0,
+  "rtp_split": {
+   "base_game_spin": 0.4706066833689066,
+   "hex_hour_total": 0.4913933166311385,
+   "hex_hour_toad_extra": 0.2817346434758008,
+   "hex_hour_hoard_extra": 0.15534252153113076,
+   "hex_hour_hoard_cash_out": 0.024566664138777245,
+   "hex_hour_crown_toad_extra": 0.0,
+   "hex_hour_scatter_pays": 0.18509200901655926,
+   "base_spins_with_sneeze_fireball": 0.028087912703963748,
+   "base_spins_with_sneeze_transmute": 0.057306005490944056
+  },
+  "sneeze_rate_weighted": 0.05072510727675252,
+  "double_hex_per_bonus_weighted": 0.3899175123287621,
+  "double_hex_per_bonus_natural": 0.4014,
+  "bonus_with_double_hex_weighted": 0.3219585189353509,
+  "hoard_payout_mean_x_weighted": 5.650124827325121,
+  "bonus_frequency": "1 in 184.0",
+  "bonus_avg_payout_x_weighted": 114.53578508310895,
+  "bonus_avg_hexhour_x_weighted": 113.01631006064444,
+  "bonus_avg_payout_x_natural": 121.60658,
+  "bonus_avg_hexhour_x_natural": 120.06947,
+  "bonus_books_natural": 10000,
+  "stage_reach_weighted": {
+   "stage1": "1 in 1.7",
+   "stage2": "1 in 6.6",
+   "stage3": "1 in 24.8"
+  },
+  "start_spins_weighted": {
+   "10": 0.9254790304174265,
+   "12": 0.07114493476412295,
+   "15": 0.003376034818450513
+  },
+  "reveal_S_lt4_weighted": 0.4651695991850206,
+  "retrigger_rate_weighted": 0.04170250812743145,
+  "spins_played_mean_weighted": 12.710802450000438,
+  "bonus_below_cost_weighted": 0.0,
+  "bonus_below_half_cost_weighted": 0.0,
+  "stage_reach_natural": {
+   "stage1": "1 in 1.6",
+   "stage2": "1 in 6.0",
+   "stage3": "1 in 21.9"
+  },
+  "start_spins_natural": {
+   "10": 0.9226,
+   "12": 0.0738,
+   "15": 0.0036
+  },
+  "reveal_S_lt4_natural": 0.4655,
+  "retrigger_rate_natural": 0.0456,
+  "spins_played_mean_natural": 12.8491,
+  "bonus_below_cost_natural": 0.0,
+  "bonus_below_half_cost_natural": 0.0,
+  "max_spins_played": 36,
+  "max_final_fs": 36,
+  "max_events": 450,
+  "max_round_bytes": 174550,
+  "max_multiplier_seen": 276,
+  "max_hoard_seen": 271,
+  "toad_win_over_cap_books": 91,
+  "toads_unused_at_cap_books": 0,
+  "spins_by_rows": {
+   "5": 118793,
+   "6": 7658,
+   "7": 2267
+  },
+  "fireball_no_lows": 2,
+  "natural_10spin_bonus_books": 9226,
+  "natural_10spin_hexhour_mean_x": 115.71914155647084,
+  "natural_10spin_hexhour_std_x": 171.73524082623027,
+  "natural_12spin_bonus_books": 738,
+  "natural_12spin_hexhour_mean_x": 170.04850948509483,
+  "natural_12spin_hexhour_std_x": 270.29530308860734,
+  "natural_15spin_bonus_books": 36,
+  "natural_15spin_hexhour_mean_x": 210.39166666666668,
+  "natural_15spin_hexhour_std_x": 221.1297926746492,
+  "top1pct_books_weight_share": 0.01792320930782223,
+  "largest_single_weight_share": 5.427805546492062e-05,
+  "zero_weight_books": 0,
+  "top1pct_books_rtp_share": 0.2211360179118384,
+  "buckets_weighted": [
+   [
+    "0",
+    40000,
+    0.7088507316770186,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    29242,
+    0.15909837535509128,
+    0.08958568195986469
+   ],
+   [
+    "[1, 2) x cost",
+    11329,
+    0.06448664067794538,
+    0.08933591977999374
+   ],
+   [
+    "[2, 5) x cost",
+    7583,
+    0.04706589031777892,
+    0.1399742607601289
+   ],
+   [
+    "[5, 10) x cost",
+    1513,
+    0.012039055800085508,
+    0.09058347299002024
+   ],
+   [
+    "[10, 20) x cost",
+    262,
+    0.0016037388632422112,
+    0.0188771600558021
+   ],
+   [
+    "[20, 50) x cost",
+    3460,
+    0.0034758108807840245,
+    0.1112924163115772
+   ],
+   [
+    "[50, 100) x cost",
+    4036,
+    0.002190658456605763,
+    0.15087940108442038
+   ],
+   [
+    "[100, 200) x cost",
+    1677,
+    0.0008082838301478516,
+    0.1087885326681393
+   ],
+   [
+    "[200, 500) x cost",
+    627,
+    0.0002990539681663346,
+    0.08773085366892028
+   ],
+   [
+    "[500, 1000) x cost",
+    133,
+    6.343569021540567e-05,
+    0.04376494088451437
+   ],
+   [
+    "[1000, 2500) x cost",
+    36,
+    1.717056276507221e-05,
+    0.02532154338007042
+   ],
+   [
+    "[2500, 5000) x cost",
+    1,
+    4.769600768075614e-07,
+    0.0017700942370482218
+   ],
+   [
+    "[5000, 10000) x cost",
+    101,
+    6.769600768075614e-07,
+    0.004095722219500174
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "buckets_unweighted": [
+   [
+    "0",
+    40000,
+    0.4,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    29242,
+    0.29242,
+    0.1639944
+   ],
+   [
+    "[1, 2) x cost",
+    11329,
+    0.11329,
+    0.1565608
+   ],
+   [
+    "[2, 5) x cost",
+    7583,
+    0.07583,
+    0.22308080000000002
+   ],
+   [
+    "[5, 10) x cost",
+    1513,
+    0.01513,
+    0.1123888
+   ],
+   [
+    "[10, 20) x cost",
+    262,
+    0.00262,
+    0.0360312
+   ],
+   [
+    "[20, 50) x cost",
+    3460,
+    0.0346,
+    1.2894736
+   ],
+   [
+    "[50, 100) x cost",
+    4036,
+    0.04036,
+    2.7987399999999996
+   ],
+   [
+    "[100, 200) x cost",
+    1677,
+    0.01677,
+    2.262112
+   ],
+   [
+    "[200, 500) x cost",
+    627,
+    0.00627,
+    1.8393751999999999
+   ],
+   [
+    "[500, 1000) x cost",
+    133,
+    0.00133,
+    0.9175808
+   ],
+   [
+    "[1000, 2500) x cost",
+    36,
+    0.00036,
+    0.5308944
+   ],
+   [
+    "[2500, 5000) x cost",
+    1,
+    1e-05,
+    0.037112
+   ],
+   [
+    "[5000, 10000) x cost",
+    101,
+    0.00101,
+    8.0523256
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "criteria": {
+   "basegame": {
+    "books": 49900,
+    "weight_share": 0.2857142857142857,
+    "mean_x_unweighted": 1.731320641282565,
+    "mean_x_weighted": 2.03,
+    "rtp_share": 0.46399999999999997
+   },
+   "freegame": {
+    "books": 10000,
+    "weight_share": 0.005434782608695652,
+    "mean_x_unweighted": 121.60658,
+    "mean_x_weighted": 114.17200000000001,
+    "rtp_share": 0.49639999999999995
+   },
+   "0": {
+    "books": 40000,
+    "weight_share": 0.7088507316770186,
+    "mean_x_unweighted": 0.0,
+    "mean_x_weighted": 0.0,
+    "rtp_share": 0.0
+   },
+   "wincap": {
+    "books": 100,
+    "weight_share": 2e-07,
+    "mean_x_unweighted": 10000.0,
+    "mean_x_weighted": 10000.0,
+    "rtp_share": 0.0016
+   }
+  },
+  "reweight_base_freegame": [
+   {
+    "range_x_cost": "[10, 20)",
+    "books": 29,
+    "unweighted": 0.0029,
+    "weighted": 0.0033313734438044657,
+    "factor": 1.1487494633808504
+   },
+   {
+    "range_x_cost": "[20, 50)",
+    "books": 2054,
+    "unweighted": 0.2054,
+    "weighted": 0.22554356642284695,
+    "factor": 1.098069943636061
+   },
+   {
+    "range_x_cost": "[50, 100)",
+    "books": 4466,
+    "unweighted": 0.4466,
+    "weighted": 0.4596973862575815,
+    "factor": 1.0293268836936442
+   },
+   {
+    "range_x_cost": "[100, 200)",
+    "books": 2337,
+    "unweighted": 0.2337,
+    "weighted": 0.21366230516846502,
+    "factor": 0.9142589010203895
+   },
+   {
+    "range_x_cost": "[200, 500)",
+    "books": 856,
+    "unweighted": 0.0856,
+    "weighted": 0.0751231199410935,
+    "factor": 0.8776065413679147
+   },
+   {
+    "range_x_cost": "[500, 1000)",
+    "books": 189,
+    "unweighted": 0.0189,
+    "weighted": 0.016586763631059757,
+    "factor": 0.8776065413259131
+   },
+   {
+    "range_x_cost": "[1000, 2500)",
+    "books": 63,
+    "unweighted": 0.0063,
+    "weighted": 0.005528921210353252,
+    "factor": 0.8776065413259131
+   },
+   {
+    "range_x_cost": "[2500, 5000)",
+    "books": 5,
+    "unweighted": 0.0005,
+    "weighted": 0.0004388032706629565,
+    "factor": 0.877606541325913
+   },
+   {
+    "range_x_cost": "[5000, 10000)",
+    "books": 1,
+    "unweighted": 0.0001,
+    "weighted": 8.77606541325913e-05,
+    "factor": 0.877606541325913
+   }
+  ],
+  "reweight_basegame": [
+   {
+    "range_x_cost": "[0.01, 1)",
+    "books": 29242,
+    "unweighted": 0.5860120240480962,
+    "weighted": 0.5568443137428195,
+    "factor": 0.9502267716218691
+   },
+   {
+    "range_x_cost": "[1, 2)",
+    "books": 11329,
+    "unweighted": 0.22703406813627255,
+    "weighted": 0.2257032423728088,
+    "factor": 0.9941382111751398
+   },
+   {
+    "range_x_cost": "[2, 5)",
+    "books": 7583,
+    "unweighted": 0.15196392785571142,
+    "weighted": 0.16473061611222622,
+    "factor": 1.0840113073981392
+   },
+   {
+    "range_x_cost": "[5, 10)",
+    "books": 1513,
+    "unweighted": 0.03032064128256513,
+    "weighted": 0.04213669530029927,
+    "factor": 1.3897033017084823
+   },
+   {
+    "range_x_cost": "[10, 20)",
+    "books": 155,
+    "unweighted": 0.0031062124248496994,
+    "weighted": 0.005381110858052423,
+    "factor": 1.7323705278504253
+   },
+   {
+    "range_x_cost": "[20, 50)",
+    "books": 78,
+    "unweighted": 0.00156312625250501,
+    "weighted": 0.005204021613793767,
+    "factor": 3.3292394683116537
+   }
+  ],
+  "max_win_largest_book_share_of_maxwin_prob": 0.010000003863577299,
+  "max_win_books_with_zero_weight": 0,
+  "tail_x_bet": {
+   "[1,000x, 2,500x)": {
+    "books": 63,
+    "weighted": "1 in 33,279.5",
+    "unweighted_natural": "1 in 1,587.3"
+   },
+   "[2,500x, 5,000x)": {
+    "books": 5,
+    "weighted": "1 in 419,322.3",
+    "unweighted_natural": "1 in 20,000.0"
+   },
+   "[5,000x, 10,000x)": {
+    "books": 1,
+    "weighted": "1 in 2,096,611.5",
+    "unweighted_natural": "1 in 100,000.0"
+   },
+   "10,000x": {
+    "books": 100,
+    "weighted": "1 in 5,000,000.0"
+   }
+  }
+ },
+ "bribe": {
+  "mode": "bribe",
+  "cost": 120.0,
+  "books": 100000,
+  "total_weight": 1125899906750000,
+  "rtp_exact": "96.200000%",
+  "rtp_from_books": 0.962,
+  "hit_rate": "1 in 1.0",
+  "win_gt_cost": 0.24134813394630739,
+  "max_win_odds": "1 in 41,666.7",
+  "distinct_max_win_books": 100,
+  "natural_max_win_books": 0,
+  "mean_x": 115.44,
+  "std_per_cost": 1.4105238789969405,
+  "median_x": 74.0,
+  "rtp_split": {
+   "base_game_spin": 0.0024216821546229057,
+   "hex_hour_total": 0.9595783178453545,
+   "hex_hour_toad_extra": 0.5579764539986566,
+   "hex_hour_hoard_extra": 0.30944384188237545,
+   "hex_hour_hoard_cash_out": 0.04948720066108509,
+   "hex_hour_crown_toad_extra": 0.0,
+   "hex_hour_scatter_pays": 0.3521146631856337
+  },
+  "sneeze_rate_weighted": 0.0,
+  "double_hex_per_bonus_weighted": 0.3969231384967108,
+  "double_hex_per_bonus_natural": 0.39635635635635635,
+  "bonus_with_double_hex_weighted": 0.32532453255813365,
+  "hoard_payout_mean_x_weighted": 5.938464079330307,
+  "bonus_frequency": "1 in 1.0",
+  "bonus_avg_payout_x_weighted": 115.44,
+  "bonus_avg_hexhour_x_weighted": 115.14940256164503,
+  "bonus_avg_payout_x_natural": 114.7470920920921,
+  "bonus_avg_hexhour_x_natural": 114.45655155155154,
+  "bonus_books_natural": 99900,
+  "stage_reach_weighted": {
+   "stage1": "1 in 1.7",
+   "stage2": "1 in 6.3",
+   "stage3": "1 in 25.0"
+  },
+  "start_spins_weighted": {
+   "10": 1.0,
+   "12": 0.0,
+   "15": 0.0
+  },
+  "reveal_S_lt4_weighted": 0.0,
+  "retrigger_rate_weighted": 0.0418271885372274,
+  "spins_played_mean_weighted": 12.607804054295217,
+  "bonus_below_cost_weighted": 0.7583209123462706,
+  "bonus_below_half_cost_weighted": 0.3542053822788915,
+  "stage_reach_natural": {
+   "stage1": "1 in 1.7",
+   "stage2": "1 in 6.3",
+   "stage3": "1 in 25.2"
+  },
+  "start_spins_natural": {
+   "10": 1.0,
+   "12": 0.0,
+   "15": 0.0
+  },
+  "reveal_S_lt4_natural": 0.0,
+  "retrigger_rate_natural": 0.041601601601601604,
+  "spins_played_mean_natural": 12.601731731731732,
+  "bonus_below_cost_natural": 0.7595495495495496,
+  "bonus_below_half_cost_natural": 0.3553953953953954,
+  "max_spins_played": 44,
+  "max_final_fs": 44,
+  "max_events": 685,
+  "max_round_bytes": 262762,
+  "max_multiplier_seen": 237,
+  "max_hoard_seen": 237,
+  "toad_win_over_cap_books": 89,
+  "toads_unused_at_cap_books": 2,
+  "spins_by_rows": {
+   "5": 1167541,
+   "6": 71865,
+   "7": 19722
+  },
+  "fireball_no_lows": 3,
+  "top1pct_books_weight_share": 0.01014942206028742,
+  "largest_single_weight_share": 1.0237273293921072e-05,
+  "zero_weight_books": 0,
+  "top1pct_books_rtp_share": 0.11210278742203682,
+  "buckets_weighted": [
+   [
+    "0",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    75879,
+    0.7583209123462706,
+    0.4128391151244257
+   ],
+   [
+    "[1, 2) x cost",
+    16357,
+    0.1642823493797949,
+    0.22172630136819352
+   ],
+   [
+    "[2, 5) x cost",
+    5947,
+    0.05996709914255173,
+    0.17615391200847366
+   ],
+   [
+    "[5, 10) x cost",
+    1331,
+    0.013480580725664937,
+    0.09078738248348757
+   ],
+   [
+    "[10, 20) x cost",
+    328,
+    0.003333491656155162,
+    0.043226927391892316
+   ],
+   [
+    "[20, 50) x cost",
+    57,
+    0.0005813294762687394,
+    0.014741317469465165
+   ],
+   [
+    "[50, 100) x cost",
+    101,
+    3.4237273293921074e-05,
+    0.002525044154061977
+   ],
+   [
+    "[100, 200) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[200, 500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[500, 1000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[1000, 2500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[2500, 5000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[5000, 10000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "buckets_unweighted": [
+   [
+    "0",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    75879,
+    0.75879,
+    0.4128038916666667
+   ],
+   [
+    "[1, 2) x cost",
+    16357,
+    0.16357,
+    0.22072096666666668
+   ],
+   [
+    "[2, 5) x cost",
+    5947,
+    0.05947,
+    0.17463259999999997
+   ],
+   [
+    "[5, 10) x cost",
+    1331,
+    0.01331,
+    0.08962123333333333
+   ],
+   [
+    "[10, 20) x cost",
+    328,
+    0.00328,
+    0.042526425
+   ],
+   [
+    "[20, 50) x cost",
+    57,
+    0.00057,
+    0.01445155
+   ],
+   [
+    "[50, 100) x cost",
+    101,
+    0.00101,
+    0.08384620833333334
+   ],
+   [
+    "[100, 200) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[200, 500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[500, 1000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[1000, 2500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[2500, 5000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[5000, 10000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "criteria": {
+   "freegame": {
+    "books": 99900,
+    "weight_share": 0.999976,
+    "mean_x_unweighted": 114.7470920920921,
+    "mean_x_weighted": 115.20276486635679,
+    "rtp_share": 0.9600000000000001
+   },
+   "wincap": {
+    "books": 100,
+    "weight_share": 2.4e-05,
+    "mean_x_unweighted": 10000.0,
+    "mean_x_weighted": 10000.0,
+    "rtp_share": 0.002
+   }
+  },
+  "reweight_freegame": [
+   {
+    "range_x_cost": "[0.01, 1)",
+    "books": 75879,
+    "unweighted": 0.7595495495495496,
+    "weighted": 0.7583391124849702,
+    "factor": 0.9984063751136484
+   },
+   {
+    "range_x_cost": "[1, 2)",
+    "books": 16357,
+    "unweighted": 0.16373373373373373,
+    "weighted": 0.16428629225080893,
+    "factor": 1.003374738390647
+   },
+   {
+    "range_x_cost": "[2, 5)",
+    "books": 5947,
+    "unweighted": 0.05952952952952953,
+    "weighted": 0.059968538387473035,
+    "factor": 1.0073746401393233
+   },
+   {
+    "range_x_cost": "[5, 10)",
+    "books": 1331,
+    "unweighted": 0.013323323323323323,
+    "weighted": 0.013480904267367354,
+    "factor": 1.0118274502704723
+   },
+   {
+    "range_x_cost": "[10, 20)",
+    "books": 328,
+    "unweighted": 0.0032832832832832832,
+    "weighted": 0.003333571661875047,
+    "factor": 1.01531649091865
+   },
+   {
+    "range_x_cost": "[20, 50)",
+    "books": 57,
+    "unweighted": 0.0005705705705705706,
+    "weighted": 0.0005813434285110237,
+    "factor": 1.018880851021952
+   },
+   {
+    "range_x_cost": "[50, 100)",
+    "books": 1,
+    "unweighted": 1.001001001001001e-05,
+    "weighted": 1.0237518994376936e-05,
+    "factor": 1.022728147538256
+   }
+  ],
+  "max_win_largest_book_share_of_maxwin_prob": 0.010000000014062826,
+  "max_win_books_with_zero_weight": 0,
+  "tail_x_bet": {
+   "[1,000x, 2,500x)": {
+    "books": 548,
+    "weighted": "1 in 179.7",
+    "unweighted_natural": "1 in 182.5"
+   },
+   "[2,500x, 5,000x)": {
+    "books": 49,
+    "weighted": "1 in 2,000.7",
+    "unweighted_natural": "1 in 2,040.8"
+   },
+   "[5,000x, 10,000x)": {
+    "books": 1,
+    "weighted": "1 in 97,682.3",
+    "unweighted_natural": "1 in 100,000.0"
+   },
+   "10,000x": {
+    "books": 100,
+    "weighted": "1 in 41,666.7"
+   }
+  }
+ },
+ "backfire": {
+  "mode": "backfire",
+  "cost": 405.0,
+  "books": 100000,
+  "total_weight": 1125899900000000,
+  "rtp_exact": "96.200000%",
+  "rtp_from_books": 0.9620000000000001,
+  "hit_rate": "1 in 1.0",
+  "win_gt_cost": 0.30132893891270085,
+  "max_win_odds": "1 in 35,273.4",
+  "distinct_max_win_books": 203,
+  "natural_max_win_books": 3,
+  "mean_x": 389.61,
+  "std_per_cost": 1.1667886105792327,
+  "median_x": 223.6,
+  "rtp_split": {
+   "base_game_spin": 0.0007173122795069897,
+   "hex_hour_total": 0.9612826877204984,
+   "hex_hour_toad_extra": 0.7527000772616391,
+   "hex_hour_hoard_extra": 0.6215762660735584,
+   "hex_hour_hoard_cash_out": 0.05047841029439036,
+   "hex_hour_crown_toad_extra": 0.0,
+   "hex_hour_scatter_pays": 0.15810420016447296
+  },
+  "sneeze_rate_weighted": 0.0,
+  "double_hex_per_bonus_weighted": 0.6348015513075248,
+  "double_hex_per_bonus_natural": 0.6338376753507015,
+  "bonus_with_double_hex_weighted": 0.469313473444133,
+  "hoard_payout_mean_x_weighted": 20.443756178671673,
+  "bonus_frequency": "1 in 1.0",
+  "bonus_avg_payout_x_weighted": 389.61,
+  "bonus_avg_hexhour_x_weighted": 389.3194932341315,
+  "bonus_avg_payout_x_natural": 388.1591843687375,
+  "bonus_avg_hexhour_x_natural": 387.8687044088176,
+  "bonus_books_natural": 99800,
+  "stage_reach_weighted": {
+   "stage1": "1 in 1.0",
+   "stage2": "1 in 1.2",
+   "stage3": "1 in 2.3"
+  },
+  "start_spins_weighted": {
+   "10": 1.0,
+   "12": 0.0,
+   "15": 0.0
+  },
+  "reveal_S_lt4_weighted": 0.0,
+  "retrigger_rate_weighted": 0.06671660412287007,
+  "spins_played_mean_weighted": 14.107389858790075,
+  "bonus_below_cost_weighted": 0.698610817654915,
+  "bonus_below_half_cost_weighted": 0.46410347188665796,
+  "stage_reach_natural": {
+   "stage1": "1 in 1.0",
+   "stage2": "1 in 1.2",
+   "stage3": "1 in 2.3"
+  },
+  "start_spins_natural": {
+   "10": 1.0,
+   "12": 0.0,
+   "15": 0.0
+  },
+  "reveal_S_lt4_natural": 0.0,
+  "retrigger_rate_natural": 0.06644288577154309,
+  "spins_played_mean_natural": 14.100941883767534,
+  "bonus_below_cost_natural": 0.7,
+  "bonus_below_half_cost_natural": 0.46564128256513027,
+  "max_spins_played": 46,
+  "max_final_fs": 46,
+  "max_events": 646,
+  "max_round_bytes": 231198,
+  "max_multiplier_seen": 255,
+  "max_hoard_seen": 249,
+  "toad_win_over_cap_books": 186,
+  "toads_unused_at_cap_books": 3,
+  "spins_by_rows": {
+   "5": 705964,
+   "6": 452210,
+   "7": 249534
+  },
+  "fireball_no_lows": 7,
+  "top1pct_books_weight_share": 0.01012022696825446,
+  "largest_single_weight_share": 1.0166025013413714e-05,
+  "zero_weight_books": 0,
+  "top1pct_books_rtp_share": 0.08041179016991332,
+  "buckets_weighted": [
+   [
+    "0",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    69860,
+    0.698610817654915,
+    0.2980798693187672
+   ],
+   [
+    "[1, 2) x cost",
+    17965,
+    0.1806119546454778,
+    0.2551330734227869
+   ],
+   [
+    "[2, 5) x cost",
+    10634,
+    0.10721257339577435,
+    0.31283129637482743
+   ],
+   [
+    "[5, 10) x cost",
+    1213,
+    0.012268450644233115,
+    0.07854122555604129
+   ],
+   [
+    "[10, 20) x cost",
+    118,
+    0.0011967071607911148,
+    0.01517446596072616
+   ],
+   [
+    "[20, 50) x cost",
+    210,
+    9.949649880864186e-05,
+    0.0022400693668510416
+   ],
+   [
+    "[50, 100) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[100, 200) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[200, 500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[500, 1000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[1000, 2500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[2500, 5000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[5000, 10000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "buckets_unweighted": [
+   [
+    "0",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    69860,
+    0.6986,
+    0.29769698518518517
+   ],
+   [
+    "[1, 2) x cost",
+    17965,
+    0.17965,
+    0.2537348864197531
+   ],
+   [
+    "[2, 5) x cost",
+    10634,
+    0.10634,
+    0.3102078197530864
+   ],
+   [
+    "[5, 10) x cost",
+    1213,
+    0.01213,
+    0.0776446938271605
+   ],
+   [
+    "[10, 20) x cost",
+    118,
+    0.00118,
+    0.01496054074074074
+   ],
+   [
+    "[20, 50) x cost",
+    210,
+    0.0021,
+    0.0516386938271605
+   ],
+   [
+    "[50, 100) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[100, 200) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[200, 500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[500, 1000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[1000, 2500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[2500, 5000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[5000, 10000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "criteria": {
+   "freegame": {
+    "books": 99800,
+    "weight_share": 0.9999720689655182,
+    "mean_x_unweighted": 388.1591843687375,
+    "mean_x_weighted": 389.3415643678412,
+    "rtp_share": 0.9613103448276089
+   },
+   "wincap": {
+    "books": 200,
+    "weight_share": 2.7931034481839815e-05,
+    "mean_x_unweighted": 10000.0,
+    "mean_x_weighted": 10000.0,
+    "rtp_share": 0.0006896551723911066
+   }
+  },
+  "reweight_freegame": [
+   {
+    "range_x_cost": "[0.01, 1)",
+    "books": 69860,
+    "unweighted": 0.7,
+    "weighted": 0.6986303311227836,
+    "factor": 0.9980433301754053
+   },
+   {
+    "range_x_cost": "[1, 2)",
+    "books": 17965,
+    "unweighted": 0.18001002004008015,
+    "weighted": 0.1806169994651179,
+    "factor": 1.003371920212567
+   },
+   {
+    "range_x_cost": "[2, 5)",
+    "books": 10634,
+    "unweighted": 0.10655310621242485,
+    "weighted": 0.10721556803750219,
+    "factor": 1.0062171986216588
+   },
+   {
+    "range_x_cost": "[5, 10)",
+    "books": 1213,
+    "unweighted": 0.01215430861723447,
+    "weighted": 0.012268793324322508,
+    "factor": 1.0094192693877875
+   },
+   {
+    "range_x_cost": "[10, 20)",
+    "books": 118,
+    "unweighted": 0.0011823647294589177,
+    "weighted": 0.001196740586993716,
+    "factor": 1.0121585642540074
+   },
+   {
+    "range_x_cost": "[20, 50)",
+    "books": 10,
+    "unweighted": 0.0001002004008016032,
+    "weighted": 7.156746328008671e-05,
+    "factor": 0.7142432835352653
+   }
+  ],
+  "max_win_largest_book_share_of_maxwin_prob": 0.004926108385187355,
+  "max_win_books_with_zero_weight": 0,
+  "tail_x_bet": {
+   "[1,000x, 2,500x)": {
+    "books": 7397,
+    "weighted": "1 in 13.4",
+    "unweighted_natural": "1 in 13.5"
+   },
+   "[2,500x, 5,000x)": {
+    "books": 623,
+    "weighted": "1 in 158.6",
+    "unweighted_natural": "1 in 160.5"
+   },
+   "[5,000x, 10,000x)": {
+    "books": 59,
+    "weighted": "1 in 1,669.9",
+    "unweighted_natural": "1 in 1,694.9"
+   },
+   "10,000x": {
+    "books": 203,
+    "weighted": "1 in 35,273.4"
+   }
+  }
+ },
+ "decree": {
+  "mode": "decree",
+  "cost": 645.0,
+  "books": 100000,
+  "total_weight": 1125899905000000,
+  "rtp_exact": "96.200000%",
+  "rtp_from_books": 0.962,
+  "hit_rate": "1 in 1.0",
+  "win_gt_cost": 0.3533447499210989,
+  "max_win_odds": "1 in 38,759.7",
+  "distinct_max_win_books": 202,
+  "natural_max_win_books": 2,
+  "mean_x": 620.49,
+  "std_per_cost": 0.8908056219914765,
+  "median_x": 458.3,
+  "rtp_split": {
+   "base_game_spin": 0.00045038156985212563,
+   "hex_hour_total": 0.9615496184301672,
+   "hex_hour_toad_extra": 0.8144182839221569,
+   "hex_hour_hoard_extra": 0.5500398046187616,
+   "hex_hour_hoard_cash_out": 0.03358651028050999,
+   "hex_hour_crown_toad_extra": 0.0,
+   "hex_hour_scatter_pays": 0.11354482422747264
+  },
+  "sneeze_rate_weighted": 0.0,
+  "double_hex_per_bonus_weighted": 0.7716855193185304,
+  "double_hex_per_bonus_natural": 0.7716432865731463,
+  "bonus_with_double_hex_weighted": 0.541042732658004,
+  "hoard_payout_mean_x_weighted": 21.663299130928685,
+  "bonus_frequency": "1 in 1.0",
+  "bonus_avg_payout_x_weighted": 620.49,
+  "bonus_avg_hexhour_x_weighted": 620.199505474064,
+  "bonus_avg_payout_x_natural": 620.3100310621243,
+  "bonus_avg_hexhour_x_natural": 620.0195360721442,
+  "bonus_books_natural": 99800,
+  "stage_reach_weighted": {
+   "stage1": "1 in 1.0",
+   "stage2": "1 in 1.0",
+   "stage3": "1 in 1.3"
+  },
+  "start_spins_weighted": {
+   "10": 1.0,
+   "12": 0.0,
+   "15": 0.0
+  },
+  "reveal_S_lt4_weighted": 0.0,
+  "retrigger_rate_weighted": 0.13540881083938097,
+  "spins_played_mean_weighted": 12.94182441908373,
+  "bonus_below_cost_weighted": 0.6465951231240135,
+  "bonus_below_half_cost_weighted": 0.35982739890458826,
+  "stage_reach_natural": {
+   "stage1": "1 in 1.0",
+   "stage2": "1 in 1.0",
+   "stage3": "1 in 1.3"
+  },
+  "start_spins_natural": {
+   "10": 1.0,
+   "12": 0.0,
+   "15": 0.0
+  },
+  "reveal_S_lt4_natural": 0.0,
+  "retrigger_rate_natural": 0.13536072144288577,
+  "spins_played_mean_natural": 12.941713426853708,
+  "bonus_below_cost_natural": 0.646693386773547,
+  "bonus_below_half_cost_natural": 0.35992985971943886,
+  "max_spins_played": 43,
+  "max_final_fs": 43,
+  "max_events": 780,
+  "max_round_bytes": 385433,
+  "max_multiplier_seen": 240,
+  "max_hoard_seen": 232,
+  "toad_win_over_cap_books": 197,
+  "toads_unused_at_cap_books": 1,
+  "spins_by_rows": {
+   "5": 0,
+   "6": 752463,
+   "7": 539444
+  },
+  "fireball_no_lows": 2,
+  "top1pct_books_weight_share": 0.010026032288906712,
+  "largest_single_weight_share": 1.0028912603913933e-05,
+  "zero_weight_books": 0,
+  "top1pct_books_rtp_share": 0.057972053028246325,
+  "buckets_weighted": [
+   [
+    "0",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    64540,
+    0.6465951231240135,
+    0.3093056764978715
+   ],
+   [
+    "[1, 2) x cost",
+    25025,
+    0.25080217667626503,
+    0.35025250374535066
+   ],
+   [
+    "[2, 5) x cost",
+    9684,
+    0.09707238764371953,
+    0.26699272071971913
+   ],
+   [
+    "[5, 10) x cost",
+    533,
+    0.005344061293390908,
+    0.033185781202276964
+   ],
+   [
+    "[10, 20) x cost",
+    218,
+    0.00018625126261112882,
+    0.0022633178347817194
+   ],
+   [
+    "[20, 50) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[50, 100) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[100, 200) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[200, 500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[500, 1000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[1000, 2500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[2500, 5000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[5000, 10000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "buckets_unweighted": [
+   [
+    "0",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    64540,
+    0.6454,
+    0.3087044031007752
+   ],
+   [
+    "[1, 2) x cost",
+    25025,
+    0.25025,
+    0.3494774558139535
+   ],
+   [
+    "[2, 5) x cost",
+    9684,
+    0.09684,
+    0.26634934573643415
+   ],
+   [
+    "[5, 10) x cost",
+    533,
+    0.00533,
+    0.03309818604651163
+   ],
+   [
+    "[10, 20) x cost",
+    218,
+    0.00218,
+    0.03317589767441861
+   ],
+   [
+    "[20, 50) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[50, 100) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[100, 200) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[200, 500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[500, 1000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[1000, 2500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[2500, 5000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[5000, 10000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "criteria": {
+   "freegame": {
+    "books": 99800,
+    "weight_share": 0.9999744554455442,
+    "mean_x_unweighted": 620.3100310621243,
+    "mean_x_weighted": 620.2503984755225,
+    "rtp_share": 0.9616039603960348
+   },
+   "wincap": {
+    "books": 200,
+    "weight_share": 2.5544554455753328e-05,
+    "mean_x_unweighted": 10000.0,
+    "mean_x_weighted": 10000.0,
+    "rtp_share": 0.00039603960396516786
+   }
+  },
+  "reweight_freegame": [
+   {
+    "range_x_cost": "[0.01, 1)",
+    "books": 64540,
+    "unweighted": 0.646693386773547,
+    "weighted": 0.6466116405302766,
+    "factor": 0.9998735935066876
+   },
+   {
+    "range_x_cost": "[1, 2)",
+    "books": 25025,
+    "unweighted": 0.250751503006012,
+    "weighted": 0.2508085834697834,
+    "factor": 1.0002276375738015
+   },
+   {
+    "range_x_cost": "[2, 5)",
+    "books": 9684,
+    "unweighted": 0.09703406813627255,
+    "weighted": 0.09707486737795555,
+    "factor": 1.0004204630648454
+   },
+   {
+    "range_x_cost": "[5, 10)",
+    "books": 533,
+    "unweighted": 0.005340681362725451,
+    "weighted": 0.00534419780854285,
+    "factor": 1.000658426440106
+   },
+   {
+    "range_x_cost": "[10, 20)",
+    "books": 18,
+    "unweighted": 0.00018036072144288578,
+    "weighted": 0.00016071081344150109,
+    "factor": 0.8910521767478782
+   }
+  ],
+  "max_win_largest_book_share_of_maxwin_prob": 0.004950495077965653,
+  "max_win_books_with_zero_weight": 0,
+  "tail_x_bet": {
+   "[1,000x, 2,500x)": {
+    "books": 16346,
+    "weighted": "1 in 6.1",
+    "unweighted_natural": "1 in 6.1"
+   },
+   "[2,500x, 5,000x)": {
+    "books": 1328,
+    "weighted": "1 in 75.1",
+    "unweighted_natural": "1 in 75.3"
+   },
+   "[5,000x, 10,000x)": {
+    "books": 73,
+    "weighted": "1 in 1,366.1",
+    "unweighted_natural": "1 in 1,369.9"
+   },
+   "10,000x": {
+    "books": 202,
+    "weighted": "1 in 38,759.7"
+   }
+  }
+ },
+ "toadpocalypse": {
+  "mode": "toadpocalypse",
+  "cost": 830.0,
+  "books": 100000,
+  "total_weight": 1125899900000000,
+  "rtp_exact": "96.200000%",
+  "rtp_from_books": 0.9620000000000001,
+  "hit_rate": "1 in 1.0",
+  "win_gt_cost": 0.3284839444443365,
+  "max_win_odds": "1 in 40,160.6",
+  "distinct_max_win_books": 204,
+  "natural_max_win_books": 4,
+  "mean_x": 798.46,
+  "std_per_cost": 0.848653265661172,
+  "median_x": 584.2,
+  "rtp_split": {
+   "base_game_spin": 0.00034997292595907254,
+   "hex_hour_total": 0.9616500270740662,
+   "hex_hour_toad_extra": 0.8856329476312385,
+   "hex_hour_hoard_extra": 0.15440262615960892,
+   "hex_hour_hoard_cash_out": 0.005974556479439423,
+   "hex_hour_crown_toad_extra": 0.5812788524711865,
+   "hex_hour_scatter_pays": 0.07004252296334075
+  },
+  "sneeze_rate_weighted": 0.0,
+  "double_hex_per_bonus_weighted": 1.3102803163414998,
+  "double_hex_per_bonus_natural": 1.311563126252505,
+  "bonus_with_double_hex_weighted": 0.7562137789014547,
+  "hoard_payout_mean_x_weighted": 4.9588818779347354,
+  "bonus_frequency": "1 in 1.0",
+  "bonus_avg_payout_x_weighted": 798.46,
+  "bonus_avg_hexhour_x_weighted": 798.1695232202837,
+  "bonus_avg_payout_x_natural": 801.207111222445,
+  "bonus_avg_hexhour_x_natural": 800.9166252505009,
+  "bonus_books_natural": 99800,
+  "stage_reach_weighted": {
+   "stage1": "1 in 1.0",
+   "stage2": "1 in 1.0",
+   "stage3": "1 in 1.0"
+  },
+  "start_spins_weighted": {
+   "10": 0.0,
+   "12": 0.0,
+   "15": 0.0
+  },
+  "reveal_S_lt4_weighted": 0.0,
+  "retrigger_rate_weighted": 0.1117518924524365,
+  "spins_played_mean_weighted": 7.5586109166739455,
+  "bonus_below_cost_weighted": 0.671416037792882,
+  "bonus_below_half_cost_weighted": 0.3295884349356679,
+  "stage_reach_natural": {
+   "stage1": "1 in 1.0",
+   "stage2": "1 in 1.0",
+   "stage3": "1 in 1.0"
+  },
+  "start_spins_natural": {
+   "10": 0.0,
+   "12": 0.0,
+   "15": 0.0
+  },
+  "reveal_S_lt4_natural": 0.0,
+  "retrigger_rate_natural": 0.11234468937875751,
+  "spins_played_mean_natural": 7.561553106212425,
+  "bonus_below_cost_natural": 0.6698496993987976,
+  "bonus_below_half_cost_natural": 0.3280561122244489,
+  "max_spins_played": 32,
+  "max_final_fs": 32,
+  "max_events": 609,
+  "max_round_bytes": 224259,
+  "max_multiplier_seen": 300,
+  "max_hoard_seen": 97,
+  "toad_win_over_cap_books": 200,
+  "toads_unused_at_cap_books": 0,
+  "spins_by_rows": {
+   "5": 0,
+   "6": 0,
+   "7": 754843
+  },
+  "fireball_no_lows": 0,
+  "top1pct_books_weight_share": 0.010129040190903294,
+  "largest_single_weight_share": 1.0192419412240821e-05,
+  "zero_weight_books": 0,
+  "top1pct_books_rtp_share": 0.05568172176144562,
+  "buckets_weighted": [
+   [
+    "0",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    66851,
+    0.671416037792882,
+    0.35360075091207815
+   ],
+   [
+    "[1, 2) x cost",
+    23152,
+    0.23116784345420582,
+    0.3210094090778159
+   ],
+   [
+    "[2, 5) x cost",
+    9314,
+    0.09264836090097352,
+    0.2569804444743343
+   ],
+   [
+    "[5, 10) x cost",
+    465,
+    0.0046046633503457985,
+    0.028599515220653748
+   ],
+   [
+    "[10, 20) x cost",
+    218,
+    0.0001630945015929036,
+    0.0018098803151178956
+   ],
+   [
+    "[20, 50) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[50, 100) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[100, 200) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[200, 500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[500, 1000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[1000, 2500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[2500, 5000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[5000, 10000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "buckets_unweighted": [
+   [
+    "0",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[0.01, 1) x cost",
+    66851,
+    0.66851,
+    0.35249107590361445
+   ],
+   [
+    "[1, 2) x cost",
+    23152,
+    0.23152,
+    0.321568178313253
+   ],
+   [
+    "[2, 5) x cost",
+    9314,
+    0.09314,
+    0.2584223349397591
+   ],
+   [
+    "[5, 10) x cost",
+    465,
+    0.00465,
+    0.028885995180722893
+   ],
+   [
+    "[10, 20) x cost",
+    218,
+    0.00218,
+    0.02610795421686747
+   ],
+   [
+    "[20, 50) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[50, 100) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[100, 200) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[200, 500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[500, 1000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[1000, 2500) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[2500, 5000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    "[5000, 10000) x cost",
+    0,
+    0.0,
+    0.0
+   ],
+   [
+    ">= 10000 x cost",
+    0,
+    0.0,
+    0.0
+   ]
+  ],
+  "criteria": {
+   "freegame": {
+    "books": 99800,
+    "weight_share": 0.9999755882352934,
+    "mean_x_unweighted": 801.207111222445,
+    "mean_x_weighted": 798.2353686869349,
+    "rtp_share": 0.9617058823529323
+   },
+   "wincap": {
+    "books": 200,
+    "weight_share": 2.4411764706613794e-05,
+    "mean_x_unweighted": 10000.0,
+    "mean_x_weighted": 10000.0,
+    "rtp_share": 0.00029411764706763606
+   }
+  },
+  "reweight_freegame": [
+   {
+    "range_x_cost": "[0.01, 1)",
+    "books": 66851,
+    "unweighted": 0.6698496993987976,
+    "weighted": 0.6714324286433464,
+    "factor": 1.0023628125025201
+   },
+   {
+    "range_x_cost": "[1, 2)",
+    "books": 23152,
+    "unweighted": 0.23198396793587175,
+    "weighted": 0.23117348680697217,
+    "factor": 0.9965063054308838
+   },
+   {
+    "range_x_cost": "[2, 5)",
+    "books": 9314,
+    "unweighted": 0.09332665330661323,
+    "weighted": 0.09265062266617397,
+    "factor": 0.9927562961224137
+   },
+   {
+    "range_x_cost": "[5, 10)",
+    "books": 465,
+    "unweighted": 0.004659318637274549,
+    "weighted": 0.004604775761048205,
+    "factor": 0.9882938085002383
+   },
+   {
+    "range_x_cost": "[10, 20)",
+    "books": 18,
+    "unweighted": 0.00018036072144288578,
+    "weighted": 0.00013868612245927935,
+    "factor": 0.7689375011908932
+   }
+  ],
+  "max_win_largest_book_share_of_maxwin_prob": 0.004901960812639756,
+  "max_win_books_with_zero_weight": 0,
+  "tail_x_bet": {
+   "[1,000x, 2,500x)": {
+    "books": 22042,
+    "weighted": "1 in 4.5",
+    "unweighted_natural": "1 in 4.5"
+   },
+   "[2,500x, 5,000x)": {
+    "books": 2968,
+    "weighted": "1 in 33.9",
+    "unweighted_natural": "1 in 33.7"
+   },
+   "[5,000x, 10,000x)": {
+    "books": 218,
+    "weighted": "1 in 463.7",
+    "unweighted_natural": "1 in 458.7"
+   },
+   "10,000x": {
+    "books": 204,
+    "weighted": "1 in 40,160.6"
+   }
+  }
+ },
+ "cross": {
+  "bribe_vs_natural10_hexhour_mean_x": [
+   114.45655155155154,
+   115.71914155647084
+  ],
+  "bribe_weighted_avg_payout_x": 115.44,
+  "base_bonus_weighted_avg_payout_x": 114.59312441253525,
+  "backfire_weighted_avg_payout_x": 389.61
+ }
+}

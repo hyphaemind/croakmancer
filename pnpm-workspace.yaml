@@ -1,0 +1,9 @@
+packages:
+  - "packages/slot-*"
+  - "packages/asset-pipeline"
+  - "games/croakmancer/frontend"
+
+allowBuilds:
+  '@resvg/resvg-js': true
+  esbuild: true
+  sharp: true

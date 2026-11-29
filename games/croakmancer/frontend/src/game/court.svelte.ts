@@ -1,0 +1,106 @@
+/**
+ * Croakmancer HUD state (Svelte 5 runes, one instance per presentation view). Book handlers write the
+ * values reported by events and drive short timelines on the presenter clock; the Svelte components only
+ * render this state. Nothing here computes an outcome: amounts are API units converted from book values.
+ */
+import type { Position } from 'studio-slot-core';
+import type { PresentationState } from 'studio-slot-game';
+import type { HexbookView } from './hexbook';
+
+export type Spell = 'fireball' | 'transmute' | 'toadStorm' | 'dud';
+export type Segment = 'fireball' | 'swirl' | 'toad' | 'smoke';
+export const SEGMENT: Record<Spell, Segment> = { fireball: 'fireball', transmute: 'swirl', toadStorm: 'toad', dud: 'smoke' };
+
+export interface Flight {
+	id: number;
+	kind: 'plate' | 'flame' | 'win' | 'hoard';
+	text: string;
+	x: number;
+	y: number;
+	scale: number;
+	opacity: number;
+	/** Trail points (older first) for deliberate flights. */
+	trail: { x: number; y: number }[];
+}
+
+export interface WheelState {
+	/** hidden: base game; slot: small, still and dim above the board; big: presenting a cast over the board. */
+	mode: 'hidden' | 'slot' | 'big';
+	angle: number;
+	pointer: number;
+	flare: number;
+	segment: Segment | null;
+	lit: boolean;
+}
+
+export class CourtState {
+	// Book-reported Hex Hour state.
+	stage = $state(0);
+	maxStage = $state(0);
+	charge = $state(0);
+	chargeLimit = $state(9);
+	hoard = $state(0);
+	hoardActive = $state(false);
+	rows = $state(0);
+	cascadeBeat = $state<'match' | 'clear' | 'refill' | null>(null);
+	matchCells = $state.raw<Position[]>([]);
+	cascade = $state(0);
+	// Win counters (API units, values from setWin / updateTumbleWin / toadMultiply / setTotalWin).
+	spinWin = $state(0);
+	bonusTotal = $state(0);
+	spinWinPulse = $state(0);
+	totalPulse = $state(0);
+	hoardPulse = $state(0);
+	spinsPop = $state<{ text: string; key: number } | null>(null);
+	hoardPop = $state<{ text: string; key: number } | null>(null);
+	litPip = $state(-1);
+	// Spell presentation.
+	wheel = $state<WheelState>({ mode: 'hidden', angle: 0, pointer: 0, flare: 0, segment: null, lit: false });
+	lastSpell = $state<Spell | null>(null);
+	card = $state<{ spell: Spell; good: boolean; from?: string; to?: string; key: number } | null>(null);
+	// Explanations.
+	callout = $state<{ text: string; tone: 'gold' | 'grey' | 'green'; key: number } | null>(null);
+	equation = $state<{ parts: string[]; result: string; shown: number; key: number } | null>(null);
+	banner = $state<{ stage: number; key: number } | null>(null);
+	flights = $state<Flight[]>([]);
+	takeover = $state.raw<HexbookView | null>(null);
+	takeoverAction: (() => void) | undefined;
+	scoredHexHourStart: number | undefined;
+	croakus = $state<{ pose: 'idle' | 'point' | 'sneeze' | 'cheer'; key: number }>({ pose: 'idle', key: 0 });
+	/** Screen anchors registered by the HUD (not reactive). */
+	anchors: Record<string, HTMLElement | undefined> = {};
+	private next = 1;
+	key() { return this.next++; }
+
+	resetBonus() {
+		Object.assign(this, { stage: 0, maxStage: 0, charge: 0, chargeLimit: 9, hoard: 0, hoardActive: false, spinWin: 0, bonusTotal: 0, litPip: -1 });
+		this.card = null;
+		this.callout = null;
+		this.equation = null;
+		this.banner = null;
+		this.flights = [];
+		this.scoredHexHourStart = undefined;
+		this.lastSpell = null;
+		this.wheel = { mode: 'hidden', angle: this.wheel.angle, pointer: 0, flare: 0, segment: null, lit: false };
+	}
+
+	/** Centre of a registered HUD element in viewport (= stage) coordinates. */
+	anchor(name: string) {
+		const el = this.anchors[name];
+		if (!el) return null;
+		const r = el.getBoundingClientRect();
+		return r.width || r.height ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+	}
+}
+
+const states = new WeakMap<PresentationState, CourtState>();
+export function courtOf(view: PresentationState) {
+	let s = states.get(view);
+	if (!s) {
+		s = new CourtState();
+		states.set(view, s);
+	}
+	return s;
+}
+
+export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;

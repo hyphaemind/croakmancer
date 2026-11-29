@@ -1,0 +1,21 @@
+# Curated runtime pins for the upstream Math SDK (upstream/math-sdk @ 141b4e89).
+#
+# Source of truth: upstream/math-sdk/requirements.txt. Differences, on purpose:
+#   * The first upstream line installs the SDK itself from GitHub
+#     (-e git+https://github.com/StakeEngine/math-sdk.git@0842bb24...). The studio installs the
+#     pinned submodule instead (pip install -e upstream/math-sdk --no-deps).
+#   * boto3/botocore/s3transfer/jmespath/python-dateutil/urllib3/six/python-dotenv are only used by
+#     the legacy uploads/ helper, which the studio never calls (Studio uploads are manual).
+#   * matplotlib is unpinned upstream and only used by utils/analysis/plot_distribution.py; it is
+#     optional here (pip install matplotlib) to keep installs reproducible.
+#   * toml is unpinned upstream; pinned to the version verified with the studio.
+# tools/bootstrap/check_upstream.py fails if upstream pins drift from the ones below.
+numpy==2.2.5
+zstandard==0.23.0
+xlsxwriter==3.2.0
+toml==0.10.2
+setuptools==80.8.0
+packaging==25.0
+pytest==8.3.5
+iniconfig==2.1.0
+pluggy==1.6.0

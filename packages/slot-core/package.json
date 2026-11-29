@@ -1,0 +1,21 @@
+{
+  "name": "studio-slot-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-free slot runtime: launch params, RGS transport, round session, book player, money, i18n/social.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "vitest": "3.0.9"
+  }
+}

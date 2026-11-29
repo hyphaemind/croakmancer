@@ -1,0 +1,29 @@
+{
+  "name": "studio-slot-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Design system and HTML player interface for studio slot games (Svelte 5).",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./tokens.css": "./src/tokens.css"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "peerDependencies": {
+    "svelte": "5.20.5"
+  },
+  "dependencies": {
+    "studio-slot-core": "workspace:*"
+  },
+  "devDependencies": {
+    "svelte": "5.20.5",
+    "svelte-check": "4.1.5",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "studio-slot-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared slot game runtime: controller (session + stage + sound + i18n), standard book-event handlers, SlotGame shell.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "svelte": "5.20.5"
+  },
+  "dependencies": {
+    "pixi.js": "8.8.1",
+    "studio-slot-animation": "workspace:*",
+    "studio-slot-audio": "workspace:*",
+    "studio-slot-core": "workspace:*",
+    "studio-slot-pixi": "workspace:*",
+    "studio-slot-ui": "workspace:*"
+  },
+  "devDependencies": {
+    "svelte": "5.20.5",
+    "svelte-check": "4.1.5",
+    "typescript": "5.8.3",
+    "vitest": "3.0.9"
+  }
+}

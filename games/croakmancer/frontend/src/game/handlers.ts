@@ -1,0 +1,661 @@
+/**
+ * Croakmancer book-event choreography. Every value shown comes from the event being played (spells,
+ * positions, plates, Royal Hoard, candle charges, stages, amounts); win amounts were computed by the math
+ * SDK and are only converted to API units here. Handlers honour ctx.instant (state only, no animation) and
+ * turbo (the presenter clock runs faster). HUD visuals render CourtState (court.svelte.ts); Pixi board
+ * effects live in presentation.ts.
+ */
+import { cubicOut, tween, wait } from 'studio-slot-animation';
+import type { FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
+import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
+import { hexbookTease } from './anticipation';
+import { courtOf, reducedMotion, SEGMENT, type CourtState, type Flight } from './court.svelte';
+import { hexbookEntry, playHexbook } from './hexbook';
+import { checkHexHourStart } from './events';
+import type {
+	CrownToadEvent,
+	GameBookEvent,
+	HexHourStartEvent,
+	HoardPayoutEvent,
+	MeterChargeEvent,
+	SpellCastEvent,
+	StageUpEvent,
+	ToadDropEvent,
+	ToadMultiplyEvent,
+	ToadToPondEvent,
+} from './events';
+import { asset, cellSparkle, deflateBooks, dudPuff, fireballs, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
+
+const std = STANDARD_HANDLERS as unknown as Record<string, (e: unknown, ctx: PresenterContext) => Promise<void> | void>;
+const court = (ctx: PresenterContext) => courtOf(ctx.view);
+const pause = (ctx: PresenterContext, ms: number) => (ctx.instant ? undefined : wait(ctx.clock, ms));
+const inBonus = (ctx: PresenterContext) => ctx.view.scene === 'free' || ctx.view.freeSpins !== null;
+const t = (ctx: PresenterContext, key: string, v?: Record<string, string | number>) => ctx.i18n.t(key, v);
+
+function replaceCell(ctx: PresenterContext, pos: Position, name: string) {
+	const rows = ctx.reels.visibleSymbols()[pos.reel]?.length ?? 0;
+	if (pos.row >= 1 && pos.row <= rows) ctx.reels.replace(pos, name);
+}
+
+/** Show a short explanation over the board; resolves after it has been readable for `ms`. */
+async function say(ctx: PresenterContext, text: string, tone: 'gold' | 'grey' | 'green', ms: number) {
+	const s = court(ctx);
+	if (ctx.instant) return;
+	const key = s.key();
+	s.callout = { text, tone, key };
+	await wait(ctx.clock, ms);
+	if (s.callout?.key === key) s.callout = null;
+}
+
+/** A deliberate DOM flight (plate, flame, win, hoard) between two screen points, with a short trail. */
+async function fly(ctx: PresenterContext, kind: Flight['kind'], text: string, from: { x: number; y: number } | null, to: { x: number; y: number } | null, ms = 620) {
+	const s = court(ctx);
+	if (ctx.instant || !from || !to || reducedMotion()) return;
+	const flight: Flight = { id: s.key(), kind, text, x: from.x, y: from.y, scale: 1, opacity: 1, trail: [] };
+	s.flights = [...s.flights, flight];
+	const lift = Math.min(160, Math.hypot(to.x - from.x, to.y - from.y) * 0.35);
+	const box = { p: 0 };
+	await tween(ctx.clock, box, { p: 1 }, { duration: ms, ease: cubicOut, onUpdate: () => {
+		const p = box.p, q = 1 - p;
+		const cx = (from.x + to.x) / 2, cy = Math.min(from.y, to.y) - lift;
+		const x = q * q * from.x + 2 * q * p * cx + p * p * to.x;
+		const y = q * q * from.y + 2 * q * p * cy + p * p * to.y;
+		const i = s.flights.findIndex((f) => f.id === flight.id);
+		if (i < 0) return;
+		const prev = s.flights[i];
+		s.flights[i] = { ...prev, x, y, scale: 1 + Math.sin(p * Math.PI) * 0.25 - p * 0.2, trail: [...prev.trail, { x: prev.x, y: prev.y }].slice(-7) };
+	} });
+	s.flights = s.flights.filter((f) => f.id !== flight.id);
+}
+
+/** Roll a HUD counter (API units) on the presenter clock. */
+async function roll(ctx: PresenterContext, s: CourtState, key: 'spinWin' | 'bonusTotal', target: number, ms = 420) {
+	if (ctx.instant || target === s[key]) { s[key] = target; return; }
+	const box = { v: s[key] };
+	await tween(ctx.clock, box, { v: target }, { duration: ms, ease: cubicOut, onUpdate: (p) => { s[key] = p >= 1 ? target : Math.round(box.v / 10_000) * 10_000; } });
+	s[key] = target;
+}
+
+// ------------------------------------------------------------------------------------------- Hex Wheel
+type SpinTiming = { durationSeconds: number; fps: number; poses: { clockwiseDeg: number; pointerClockwiseDeg: number; flare: number }[];
+	allTargetsRotationModulo360: Record<string, number>; tickFrames: number[]; beats: Record<string, number> };
+let timing: Promise<SpinTiming | null> | undefined;
+const spinTiming = () => (timing ??= fetch(asset('ui/W1/spin.json')).then((r) => r.json() as Promise<SpinTiming>).catch(() => null));
+
+/** The wheel is still until a spellCast: grow over the board, spin once to the book's spell, light it, explain it, shrink. */
+async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
+	const s = court(ctx);
+	const segment = SEGMENT[e.spell];
+	const data = await spinTiming();
+	const target = data?.allTargetsRotationModulo360[segment] ?? 0;
+	const mod = (v: number) => ((v % 360) + 360) % 360;
+	s.lastSpell = e.spell;
+	if (ctx.instant || !data) {
+		s.wheel = { mode: 'slot', angle: target, pointer: 0, flare: 1, segment, lit: true };
+		return;
+	}
+	const good = e.spell !== 'dud';
+	s.croakus = { pose: 'point', key: s.key() };
+	s.wheel = { ...s.wheel, mode: 'big', lit: false, flare: 0, segment, pointer: 0 };
+	await wait(ctx.clock, 420);
+	const a0 = s.wheel.angle;
+	const delta = mod(target - a0);
+	if (reducedMotion()) {
+		s.wheel = { ...s.wheel, angle: a0 + delta };
+	} else {
+		ctx.sound.play('spin_start');
+		const poses = data.poses, last = poses.length - 1;
+		const settle = data.beats.overshoot ?? 134;
+		const ticks = new Set(data.tickFrames);
+		let frame = -1;
+		const box = { f: 0 };
+		await tween(ctx.clock, box, { f: last }, { duration: data.durationSeconds * 1000 * 0.86, ease: (x) => x, onUpdate: () => {
+			const f = Math.min(last, Math.floor(box.f));
+			for (let k = frame + 1; k <= f; k++) {
+				if (ticks.has(k)) ctx.sound.play('wheel_tick');
+				if (k === settle) ctx.sound.play('wheel_stop');
+			}
+			frame = f;
+			const pose = poses[f];
+			const base = pose.clockwiseDeg;
+			const angle = base <= 1440 ? a0 + base * (1 + delta / 1440) : a0 + 1440 + delta + (base - 1440);
+			// Pointer: authored flick while ticking, then a damped bounce on the landed segment.
+			const after = f - settle;
+			const bounce = after >= 0 ? 16 * Math.exp(-after / 9) * Math.cos(after / 2.6) : 0;
+			s.wheel = { ...s.wheel, angle, pointer: pose.pointerClockwiseDeg + bounce, flare: Math.max(s.wheel.flare, f >= settle ? pose.flare : 0) };
+		} });
+	}
+	s.wheel = { ...s.wheel, angle: a0 + delta, pointer: 0, lit: true, flare: 1 };
+	ctx.sound.play(good ? 'spell_good' : 'spell_dud');
+	s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
+	await wait(ctx.clock, good ? 1500 : 1900);
+	s.card = null;
+	s.wheel = { ...s.wheel, mode: 'slot' };
+	s.croakus = { pose: 'idle', key: s.key() };
+	await wait(ctx.clock, 380);
+}
+
+async function spellEffect(ctx: PresenterContext, e: SpellCastEvent) {
+	if (e.spell === 'fireball') await fireballs(ctx, e.positions);
+	else if (e.spell === 'transmute' && e.transmute) {
+		const to = e.transmute.to;
+		await transmuteWave(ctx, e.positions, (p) => replaceCell(ctx, p, to));
+	} else if (e.spell === 'dud' && !ctx.instant) await dudPuff(ctx);
+}
+
+export async function spellCast(e: SpellCastEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	if (e.source === 'royalSneeze') {
+		if (!ctx.instant) {
+			s.croakus = { pose: 'sneeze', key: s.key() };
+			ctx.sound.play('croak_royal');
+			await say(ctx, t(ctx, 'royalSneeze', { spell: t(ctx, `spell_${e.spell}`) }), 'gold', 1300);
+			s.croakus = { pose: 'idle', key: s.key() };
+		}
+	} else await castWheel(ctx, e);
+	await spellEffect(ctx, e);
+}
+
+// ------------------------------------------------------------------------------------------- Hex Toads
+export async function toadDrop(e: ToadDropEvent, ctx: PresenterContext) {
+	const toads = toadsOf(ctx);
+	await Promise.all(e.toads.map(async (toad, i) => {
+		await pause(ctx, i * 170);
+		replaceCell(ctx, toad, 'T');
+		await toads?.drop(toad);
+	}));
+	await pause(ctx, 250);
+}
+
+export async function toadMultiply(e: ToadMultiplyEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	const toads = toadsOf(ctx);
+	s.spinWin = toAmount(ctx, e.baseWin);
+	if (ctx.instant) { s.spinWin = toAmount(ctx, e.win); return; }
+	// WIN $4.20 x (2 + 3 [+ 5 Hoard]) = $21.00, revealed term by term as each plate lands in it.
+	const terms = e.toads.map((toad) => `${toad.plate}`);
+	if (e.hoard > 0) terms.push(t(ctx, 'hoardTerm', { hoard: e.hoard }));
+	const parts = [`${t(ctx, 'win')} ${ctx.money(toAmount(ctx, e.baseWin))}`, ...terms];
+	s.equation = { parts, result: ctx.money(toAmount(ctx, e.win)), shown: 1, key: s.key() };
+	await wait(ctx.clock, 380);
+	ctx.sound.play('plate_fly');
+	for (const [i, toad] of e.toads.entries()) {
+		const entry = toads?.at(toad);
+		const from = entry ? signGlobal(entry) : null;
+		void (async () => {
+			await wait(ctx.clock, i * 140);
+			if (entry?.sign) entry.sign.alpha = 0.35;
+			await fly(ctx, 'plate', `x${toad.plate}`, from, s.anchor(`term-${i + 1}`) ?? s.anchor('equation'), 560);
+			if (s.equation) s.equation = { ...s.equation, shown: Math.max(s.equation.shown, i + 2) };
+			ctx.sound.play('plate_land');
+		})();
+	}
+	await wait(ctx.clock, e.toads.length * 140 + 600);
+	if (e.hoard > 0) {
+		await fly(ctx, 'hoard', `+${e.hoard}`, s.anchor('hoard'), s.anchor(`term-${terms.length}`) ?? s.anchor('equation'), 560);
+		s.hoardPulse++;
+	}
+	if (s.equation) s.equation = { ...s.equation, shown: parts.length + 1 };
+	ctx.sound.play(s.bonusTotal > ctx.bet * ctx.cost ? 'multiply_hit' : 'counter_tick');
+	await wait(ctx.clock, 700);
+	await fly(ctx, 'win', ctx.money(toAmount(ctx, e.win)), s.anchor('equation-result'), s.anchor('spinWin'), 520);
+	s.spinWinPulse++;
+	await roll(ctx, s, 'spinWin', toAmount(ctx, e.win), 600);
+	await wait(ctx.clock, 500);
+	s.equation = null;
+}
+
+export async function toadToPond(e: ToadToPondEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	const toads = toadsOf(ctx);
+	if (ctx.instant) { s.hoard = e.hoard; return; }
+	const callout = say(ctx, t(ctx, 'toadsToHoard', { added: e.added }), 'green', 1500);
+	await wait(ctx.clock, 350);
+	const target = s.anchor('hoard');
+	await Promise.all(e.toads.map(async (toad, i) => {
+		const entry = toads?.at(toad);
+		if (!entry || !toads) return;
+		await wait(ctx.clock, i * 150);
+		const body = toads.detach(entry);
+		if (!body) return;
+		entry.body = null;
+		ctx.sound.play('toad_hop');
+		// Crouch, small hop in place, then a big arc into the Royal Hoard panel.
+		const start = { x: body.x, y: body.y };
+		const scale = body.scale.x;
+		await tween(ctx.clock, body.scale, { x: scale * 1.1, y: scale * 0.86 }, { duration: 110 });
+		await tween(ctx.clock, body.scale, { x: scale, y: scale }, { duration: 90 });
+		const end = target ?? { x: start.x, y: start.y - 300 };
+		const box = { p: 0 };
+		const lift = 140 + Math.abs(end.x - start.x) * 0.12;
+		await tween(ctx.clock, box, { p: 1 }, { duration: 620, ease: (x) => x, onUpdate: () => {
+			const p = box.p;
+			body.x = start.x + (end.x - start.x) * p;
+			body.y = start.y + (end.y - start.y) * p - Math.sin(p * Math.PI) * lift;
+			body.scale.set(scale * (1 - p * 0.55));
+			body.rotation = (end.x > start.x ? 1 : -1) * Math.sin(p * Math.PI) * 0.35;
+		} });
+		void playFlipbook(ctx, ctx.stage.effectsLayer, 'X5_splash', end.x, end.y + 10, { size: 150 * scale, alpha: 0.9 });
+		body.destroy({ children: true });
+		s.hoardPulse++;
+	}));
+	s.hoard = e.hoard;
+	s.hoardPop = { text: `+${e.added}`, key: s.key() };
+	ctx.sound.play('hoard_add');
+	await callout;
+}
+
+// ------------------------------------------------------------------------------------------- Candles and stages
+export async function meterCharge(e: MeterChargeEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	if (ctx.instant) { s.charge = e.charges; return; }
+	const callout = say(ctx, t(ctx, 'noWinCandle'), 'grey', 1300);
+	await wait(ctx.clock, 250);
+	await fly(ctx, 'flame', '', s.anchor('callout') ?? s.anchor('board'), s.anchor(`pip-${e.charges - 1}`), 640);
+	s.charge = e.charges;
+	s.litPip = e.charges - 1;
+	ctx.sound.play('candle_light');
+	await callout;
+}
+
+export async function stageUp(e: StageUpEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	Object.assign(s, { stage: e.stage, maxStage: Math.max(s.maxStage, e.stage), hoard: e.hoard, hoardActive: e.hoardActive });
+	if (ctx.instant) {
+		if (ctx.view.freeSpins) ctx.view.freeSpins = { ...ctx.view.freeSpins, total: e.totalFs };
+		return;
+	}
+	s.banner = { stage: e.stage, key: s.key() };
+	ctx.sound.play('stage_up');
+	playStageMusic(ctx, e.stage);
+	await wait(ctx.clock, 500);
+	if (ctx.view.freeSpins) ctx.view.freeSpins = { ...ctx.view.freeSpins, total: e.totalFs };
+	if (e.extraSpins > 0) s.spinsPop = { text: `+${e.extraSpins}`, key: s.key() };
+	if (e.hoardDoubled) s.hoardPop = { text: 'x2', key: s.key() };
+	await wait(ctx.clock, 2300);
+	s.banner = null;
+	await wait(ctx.clock, 250);
+}
+
+/** Hex Hour layers share key and tempo: crossfade by stage at the same bar position. */
+function playStageMusic(ctx: PresenterContext, stage: number, fadeMs = 480) {
+	ctx.sound.playMusic(stage ? `music_stage${stage}` : 'music_free', fadeMs, { sync: true });
+}
+
+function setHexHourState(e: HexHourStartEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	Object.assign(s, { stage: e.stage, maxStage: e.stage, charge: e.charges, hoard: e.hoard, hoardActive: e.hoardActive, spinWin: 0, bonusTotal: 0 });
+	s.wheel = { ...s.wheel, mode: 'slot', lit: false, flare: 0, segment: null };
+	return s;
+}
+
+export async function hexHourStart(e: HexHourStartEvent, ctx: PresenterContext) {
+	const s = setHexHourState(e, ctx);
+	const alreadyScored = s.scoredHexHourStart === e.index;
+	s.scoredHexHourStart = undefined;
+	if (alreadyScored) return;
+	if (!ctx.instant) {
+		// The intro fanfare stacks over the first layer, which swells in under it.
+		const intro = Boolean(ctx.config.sounds.hexhour_intro);
+		if (intro) {
+			ctx.sound.stopMusic(300);
+			ctx.sound.play('hexhour_intro');
+		}
+		playStageMusic(ctx, e.stage, intro ? 2400 : 480);
+	}
+	await pause(ctx, 300);
+}
+
+// ------------------------------------------------------------------------------------------- Standard overrides
+async function reveal(e: RevealEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	s.cascadeBeat = null;
+	s.matchCells = [];
+	s.cascade = 0;
+	if (!ctx.instant && !inBonus(ctx)) {
+		for (const event of ctx.upcoming?.() ?? []) {
+			if (event.type === 'freeSpinTrigger') { warmRoyalSeal(); break; }
+		}
+	}
+	toadsOf(ctx)?.clear();
+	resetTints(ctx);
+	const column = e.board[0];
+	if (column) resizePresentationBoard(ctx, column.length - 2);
+	// Reels the book holds for anticipation (turbo skips the holds, so it skips the near-miss beat too).
+	teased.set(ctx, !ctx.turbo && (e.anticipation ?? []).some((n) => n > 0));
+	if (!ctx.instant && reducedMotion()) {
+		// Keep a short, staggered landing, but omit the extended anticipation holds.
+		const speed = ctx.clock.speed;
+		ctx.clock.speed = Math.max(speed, 2);
+		try { await std.reveal({ ...e, anticipation: [] }, ctx); }
+		finally { ctx.clock.speed = speed; }
+		if (inBonus(ctx)) playStageMusic(ctx, court(ctx).stage);
+		return;
+	}
+	await std.reveal(e, ctx);
+	if (ctx.instant) return;
+	if (inBonus(ctx)) playStageMusic(ctx, court(ctx).stage);
+	const books = hexbookTease(e.board, ctx.upcoming?.());
+	if (!books.length) return nearMiss(ctx);
+	teased.set(ctx, true);
+
+	ctx.sound.play('hexbook_tease');
+	const motion = !reducedMotion();
+	const duration = motion && !ctx.turbo ? 680 : 280;
+	const views = books.flatMap((position) => {
+		const view = ctx.reels.view(position);
+		return view ? [{ art: view.art, original: view.art.rotation }] : [];
+	});
+	try {
+		await Promise.all([
+			ctx.reels.highlight(books, false),
+			tween(ctx.clock, { p: 0 }, { p: 1 }, { duration, ease: (p) => p, onUpdate: (p) => {
+				if (motion) views.forEach(({ art, original }, i) => {
+					art.rotation = original + Math.sin(p * Math.PI) * Math.sin(p * Math.PI * 8 + i * 1.7) * 0.085;
+				});
+			} }),
+		]);
+	} finally {
+		for (const { art, original } of views) art.rotation = original;
+		ctx.reels.clearHighlight();
+	}
+}
+
+// ------------------------------------------------------------------------------------------- Near miss
+const teased = new WeakMap<PresenterContext, boolean>();
+const NEAR_MISS_MS = 500;
+const NEAR_MISS_SILENCE_MS = 250;
+
+/**
+ * Base game only: when a held or teased spin ends on exactly 3 Hexbooks and the delivered book has no
+ * trigger, hold a 500 ms beat: books deflate, the music drops out for 250 ms, then play resumes.
+ * Waits while later events in the same spin can still change the board (tumbles, a Royal Sneeze).
+ */
+async function nearMiss(ctx: PresenterContext) {
+	if (ctx.instant || inBonus(ctx) || !teased.get(ctx)) return;
+	const books = ctx.reels.visibleSymbols().flatMap((col, reel) => col.flatMap((id, row) => (id === 'S' ? [{ reel, row: row + 1 }] : [])));
+	if (books.length !== 3) return;
+	const upcoming = [...(ctx.upcoming?.() ?? [])];
+	const next = upcoming.find((n) => n.type !== 'winInfo' && n.type !== 'updateTumbleWin' && n.type !== 'setTumbleWin');
+	if (next && (next.type === 'tumbleBoard' || next.type === 'spellCast')) return;
+	const end = upcoming.findIndex((n) => n.type === 'reveal' || n.type === 'finalWin');
+	if (upcoming.slice(0, end < 0 ? undefined : end).some((n) => n.type === 'freeSpinTrigger')) return;
+	teased.set(ctx, false);
+	ctx.sound.play('tease_miss');
+	ctx.sound.duckMusic(0, 40);
+	void wait(ctx.clock, NEAR_MISS_SILENCE_MS).then(() => ctx.sound.unduckMusic(220));
+	await deflateBooks(ctx, books, ctx.turbo ? NEAR_MISS_MS / 2 : NEAR_MISS_MS);
+}
+
+async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
+	// Tumble replacements occupy the top N visible cells of each column after landing.
+	// Observe those cells, not newSymbols[0] (SDK padding) or books that only moved down.
+	const before = ctx.reels.visibleSymbols().flat().filter((id) => id === 'S').length;
+	const removed = e.explodingSymbols.filter((p) => ctx.reels.view(p)?.id === 'S').length;
+	const speed = ctx.clock.speed;
+	if (reducedMotion()) ctx.clock.speed = Math.max(speed, 1.7);
+	const s = court(ctx);
+	const showBeat = !ctx.instant && !inBonus(ctx) && s.cascade > 0;
+	if (showBeat) {
+		s.matchCells = e.explodingSymbols;
+		s.cascadeBeat = 'clear';
+	}
+	try {
+		await playTumble(e, ctx, showBeat ? () => {
+			s.matchCells = [];
+			s.cascadeBeat = 'refill';
+		} : undefined);
+	} finally {
+		ctx.clock.speed = speed;
+		s.cascadeBeat = null;
+		s.matchCells = [];
+	}
+	resetTints(ctx);
+	if (ctx.instant) return;
+	let count = before - removed;
+	const landed = ctx.reels.visibleSymbols().flatMap((col, reel) => {
+		const incoming = col.slice(0, e.newSymbols[reel]?.length ?? 0);
+		return incoming.filter((id) => id === 'S');
+	});
+	for (const _book of landed) {
+		const level = Math.min(++count, 4);
+		const rate = ctx.sound.rate;
+		try {
+			ctx.sound.rate = rate * (1 + (level - 1) * 0.07);
+			const cue = `hexbook_drop_${Math.min(level, 3)}`;
+			ctx.sound.play(ctx.config.sounds[cue] ? cue : 'hexbook_drop');
+		} finally {
+			ctx.sound.rate = rate;
+		}
+		if (landed.length > 1) await pause(ctx, 95);
+	}
+	await nearMiss(ctx);
+}
+
+function updateFreeSpin(e: UpdateFreeSpinEvent, ctx: PresenterContext) {
+	std.updateFreeSpin(e, ctx);
+	const s = court(ctx);
+	s.spinWin = 0;
+	s.equation = null;
+}
+
+// ------------------------------------------------------------------------------------------- Base win tiers
+/** Nice win: from 2x the total bet up to the first big-win tier. Cells sparkle; no banner. */
+const NICE_WIN = 2;
+const totalBet = (ctx: PresenterContext) => ctx.bet * ctx.cost;
+const firstTier = (ctx: PresenterContext) => Math.min(...ctx.config.tiers.filter((t) => !t.maxWin).map((t) => t.minMultiplier));
+const cents = (v: number) => Math.round(v / 10_000) * 10_000;
+
+/** The base round's win from the delivered book (the next setWin), as a multiple of the total bet. */
+function roundMultiple(ctx: PresenterContext) {
+	const bet = totalBet(ctx);
+	for (const next of ctx.upcoming?.() ?? []) {
+		if (next.type === 'setWin') return bet > 0 ? toAmount(ctx, (next as SetWinEvent).amount) / bet : 0;
+		if (next.type === 'freeSpinTrigger' || next.type === 'finalWin') break;
+	}
+	return 0;
+}
+
+/** Snap most of the way, then settle on the book amount with an ease-out (never linear). */
+async function snapSettle(ctx: PresenterContext, target: number, ms: number) {
+	const from = ctx.view.win;
+	if (ctx.instant || reducedMotion() || target <= from) { ctx.view.win = target; return; }
+	const box = { v: from + (target - from) * 0.8 };
+	ctx.view.win = cents(box.v);
+	await tween(ctx.clock, box, { v: target }, { duration: ms, ease: cubicOut, onUpdate: (p) => { ctx.view.win = p >= 1 ? target : cents(box.v); } });
+	ctx.view.win = target;
+}
+
+async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
+	if (ctx.instant || !e.wins.length) return;
+	const positions = e.wins.flatMap((w) => w.positions);
+	const reduced = reducedMotion();
+	if (!reduced && !inBonus(ctx) && roundMultiple(ctx) >= NICE_WIN) void cellSparkle(ctx, positions);
+	const s = court(ctx);
+	if (!inBonus(ctx)) {
+		s.cascade += 1;
+		s.matchCells = positions;
+		s.cascadeBeat = 'match';
+	}
+	try {
+		ctx.sound.play('counter_tick');
+		await ctx.reels.highlight(positions, false);
+		// The match is already legible from the first frame. Do not slow the cascade for the outline.
+		await wait(ctx.clock, reduced || ctx.turbo ? 100 : inBonus(ctx) ? 460 : 235);
+	} finally {
+		s.cascadeBeat = null;
+		s.matchCells = [];
+	}
+}
+
+async function updateTumbleWin(e: TumbleWinEvent, ctx: PresenterContext) {
+	if (!inBonus(ctx)) {
+		if (roundMultiple(ctx) < NICE_WIN) return std.updateTumbleWin(e, ctx);
+		// Nice or bigger round: the round result owns the win cue, so the running total only counts.
+		ctx.winCueShown = true;
+		return snapSettle(ctx, toAmount(ctx, e.amount), 420);
+	}
+	const s = court(ctx);
+	s.spinWinPulse++;
+	await roll(ctx, s, 'spinWin', toAmount(ctx, e.amount), 360);
+}
+
+async function setWin(e: SetWinEvent, ctx: PresenterContext) {
+	if (!inBonus(ctx)) {
+		const amount = toAmount(ctx, e.amount);
+		const multiple = totalBet(ctx) > 0 ? amount / totalBet(ctx) : 0;
+		if (multiple < NICE_WIN || multiple >= firstTier(ctx)) return std.setWin(e, ctx);
+		ctx.winCueShown = true;
+		if (ctx.instant) { ctx.view.win = amount; return; }
+		ctx.sound.play('win_nice');
+		await snapSettle(ctx, amount, 700);
+		await wait(ctx.clock, 500);
+		return;
+	}
+	court(ctx).spinWin = toAmount(ctx, e.amount);
+}
+
+/** Hex Hour: the finished spin's win flies into BONUS TOTAL, which rolls to the book's total. */
+async function setTotalWin(e: SetTotalWinEvent, ctx: PresenterContext) {
+	if (!inBonus(ctx)) return std.setTotalWin(e, ctx);
+	const s = court(ctx);
+	const target = toAmount(ctx, e.amount);
+	showRoundGain(ctx, target);
+	if (!ctx.instant && target !== s.bonusTotal && s.spinWin > 0) {
+		await wait(ctx.clock, 250);
+		await fly(ctx, 'win', ctx.money(s.spinWin), s.anchor('spinWin'), s.anchor('bonusTotal'), 560);
+		ctx.sound.play('counter_tick');
+		s.totalPulse++;
+	}
+	await roll(ctx, s, 'bonusTotal', target, 450);
+	ctx.view.win = target;
+}
+
+async function freeSpinTrigger(e: FreeSpinTriggerEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	const before = ctx.view.freeSpins?.total ?? 0;
+	if (e.type === 'freeSpinRetrigger' || ctx.instant) {
+		if (e.type === 'freeSpinRetrigger' && !ctx.instant && e.totalFs > before) s.spinsPop = { text: `+${e.totalFs - before}`, key: s.key() };
+		await std.freeSpinTrigger(e, ctx);
+		if (e.type === 'freeSpinTrigger') s.wheel = { ...s.wheel, mode: 'slot' };
+		return;
+	}
+
+	// The paired start immediately follows the award in a full book. Project its existing state
+	// under the full cover, then let the normal handler consume it without a second intro sting.
+	warmRoyalSeal();
+	const next = ctx.upcoming?.()[Symbol.iterator]().next().value;
+	const start = next?.type === 'hexHourStart' && !checkHexHourStart(next as unknown as Record<string, unknown>) ? next as HexHourStartEvent : undefined;
+	const seen = new Set<string>();
+	const { width, height } = ctx.stage.layout;
+	const sources = e.positions.flatMap((pos) => {
+		const key = `${pos.reel}:${pos.row}`;
+		if (seen.has(key) || pos.reel < 0 || pos.reel >= ctx.config.game.board.reels || pos.row < 1 || pos.row * ctx.config.cell.height > ctx.reels.boardHeight) return [];
+		seen.add(key);
+		const p = ctx.reels.toGlobal(ctx.reels.cellCenter(pos));
+		return [{ x: p.x / width, y: p.y / height }];
+	});
+	const variant = hexbookEntry(ctx.config.game.betModes, ctx.cost, sources.length);
+	const natural = variant === 'natural' || variant === 'strong';
+	const stage = start?.stage ?? 0;
+	await playHexbook(ctx, {
+		variant, reduced: reducedMotion(), sources,
+		label: natural ? (sources.length ? t(ctx, 'hexbookLanded', { count: sources.length }) : '') : ctx.config.game.betModes[variant]?.label ?? '',
+		title: t(ctx, 'freeSpinsWon'), spins: t(ctx, 'freeSpinsCount', { count: e.totalFs }),
+		rule: start?.openingToadStorm ? t(ctx, 'hexbookOpeningStorm') : stage ? t(ctx, 'stageBanner', { stage, name: t(ctx, `stageName${stage}`) }) : '',
+		skipLabel: t(ctx, 'hexbookSkip'), continueLabel: t(ctx, 'hexbookContinue'),
+	}, (frame, action) => {
+		s.takeover = frame;
+		s.takeoverAction = action;
+	}, async () => {
+		if (start) {
+			setHexHourState(start, ctx);
+			s.scoredHexHourStart = start.index;
+		} else s.wheel = { ...s.wheel, mode: 'slot' };
+		await std.freeSpinTrigger(e, { ...ctx, instant: true });
+	}, () => {
+		ctx.sound.play(ctx.config.sounds.hexhour_intro && !ctx.turbo ? 'hexhour_intro' : 'freespins_intro');
+		playStageMusic(ctx, stage, ctx.turbo ? 300 : 660);
+	});
+}
+
+/** Show the settled book total, then close the court before resetting under the seal. */
+async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	const amount = toAmount(ctx, e.amount);
+	async function restoreHall() {
+		toadsOf(ctx)?.clear();
+		ctx.view.freeSpins = null;
+		ctx.view.multiplier = 1;
+		ctx.view.scene = 'base';
+		ctx.view.win = amount;
+		s.resetBonus();
+		resizePresentationBoard(ctx, ctx.config.game.board.rows[0]);
+		await ctx.stage.showScene('base', 0);
+	}
+	if (ctx.instant) {
+		await restoreHall();
+		ctx.sound.playMusic('music_base');
+		return;
+	}
+	const earned = amount > ctx.bet * ctx.cost;
+	const variant = hexbookEntry(ctx.config.game.betModes, ctx.cost, s.maxStage > 1 ? 5 : 4);
+	if (earned) await celebrateRoundWin(ctx, amount);
+	await playHexbook(ctx, {
+		variant, sources: [], reduced: reducedMotion(), title: t(ctx, 'summaryTitle'),
+		label: t(ctx, earned ? 'summaryTotal' : 'bonusTotal'), spins: ctx.money(amount), rule: '',
+		skipLabel: t(ctx, 'hexbookSkip'), continueLabel: t(ctx, 'hexbookReturn'),
+		exit: { earned, stats: [
+			[t(ctx, 'summarySpins'), String(ctx.view.freeSpins?.current ?? 0)],
+			[t(ctx, 'summaryStage'), s.maxStage ? t(ctx, `stageName${s.maxStage}`) : t(ctx, 'summaryNoStage')],
+			[t(ctx, 'summaryHoard'), `+${s.hoard}`],
+		] },
+	}, (frame, action) => {
+		s.takeover = frame;
+		s.takeoverAction = action;
+	}, restoreHall, () => {
+		if (earned && ctx.config.sounds.hexhour_outro && !ctx.turbo) ctx.sound.play('hexhour_outro');
+		ctx.sound.playMusic('music_base', ctx.turbo ? 220 : 520);
+	});
+}
+
+// ------------------------------------------------------------------------------- math 0.4.0 handler stubs
+/**
+ * The crowned toad already has a sign from toadDrop. A new reveal clears that layer, so the held event
+ * restores the same toad and its book-provided plate without replaying its landing.
+ */
+export async function crownToad(e: CrownToadEvent, ctx: PresenterContext) {
+	replaceCell(ctx, e.position, 'T');
+	if (e.phase === 'held') toadsOf(ctx)?.hold({ ...e.position, plate: e.plate });
+	await pause(ctx, e.phase === 'crowned' ? 450 : 0);
+}
+
+/** Stub: Royal Hoard cash-out at the end of Hex Hour (amount from the book); the next setTotalWin updates totals. */
+export async function hoardPayout(e: HoardPayoutEvent, ctx: PresenterContext) {
+	if (e.amount > 0) await pause(ctx, 600);
+}
+
+type Handler = (event: GameBookEvent, ctx: PresenterContext) => Promise<void> | void;
+
+/** Custom events plus the standard events this title presents differently in Hex Hour. */
+export const handlers: Partial<Record<string, Handler>> = {
+	hexHourStart: hexHourStart as Handler,
+	spellCast: spellCast as Handler,
+	toadDrop: toadDrop as Handler,
+	toadMultiply: toadMultiply as Handler,
+	toadToPond: toadToPond as Handler,
+	meterCharge: meterCharge as Handler,
+	stageUp: stageUp as Handler,
+	crownToad: crownToad as Handler,
+	hoardPayout: hoardPayout as Handler,
+	reveal: reveal as Handler,
+	tumbleBoard: tumbleBoard as Handler,
+	updateFreeSpin: updateFreeSpin as Handler,
+	updateTumbleWin: updateTumbleWin as Handler,
+	winInfo: winInfo as Handler,
+	setWin: setWin as Handler,
+	setTotalWin: setTotalWin as Handler,
+	freeSpinTrigger: freeSpinTrigger as Handler,
+	freeSpinRetrigger: freeSpinTrigger as Handler,
+	freeSpinEnd: freeSpinEnd as Handler,
+};

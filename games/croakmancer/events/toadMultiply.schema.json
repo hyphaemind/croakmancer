@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "toadMultiply",
+  "description": "Winning Hex Hour spin with Hex Toads on the board: after the last tumble the toads hop onto the win counter. multiplier = plates (sum of the toads' plates) + hoard (the Royal Hoard value, only from Backfire stage 1 on; else 0). win = baseWin x multiplier (hundredths of the base bet, before the round's win cap). Positions are the toads' cells on the final board of the spin; the Crown Toad (if any) is one of `toads` and is repeated in `crown` (null when no Crown Toad is on the board), so `plates` includes its plate once. Followed by setWin.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "index",
+    "type",
+    "toads",
+    "plates",
+    "hoard",
+    "multiplier",
+    "baseWin",
+    "win",
+    "crown"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "const": "toadMultiply"
+    },
+    "toads": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reel",
+          "row",
+          "plate"
+        ],
+        "properties": {
+          "reel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "plate": {
+            "type": "integer",
+            "enum": [
+              2,
+              3,
+              5,
+              10,
+              25,
+              50,
+              100
+            ]
+          }
+        }
+      }
+    },
+    "plates": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "hoard": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "multiplier": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "baseWin": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "win": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "crown": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reel",
+            "row",
+            "plate"
+          ],
+          "properties": {
+            "reel": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "row": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            },
+            "plate": {
+              "type": "integer",
+              "enum": [
+                2,
+                3,
+                5,
+                10,
+                25,
+                50,
+                100
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

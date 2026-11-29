@@ -1,0 +1,3 @@
+# Runtime assets are identified by SHA-256 in the asset manifest.
+# Keep exact bytes in every checkout, including text-formatted assets and licenses.
+runtime/** -text

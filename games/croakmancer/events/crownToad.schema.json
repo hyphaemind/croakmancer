@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "crownToad",
+  "description": "Crown Toad (Toadpocalypse buy only, from stage 3). phase crowned: right after the first toadDrop at stage 3, the toad with the highest plate from that drop (ties: lowest reel, then lowest row) is crowned on its cell; covered is null. phase held: right after every later reveal (before spellCast), the Crown Toad stays on its cell and covers the symbol `covered` that the reveal drew there (the reveal event still shows the strip symbol). The Crown Toad never pays, burns or tumbles away; like every Hex Toad it slides down with gravity when symbols below it tumble away, and the next reveal holds it on the cell where it ended. Its plate is part of every winning spin's toadMultiply (field crown); on a dead spin it stays and is not added to the Royal Hoard. Rows include the SDK padding offset (1 = first visible row).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "index",
+    "type",
+    "phase",
+    "position",
+    "plate",
+    "covered"
+  ],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "const": "crownToad"
+    },
+    "phase": {
+      "enum": [
+        "crowned",
+        "held"
+      ]
+    },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reel",
+        "row"
+      ],
+      "properties": {
+        "reel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        }
+      }
+    },
+    "plate": {
+      "type": "integer",
+      "enum": [
+        2,
+        3,
+        5,
+        10,
+        25,
+        50,
+        100
+      ]
+    },
+    "covered": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "L1",
+            "L2",
+            "L3",
+            "L4",
+            "L5",
+            "S"
+          ]
+        }
+      ]
+    }
+  }
+}

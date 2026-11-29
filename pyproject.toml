@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "croakmancer-dev"
+version = "0.1.0"
+description = "Croakmancer development tools for the game, recorded demo, and math."
+requires-python = ">=3.12"
+license = "LicenseRef-Proprietary"
+dependencies = [
+  "PyYAML==6.0.2",
+  "zstandard==0.23.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.5",
+  "jsonschema==4.23.0",
+]
+
+[project.scripts]
+studio = "studio_cli.__main__:main"
+
+[tool.setuptools]
+packages = [
+  "studio_cli",
+  "studio_schemas",
+  "studio_math",
+  "studio_math.mechanics",
+  "studio_rgs_mock",
+]
+
+[tool.setuptools.package-dir]
+studio_cli = "packages/studio-cli/studio_cli"
+studio_schemas = "packages/studio-schemas/studio_schemas"
+studio_math = "packages/shared-math/studio_math"
+studio_rgs_mock = "packages/rgs-mock/studio_rgs_mock"
+
+[tool.setuptools.package-data]
+studio_schemas = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "games"]
+python_files = ["test_*.py"]
+addopts = "-q --import-mode=importlib"
+norecursedirs = ["node_modules", "library", "upstream", "frontend", ".svelte-kit", "build", "_template"]
+markers = [
+  "slow: long-running simulations (run with -m slow)",
+]
