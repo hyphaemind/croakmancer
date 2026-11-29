@@ -21,8 +21,7 @@
 	import IntroOverlay from './IntroOverlay.svelte';
 	import HexbookTakeover from './HexbookTakeover.svelte';
 	import { courtOf } from './court.svelte';
-	import { aperture, asset, buyModes, courtColumns, isBonusOffered, snapshotGuidedBoard, type BuyMode } from './presentation';
-	import { playGuidedBook } from './guided';
+	import { aperture, asset, buyModes, courtColumns, isBonusOffered, type BuyMode } from './presentation';
 	import { createRoundResults, resultKind, type RoundResult } from './round-results';
 
 
@@ -39,12 +38,6 @@
 	const helpHidden = () => { try { return localStorage.getItem(HELP_KEY) === '1'; } catch { return false; } };
 	let help = $state(false);
 	let helpOffered = false;
-	let mounted = false;
-	let guided = $state<null | 'loading' | 'playing'>(null);
-	let guideAbort: AbortController | undefined;
-	let guideExit = $state<HTMLButtonElement>();
-	let showGuideSummary = $state(false);
-	let summary = $state<HTMLDialogElement>();
 	let result = $state<RoundResult>();
 	const observeResult = createRoundResults();
 	const c = controller;
@@ -65,8 +58,6 @@
 	const offeredModes = $derived(buyModes.filter((mode) => (mode === 'ante' && ante) || offered(mode)));
 	const castCost = $derived(session ? c.totalCost(ante ? 'ante' : 'base') : 0);
 	const castAmount = $derived(c.money(castCost));
-	const canGuide = $derived(__STUDIO_DEMO__ && !busy && !guided && !c.replay && scene === 'base' && c.ui.autoplayRemaining === 0);
-	const guideMark = $derived(guided ? t('guidedMark') : undefined);
 	const art = (name: string) => `url('${asset(name)}')`;
 	const info = $derived.by(() => {
 		if (!session && !c.replay) return null;
@@ -99,51 +90,6 @@
 		if (settled) result = settled;
 		else if (session.status === 'betting' || session.round) result = undefined;
 	});
-	function focusCast() {
-		controls?.querySelector<HTMLElement>('.spin')?.focus({ preventScroll: true });
-	}
-	$effect(() => { if (showGuideSummary && summary && !summary.open) summary.showModal(); });
-	async function closeSummary() {
-		showGuideSummary = false;
-		await tick();
-		focusCast();
-	}
-	function exitGuide() {
-		if (!guideAbort || guideAbort.signal.aborted) return;
-		guideAbort.abort();
-		if (guided === 'playing') c.clock.speed = 8;
-	}
-	async function startGuide() {
-		if (!__STUDIO_DEMO__ || !canGuide || !c.canBet) return;
-		const abort = new AbortController();
-		guideAbort = abort;
-		guided = 'loading';
-		help = false;
-		helpReturn = undefined;
-		dialog = null;
-		await tick();
-		guideExit?.focus({ preventScroll: true });
-		try {
-			const { loadGuidedBook } = await import('./demo');
-			const outcome = await playGuidedBook(loadGuidedBook, (events, signal) => c.present(events, 1_000_000, 1, signal), () => {
-				if (!mounted) throw new Error('Presentation unmounted');
-				const restore = snapshotGuidedBoard(c.view);
-				guided = 'playing';
-				c.clock.speed = 1.45;
-				return restore;
-			}, abort.signal);
-			if (mounted && outcome === 'complete') showGuideSummary = true;
-		} catch {
-			if (mounted) c.toast(t('guidedUnavailable'));
-		} finally {
-			guideAbort = undefined;
-			if (mounted) {
-				guided = null;
-				await tick();
-				if (!showGuideSummary) focusCast();
-			}
-		}
-	}
 	async function closeHelp() {
 		help = false;
 		await tick();
@@ -173,7 +119,7 @@
 	});
 
 	function onSpin() {
-		if (guided) return;
+		if (dialog || help) return;
 		if (c.ui.autoplayRemaining > 0) {
 			c.stopAutoplay();
 			return;
@@ -194,7 +140,16 @@
 		if (dialog !== 'feature' || selected) return;
 		if (mode === 'ante' && ante && c.canBet) { ante = false; dialog = null; return; }
 		if (!canSelect(mode)) return;
-		selected = { mode, cost: c.totalCost(mode), multiplier: c.modeCost(mode), base: c.betAmount };
+		const cost = c.totalCost(mode);
+		if (__STUDIO_DEMO__) {
+			if (mode !== 'ante' && (session?.balance?.amount ?? 0) < cost) return;
+			// Consume the dialog action synchronously; a second tap cannot place another order.
+			dialog = null;
+			if (mode === 'ante') ante = true;
+			else void c.spin(mode);
+			return;
+		}
+		selected = { mode, cost, multiplier: c.modeCost(mode), base: c.betAmount };
 	}
 	function closeFeature() {
 		if (selected) selected = null;
@@ -211,8 +166,7 @@
 		else void c.spin(mode);
 	}
 	function onKey(e: KeyboardEvent) {
-		if (guided && e.key === 'Escape') { e.preventDefault(); exitGuide(); }
-		if (help || guided) return;
+		if (help) return;
 		if (e.repeat && e.key === 'Enter' && e.target === controls?.querySelector('.spin')) {
 			e.preventDefault();
 			return;
@@ -230,7 +184,6 @@
 	}
 
 	onMount(() => {
-		mounted = true;
 		const initStage = c.stage.init.bind(c.stage);
 		c.stage.init = (target, options) => initStage(target, { ...options, backgroundAlpha: 0 });
 		void c.mount(host).catch((error) => {
@@ -241,15 +194,14 @@
 		window.addEventListener('keydown', onKey);
 	});
 	onDestroy(() => {
-		mounted = false;
-		guideAbort?.abort();
 		window.removeEventListener('keydown', onKey);
 		c.destroy();
 	});
 </script>
 
-<div class="studio-ui shell croak" class:spread={Boolean(spread)} class:bonus={c.view.scene === 'free'} class:result-visible={Boolean(result && !guided)} class:quiet={__STUDIO_DEMO__} style:--ui-bar-height={`${layout?.uiBarHeight ?? 96}px`} style:--ui-gutter={'12vw'}
+<div class="studio-ui shell croak" class:spread={Boolean(spread)} class:bonus={c.view.scene === 'free'} class:result-visible={Boolean(result)} class:quiet={__STUDIO_DEMO__} style:--ui-bar-height={`${layout?.uiBarHeight ?? 96}px`} style:--ui-gutter={'12vw'}
 	style:--court-edge={`${spread?.edge ?? 0}px`} style:--support-width={`${spread?.support ?? 0}px`} style:--stage-x={`${spread?.x ?? 0}px`} style:--stage-width={`${spread?.board ?? 0}px`} style:--board-bottom={`${board ? board.y + board.height : 0}px`}
+	style:--dock-bottom={`${layout && board ? layout.height - board.dock.top : 122}px`} style:--dock-left={`${board?.dock.x ?? 0}px`} style:--dock-width={`${board?.dock.width ?? 0}px`}
 	style:--cast-bezel={art('ui/C1_bezel_ring_2x.png')} style:--f1={art('ui/F1_reel_frame_9slice.png')} style:--u1={art('ui/U1_panel_9slice.png')}
 	style:--p1={art('ui/P1_royal_hoard_9slice.png')} style:--m1={art('ui/M1_candle_frame_9slice.png')}>
 	<CourtScene {portrait} {scene} coveredEntry={court.takeover !== null} />
@@ -272,12 +224,12 @@
 		/>
 		<MessageDialog open={c.replay.status === 'error'} title={t('connectionErrorTitle')} message={t('replayError')} />
 	{:else if c.ui.phase === 'ready' && session}
-		<div class="controls" bind:this={controls} inert={Boolean(guided)}>
+		<div class="controls" bind:this={controls}>
 		{#if __STUDIO_DEMO__}
 			<CourtDock {controller} {castAmount} {ante} running={busy}
 				payout={c.money(busy && session.status !== 'betting' ? c.view.win : result?.payout ?? 0)}
 				profit={!busy && (result?.net ?? 0) > 0} feature={offeredModes.length > 0 && scene === 'base'}
-				blocked={Boolean(guided) || session.status === 'error'} onspin={onSpin}
+				blocked={session.status === 'error'} onspin={onSpin}
 				onamount={() => (dialog = 'bet')} oninfo={() => (dialog = 'info')} onbonus={() => (dialog = 'feature')}
 				onauto={() => (c.ui.autoplayRemaining > 0 ? c.stopAutoplay() : (dialog = 'autoplay'))} />
 		{:else}
@@ -295,7 +247,7 @@
 			spinAmount={castAmount}
 			spinAmountLabel={t('castWithAmount', { amount: castAmount })}
 			canStopReels={c.ui.reelsMoving}
-			spinState={guided || session.status === 'error' ? 'disabled' : session.status === 'ready' ? 'idle' : 'spinning'}
+			spinState={session.status === 'error' ? 'disabled' : session.status === 'ready' ? 'idle' : 'spinning'}
 			autoplayRemaining={c.ui.autoplayRemaining}
 			canChangeBet={!busy && c.ui.autoplayRemaining === 0}
 			muted={c.ui.muted}
@@ -328,7 +280,7 @@
 		</ControlBar>
 		{/if}
 		</div>
-		<div class="round-result" class:guide-active={Boolean(guided)} role="status" aria-atomic="true">
+		<div class="round-result" role="status" aria-atomic="true">
 			{#if result}
 				{#key result}
 					{@const outcome = resultKind(result)}
@@ -353,7 +305,7 @@
 		</div>
 		<BetSelector open={dialog === 'bet'} title={t('selectBet')} closeLabel={t('close')} levels={c.betLevels} selected={session.betLevelIndex} format={c.money} onselect={(i) => c.setBetLevel(i)} onclose={() => (dialog = null)} />
 		<AutoplayDialog open={dialog === 'autoplay'} title={t('autoplayTitle')} message={t(__STUDIO_DEMO__ ? 'demoAutoGuide' : 'autoplayMessage')} quote={__STUDIO_DEMO__ ? (n) => t('demoAutoQuote', { count: n, each: castAmount, total: c.money(n * castCost) }) : undefined} confirmLabel={t('autoplayStart')} cancelLabel={t('cancel')} oncancel={() => (dialog = null)} onconfirm={(n) => { dialog = null; void c.autoplay(n); }} />
-		<BonusMenu {controller} open={dialog === 'feature'} modes={offeredModes} {selected} {ante} onguide={canGuide ? startGuide : undefined} {canSelect} onclose={closeFeature} onselect={selectFeature} onconfirm={confirmFeature} />
+		<BonusMenu {controller} open={dialog === 'feature'} modes={offeredModes} {selected} {ante} {canSelect} onclose={closeFeature} onselect={selectFeature} onconfirm={confirmFeature} />
 		{#if !__STUDIO_DEMO__}
 		<Dialog title={t('settingsTitle')} open={dialog === 'settings'} onclose={() => (dialog = null)} closeLabel={t('close')}>
 			<button class="row link" onclick={openHelp}>{t('howToPlay')}</button>
@@ -386,21 +338,7 @@
 	{#if !production && !__STUDIO_DEMO__ && c.ui.phase === 'ready'}
 		<div class="dev">{t(c.ui.usesPlaceholders ? 'devBuild' : 'introDev')}</div>
 	{/if}
-	{#if guided && c.ui.phase === 'ready' && !court.takeover}
-			<div class="guide-strip"><span role="status">{t(guided === 'loading' ? 'guidedLoading' : 'guidedStep')}</span>
-				<button class="guide-exit" type="button" bind:this={guideExit} onclick={exitGuide}>{t('guidedExit')}</button>
-			</div>
-	{/if}
-	{#if court.takeover}<HexbookTakeover frame={court.takeover} mark={guideMark} {t} onexit={guided ? exitGuide : undefined} onaction={() => court.takeoverAction?.()} />{/if}
-	{#if showGuideSummary}
-		<dialog class="guide-summary" bind:this={summary} aria-labelledby="guide-finish-title" onclose={closeSummary}>
-			<img src={asset('symbols/S.png')} alt="" width="96" height="96" />
-			<p class="guide-kicker">{t('guidedMark')}</p>
-			<h2 id="guide-finish-title">{t('guidedComplete')}</h2>
-			<p>{t('guidedSummary')}</p>
-			<button type="button" onclick={() => summary?.close()}>{t('guidedReturn')}</button>
-		</dialog>
-	{/if}
+	{#if court.takeover}<HexbookTakeover frame={court.takeover} {t} onaction={() => court.takeoverAction?.()} />{/if}
 </div>
 
 <style>
@@ -440,17 +378,16 @@
 	}
 	.controls { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 	.court-layer { display: contents; }
-	.guide-strip { position: absolute; z-index: 7; bottom: max(8px, env(safe-area-inset-bottom)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); width: max-content; max-width: calc(100% - 16px); display: flex; align-items: center; gap: 8px; color: var(--paper); background: #241b32; border: 1px solid var(--amethyst); padding: 4px 4px 4px 8px; border-radius: 6px; font: 650 12px/1.25 system-ui, sans-serif; }
-	.guide-exit, .guide-summary button { min-height: 44px; flex-shrink: 0; padding: 6px 12px; background: #231932; color: var(--amethyst); border: 1px solid var(--amethyst); border-radius: 4px; font: 750 13px/1.2 system-ui, sans-serif; cursor: pointer; }
-	.guide-exit:focus-visible, .guide-summary button:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
-	.guide-summary { box-sizing: border-box; max-width: min(410px, 92vw); padding: 21px 21px 26px; background: #241b32; color: var(--paper); text-align: center; border: 1px solid var(--amethyst); box-shadow: 0 0 0 5px var(--ink), 0 0 60px #9e69d054; border-radius: 6px; font: 500 15px/1.5 system-ui, sans-serif; }
-	.guide-summary::backdrop { background: #141b21bb; }
-	.guide-summary h2 { margin: 4px 0 0; color: var(--amethyst); font: 700 clamp(1.35rem, 5vw, 2rem)/1.2 var(--ui-font-display); }
-	.guide-summary p { margin: 13px 0; }
-	.guide-summary .guide-kicker { margin: 0; color: var(--gold); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
-	.guide-summary img { object-fit: contain; }
+
+
+
+
+
+
+
+
+
 	.round-result { position: absolute; z-index: 5; inset: auto 0 var(--ui-bar-height); display: grid; justify-items: center; pointer-events: none; }
-	.round-result.guide-active { opacity: 0; }
 	.result-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	.result-board { max-width: min(94%, 50ch); margin: 0; padding: 4px 8px; color: var(--paper); background: var(--forest); border-radius: 0 0 6px 6px; text-align: center; font: 600 11px/1.25 system-ui, sans-serif; }
 	.result-board:empty { display: none; }
@@ -464,12 +401,12 @@
 	.round-result .receipt .result-board { max-width: 100%; border-top: 1px solid #c6a76841; background: transparent; }
 	.round-result dl > div:nth-child(2) dd, .round-result dl > div:nth-child(3) dd { font-weight: 800; font-size: 1.12em; }
 	.feature-art { border-radius: 50%; background: radial-gradient(#422b62, #171120 72%); outline: 1px solid #b39463; outline-offset: 3px; }
-	.controls :global(.right .spin.spinning .core) { animation: cast-impact .24s cubic-bezier(.2,.72,.24,1) both; }
+	.controls :global(.spin.spinning .core) { animation: cast-impact .24s cubic-bezier(.2,.72,.24,1) both; }
 	@keyframes cast-impact { from { scale: .77; opacity: .72; } 62% { scale: 1.08; } to { scale: 1; opacity: 1; } }
-	@media (prefers-reduced-motion: reduce) { .controls :global(.right .spin.spinning .core), .receipt[data-outcome='profit'] dl > div:nth-child(3) dd { animation: none; } }
+	@media (prefers-reduced-motion: reduce) { .controls :global(.spin.spinning .core), .receipt[data-outcome='profit'] dl > div:nth-child(3) dd { animation: none; } }
 	.round-result dl > div { display: grid; justify-items: center; gap: 2px; min-width: 0; }
 	.round-result dt { color: #ebd7a8; }
-	.round-result dd { margin: 0; font-family: var(--ui-font); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+	.round-result dd { margin: 0; font-family: system-ui, sans-serif; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 	.controls :global(.spin) { --ui-cast-label-size: clamp(11px, 1.2vw, 17px); --ui-cast-amount-size: clamp(11px, .9vw, 14px); }
 	.controls :global(.right .spin) { border-radius: 50%; color: #fff1c7; filter: drop-shadow(0 4px 9px #080704c7); }
 	.controls :global(.right .spin::before) { z-index: 0; clip-path: none; background: var(--cast-bezel) center / contain no-repeat; pointer-events: none; }
@@ -498,6 +435,8 @@
 	}
 	@media (orientation: portrait) {
 		.round-result { top: calc(var(--board-bottom) + 6px); bottom: auto; }
+		.quiet .round-result { inset: auto auto calc(var(--dock-bottom) + 6px) var(--dock-left); width: var(--dock-width); }
+		.quiet .round-result .receipt { width: 100%; max-width: 100%; }
 		.controls :global(.bar.portrait) { --utility: clamp(38px, 10vw, 44px); --hero: clamp(62px, 19.5vw, 89px); }
 		.controls :global(.portrait .utility) { top: 50%; bottom: auto; transform: translateY(-50%); }
 		.controls :global(.portrait .left-tools) { left: calc(100% + 4px); }

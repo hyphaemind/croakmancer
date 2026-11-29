@@ -18,6 +18,13 @@ describe('rules from game.yaml', () => {
 		expect(table.at(-1)?.books.endsWith('+')).toBe(true);
 	});
 
+	it('distinguishes normal Hex Hour entry, bought entry and retriggers', () => {
+		const section = rules(t).find((rule) => rule.heading === 'Hex Hour');
+		expect(section?.text).toContain('In normal play, Hexbooks anywhere on the board trigger Hex Hour: 4 Hexbooks award 10 spins, 5 Hexbooks award 12 spins and 6+ Hexbooks award 15 spins.');
+		expect(section?.text).toContain(`Buying ${GAME.betModes.bribe.label} starts Hex Hour immediately with ${M.buyStarts.bribe.spins} spins; no Hexbooks are needed.`);
+		expect(section?.text).toContain('During Hex Hour, 3 or more Hexbooks at the end of a spin add 5 spins.');
+	});
+
 	it('stage rewards use the backfire numbers', () => {
 		for (const stage of [1, 2, 3]) {
 			const text = stageRewards(stage, t).join(' ');

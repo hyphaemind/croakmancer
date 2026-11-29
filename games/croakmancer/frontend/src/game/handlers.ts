@@ -480,8 +480,8 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	try {
 		ctx.sound.play('counter_tick');
 		await ctx.reels.highlight(positions, false);
-		// The match is already legible from the first frame. Do not slow the cascade for the outline.
-		await wait(ctx.clock, reduced || ctx.turbo ? 100 : inBonus(ctx) ? 460 : 235);
+		// Give the matched symbols a distinct reading beat before the board clears.
+		await wait(ctx.clock, reduced || ctx.turbo ? 100 : inBonus(ctx) ? 460 : 310);
 	} finally {
 		s.cascadeBeat = null;
 		s.matchCells = [];

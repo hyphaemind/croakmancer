@@ -1,16 +1,52 @@
 import { describe, expect, it } from 'vitest';
+import { render } from 'svelte/server';
 import { createI18n } from 'studio-slot-core';
+import type { SlotController } from 'studio-slot-game';
 import { GAME } from '../src/generated/game';
-import { buyCards, isBonusOffered } from '../src/game/presentation';
+import BonusMenu from '../src/game/BonusMenu.svelte';
+import { buyCards, isBonusOffered, type BuyMode } from '../src/game/presentation';
 import { messages, social } from '../src/i18n';
 
 const i18n = createI18n({ messages, social }, 'en', false);
+
+function menu(modes: BuyMode[], balance: number, ante = false) {
+	const controller = {
+		config: { game: GAME }, i18n, canBet: true,
+		betAmount: 1_000_000, session: { balance: { amount: balance } },
+		modeCost: (mode: BuyMode) => GAME.betModes[mode].cost,
+		totalCost: (mode: BuyMode) => GAME.betModes[mode].cost * 1_000_000,
+		money: (amount: number) => `${amount / 1_000_000} test-credit`,
+	} as unknown as SlotController;
+	return render(BonusMenu, { props: {
+		controller, open: true, modes, selected: null, ante,
+		canSelect: () => true, onclose: () => {}, onselect: () => {}, onconfirm: () => {},
+	} }).body;
+}
 
 describe('bonus menu', () => {
 	it('has a distinct identity for every configured non-base mode', () => {
 		const ids = Object.keys(buyCards);
 		expect(ids.slice().sort()).toEqual(Object.keys(GAME.betModes).filter((id) => id !== 'base').sort());
 		expect(new Set(Object.values(buyCards).map((card) => card.art)).size).toBe(ids.length);
+	});
+
+	it('renders only offered cards, with a priced, explicit buy or review action', () => {
+		const html = menu(['bribe'], 200_000_000);
+		expect(html).toContain(GAME.betModes.bribe.label);
+		expect(html).not.toContain(GAME.betModes.backfire.label);
+		expect(html).toContain(`${GAME.betModes.bribe.cost} test-credit`);
+		expect(html).toContain('Hexbooks anywhere on the board trigger Hex Hour');
+		expect(html).toContain('no Hexbooks are needed');
+		expect(html).toContain(__STUDIO_DEMO__ ? '>Buy</button>' : '>Review</button>');
+	});
+
+	it('shows insufficient balance on the offered card without blocking a no-charge Enable action', () => {
+		const html = menu(['bribe', 'ante'], 0);
+		expect(html).toContain('Not enough balance for this bonus.');
+		expect(html.match(/<button[^>]*disabled[^>]*>/g)).toHaveLength(1);
+		expect(html).toContain('No charge to enable');
+		expect(html).toContain('>Enable</button>');
+		expect(menu(['ante'], 0, true)).toContain('>Disable</button>');
 	});
 
 	it('discloses starting state and the distinguishing guarantee for the new buys', () => {

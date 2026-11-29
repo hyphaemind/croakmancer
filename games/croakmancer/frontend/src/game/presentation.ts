@@ -47,25 +47,36 @@ export function courtColumns({ width, height, orientation }: Pick<Layout, 'width
 	return { edge, gap, board, support, x: edge + support + gap };
 }
 
-/** Fit the active book's square cells. The aperture drives both DOM and Pixi coordinates. */
-export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation' | 'uiBarHeight'>, columns: number, rows: number) {
-	const { width, height, orientation, uiBarHeight } = layout;
+/** Fit the active book's square cells and align the dock with the outside of the frame. */
+export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'>, columns: number, rows: number) {
+	const { width, height, orientation } = layout;
 	const portrait = orientation === 'portrait';
-	const compact = !portrait && height < 420;
 	const spread = courtColumns(layout);
-	const edge = portrait ? Math.max(6, width * .035) : Math.max(8, height * .018);
-	const top = height * (portrait ? .252 : compact ? .13 : .133);
-	// The narrow dock stacks its ledger above cast controls; leave room for the settled receipt.
-	const meterSpace = portrait ? Math.max(width < 345 ? 94 : 74, height * .115) : 0;
-	// On short landscape screens the dock's minimum button height can exceed the layout bar.
-	const dockSpace = portrait ? 0 : 7 + (height <= 600 ? 56 : 2 * Math.min(46, Math.max(38, height * .042)) + 2);
-	const bottom = height - Math.max(uiBarHeight, dockSpace) - edge - meterSpace;
-	const widthLimit = spread ? spread.board - 10 : width * (portrait ? .915 : compact ? .61 : .62);
-	const cell = Math.max(1, Math.min(widthLimit / columns, (bottom - top) / rows));
+	const stacked = portrait || height <= 600 || width < 1000;
+	const dockHeight = portrait ? 112 : stacked ? 104 : Math.min(92, Math.max(78, Math.round(height * .084)));
+	const dockTop = height - 10 - dockHeight;
+	// Leave a dependable slot for the receipt (or Hex Hour meters) without changing the board at settlement.
+	const gap = portrait ? 94 : 9;
+	// Wide five-row play puts the title beside the frame; taller bonus boards keep the meter clearance.
+	const top = height * (portrait ? (rows > 5 ? .20 : .14) : stacked ? .105 : spread && rows === 5 ? .055 : .121);
+	const frameBottom = dockTop - gap;
+	const frameWidth = spread?.board ?? (portrait ? width - 12 : width * (height <= 600 ? .72 : .65));
+	const rim = 4;
+	const minRail = 4;
+	const railScale = .071;
+	// Both fit limits include both rails and the frame's solid outline, not its soft shadow.
+	const fit = (space: number, cells: number) => Math.min((space - 2 * (rim + minRail)) / cells, (space - 2 * rim) / (cells + 2 * railScale));
+	const cell = Math.max(1, Math.min(fit(frameWidth, columns), fit(frameBottom - top, rows)));
+	const rail = Math.max(minRail, cell * railScale);
+	const frameInset = rail + rim;
 	const w = cell * columns;
 	const h = cell * rows;
-	const shift = portrait || compact ? 0 : Math.min(width * .032, height * .055);
-	return { x: spread ? spread.x + (spread.board - w) / 2 : (width - w) / 2 + shift, y: bottom - h, width: w, height: h, cell };
+	const shift = portrait || height <= 600 ? 0 : Math.min(width * .032, height * .055);
+	const x = spread ? spread.x + (spread.board - w) / 2 : (width - w) / 2 + shift;
+	return {
+		x, y: frameBottom - frameInset - h, width: w, height: h, cell, rail, rim,
+		dock: { x: x - frameInset, top: dockTop, width: w + 2 * frameInset, height: dockHeight, stacked },
+	};
 }
 
 const load = (name: string) => Assets.load<Texture>(asset(name)).catch(() => null);

@@ -29,6 +29,25 @@ export function retrigger() {
 	return entries.length ? { books: entries[0][0], spins: entries[0][1] } : null;
 }
 
+export function hexHourEntry(t: T) {
+	return t('ruleHexHour', { table: list(triggerTable().map((row) => t('triggerEntry', row)), t) });
+}
+
+export function hexHourPurchase(mode: string, t: T) {
+	const start = M.buyStarts[mode];
+	const config = GAME.betModes[mode as keyof typeof GAME.betModes];
+	return start && config ? t('ruleModeStart', { mode: config.label, spins: start.spins }) : '';
+}
+
+/** A separate normal-play, purchase, and retrigger explanation; pass the live menu's offered modes. */
+export function hexHourRule(t: T, modes: readonly string[] = Object.keys(M.buyStarts)) {
+	const re = retrigger();
+	return {
+		heading: t('ruleHexHourHeading'),
+		text: [hexHourEntry(t), ...modes.map((mode) => hexHourPurchase(mode, t)), re && t('ruleRetrigger', re)].filter(Boolean).join(' '),
+	};
+}
+
 export const stages = [1, 2, 3] as const;
 /** "3, 6 and 9" from game.yaml backfire thresholds. */
 export const thresholdList = (t: T) => list(stages.map((s) => candlesFor(s)), t);
@@ -60,22 +79,13 @@ export function spellEffect(spell: string, t: T) {
 /** Rules tab sections (info panel). */
 export function rules(t: T) {
 	const b = M.backfire;
-	const table = triggerTable();
-	const re = retrigger();
 	const sneeze = M.royalSneeze;
-	const sections = [
+	return [
 		{ heading: t('ruleWinsHeading'), text: t('ruleWins', { count: minWinCount, reels: GAME.board.reels, rows: baseRows }) },
 		{ heading: t('ruleSneezeHeading'), text: t('ruleSneeze', { odds: Math.round(1 / sneeze.chance), lows: list(M.lows.map(symbolName), t) }) },
-		{ heading: t('ruleHexHourHeading'), text: `${t('ruleHexHour', { table: list(table.map((r) => t('triggerEntry', r)), t) })}${re ? ` ${t('ruleRetrigger', re)}` : ''}` },
+		hexHourRule(t),
 		{ heading: t('ruleWheelHeading'), text: `${t('ruleWheel')} ${spellIds.map((s) => `${t(`spell_${s}`)}: ${spellEffect(s, t)}`).join(' ')}` },
 		{ heading: t('ruleToadsHeading'), text: t('ruleToads', { stage: b.hoardActiveFrom }) },
 		{ heading: t('ruleCandlesHeading'), text: `${t('ruleCandles', { max: b.maxCharges })} ${stages.map((s) => t('ruleStage', { stage: s, name: t(`stageName${s}`), candles: candlesFor(s), rewards: stageRewards(s, t).join(', ') })).join(' ')}` },
 	];
-	const starts = Object.entries(M.buyStarts);
-	if (starts.length) {
-		sections.push({ heading: t('ruleModesHeading'), text: starts.map(([mode, s]) => t(s.stage || s.hoard ? 'ruleModeStage' : 'ruleModeStart', {
-			mode: GAME.betModes[mode as keyof typeof GAME.betModes]?.label ?? mode, spins: s.spins, stage: s.stage, candles: s.stage ? candlesFor(s.stage) : 0, hoard: s.hoard,
-		})).join(' ') });
-	}
-	return sections;
 }
