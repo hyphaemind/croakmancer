@@ -2,6 +2,7 @@
 # ElevenLabs entries are development/demo-only; no real-money clearance is asserted.
 schema_version: 1
 game: croakmancer
+shipped_dirs: [assets/runtime]
 assets:
   - file: "assets/runtime/assets/ambient/AMB1_dust.png"
     type: "spritesheet"
