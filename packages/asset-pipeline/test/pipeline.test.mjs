@@ -32,6 +32,31 @@ test('rasterize returns a PNG of the requested size', () => {
   assert.equal(png.readUInt32BE(20), 5);
 });
 
+test('declared shipped root checks files used by an alternate static adapter', async () => {
+  const dir = await makeGame();
+  try {
+    const manifest = join(dir, 'assets/manifest.yaml');
+    await writeFile(manifest, HEADER.replace('assets: []', 'shipped_dirs: [assets/runtime]\nassets: []'));
+    const config = join(dir, 'assets/src/art.config.mjs');
+    await writeFile(config, (await readFile(config, 'utf8')).replaceAll('frontend/static/assets', 'assets/runtime'));
+    await buildGame(dir, {}, () => {});
+    const runtime = join(dir, 'assets/runtime');
+    assert.equal((await verifyGame(dir)).counts.shipped, 2);
+    assert.deepEqual((await verifyGame(dir)).errors, []);
+    assert.match((await verifyGame(dir, { release: true })).errors.join('\n'), /a.json: status placeholder/);
+
+    await rm(join(runtime, 'a.webp'));
+    await writeFile(join(runtime, 'extra.txt'), 'not in the manifest');
+    await writeFile(join(runtime, 'a.json'), '{"ok":false}');
+    const { errors } = await verifyGame(dir);
+    assert.ok(errors.some((e) => e.includes('a.webp: listed in manifest but missing')));
+    assert.ok(errors.some((e) => e.includes('extra.txt: not listed')));
+    assert.ok(errors.some((e) => e.includes('a.json: sha256 mismatch')));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('build registers files, verify passes, tampering fails', async () => {
   const dir = await makeGame();
   try {

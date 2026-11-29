@@ -76,7 +76,12 @@ Re-hashes and registers every declared file without rendering (used after audio 
 
 ### `verify`
 
-Walks `<gameDir>/frontend/static/assets` and `<gameDir>/assets/submission`. Fails (exit 1) when a
+By default, walks `<gameDir>/frontend/static/assets` and `<gameDir>/assets/submission`.
+If the frontend publishes assets from another location, set `shipped_dirs` in
+`assets/manifest.yaml` to the game-relative directories it ships. Each declared directory
+must exist and every manifest entry must be within the declared inventory.
+
+Fails (exit 1) when a
 file is not listed in the manifest, its sha256 differs, `commercial_use` is not `true`, any of
 `type, resolution, use, source, generator, author, license, optimization, status, sha256` is
 missing, `type`/`source`/`status` hold unknown values, `title_specific` is not a boolean, a

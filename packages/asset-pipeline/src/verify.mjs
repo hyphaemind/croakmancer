@@ -2,12 +2,12 @@
 // sha256 and complete licence data.
 import { readdir, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { loadManifest, ASSET_TYPES, SOURCES } from './manifest.mjs';
 import { sha256File } from './hash.mjs';
 
 export const SHIPPED_DIRS = ['frontend/static/assets', 'assets/submission'];
-const posix = (p) => p.split('\\').join('/');
+const posix = (p) => p.split(sep).join('/');
 
 async function walk(dir) {
   const out = [];
@@ -31,7 +31,13 @@ const IGNORED_MARKERS = new Set(['.gitkeep', '.keep']);
  */
 export async function verifyGame(gameDir, opts = {}) {
   gameDir = resolve(gameDir);
-  const { assets } = await loadManifest(join(gameDir, 'assets/manifest.yaml'));
+  const { doc, assets } = await loadManifest(join(gameDir, 'assets/manifest.yaml'));
+  const declared = doc.toJS()?.shipped_dirs;
+  const dirs = opts.dirs ?? declared ?? SHIPPED_DIRS;
+  if (!Array.isArray(dirs) || !dirs.length || dirs.some((dir) =>
+    typeof dir !== 'string' || !dir.split('/').every((part) => /^[\w.-]+$/.test(part) && part !== '.' && part !== '..'))) {
+    throw new Error('shipped_dirs requires at least one game-relative directory');
+  }
   const byFile = new Map();
   const errors = [];
   const warnings = [];
@@ -45,8 +51,12 @@ export async function verifyGame(gameDir, opts = {}) {
   }
   const sizes = {};
   const files = [];
-  for (const d of opts.dirs ?? SHIPPED_DIRS) {
+  const shipped = new Set();
+  for (const d of dirs) {
     sizes[d] = 0;
+    if (declared !== undefined && !existsSync(join(gameDir, d))) {
+      errors.push(`${d}: declared shipped directory is missing`);
+    }
     for (const abs of await walk(join(gameDir, d))) {
       const rel = posix(relative(gameDir, abs));
       const size = (await stat(abs)).size;
@@ -55,6 +65,7 @@ export async function verifyGame(gameDir, opts = {}) {
         continue;
       }
       files.push(rel);
+      shipped.add(rel);
       sizes[d] += size;
       const a = byFile.get(rel);
       if (!a) {
@@ -76,7 +87,10 @@ export async function verifyGame(gameDir, opts = {}) {
       }
     }
   }
-  for (const f of byFile.keys()) if (!existsSync(join(gameDir, f))) errors.push(`${f}: listed in manifest but missing on disk`);
+  for (const f of byFile.keys()) {
+    if (!existsSync(join(gameDir, f))) errors.push(`${f}: listed in manifest but missing on disk`);
+    else if (declared !== undefined && !shipped.has(f)) errors.push(`${f}: outside the declared shipped inventory`);
+  }
   const counts = { manifest: byFile.size, shipped: files.length };
   return { errors, warnings, files, sizes, counts };
 }
