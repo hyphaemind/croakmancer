@@ -2,7 +2,7 @@
 	import type { SlotController } from 'studio-slot-game';
 	import { courtOf, SEGMENT } from './court.svelte';
 	import { aperture, asset, courtColumns } from './presentation';
-	import { candlesFor, retrigger, spellEffect, stageRewards, stages, triggerTable, M } from './rules';
+	import { candlesFor, spellEffect, stageRewards, stages, M } from './rules';
 	import Croakus from './Croakus.svelte';
 
 	const { controller: c }: { controller: SlotController } = $props();
@@ -17,8 +17,7 @@
 	const bonus = $derived(c.view.scene === 'free');
 
 	const spinsLeft = $derived(c.view.freeSpins ? Math.max(0, c.view.freeSpins.total - c.view.freeSpins.current) : null);
-	const table = triggerTable();
-	const re = retrigger();
+
 	const symbolArt = (id: string) => asset(`symbols/${id}.png`);
 	const symbolName = (id: string) => c.config.game.symbols.find((s) => s.id === id)?.name ?? id;
 
@@ -61,7 +60,7 @@
 
 {#if board && layout}
 	<div class="architecture" aria-hidden="true" style:left={`${board.x}px`} style:top={`${board.y}px`} style:width={`${board.width}px`} style:height={`${board.height}px`}
-		style:--rail={`${Math.max(4, board.cell * .071)}px`} style:--cols={columns} style:--rows={rows} class:enchanted={bonus}>
+		style:--rail={`${board.rail}px`} style:--rim={`${board.rim}px`} style:--cols={columns} style:--rows={rows} class:enchanted={bonus}>
 		<div class="slate">
 			{#each Array(rows * columns) as _, index (index)}
 				<span class:alternate={(Math.floor(index / columns) + index % columns) % 2 === 1}></span>
@@ -70,11 +69,11 @@
 		<div class="frame"></div>
 	</div>
 
-	<Croakus {court} {portrait} supporting={spread?.support} width={layout.width} height={layout.height} bar={layout.uiBarHeight} {board} top={portrait ? layout.height * 0.085 : croakusTop} />
+	<Croakus {court} {portrait} supporting={spread?.support} width={layout.width} height={layout.height} bar={layout.height - board.dock.top} {board} top={portrait ? layout.height * (layout.compact && !bonus ? .068 : .085) : croakusTop} />
 
 	<div class="court-hud" class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
 		style:--board-x={`${board.x}px`} style:--board-y={`${board.y}px`} style:--board-w={`${board.width}px`} style:--board-h={`${board.height}px`}
-		style:--board-bottom={`${board.y + board.height}px`} style:--vw={`${layout.width}px`} style:--vh={`${layout.height}px`}>
+		style:--frame-bottom={`${board.y + board.height + board.rail + board.rim}px`} style:--vw={`${layout.width}px`}>
 		<img class="logo" src={asset('branding/royal-wordmark.webp')} alt={c.config.game.title} />
 		{#if court.cascadeBeat}
 			<div class="cascade-beat" data-beat={court.cascadeBeat} aria-hidden="true">
@@ -200,19 +199,6 @@
 					<p class="caption">{t('candlesCaption')}</p>
 				</section>
 			</div>
-		{:else}
-			<!-- Base game: how to reach Hex Hour -->
-			<section class="hint panel">
-				<div class="hint-title"><img class="book" src={symbolArt('S')} alt="" /><h2>{t('hexHourHint')}</h2></div>
-				<small>{t('hexHourHintLine')}</small>
-				<ul>
-					{#each table as row (row.books)}
-						<li><b>{row.books}</b><strong>{t('hintSpins', { spins: row.spins })}</strong></li>
-					{/each}
-				</ul>
-				{#if re && !portrait}<p class="caption">{t('ruleRetrigger', re)}</p>{/if}
-			</section>
-			{#if re && portrait && !court.cascadeBeat}<p class="retrigger-note">{t('ruleRetrigger', re)}</p>{/if}
 		{/if}
 
 		<!-- Deliberate flights: plates to the equation, flames to candles, spin win into the total -->
@@ -250,17 +236,13 @@
 	@keyframes court-mark { from { opacity: .6; scale: .91; } to { opacity: 1; scale: 1; } }
 	@keyframes court-clear { from { opacity: 1; scale: 1; } to { opacity: .22; scale: .71; } }
 	@media (prefers-reduced-motion: reduce) { .match-cells i, .match-cells.clearing i { animation: none; } }
-	.portrait .cascade-beat, .compact .cascade-beat { top: calc(var(--board-bottom) + 5px); transform: translateX(-50%); }
+	.portrait:not(.bonus) .cascade-beat { top: calc(var(--frame-bottom) + 6px); transform: translateX(-50%); }
 
 	.spread .logo { left: var(--court-edge); width: var(--support-width); top: 7%; }
-	.spread .hint, .spread .meters { left: calc(var(--court-edge) + var(--support-width) * .52); right: auto; width: calc(var(--support-width) * .48); box-sizing: border-box; top: 23%; }
+	.spread .meters { left: calc(var(--court-edge) + var(--support-width) * .52); right: auto; width: calc(var(--support-width) * .48); box-sizing: border-box; top: 23%; }
 	.spread .counters { left: var(--court-edge); top: 23%; width: calc(var(--support-width) * .46); box-sizing: border-box; }
-	.hint, .meters, .counters { color: var(--paper); }
-	.hint h2, .bonus .panel h2 { color: var(--amethyst); }
-	.hint :is(small, li, .caption) { font-family: system-ui, sans-serif; text-shadow: none; }
-	.hint::before { background: #241b32; border-radius: 5px; }
-	.hint :is(li, small, .caption) { color: var(--paper); }
-	.spread .hint small, .spread .hint .caption { font-size: 13px; }
+	.meters, .counters { color: var(--paper); }
+	.bonus .panel h2 { color: var(--amethyst); }
 	.architecture { position: absolute; z-index: 1; pointer-events: none; }
 	/* Recessed compartments use the same square aperture as the reel mask. */
 	.slate { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); background: #0b0a0d; }
@@ -268,9 +250,9 @@
 	.slate span.alternate { background: radial-gradient(ellipse at 50% 28%, #201e23 0%, #171619 50%, #0d0c10 100%); }
 	.enchanted .slate span { border-top-color: #84659658; border-left-color: #84659658; background: radial-gradient(ellipse at 50% 30%, #302539, #201728 52%, #100e17 100%); }
 	.enchanted .slate span.alternate { background: radial-gradient(ellipse at 50% 30%, #2b2133, #1d1524 52%, #100e17 100%); }
-	.frame { position: absolute; inset: calc(-1 * var(--rail)); border: var(--rail) solid transparent; border-image: var(--f1) 32 round; box-shadow: 0 0 0 1px #342112, 0 0 0 3px #100d0a, 0 0 0 4px #ba934f80, 0 16px 35px #070604c7; }
+	.frame { position: absolute; inset: calc(-1 * var(--rail)); border: var(--rail) solid transparent; border-image: var(--f1) 32 round; box-shadow: 0 0 0 1px #342112, 0 0 0 calc(var(--rim) - 1px) #100d0a, 0 0 0 var(--rim) #ba934f80, 0 16px 35px #070604c7; }
 	.frame::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px #ddbe8059, inset 0 1px 13px #040302aa; }
-	.spread .hint { display: none; }
+
 
 	.court-hud { position: absolute; z-index: 3; inset: 0; pointer-events: none; color: #ffe6ae; --gold: #ffe4a3; --gold-2: #d9a948; --emerald: #153a31; --ink: #100907;
 		--rail-width: min(17vw, max(0px, calc(var(--vw) - var(--board-x) - var(--board-w) - 4vw))); --ease-pop: cubic-bezier(.3, 1.6, .5, 1); font-family: 'Cinzel', Georgia, serif; }
@@ -339,7 +321,7 @@
 	.win-row.total strong { color: #9dffb4; }
 	.meters { position: absolute; top: calc(var(--board-y) + 1vh); right: 2%; width: var(--rail-width); display: grid; gap: .75vh; }
 	.meters .panel { position: relative; }
-	.hoard h2, .candles h2, .hint h2 { font-size: clamp(12px, 1.15vw, 24px); }
+	.hoard h2, .candles h2 { font-size: clamp(12px, 1.15vw, 24px); }
 	.hoard-value { position: relative; }
 	.hoard-value strong { display: inline-block; font-family: 'Cinzel Decorative', Georgia, serif; font-size: clamp(20px, 2.3vw, 46px); color: #9dffb4; line-height: 1.1; }
 	.hoard .state { font-size: clamp(9px, .74vw, 14px); color: #c8f3d1; letter-spacing: .06em; }
@@ -357,14 +339,6 @@
 	.pip-glow { mix-blend-mode: screen; }
 	.pip-glow.fresh { animation: pip-light .7s ease-out; }
 
-	.hint { right: 2%; top: calc(var(--board-y) + var(--board-h) * .18); width: min(14vw, var(--rail-width)); gap: .2em; }
-	.hint-title { display: flex; align-items: center; gap: .4em; }
-	.hint .book { width: clamp(24px, 2.6vw, 50px); filter: drop-shadow(0 0 8px #c58cff88); }
-	.hint small { font-size: clamp(9px, .8vw, 15px); color: #e0cc9c; }
-	.hint ul { list-style: none; margin: .5em 0 0; padding: 0; width: 100%; display: grid; gap: .3em; }
-	.hint li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 6px; border-radius: 4px; background: #0b0a0a66; border: 1px solid #a7854a33; }
-	.hint li b { font-size: clamp(11px, .95vw, 18px); color: var(--gold); }
-	.hint li strong { font-size: clamp(11px, .95vw, 18px); color: #fff1c9; }
 
 	.pop { position: absolute; right: -6px; top: -12px; font-style: normal; font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700; color: #9dffb4; font-size: clamp(14px, 1.3vw, 26px);
 		animation: pop-up 1.8s ease-out both; }
@@ -392,7 +366,7 @@
 	.portrait .counters { left: auto; right: 2.5%; top: 12.4%; width: 39%; padding: 6px 8px; gap: 1px; }
 	.portrait .counters small { font-size: 9px; letter-spacing: .06em; }
 	.portrait .counters .spins strong, .portrait .win-row strong { font-size: clamp(10px, 3vw, 13px); }
-	.portrait .meters { top: calc(var(--board-bottom) + 6px); left: var(--board-x); right: auto; width: var(--board-w); grid-template-columns: .72fr 1.6fr; gap: 5px; }
+	.portrait .meters { top: calc(var(--frame-bottom) + 6px); left: var(--board-x); right: auto; width: var(--board-w); grid-template-columns: .72fr 1.6fr; gap: 5px; }
 	.portrait .meters .panel { padding: 5px 5px 4px; }
 	.portrait .meters .panel::before { border-width: 7px; }
 	.portrait .hoard h2, .portrait .candles h2 { font-size: 11px; }
@@ -406,18 +380,11 @@
 	.portrait .hoard .state { font-size: 9px; }
 	.portrait .group b { font-size: 8.5px; margin-top: 0; }
 	.portrait .pips { height: 22px; }
-	.portrait .hint { right: 3%; top: 12.4%; width: 50%; padding: 8px 10px; }
-	.portrait .hint .book { width: 21px; }
-	.portrait .hint ul { margin-top: 3px; gap: 2px; }
-	.portrait .hint li { padding: 1px 5px; }
-	.retrigger-note { position: absolute; top: calc(var(--board-bottom) + 12px); left: 6%; right: 6%; margin: 0; padding: 4px 8px; text-align: center; color: #ffe4a3; background: #151018de; border-radius: 3px; font-size: clamp(10px, 2.8vw, 13px); }
+
 	.portrait .spell-card { min-width: 0; width: 92vw; }
 	.portrait .equation { font-size: 15px; padding: 8px 12px; width: max-content; max-width: calc(100vw - 18px); flex-wrap: wrap; justify-content: center; }
 	.portrait .callout { font-size: 14px; }
-	.portrait.compact .hint { top: 10.2%; padding: 4px 7px; }
-	.portrait.compact .hint small { display: none; }
-	.portrait.compact .hint li { padding-block: 0; }
-	.portrait.compact .hint li :is(b, strong) { font-size: 10px; }
+	.portrait.compact:not(.bonus) .logo { left: auto; right: 4%; transform: none; width: 69%; max-height: 10%; }
 	.portrait.compact .counters { top: 9.8%; width: 43%; padding: 4px 6px; }
 	.portrait.compact .counters small { font-size: 8px; letter-spacing: 0; }
 	.portrait.compact .meters { width: calc(100% - 16px); left: 8px; grid-template-columns: 29% minmax(0, 1fr); }
@@ -429,15 +396,13 @@
 
 	.compact:not(.portrait) .caption { display: none; }
 	@media (max-height: 560px) and (orientation: landscape) {
-		.caption, .hint .book, .hoard .state { display: none; }
+		.caption, .hoard .state { display: none; }
 		.meters { gap: 4px; top: calc(var(--board-y) - 2px); }
-		.meters .panel, .hint, .counters { padding: 5px 6px; }
-		.meters .panel::before, .hint::before, .counters::before { border-width: 7px; }
+		.meters .panel, .counters { padding: 5px 6px; }
+		.meters .panel::before, .counters::before { border-width: 7px; }
 		.pips { height: 18px; }
 		.group ul { font-size: 7.5px; }
-		.hint ul { margin-top: 2px; gap: 2px; }
 		.counters { top: 15%; }
-		.hint { width: min(17vw, var(--rail-width)); }
 		.counters small { letter-spacing: 0; }
 	}
 

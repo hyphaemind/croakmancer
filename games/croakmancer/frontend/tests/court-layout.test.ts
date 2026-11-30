@@ -4,16 +4,20 @@ import { aperture, courtLayout, courtColumns } from '../src/game/presentation';
 const sizes = [[1280,720],[1366,768],[1920,1080],[2560,1440],[2560,1080],[3440,1440],[3840,2160],[390,844],[844,390],[320,568]] as const;
 
 describe('court aperture', () => {
+	it('reserves the visible frame and a receipt slot above the phone dock at rest', () => {
+		const layout = courtLayout({ width: 320, height: 568 });
+		const board = aperture(layout, 6, 5);
+		expect(board.width / layout.width).toBeGreaterThan(.9);
+		expect(board.dock.x).toBeCloseTo(board.x - board.rail - board.rim);
+		expect(board.dock.x + board.dock.width).toBeCloseTo(board.x + board.width + board.rail + board.rim);
+		expect(board.dock.top - board.y - board.height - board.rail - board.rim).toBeGreaterThanOrEqual(74);
+	});
 	it('keeps the last row clear of the 78px landscape dock at 1280x720', () => {
 		const layout = courtLayout({ width: 1280, height: 720 });
 		const board = aperture(layout, 6, 5);
 		expect(layout.height - board.y - board.height).toBeGreaterThanOrEqual(78 + 7 + 12);
 	});
-	it('reserves space for the stacked control dock and receipt on a narrow phone', () => {
-		const layout = courtLayout({ width: 320, height: 568 });
-		const board = aperture(layout, 6, 5);
-		expect(layout.height - board.y - board.height).toBeGreaterThanOrEqual(layout.uiBarHeight + 100);
-	});
+
 	it('gives the main court 61.8% of the usable width and contains the five-row board there', () => {
 		const layout = courtLayout({ width: 1440, height: 900 });
 		const columns = courtColumns(layout);
@@ -22,11 +26,10 @@ describe('court aperture', () => {
 		expect(board.x).toBeGreaterThanOrEqual(columns!.x);
 		expect(board.x + board.width).toBeLessThanOrEqual(1440 - columns!.edge + .001);
 	});
-	it('makes the standard desktop board at least 70% as tall as the viewport', () => {
-		const board = aperture(courtLayout({ width: 1920, height: 1080 }), 6, 5);
-		expect(board.height / 1080).toBeGreaterThanOrEqual(.70);
-		expect(board.height / 1080).toBeLessThanOrEqual(.78);
-		expect(board.width / 1920).toBeGreaterThanOrEqual(.47);
+	it.each([[1920, 1080, .53], [1280, 720, .515]])('gives the five-row board more room at %sx%s', (width, height, minShare) => {
+		const board = aperture(courtLayout({ width, height }), 6, 5);
+		expect(board.width / width).toBeGreaterThanOrEqual(minShare);
+		expect(board.height / height).toBeLessThan(.85);
 	});
 	it.each(sizes)('fits unchanged square cells at %sx%s for all active depths', (width, height) => {
 		const layout = courtLayout({ width, height });
@@ -36,7 +39,14 @@ describe('court aperture', () => {
 			expect(board.x).toBeGreaterThan(0);
 			expect(board.y).toBeGreaterThan(0);
 			expect(board.x + board.width).toBeLessThan(width);
-			expect(board.y + board.height).toBeLessThan(height - layout.uiBarHeight);
+			const frameInset = board.rail + board.rim;
+			expect(board.y - frameInset).toBeGreaterThan(0);
+			expect(board.dock.x).toBeCloseTo(board.x - frameInset);
+			expect(board.dock.width).toBeCloseTo(board.width + 2 * frameInset);
+			expect(board.dock.x).toBeGreaterThan(0);
+			expect(board.dock.x + board.dock.width).toBeLessThan(width);
+			expect(board.dock.top).toBeGreaterThan(board.y + board.height + frameInset);
+			expect(board.dock.top + board.dock.height).toBeLessThan(height);
 		}
 	});
 });
