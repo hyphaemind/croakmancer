@@ -220,6 +220,7 @@
 
 <div class="studio-ui shell croak" class:spread={Boolean(spread)} class:bonus={c.view.scene === 'free'} class:result-visible={Boolean(result)} class:quiet={__STUDIO_DEMO__} style:--ui-bar-height={`${layout?.uiBarHeight ?? 96}px`} style:--ui-gutter={'12vw'}
 	style:--court-edge={`${spread?.edge ?? 0}px`} style:--support-width={`${spread?.support ?? 0}px`} style:--board-bottom={`${board ? board.y + board.height : 0}px`}
+	style:--receipt-frame-bottom={`${board ? board.y + board.height + board.rail + board.rim : 0}px`}
 	style:--dock-bottom={`${layout && board ? layout.height - board.dock.top : 122}px`} style:--dock-left={`${board?.dock.x ?? 0}px`} style:--dock-width={`${board?.dock.width ?? 0}px`}
 	style:--cast-bezel={art('ui/C1_bezel_ring_2x.png')} style:--f1={art('ui/F1_reel_frame_9slice.png')} style:--u1={art('ui/U1_panel_9slice.png')}
 	style:--p1={art('ui/P1_royal_hoard_9slice.png')} style:--m1={art('ui/M1_candle_frame_9slice.png')}>
@@ -314,10 +315,11 @@
 						<div><dt>{t('roundNet')}</dt><dd>{result.net > 0 ? '+' : result.net < 0 ? '-' : ''}{c.money(Math.abs(result.net))}</dd></div>
 						<div><dt>{t('roundBalance')}</dt><dd>{c.money(result.balance)}</dd></div>
 					</dl>
-					<p class="result-board">
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex (Long result details scroll inside the mobile receipt.) -->
+					<div class="result-board" role="region" aria-label={t('roundDetails')} tabindex={(result.winningSymbols?.length ?? 0) > 1 ? 0 : undefined}>
 						{result.winningSymbols?.length ? t('roundWinningSymbols', { symbols: winningNames(result.winningSymbols) }) : !result.bonusSpins ? t('roundNoMatch') : ''}
 						{#if result.bonusSpins}{t('roundBonusSpins', { count: result.bonusSpins })}{/if}
-					</p>
+					</div>
 					</div>
 				{/key}
 			{/if}
@@ -412,6 +414,7 @@
 	.result-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	.result-board { max-width: min(94%, 50ch); margin: 0; padding: 4px 8px; color: var(--paper); background: var(--forest); border-radius: 0 0 6px 6px; text-align: center; font: 600 11px/1.25 system-ui, sans-serif; }
 	.result-board:empty { display: none; }
+	.result-board:focus-visible { outline: 2px solid var(--paper); outline-offset: -2px; }
 	.round-result dl { box-sizing: border-box; display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: clamp(6px, 2vw, 21px); max-width: calc(100% - 12px); margin: 0; padding: 6px clamp(8px, 2vw, 21px); border: 1px solid var(--gold); border-radius: 6px 6px 0 0; color: var(--paper); background: var(--forest); font: 650 clamp(11px, 1vw, 14px)/1.2 system-ui, sans-serif; }
 	.receipt { box-sizing: border-box; max-width: calc(100% - 12px); display: grid; justify-items: stretch; width: fit-content; border: 1px solid var(--gold); border-radius: 7px; background: var(--forest); box-shadow: 0 3px 12px #080d0c80; }
 	.result-verdict { margin: 0; padding: 4px 8px; border-bottom: 1px solid #c6a7685c; color: var(--paper); font: 750 .68rem/1.2 system-ui, sans-serif; text-align: center; text-transform: uppercase; letter-spacing: .11em; }
@@ -465,8 +468,10 @@
 	}
 	@media (orientation: portrait) {
 		.round-result { top: calc(var(--board-bottom) + 6px); bottom: auto; }
-		.quiet .round-result { inset: auto auto calc(var(--dock-bottom) + 6px) var(--dock-left); width: var(--dock-width); }
-		.quiet .round-result .receipt { width: 100%; max-width: 100%; }
+		.quiet .round-result { inset: calc(var(--receipt-frame-bottom) + 6px) auto calc(var(--dock-bottom) + 6px) var(--dock-left); width: var(--dock-width); grid-template-rows: minmax(0, 1fr); }
+		.quiet .round-result .receipt { display: flex; flex-direction: column; align-self: end; width: 100%; max-width: 100%; min-height: 0; max-height: 100%; }
+		.quiet .receipt :is(.result-verdict, dl) { flex: none; }
+		.quiet .receipt .result-board { min-height: 0; overflow: auto; overscroll-behavior: contain; pointer-events: auto; }
 		.controls :global(.bar.portrait) { --utility: clamp(38px, 10vw, 44px); --hero: clamp(62px, 19.5vw, 89px); }
 		.controls :global(.portrait .utility) { top: 50%; bottom: auto; transform: translateY(-50%); }
 		.controls :global(.portrait .left-tools) { left: calc(100% + 4px); }

@@ -5,6 +5,7 @@ export const en: Record<string, string> = {
 	presentationErrorTitle: 'Game could not start',
 	presentationErrorMessage: 'Reload the game to try again.',
 	reloadGame: 'Reload game',
+	roundDetails: 'Round details',
 	croakus: 'Croakus',
 	judge: 'The Judge',
 	hexWheel: 'Spell Wheel',
