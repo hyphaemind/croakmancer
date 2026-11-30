@@ -38,6 +38,8 @@
 	const helpHidden = () => { try { return localStorage.getItem(HELP_KEY) === '1'; } catch { return false; } };
 	let help = $state(false);
 	let helpOffered = false;
+	let mountFailed = $state(false);
+	let focusAfterBonus = $state(false);
 	let result = $state<RoundResult>();
 	const observeResult = createRoundResults();
 	const c = controller;
@@ -90,6 +92,15 @@
 		if (settled) result = settled;
 		else if (session.status === 'betting' || session.round) result = undefined;
 	});
+	$effect(() => {
+		if (!focusAfterBonus || busy || court.takeover) return;
+		focusAfterBonus = false;
+		controls?.querySelector<HTMLElement>('.spin')?.focus({ preventScroll: true });
+	});
+	function advanceTakeover() {
+		if (!c.replay && court.takeover?.exit && court.takeover.phase === 'intro') focusAfterBonus = true;
+		court.takeoverAction?.();
+	}
 	async function closeHelp() {
 		help = false;
 		await tick();
@@ -185,9 +196,17 @@
 
 	onMount(() => {
 		const initStage = c.stage.init.bind(c.stage);
-		c.stage.init = (target, options) => initStage(target, { ...options, backgroundAlpha: 0 });
+		let startingRenderer = false;
+		c.stage.init = async (target, options) => {
+			startingRenderer = true;
+			await initStage(target, { ...options, backgroundAlpha: 0 });
+			startingRenderer = false;
+		};
 		void c.mount(host).catch((error) => {
-			c.ui.fatal = { title: t('connectionErrorTitle'), message: t('connectionErrorMessage') };
+			mountFailed = true;
+			c.ui.fatal = startingRenderer
+				? { title: t('graphicsErrorTitle'), message: t('graphicsErrorMessage') }
+				: { title: t('presentationErrorTitle'), message: t('presentationErrorMessage') };
 			c.ui.phase = 'fatal';
 			console.error('Croakmancer presentation failed to initialize', error);
 		});
@@ -200,7 +219,7 @@
 </script>
 
 <div class="studio-ui shell croak" class:spread={Boolean(spread)} class:bonus={c.view.scene === 'free'} class:result-visible={Boolean(result)} class:quiet={__STUDIO_DEMO__} style:--ui-bar-height={`${layout?.uiBarHeight ?? 96}px`} style:--ui-gutter={'12vw'}
-	style:--court-edge={`${spread?.edge ?? 0}px`} style:--support-width={`${spread?.support ?? 0}px`} style:--stage-x={`${spread?.x ?? 0}px`} style:--stage-width={`${spread?.board ?? 0}px`} style:--board-bottom={`${board ? board.y + board.height : 0}px`}
+	style:--court-edge={`${spread?.edge ?? 0}px`} style:--support-width={`${spread?.support ?? 0}px`} style:--board-bottom={`${board ? board.y + board.height : 0}px`}
 	style:--dock-bottom={`${layout && board ? layout.height - board.dock.top : 122}px`} style:--dock-left={`${board?.dock.x ?? 0}px`} style:--dock-width={`${board?.dock.width ?? 0}px`}
 	style:--cast-bezel={art('ui/C1_bezel_ring_2x.png')} style:--f1={art('ui/F1_reel_frame_9slice.png')} style:--u1={art('ui/U1_panel_9slice.png')}
 	style:--p1={art('ui/P1_royal_hoard_9slice.png')} style:--m1={art('ui/M1_candle_frame_9slice.png')}>
@@ -333,12 +352,14 @@
 		</div>
 	{/if}
 	{#if c.ui.fatal}
-		<MessageDialog open title={c.ui.fatal.title} message={c.ui.fatal.message} />
+		<MessageDialog open title={c.ui.fatal.title} message={c.ui.fatal.message}
+			actionLabel={mountFailed ? t('reloadGame') : undefined}
+			onaction={mountFailed ? () => window.location.reload() : undefined} />
 	{/if}
 	{#if !production && !__STUDIO_DEMO__ && c.ui.phase === 'ready'}
 		<div class="dev">{t(c.ui.usesPlaceholders ? 'devBuild' : 'introDev')}</div>
 	{/if}
-	{#if court.takeover}<HexbookTakeover frame={court.takeover} {t} onaction={() => court.takeoverAction?.()} />{/if}
+	{#if court.takeover}<HexbookTakeover frame={court.takeover} {t} onaction={advanceTakeover} />{/if}
 </div>
 
 <style>
@@ -426,12 +447,21 @@
 	.quiet .controls :global(.bar .tool:not(.turbo)::before), .quiet .controls :global(.bar .tool:not(.turbo)::after) { display: none; }
 	.quiet .controls :global(.bar .feature .monogram) { width: 61%; height: 61%; }
 	.spread .controls :global(.right) { right: auto; left: calc(var(--court-edge) + var(--support-width) - var(--hero) - 3px); }
-	.spread .round-result { left: var(--stage-x); width: var(--stage-width); top: max(5px, env(safe-area-inset-top)); }
 	.spread .result-verdict { padding-block: 2px; }
 	.spread .receipt dl { padding-block: 4px; }
 	@media (orientation: landscape) {
-		.round-result { top: max(5px, env(safe-area-inset-top)); bottom: auto; }
-		.round-result dl { border-radius: 6px; }
+		.round-result {
+			--receipt-edge: max(8px, 2vw, env(safe-area-inset-left));
+			inset: auto auto calc(var(--ui-bar-height) + 6px) var(--receipt-edge);
+			width: clamp(0px, calc(var(--dock-left) - var(--receipt-edge) - 8px), 400px);
+			justify-items: start;
+			container-type: inline-size;
+		}
+		.quiet .round-result { bottom: max(10px, env(safe-area-inset-bottom)); }
+		.round-result .receipt dl { border-radius: 6px; }
+	}
+	@container (max-width: 240px) {
+		.round-result .receipt dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 	}
 	@media (orientation: portrait) {
 		.round-result { top: calc(var(--board-bottom) + 6px); bottom: auto; }
@@ -455,7 +485,6 @@
 	}
 
 	@media (orientation: landscape) and (max-height: 460px) {
-		.round-result { top: 14%; left: 2%; right: auto; width: min(30vw, 250px); justify-items: start; }
 		.round-result dl { gap: 6px; padding-inline: 6px; }
 		.result-board { text-align: start; }
 	}

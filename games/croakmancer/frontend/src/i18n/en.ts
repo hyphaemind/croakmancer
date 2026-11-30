@@ -1,5 +1,10 @@
 /** Croakmancer copy (English). Keep it free of social-mode restricted words (see social_restricted_terms.json). */
 export const en: Record<string, string> = {
+	graphicsErrorTitle: 'Graphics unavailable',
+	graphicsErrorMessage: 'This browser could not start the game graphics. Enable hardware acceleration or switch browsers, then reload.',
+	presentationErrorTitle: 'Game could not start',
+	presentationErrorMessage: 'Reload the game to try again.',
+	reloadGame: 'Reload game',
 	croakus: 'Croakus',
 	judge: 'The Judge',
 	hexWheel: 'Spell Wheel',
