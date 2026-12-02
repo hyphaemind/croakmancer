@@ -5,9 +5,9 @@
  * turbo (the presenter clock runs faster). HUD visuals render CourtState (court.svelte.ts); Pixi board
  * effects live in presentation.ts.
  */
-import { cubicOut, tween, wait } from 'studio-slot-animation';
+import { cubicBezier, cubicOut, tween, wait } from 'studio-slot-animation';
 import type { FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
-import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
+import { STANDARD_HANDLERS, reveal as playReveal, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
 import { hexbookTease } from './anticipation';
 import { courtOf, reducedMotion, SEGMENT, type CourtState, type Flight } from './court.svelte';
 import { hexbookEntry, playHexbook } from './hexbook';
@@ -24,7 +24,7 @@ import type {
 	ToadMultiplyEvent,
 	ToadToPondEvent,
 } from './events';
-import { asset, cellSparkle, deflateBooks, dudPuff, fireballs, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
+import { asset, cellSparkle, deflateBooks, dudPuff, fireballs, growPresentationBoard, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
 import { sampleWheelPose, wheelLanding, type SpinTiming } from './spell-wheel';
 
 const std = STANDARD_HANDLERS as unknown as Record<string, (e: unknown, ctx: PresenterContext) => Promise<void> | void>;
@@ -89,25 +89,44 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	const data = ctx.instant ? null : await spinTiming();
 	const target = wheelLanding(segment, data);
 	const mod = (v: number) => ((v % 360) + 360) % 360;
-	s.lastSpell = e.spell;
+	const large = s.wheelStage !== s.stage;
+	s.wheelStage = s.stage;
 	if (ctx.instant || !data) {
+		s.lastSpell = e.spell;
 		s.wheel = { mode: 'slot', angle: target, pointer: 0, flare: 1, segment, lit: true };
 		return;
 	}
 	const good = e.spell !== 'dud';
-	s.croakus = { pose: 'point', key: s.key() };
-	s.wheel = { ...s.wheel, mode: 'big', lit: false, flare: 0, segment, pointer: 0 };
-	await wait(ctx.clock, 420);
+	const reduced = reducedMotion();
 	const a0 = s.wheel.angle;
 	const delta = mod(target - a0);
-	if (!reducedMotion()) {
+	if (!large) {
+		s.wheel = { ...s.wheel, mode: 'slot', lit: false, flare: 0, segment, pointer: 0 };
+		if (!reduced) {
+			let step = 0;
+			await tween(ctx.clock, s.wheel, { angle: a0 + 360 + delta }, { duration: 590, ease: cubicOut, onUpdate: () => {
+				const next = Math.floor((s.wheel.angle - a0) / 90);
+				if (next > step) ctx.sound.play('wheel_tick');
+				step = next;
+			} });
+		}
+		s.lastSpell = e.spell;
+		s.wheel = { mode: 'slot', angle: target, pointer: 0, flare: 1, segment, lit: true };
+		ctx.sound.play(good ? 'spell_good' : 'spell_dud');
+		await wait(ctx.clock, reduced ? 150 : 160);
+		return;
+	}
+	s.croakus = { pose: 'point', key: s.key() };
+	s.wheel = { ...s.wheel, mode: 'big', lit: false, flare: 0, segment, pointer: 0 };
+	if (!reduced) {
+		await wait(ctx.clock, 360);
 		ctx.sound.play('spin_start');
 		const poses = data.poses, last = poses.length - 1;
 		const settle = data.beats.overshoot ?? 134;
 		const ticks = new Set(data.tickFrames);
 		let frame = -1;
 		const box = { f: 0 };
-		await tween(ctx.clock, box, { f: last }, { duration: data.durationSeconds * 1000 * 0.86, ease: (x) => x, onUpdate: () => {
+		await tween(ctx.clock, box, { f: last }, { duration: 1480, ease: (x) => x, onUpdate: () => {
 			const playhead = Math.min(last, box.f);
 			const f = Math.floor(playhead);
 			for (let k = frame + 1; k <= f; k++) {
@@ -126,14 +145,15 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 			if (f >= settle) s.wheel.flare = Math.max(s.wheel.flare, pose.flare);
 		} });
 	}
+	s.lastSpell = e.spell;
 	s.wheel = { ...s.wheel, angle: target, pointer: 0, lit: true, flare: 1 };
 	ctx.sound.play(good ? 'spell_good' : 'spell_dud');
 	s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
-	await wait(ctx.clock, good ? 1500 : 1900);
+	await wait(ctx.clock, reduced ? 450 : good ? 450 : 520);
 	s.card = null;
 	s.wheel = { ...s.wheel, mode: 'slot' };
 	s.croakus = { pose: 'idle', key: s.key() };
-	await wait(ctx.clock, 380);
+	if (!reduced) await wait(ctx.clock, 310);
 }
 
 async function spellEffect(ctx: PresenterContext, e: SpellCastEvent) {
@@ -308,6 +328,8 @@ export async function hexHourStart(e: HexHourStartEvent, ctx: PresenterContext) 
 }
 
 // ------------------------------------------------------------------------------------------- Standard overrides
+const landingEase = cubicBezier(.22, 1, .36, 1);
+
 async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	s.cascadeBeat = null;
@@ -321,21 +343,23 @@ async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	toadsOf(ctx)?.clear();
 	resetTints(ctx);
 	const column = e.board[0];
-	if (column) resizePresentationBoard(ctx, column.length - 2);
+	const expanded = column ? await growPresentationBoard(ctx, column.length - 2) : false;
+	if (ctx.presentationSignal?.aborted) return;
+	const reduced = reducedMotion();
+	const speed = ctx.clock.speed;
 	// Reels the book holds for anticipation (turbo skips the holds, so it skips the near-miss beat too).
-	teased.set(ctx, !ctx.turbo && (e.anticipation ?? []).some((n) => n > 0));
-	if (!ctx.instant && reducedMotion()) {
-		// Keep a short, staggered landing, but omit the extended anticipation holds.
-		const speed = ctx.clock.speed;
-		ctx.clock.speed = Math.max(speed, 2);
-		try { await std.reveal({ ...e, anticipation: [] }, ctx); }
-		finally { ctx.clock.speed = speed; }
-		if (inBonus(ctx)) playStageMusic(ctx, court(ctx).stage);
-		return;
-	}
-	await std.reveal(e, ctx);
+	teased.set(ctx, !reduced && !ctx.turbo && (e.anticipation ?? []).some((n) => n > 0));
+	await playReveal(e, ctx, {
+		stagger: expanded ? 25 : 30,
+		fall: (ctx.turbo ? 150 : 380) * speed,
+		settle: (ctx.turbo ? 70 : 120) * speed,
+		overshoot: 3 / Math.max(.01, ctx.stage.boardRoot.scale.y),
+		ease: landingEase,
+		dissolve: reduced ? 150 * speed : undefined,
+	});
 	if (ctx.instant) return;
 	if (inBonus(ctx)) playStageMusic(ctx, court(ctx).stage);
+	if (reduced) return;
 	const books = hexbookTease(e.board, ctx.upcoming?.());
 	if (!books.length) return nearMiss(ctx);
 	teased.set(ctx, true);
@@ -393,8 +417,8 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 	// Observe those cells, not newSymbols[0] (SDK padding) or books that only moved down.
 	const before = ctx.reels.visibleSymbols().flat().filter((id) => id === 'S').length;
 	const removed = e.explodingSymbols.filter((p) => ctx.reels.view(p)?.id === 'S').length;
+	const reduced = reducedMotion();
 	const speed = ctx.clock.speed;
-	if (reducedMotion()) ctx.clock.speed = Math.max(speed, 1.7);
 	const s = court(ctx);
 	const showBeat = !ctx.instant && !inBonus(ctx) && s.cascade > 0;
 	if (showBeat) {
@@ -405,9 +429,12 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 		await playTumble(e, ctx, showBeat ? () => {
 			s.matchCells = [];
 			s.cascadeBeat = 'refill';
-		} : undefined);
+		} : undefined, {
+			clear: (reduced ? 75 : ctx.turbo ? 60 : 100) * speed,
+			fall: (reduced ? 75 : ctx.turbo ? 120 : 240) * speed,
+			dissolve: reduced,
+		});
 	} finally {
-		ctx.clock.speed = speed;
 		s.cascadeBeat = null;
 		s.matchCells = [];
 	}
@@ -435,6 +462,7 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 
 function updateFreeSpin(e: UpdateFreeSpinEvent, ctx: PresenterContext) {
 	std.updateFreeSpin(e, ctx);
+	if (!ctx.instant && e.amount >= e.total - 1) void ctx.sound.warm(['hexhour_outro']);
 	const s = court(ctx);
 	s.spinWin = 0;
 	s.equation = null;
@@ -473,19 +501,45 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	const reduced = reducedMotion();
 	if (!reduced && !inBonus(ctx) && roundMultiple(ctx) >= NICE_WIN) void cellSparkle(ctx, positions);
 	const s = court(ctx);
+	s.matchCells = positions;
+	s.matchAmount = toAmount(ctx, e.totalWin);
+	s.cascadeBeat = 'match';
 	if (!inBonus(ctx)) {
 		s.cascade += 1;
-		s.matchCells = positions;
-		s.cascadeBeat = 'match';
 	}
 	try {
 		ctx.sound.play('counter_tick');
-		await ctx.reels.highlight(positions, false);
-		// Give the matched symbols a distinct reading beat before the board clears.
-		await wait(ctx.clock, reduced || ctx.turbo ? 100 : inBonus(ctx) ? 460 : 310);
+		await holdMatch(ctx, positions, reduced);
 	} finally {
 		s.cascadeBeat = null;
 		s.matchCells = [];
+		s.matchAmount = 0;
+	}
+}
+
+async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: boolean) {
+	const winners = new Set(positions.map((pos) => ctx.reels.view(pos)));
+	const views = ctx.reels.visibleSymbols().flatMap((column, reel) => column.flatMap((_, row) => {
+		const view = ctx.reels.view({ reel, row: row + 1 });
+		return view ? [{ view, tint: view.art.tint, scale: view.art.scale.x }] : [];
+	}));
+	const clockScale = ctx.clock.speed;
+	const fade = reduced ? 150 : 90;
+	const reading = reduced ? 350 : ctx.turbo ? 230 : 450;
+	try {
+		await tween(ctx.clock, { progress: 0 }, { progress: 1 }, { duration: fade * clockScale, ease: cubicOut, onUpdate: (p) => {
+			const shade = Math.round(255 * (1 - .55 * p));
+			for (const { view, scale } of views) {
+				if (winners.has(view)) view.art.scale.set(scale * (1 + (reduced ? 0 : .06 * p)));
+				else view.art.tint = shade * 0x010101;
+			}
+		} });
+		await wait(ctx.clock, (reading - fade) * clockScale);
+	} finally {
+		for (const { view, tint, scale } of views) {
+			view.art.tint = tint;
+			view.art.scale.set(scale);
+		}
 	}
 }
 

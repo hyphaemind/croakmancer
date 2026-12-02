@@ -41,6 +41,8 @@ export interface WinTierConfig {
 export interface SlotGameConfig<TEvent extends BaseBookEvent = BaseBookEvent> {
 	/** Optionally reserve title-specific HUD space in CSS pixels. */
 	layout?: (input: LayoutInput) => Layout;
+	/** Optionally suppress the speculative spin while the round loads for reduced motion. */
+	reduceMotion?: () => boolean;
 	game: GameDefinition;
 	assets: SlotAssets;
 	symbolStyles: Record<string, SymbolStyle>;

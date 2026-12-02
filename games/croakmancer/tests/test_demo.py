@@ -14,6 +14,16 @@ def test_recorded_sample_matches_published_checksums(tmp_path: Path):
               for file in (tmp_path / "demo").iterdir()}
     assert actual == expected
 
+    pages = tmp_path / "demo-rounds"
+    index = json.loads((pages / "index.json").read_bytes())
+    for mode, rounds in books["modes"].items():
+        entry = index[mode]
+        restored = rounds[:entry["prefix"]]
+        for page, _ in enumerate(range(entry["prefix"], len(rounds), entry["size"])):
+            restored += json.loads((pages / f"{mode}-{page}.json").read_bytes())
+        assert restored == rounds
+        assert entry["ids"] == [book["id"] for book in rounds]
+
 
 def test_demo_chunks_reassemble_without_changing_books(tmp_path: Path):
     def book(number, events=None):

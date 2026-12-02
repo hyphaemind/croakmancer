@@ -10,6 +10,8 @@ from studio_cli.registry import ARTIFACTS, StudioError, load
 
 DEMO_DIR = Path(__file__).resolve().parent
 OPENING_BASE_BOOKS = 16
+BONUS_PAGE_BOOKS = 4
+BASE_PAGE_BOOKS = 16
 
 
 def write_croakmancer_books(site: Path, books: dict) -> None:
@@ -37,6 +39,20 @@ def write_croakmancer_books(site: Path, books: dict) -> None:
         base[0],
     )
     write("guided", guided)
+
+    pages = site / "demo-rounds"
+    pages.mkdir(exist_ok=True)
+    index = {}
+    for name, rounds in modes.items():
+        prefix = len(opening) if name == "base" else 0
+        size = BASE_PAGE_BOOKS if name in {"base", "ante"} else BONUS_PAGE_BOOKS
+        index[name] = {"prefix": prefix, "size": size, "ids": [book["id"] for book in rounds]}
+        for offset in range(prefix, len(rounds), size):
+            page = (offset - prefix) // size
+            (pages / f"{name}-{page}.json").write_text(
+                json.dumps(rounds[offset:offset + size], separators=(",", ":")), encoding="utf-8",
+            )
+    (pages / "index.json").write_text(json.dumps(index, separators=(",", ":")), encoding="utf-8")
 
 
 def main() -> None:

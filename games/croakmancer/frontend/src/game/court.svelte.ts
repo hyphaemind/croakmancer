@@ -44,6 +44,8 @@ export class CourtState {
 	rows = $state(0);
 	cascadeBeat = $state<'match' | 'clear' | 'refill' | null>(null);
 	matchCells = $state.raw<Position[]>([]);
+	matchAmount = $state(0);
+	opening = $state(0);
 	cascade = $state(0);
 	// Win counters (API units, values from setWin / updateTumbleWin / toadMultiply / setTotalWin).
 	spinWin = $state(0);
@@ -57,6 +59,7 @@ export class CourtState {
 	// Spell presentation.
 	wheel = $state<WheelState>({ mode: 'hidden', angle: 0, pointer: 0, flare: 0, segment: null, lit: false });
 	lastSpell = $state<Spell | null>(null);
+	wheelStage: number | null = null;
 	card = $state<{ spell: Spell; good: boolean; from?: string; to?: string; key: number } | null>(null);
 	// Explanations.
 	callout = $state<{ text: string; tone: 'gold' | 'grey' | 'green'; key: number } | null>(null);
@@ -81,6 +84,9 @@ export class CourtState {
 		this.flights = [];
 		this.scoredHexHourStart = undefined;
 		this.lastSpell = null;
+		this.wheelStage = null;
+		this.matchAmount = 0;
+		this.opening = 0;
 		this.wheel = { mode: 'hidden', angle: this.wheel.angle, pointer: 0, flare: 0, segment: null, lit: false };
 	}
 

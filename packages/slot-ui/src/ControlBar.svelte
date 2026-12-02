@@ -47,7 +47,7 @@
 		featureLabel: string;
 		featureMark?: string;
 		featureIcon?: Snippet;
-		freeSpins?: { remaining: number; label: string };
+		freeSpins?: { remaining: number; label: string; showCount?: boolean };
 		orientation: 'landscape' | 'portrait';
 		compact: boolean;
 		onspin: () => void;

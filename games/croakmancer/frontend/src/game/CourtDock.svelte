@@ -62,12 +62,10 @@
 				</button>
 			{/if}
 			<button class="spin cast" class:bonus-spin={free !== null} class:spinning={running || auto} type="button"
-				aria-label={free === null ? castLabel : `${castLabel}: ${free} ${t('spinsLeft')}`} aria-disabled={finishing || undefined}
+				aria-label={castLabel} aria-disabled={finishing || undefined}
 				disabled={castDisabled} onclick={() => { if (!finishing) onspin(); }}>
 				<span class="core" aria-hidden="true">
-					{#if free !== null}
-						<strong>{free}</strong><small>{t('spinsLeft')}</small>
-					{:else if auto}
+					{#if auto}
 						<Icon name="stop" /><span>{c.ui.autoplayRemaining}</span>
 					{:else if finishing}
 						<span class="casting-mark">···</span>
@@ -96,10 +94,10 @@
 		padding: 7px;
 		border: 1px solid var(--trim);
 		border-radius: 5px;
-		background: linear-gradient(180deg, #352b24, #221e20 44%, #1c191b);
+		background: var(--court-panel);
 		box-shadow: inset 0 1px #e1ae7238, inset 0 -3px #0706088c, 0 5px 12px #070504b3;
-		color: #f9e7c9;
-		font: 600 14px/1.15 system-ui, sans-serif;
+		color: var(--paper);
+		font: 600 14px/1.15 var(--ui-font-body);
 	}
 	.dock button { pointer-events: auto; cursor: pointer; font-family: inherit; }
 	.dock button:disabled { cursor: default; }
@@ -111,11 +109,13 @@
 	.ledger { border-inline-end: 1px solid var(--rule); padding-inline-end: 8px; }
 	.credits, .payout { min-width: 0; flex: 1 1 0; }
 	.payout { border-inline-start: 1px solid var(--rule); padding-inline-start: 9px; }
-	.dock :global(.label) { font: 700 clamp(.56rem, .35rem + .26vw, .7rem)/1.2 system-ui, sans-serif; letter-spacing: .055em; color: #d7b993; }
-	.dock :global(.amount) { font: 750 clamp(.86rem, .54rem + .62vw, 1.3rem)/1.12 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #ffe6b3; }
-	.payout.profit :global(.amount) { color: #ffe8a1; text-shadow: 0 0 12px #f1b75c77; }
+	.dock :global(.label) { font: 600 clamp(10px, .8vw, 12px)/1.2 var(--ui-font-body); letter-spacing: .08em; color: var(--court-label); }
+	.dock :global(.amount) { font: 700 clamp(15px, 1.35vw, 22px)/1.12 var(--ui-font-body); font-variant-numeric: tabular-nums; color: var(--paper); }
+	.payout.profit :global(.amount) { color: var(--jade); animation: pay-flash 400ms ease-out; }
+	@keyframes pay-flash { from { text-shadow: 0 0 12px #62f0b2b3; } to { text-shadow: none; } }
 	.wager { display: flex; align-items: center; flex: 1 1 0; min-width: 0; align-self: stretch; }
 	.bet-value { display: grid; align-items: center; min-width: 0; min-height: 44px; flex: 1 1 0; padding: 3px 5px; border: 0; border-radius: 4px; background: transparent; color: inherit; text-align: left; }
+	.dock .bet-value:disabled { opacity: 1; }
 	.steps, .shortcuts { display: grid; align-content: center; gap: 2px; }
 	.steps { border-inline-start: 1px solid var(--rule); padding-inline-start: 2px; }
 	.shortcuts { border-inline: 1px solid var(--rule); padding-inline: 4px; }
@@ -143,12 +143,12 @@
 		min-width: 54px;
 		flex: 0 1 clamp(73px, 7vw, 130px);
 		padding: 0 5px;
-		border: 1px solid #ffe3a6;
-		background: linear-gradient(160deg, #ffe3a0, #e8ba68 65%, #be8841);
+		border: 1px solid #9b6e24;
+		background: var(--court-cta);
 		box-shadow: inset 0 1px #fff2ce, inset 0 -3px #a56c2b7d, 0 2px 8px #08050585;
-		color: #2a150b;
+		color: #181209;
 		font-size: clamp(.88rem, .54rem + .7vw, 1.35rem);
-		transition: filter .15s, transform .15s;
+		transition: filter 90ms ease-out, transform 90ms ease-out;
 	}
 	.cast.spinning { filter: saturate(.72); }
 	.cast:disabled { filter: saturate(.5) brightness(.82); }
@@ -156,9 +156,6 @@
 	.cast.bonus-spin { background: linear-gradient(#53416d, #332041); color: #ffedff; border-color: #d0a1fa; box-shadow: inset 0 1px #d0a1fa6b; }
 	.core { display: flex; justify-content: center; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
 	.core :global(svg) { width: 1em; height: 1em; }
-	.bonus-spin .core { flex-direction: column; gap: 1px; }
-	.core strong { font-size: 1.15em; line-height: 1; }
-	.core small { font-size: .59rem; line-height: 1; }
 	.casting-mark { line-height: .75; letter-spacing: .12em; }
 	.stacked {
 		--tool: 24px;
@@ -175,7 +172,7 @@
 	.stacked .shortcuts { padding-inline: 2px; }
 	.stacked .feature { gap: 3px; padding-inline: 6px; }
 	.stacked .cast { flex-basis: clamp(59px, 19vw, 84px); }
-	.stacked :global(.label) { font-size: .56rem; }
+	.stacked :global(.label) { font-size: 10px; }
 	.stacked :global(.amount) { font-size: clamp(.88rem, 3.8vw, 1.08rem); }
 	.in-bonus.narrow .payout { flex: 1 1 0; }
 	.in-bonus.narrow .tool.info { width: 32px; }
@@ -184,5 +181,5 @@
 	.narrow .bet-value { padding-inline: 2px; }
 	.narrow .cast { min-width: 46px; }
 	@media (hover: hover) { .tool:enabled:hover, .bet-value:enabled:hover { background: #73563765; } .feature:enabled:hover, .cast:enabled:hover { filter: brightness(1.13); } }
-	@media (prefers-reduced-motion: reduce) { .cast { transition: none; } .cast:enabled:active { transform: none; } }
+	@media (prefers-reduced-motion: reduce) { .cast { transition: none; } .cast:enabled:active { transform: none; } .payout.profit :global(.amount) { animation: none; } }
 </style>

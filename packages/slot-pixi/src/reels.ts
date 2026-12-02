@@ -7,7 +7,7 @@
  * shifted by +1 for padding, so `view(reel, row)` takes SDK rows directly.
  */
 import { Container, Graphics, type Ticker } from 'pixi.js';
-import { backOut, tween, wait, type Clock } from 'studio-slot-animation';
+import { backOut, cubicOut, tween, wait, type Clock, type Easing } from 'studio-slot-animation';
 import type { BoardSymbol, Position } from 'studio-slot-core';
 import { SymbolTextureSet, SymbolView } from './symbols';
 
@@ -26,6 +26,18 @@ export interface ReelSetOptions {
 }
 
 type ReelState = 'idle' | 'spinning' | 'stopping';
+
+export interface ReelLanding {
+	stagger: number;
+	fall: number;
+	settle: number;
+	overshoot: number;
+	ease: Easing;
+	/** Crossfade the authoritative result without moving the reels. */
+	dissolve?: number;
+}
+
+export interface TumbleMotion { clear: number; fall: number; dissolve?: boolean }
 
 /**
  * Pure Math SDK tumble of one column (`column` = rows+2 entries incl. padding, `gone` = removed rows 1..rows,
@@ -123,7 +135,7 @@ class Reel extends Container {
 	}
 
 	/** Land `column` (padding included) with a decelerating bounce. */
-	async stop(column: string[], clock: Clock, quick: boolean, signal?: AbortSignal) {
+	async stop(column: string[], clock: Clock, quick: boolean, signal?: AbortSignal, motion?: ReelLanding) {
 		const h = this.opts.cellHeight;
 		this.state = 'stopping';
 		const sorted = [...this.views].sort((a, b) => a.y - b.y);
@@ -133,7 +145,11 @@ class Reel extends Container {
 		const v0 = this.opts.spinSpeed;
 		const target = this.mover.y + distance;
 		const sharpen = () => incoming.forEach((v, j) => v.setSymbol(column[j], false));
-		if (quick) {
+		if (motion) {
+			sharpen();
+			await tween(clock, this.mover, { y: target + (quick ? 0 : motion.overshoot) }, { duration: quick ? 0 : motion.fall, ease: motion.ease, signal });
+			await tween(clock, this.mover, { y: target }, { duration: quick ? 0 : motion.settle, ease: cubicOut, signal });
+		} else if (quick) {
 			sharpen();
 			await tween(clock, this.mover, { y: target }, { duration: 140, ease: backOut(0.6) });
 		} else {
@@ -198,7 +214,8 @@ export class ReelSet extends Container {
 	/** Show a board immediately (initial screen, resume fast-forward, Storybook). */
 	setBoard(board: BoardSymbol[][]) {
 		this.columns = board.map((col) => this.normaliseColumn(col));
-		this.reels.forEach((reel, r) => reel.layoutStatic(this.columns[r]));
+		this.reels.forEach((reel, r) => { reel.layoutStatic(this.columns[r]); reel.state = 'idle'; });
+		this.slam = null;
 	}
 
 	private normaliseColumn(col: BoardSymbol[]): string[] {
@@ -221,7 +238,15 @@ export class ReelSet extends Container {
 	 * Stop reels in order onto `board`. `anticipation[r] > 0` holds reel r spinning longer with a
 	 * highlight. `onReelStop(r)` fires as each reel lands (sound, scatter landing).
 	 */
-	async stopAll(board: BoardSymbol[][], anticipation: number[] = [], onReelStop?: (reel: number, column: string[]) => void, onAnticipate?: (reel: number) => void) {
+	async stopAll(board: BoardSymbol[][], anticipation: number[] = [], onReelStop?: (reel: number, column: string[]) => void, onAnticipate?: (reel: number) => void, motion?: ReelLanding) {
+		if (motion?.dissolve && !this.clock.instant) {
+			const half = motion.dissolve / 2;
+			await tween(this.clock, this.content, { alpha: 0 }, { duration: half });
+			this.setBoard(board);
+			await tween(this.clock, this.content, { alpha: 1 }, { duration: half });
+			onReelStop?.(0, this.columns[0]);
+			return;
+		}
 		this.columns = board.map((col) => this.normaliseColumn(col));
 		const signal = this.slam?.signal;
 		// Reels start stopping one after another (stopGap apart) and land concurrently, like a
@@ -234,14 +259,14 @@ export class ReelSet extends Container {
 					await Promise.all(landings);
 					onAnticipate?.(r);
 					await wait(this.clock, this.opts.anticipationMs, signal);
-				} else await wait(this.clock, r === 0 ? 260 : this.opts.stopGap, signal);
+				} else await wait(this.clock, motion ? (r === 0 ? 0 : motion.stagger) : r === 0 ? 260 : this.opts.stopGap, signal);
 			}
 			const column = this.columns[r];
 			if (this.clock.instant) {
 				this.reels[r].layoutStatic(column);
 				onReelStop?.(r, column);
 			} else {
-				landings.push(this.reels[r].stop(column, this.clock, Boolean(signal?.aborted), signal).then(() => onReelStop?.(r, column)));
+				landings.push(this.reels[r].stop(column, this.clock, Boolean(signal?.aborted), signal, motion).then(() => onReelStop?.(r, column)));
 			}
 		}
 		await Promise.all(landings);
@@ -307,14 +332,19 @@ export class ReelSet extends Container {
 	 * the new padding symbol above the window and the previous padding symbol drops into the board.
 	 * Every symbol falls exactly by the number of removed cells below it.
 	 */
-	async tumble(exploding: Position[], newSymbols: BoardSymbol[][], onExplode?: (pos: Position) => void, onRefill?: () => void) {
+	async tumble(exploding: Position[], newSymbols: BoardSymbol[][], onExplode?: (pos: Position) => void, onRefill?: () => void, motion?: TumbleMotion) {
 		const pad = this.opts.padding ? 0 : 1;
 		const rows = this.opts.rows;
 		await Promise.all(
 			exploding.map(async (pos) => {
 				const v = this.reels[pos.reel]?.view(pos.row + pad);
 				onExplode?.(pos);
-				if (v) await Promise.all([tween(this.clock, v, { alpha: 0 }, { duration: 220 }), tween(this.clock, v.art.scale, { x: v.art.scale.x * 0.6, y: v.art.scale.y * 0.6 }, { duration: 220 })]);
+				if (!v) return;
+				const duration = motion?.clear ?? 220;
+				await Promise.all([
+					tween(this.clock, v, { alpha: 0 }, { duration }),
+					motion?.dissolve ? undefined : tween(this.clock, v.art.scale, { x: v.art.scale.x * 0.6, y: v.art.scale.y * 0.6 }, { duration }),
+				]);
 			}),
 		);
 		onRefill?.();
@@ -332,9 +362,14 @@ export class ReelSet extends Container {
 				if (!v) continue;
 				const cells = row - from[row - 1];
 				if (cells <= 0) continue;
-				const finalY = v.y;
-				v.y = finalY - cells * h;
-				jobs.push(tween(this.clock, v, { y: finalY }, { duration: 240 + cells * 45 + (rows - row) * 12, ease: backOut(0.6) }));
+				if (motion?.dissolve) {
+					v.alpha = 0;
+					jobs.push(tween(this.clock, v, { alpha: 1 }, { duration: motion.fall }));
+				} else {
+					const finalY = v.y;
+					v.y = finalY - cells * h;
+					jobs.push(tween(this.clock, v, { y: finalY }, { duration: motion?.fall ?? 240 + cells * 45 + (rows - row) * 12, ease: motion ? cubicOut : backOut(0.6) }));
+				}
 			}
 		});
 		await Promise.all(jobs);

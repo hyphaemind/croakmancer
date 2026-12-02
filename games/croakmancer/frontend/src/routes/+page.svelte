@@ -17,8 +17,10 @@
 	const audio: ControllerOptions['audio'] = {
 		startup: ['music_base', 'button', 'spin_start', 'reel_stop', 'reel_stop_scatter', 'hexbook_drop', 'counter_tick', 'round_result', 'win_small', 'win_medium', 'win_nice', 'cell_sparkle', 'anticipation', 'tease_miss'],
 		round(events: readonly BaseBookEvent[]) {
-			if (!events.some((event) => event.type === 'hexHourStart')) return [];
-			return ['hexhour_intro', 'seal_drive', 'seal_contact', 'seal_release', 'music_free', 'freespins_intro', 'wheel_tick', 'wheel_stop', 'spell_fire', 'spell_good', 'spell_dud', 'spell_transmute', 'music_stage1', 'music_stage2', 'music_stage3', 'hexhour_outro'];
+			const entry = events.find((event) => event.type === 'hexHourStart');
+			if (!entry) return [];
+			const theme = 'stage' in entry && typeof entry.stage === 'number' && entry.stage > 0 ? `music_stage${entry.stage}` : 'music_free';
+			return ['hexhour_intro', 'seal_drive', 'seal_contact', 'seal_release', theme, 'freespins_intro', 'wheel_tick', 'wheel_stop', 'spell_good', 'spell_dud'];
 		},
 	};
 

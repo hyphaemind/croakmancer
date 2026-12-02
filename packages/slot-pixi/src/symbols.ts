@@ -6,7 +6,7 @@
  * title has no art yet, `placeholderTexture` draws a labelled tile; the release pipeline refuses
  * placeholder assets, so they can never reach a release package.
  */
-import { BlurFilter, Container, Graphics, Sprite, Text, Texture, type Renderer } from 'pixi.js';
+import { BlurFilter, ColorMatrixFilter, Container, Graphics, Sprite, Text, Texture, type Renderer } from 'pixi.js';
 import { backOut, sineInOut, tween, wait, type Clock } from 'studio-slot-animation';
 
 export interface SymbolStyle {
@@ -16,6 +16,8 @@ export interface SymbolStyle {
 	special?: boolean;
 	/** Scale of the art inside its cell (art usually has transparent padding). */
 	scale?: number;
+	/** Contrast adjustment baked into the portrait-board texture at load. */
+	portraitContrast?: number;
 }
 
 export class SymbolTextureSet {
@@ -24,11 +26,20 @@ export class SymbolTextureSet {
 	constructor(
 		readonly styles: Record<string, SymbolStyle>,
 		readonly glowTexture: Texture,
+		private readonly portrait = false,
 	) {}
 
 	add(id: string, texture: Texture, renderer: Renderer, blurStrength = 14) {
-		this.sharp.set(id, texture);
 		const sprite = new Sprite(texture);
+		const contrast = this.styles[id]?.portraitContrast;
+		if (this.portrait && contrast) {
+			const grade = new ColorMatrixFilter();
+			grade.contrast(contrast, false);
+			sprite.filters = [grade];
+			sprite.texture = renderer.generateTexture({ target: sprite, resolution: 1 });
+			grade.destroy();
+		}
+		this.sharp.set(id, sprite.texture);
 		sprite.filters = [new BlurFilter({ strengthX: 0, strengthY: blurStrength, quality: 3 })];
 		const pad = blurStrength * 2;
 		const container = new Container();

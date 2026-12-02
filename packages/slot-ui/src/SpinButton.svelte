@@ -1,10 +1,11 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	type Props = { label: string; stopLabel: string; finishingLabel?: string; canStopReels?: boolean; idleLabel?: string; idleAmount?: string; state: 'idle' | 'spinning' | 'disabled'; autoplayRemaining?: number; freeSpins?: { remaining: number; label: string }; onspin: () => void; onstop?: () => void; size?: number };
+	type Props = { label: string; stopLabel: string; finishingLabel?: string; canStopReels?: boolean; idleLabel?: string; idleAmount?: string; state: 'idle' | 'spinning' | 'disabled'; autoplayRemaining?: number; freeSpins?: { remaining: number; label: string; showCount?: boolean }; onspin: () => void; onstop?: () => void; size?: number };
 	const { label, stopLabel, finishingLabel, canStopReels = true, idleLabel, idleAmount, state, autoplayRemaining = 0, freeSpins, onspin, onstop, size = 104 }: Props = $props();
 	const spinning = $derived(state === 'spinning');
 const finishing = $derived(spinning && autoplayRemaining === 0 && !canStopReels);
 const actionLabel = $derived(autoplayRemaining > 0 ? stopLabel : finishing ? finishingLabel ?? stopLabel : spinning ? stopLabel : idleLabel ?? label);
+const visibleSpins = $derived(freeSpins?.showCount === false ? undefined : freeSpins);
 </script>
 
 <button
@@ -12,15 +13,15 @@ const actionLabel = $derived(autoplayRemaining > 0 ? stopLabel : finishing ? fin
 	class:spinning
 	class:bonus-spin={Boolean(freeSpins)}
 	style="--s:{size}px"
-	aria-label={freeSpins ? `${actionLabel}: ${freeSpins.remaining} ${freeSpins.label}` : actionLabel}
+	aria-label={visibleSpins ? `${actionLabel}: ${visibleSpins.remaining} ${visibleSpins.label}` : actionLabel}
 	aria-disabled={finishing || undefined}
 	disabled={state === 'disabled' || (spinning && !onstop)}
 	onclick={() => { if (!finishing) spinning ? onstop?.() : onspin(); }}
 >
 	<span class="ring"></span>
 	<span class="core">
-		{#if freeSpins}
-			<span class="free"><strong class="free-count">{freeSpins.remaining}</strong><small>{freeSpins.label}</small></span>
+		{#if visibleSpins}
+			<span class="free"><strong class="free-count">{visibleSpins.remaining}</strong><small>{visibleSpins.label}</small></span>
 		{:else if autoplayRemaining > 0}
 			<span class="count">{autoplayRemaining}</span>
 		{:else if finishing}
