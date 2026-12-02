@@ -14,7 +14,6 @@
 	const bonus = $derived(c.view.scene === 'free');
 	const board = $derived(layout ? aperture(layout, columns, rows, bonus) : null);
 	const portrait = $derived(layout?.orientation === 'portrait');
-	const sealedStages = $derived(bonus ? stages.filter((stage) => M.backfire.rows[stage] > rows).reverse() : []);
 	const spread = $derived(layout && courtColumns(layout));
 	const portraitCounterWidth = $derived(layout && board ? Math.min(board.dock.width, Math.max(150, Math.min(232, layout.width * .5))) : 0);
 	const supporting = $derived(bonus && !portrait && layout && board
@@ -62,15 +61,7 @@
 
 {#if board && layout}
 	<div class="architecture" aria-hidden="true" style:left={`${board.x}px`} style:top={`${board.y}px`} style:width={`${board.width}px`} style:height={`${board.height}px`}
-		style:--rail={`${board.rail}px`} style:--rim={`${board.rim}px`} style:--cols={columns} style:--rows={rows}
-		style:--tile={`${board.cell}px`} style:--sealed={`${sealedStages.length * board.cell}px`} style:--opening={`${court.opening * board.cell}px`} class:enchanted={bonus}>
-		{#if sealedStages.length || court.opening > 0}
-			<div class="sealed-rows">
-				{#each sealedStages as stage (stage)}
-					<div class="sealed-row"><b>{t('boardRowLocked', { stage })}</b></div>
-				{/each}
-			</div>
-		{/if}
+		style:--rail={`${board.rail}px`} style:--rim={`${board.rim}px`} style:--cols={columns} style:--rows={rows} style:--opening={`${court.opening * board.cell}px`} class:enchanted={bonus}>
 		<div class="slate">
 			{#each Array(rows * columns) as _, index (index)}
 				<span class:alternate={(Math.floor(index / columns) + index % columns) % 2 === 1}></span>
@@ -264,14 +255,7 @@
 	.slate span.alternate { background: radial-gradient(ellipse at 50% 28%, #1e1a23 0%, #16141c 50%, var(--court-cavity) 100%); }
 	.enchanted .slate span { border-top-color: #84659658; border-left-color: #84659658; background: radial-gradient(ellipse at 50% 30%, #2a2034, #1d1728 52%, var(--court-cavity) 100%); }
 	.enchanted .slate span.alternate { background: radial-gradient(ellipse at 50% 30%, #261e31, #1b1524 52%, var(--court-cavity) 100%); }
-	.sealed-rows { position: absolute; inset: calc(-1 * var(--sealed)) 0 auto; height: calc(var(--sealed) + var(--opening)); overflow: hidden;
-		background: linear-gradient(90deg, #84659652 1px, transparent 1px) 0 0 / var(--tile) 100%,
-			repeating-linear-gradient(#84659652 0 1px, transparent 1px var(--tile)), radial-gradient(ellipse at 50% 0%, #281d32, #111019 78%);
-		box-shadow: inset 0 -1px #c5a4649c; }
-	.sealed-row { display: grid; place-items: center; height: var(--tile); }
-	.sealed-row b { padding: 2px 7px; border: 1px solid #8a6b48; border-radius: 3px; background: #16111f; color: #e3c99a;
-		font: 650 clamp(9px, 1vw, 14px)/1.15 var(--ui-font-body); }
-	.frame { position: absolute; inset: calc(-1 * (var(--sealed) + var(--rail))) calc(-1 * var(--rail)) calc(-1 * var(--rail)); border: var(--rail) solid transparent; border-image: var(--f1) 32 round; box-shadow: 0 0 0 1px #342112, 0 0 0 calc(var(--rim) - 1px) #100d0a, 0 0 0 var(--rim) #ba934f80, 0 16px 35px #070604c7; }
+	.frame { position: absolute; inset: calc(var(--opening) - var(--rail)) calc(-1 * var(--rail)) calc(-1 * var(--rail)); border: var(--rail) solid transparent; border-image: var(--f1) 32 round; box-shadow: 0 0 0 1px #342112, 0 0 0 calc(var(--rim) - 1px) #100d0a, 0 0 0 var(--rim) #ba934f80, 0 16px 35px #070604c7; }
 	.frame::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px #ddbe8059, inset 0 1px 13px #040302aa; }
 
 

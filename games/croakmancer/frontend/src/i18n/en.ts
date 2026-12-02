@@ -66,7 +66,6 @@ export const en: Record<string, string> = {
 	hoardActive: 'Boosts toad multipliers',
 	candlesCaption: 'Every spin without a win lights a candle',
 	stageShort: 'Stage {stage}',
-	boardRowLocked: 'Unlocks at Stage {stage}',
 	hexHourHint: 'Hex Hour',
 	hexHourHintLine: 'In normal play, Hexbooks anywhere on the board trigger Hex Hour at these thresholds.',
 	hexHourRules: 'Hex Hour rules',
