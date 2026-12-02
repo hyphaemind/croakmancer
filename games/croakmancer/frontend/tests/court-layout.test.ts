@@ -4,7 +4,7 @@ import { aperture, courtLayout, courtColumns } from '../src/game/presentation';
 const sizes = [[1280,720],[1366,768],[1920,1080],[2560,1440],[2560,1080],[3440,1440],[3840,2160],[390,844],[844,390],[320,568]] as const;
 
 describe('court aperture', () => {
-	it('reserves the visible frame and a receipt slot above the phone dock at rest', () => {
+	it('reserves the visible frame and portrait HUD space above the phone dock', () => {
 		const layout = courtLayout({ width: 320, height: 568 });
 		const board = aperture(layout, 6, 5);
 		expect(board.width / layout.width).toBeGreaterThan(.9);
@@ -47,6 +47,20 @@ describe('court aperture', () => {
 			expect(board.dock.x + board.dock.width).toBeLessThan(width);
 			expect(board.dock.top).toBeGreaterThan(board.y + board.height + frameInset);
 			expect(board.dock.top + board.dock.height).toBeLessThan(height);
+		}
+	});
+	it.each(sizes)('grows Hex Hour upward while holding the reel scale, dock and envelope at %sx%s', (width, height) => {
+		const layout = courtLayout({ width, height });
+		const first = aperture(layout, 6, 5, true);
+		for (const rows of [6, 7]) {
+			const deeper = aperture(layout, 6, rows, true);
+			expect(deeper.cell).toBe(first.cell);
+			expect(deeper.x).toBe(first.x);
+			expect(deeper.envelopeTop).toBe(first.envelopeTop);
+			expect(deeper.dock).toEqual(first.dock);
+			expect(deeper.y + deeper.height).toBeCloseTo(first.y + first.height);
+			expect(first.y - deeper.y).toBeCloseTo((rows - 5) * first.cell);
+			expect(deeper.envelopeTop).toBeGreaterThan(0);
 		}
 	});
 });

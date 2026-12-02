@@ -13,7 +13,7 @@
 	const t = (key: string, vars?: Record<string, string | number>) => c.i18n.t(key, vars);
 	const court = courtOf(c.view);
 	const boardConfig = c.config.game.board;
-	const dock = $derived(c.ui.layout ? aperture(c.ui.layout, boardConfig.reels, court.rows || boardConfig.rows[0]).dock : null);
+	const dock = $derived(c.ui.layout ? aperture(c.ui.layout, boardConfig.reels, court.rows || boardConfig.rows[0], c.view.scene === 'free').dock : null);
 	const jur = $derived(c.session?.jurisdiction);
 	const auto = $derived(c.ui.autoplayRemaining > 0);
 	const canSet = $derived(!blocked && !running && !auto);
@@ -26,7 +26,7 @@
 </script>
 
 {#if dock}
-	<div class="bar dock" class:stacked={dock.stacked} class:narrow={dock.width < 275} role="group" aria-label={t('castControls')}
+	<div class="bar dock" class:stacked={dock.stacked} class:narrow={dock.width < 275} class:in-bonus={c.view.scene === 'free'} role="group" aria-label={t('castControls')}
 		style:left={`${dock.x}px`} style:top={`${dock.top}px`} style:width={`${dock.width}px`} style:height={`${dock.height}px`}>
 		<div class="ledger">
 			<button type="button" class="tool info" aria-label={t('info')} title={t('info')} aria-haspopup="dialog" onclick={oninfo}><Icon name="menu" /></button>
@@ -105,6 +105,8 @@
 	.dock button:disabled { cursor: default; }
 	.tool:disabled, .feature:disabled { opacity: .5; }
 	.dock button:focus-visible { outline: 2px solid #fff2d2; outline-offset: 2px; z-index: 1; }
+	.in-bonus:not(.stacked) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+	.in-bonus .steps { display: none; }
 	.ledger, .station { display: flex; min-width: 0; gap: 7px; align-items: center; }
 	.ledger { border-inline-end: 1px solid var(--rule); padding-inline-end: 8px; }
 	.credits, .payout { min-width: 0; flex: 1 1 0; }
@@ -175,6 +177,9 @@
 	.stacked .cast { flex-basis: clamp(59px, 19vw, 84px); }
 	.stacked :global(.label) { font-size: .56rem; }
 	.stacked :global(.amount) { font-size: clamp(.88rem, 3.8vw, 1.08rem); }
+	.in-bonus.narrow .payout { flex: 1 1 0; }
+	.in-bonus.narrow .tool.info { width: 32px; }
+	.in-bonus.narrow :global(.amount) { font-size: .875rem; }
 	.narrow .feature img { display: none; }
 	.narrow .bet-value { padding-inline: 2px; }
 	.narrow .cast { min-width: 46px; }

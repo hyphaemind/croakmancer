@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount, tick } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import {
 		AutoplayDialog,
 		BetSelector,
@@ -10,6 +11,7 @@
 		MessageDialog,
 		ReplayBar,
 		Toast,
+		type InfoContent,
 	} from 'studio-slot-ui';
 	import 'studio-slot-ui/tokens.css';
 	import { buildInfo, type SlotController } from 'studio-slot-game';
@@ -20,9 +22,11 @@
 	import BonusMenu from './BonusMenu.svelte';
 	import IntroOverlay from './IntroOverlay.svelte';
 	import HexbookTakeover from './HexbookTakeover.svelte';
+	import HexHourRules from './HexHourRules.svelte';
 	import { courtOf } from './court.svelte';
-	import { aperture, asset, buyModes, courtColumns, isBonusOffered, type BuyMode } from './presentation';
+	import { asset, buyModes, courtColumns, isBonusOffered, type BuyMode } from './presentation';
 	import { createRoundResults, resultKind, type RoundResult } from './round-results';
+	import { hexHourPurchase, M } from './rules';
 
 
 	type Props = { controller: SlotController; production: boolean; base?: string };
@@ -54,7 +58,6 @@
 	const layout = $derived(c.ui.layout);
 	const court = courtOf(c.view);
 	const spread = $derived(layout && courtColumns(layout));
-	const board = $derived(layout && aperture(layout, c.config.game.board.reels, court.rows || c.config.game.board.rows[0]));
 	const portrait = $derived(layout ? layout.orientation === 'portrait' : typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.05);
 	const scene = $derived(c.view.scene === 'base' ? 'base' : court.stage === 3 ? 'storm' : 'free');
 	const offeredModes = $derived(buyModes.filter((mode) => (mode === 'ante' && ante) || offered(mode)));
@@ -218,10 +221,21 @@
 	});
 </script>
 
-<div class="studio-ui shell croak" class:spread={Boolean(spread)} class:bonus={c.view.scene === 'free'} class:result-visible={Boolean(result)} class:quiet={__STUDIO_DEMO__} style:--ui-bar-height={`${layout?.uiBarHeight ?? 96}px`} style:--ui-gutter={'12vw'}
-	style:--court-edge={`${spread?.edge ?? 0}px`} style:--support-width={`${spread?.support ?? 0}px`} style:--board-bottom={`${board ? board.y + board.height : 0}px`}
-	style:--receipt-frame-bottom={`${board ? board.y + board.height + board.rail + board.rim : 0}px`}
-	style:--dock-bottom={`${layout && board ? layout.height - board.dock.top : 122}px`} style:--dock-left={`${board?.dock.x ?? 0}px`} style:--dock-width={`${board?.dock.width ?? 0}px`}
+{#snippet renderRule(rule: InfoContent['rules'][number], fallback: Snippet)}
+	{#if rule.heading === t('ruleHexHourHeading')}
+		<HexHourRules {t} />
+		<ul class="hex-purchases">
+			{#each Object.keys(M.buyStarts) as mode (mode)}
+				<li>{hexHourPurchase(mode, t)}</li>
+			{/each}
+		</ul>
+	{:else}
+		{@render fallback()}
+	{/if}
+{/snippet}
+
+<div class="studio-ui shell croak" class:spread={Boolean(spread)} class:bonus={c.view.scene === 'free'} class:quiet={__STUDIO_DEMO__} style:--ui-bar-height={`${layout?.uiBarHeight ?? 96}px`} style:--ui-gutter={'12vw'}
+	style:--court-edge={`${spread?.edge ?? 0}px`} style:--support-width={`${spread?.support ?? 0}px`}
 	style:--cast-bezel={art('ui/C1_bezel_ring_2x.png')} style:--f1={art('ui/F1_reel_frame_9slice.png')} style:--u1={art('ui/U1_panel_9slice.png')}
 	style:--p1={art('ui/P1_royal_hoard_9slice.png')} style:--m1={art('ui/M1_candle_frame_9slice.png')}>
 	<CourtScene {portrait} {scene} coveredEntry={court.takeover !== null} />
@@ -300,28 +314,17 @@
 		</ControlBar>
 		{/if}
 		</div>
-		<div class="round-result" role="status" aria-atomic="true">
+		<div class="round-announcement" role="status" aria-atomic="true">
 			{#if result}
-				{#key result}
-					{@const outcome = resultKind(result)}
-					<span class="result-heading">{t('roundResult')}.</span>
-					<div class="receipt" data-outcome={outcome}>
-					{#if outcome !== 'even'}
-						<p class="result-verdict">{t(`result_${outcome}`)}</p>
-					{/if}
-					<dl>
-						<div><dt>{t('roundStake')}</dt><dd>{c.money(result.stake)}</dd></div>
-						<div><dt>{t('roundPayout')}</dt><dd>{c.money(result.payout)}</dd></div>
-						<div><dt>{t('roundNet')}</dt><dd>{result.net > 0 ? '+' : result.net < 0 ? '-' : ''}{c.money(Math.abs(result.net))}</dd></div>
-						<div><dt>{t('roundBalance')}</dt><dd>{c.money(result.balance)}</dd></div>
-					</dl>
-					<!-- svelte-ignore a11y_no_noninteractive_tabindex (Long result details scroll inside the mobile receipt.) -->
-					<div class="result-board" role="region" aria-label={t('roundDetails')} tabindex={(result.winningSymbols?.length ?? 0) > 1 ? 0 : undefined}>
-						{result.winningSymbols?.length ? t('roundWinningSymbols', { symbols: winningNames(result.winningSymbols) }) : !result.bonusSpins ? t('roundNoMatch') : ''}
-						{#if result.bonusSpins}{t('roundBonusSpins', { count: result.bonusSpins })}{/if}
-					</div>
-					</div>
-				{/key}
+				{@const outcome = resultKind(result)}
+				{t('roundResult')}.
+				{#if outcome !== 'even'}{t(`result_${outcome}`)}.{/if}
+				{t('roundStake')}: {c.money(result.stake)}.
+				{t('roundPayout')}: {c.money(result.payout)}.
+				{t('roundNet')}: {result.net > 0 ? '+' : result.net < 0 ? '-' : ''}{c.money(Math.abs(result.net))}.
+				{t('roundBalance')}: {c.money(result.balance)}.
+				{result.winningSymbols?.length ? t('roundWinningSymbols', { symbols: winningNames(result.winningSymbols) }) : !result.bonusSpins ? t('roundNoMatch') : ''}
+				{#if result.bonusSpins}{t('roundBonusSpins', { count: result.bonusSpins })}{/if}
 			{/if}
 		</div>
 		<BetSelector open={dialog === 'bet'} title={t('selectBet')} closeLabel={t('close')} levels={c.betLevels} selected={session.betLevelIndex} format={c.money} onselect={(i) => c.setBetLevel(i)} onclose={() => (dialog = null)} />
@@ -340,7 +343,7 @@
 		<MessageDialog open={session.status === 'error' && session.error?.kind === 'settle_failed'} title={t('error_settle_failed')} message={t(__STUDIO_DEMO__ ? 'demoSettleError' : 'settleErrorMessage')} actionLabel={t('retry')} onaction={() => c.retrySettle()} />
 	{/if}
 
-	{#if info}<InfoPanel open={dialog === 'info'} content={info} onclose={() => (dialog = null)} />{/if}
+	{#if info}<InfoPanel open={dialog === 'info'} content={info} onclose={() => (dialog = null)} {renderRule} />{/if}
 	{#if help && c.ui.phase === 'ready'}
 		<IntroOverlay {t} onclose={closeHelp} title={c.config.game.title}
 			logo={`${base}${(c.config.assets.logo ?? 'assets/branding/logo.png').replace(/^\.?\//, '')}`}
@@ -401,36 +404,13 @@
 	}
 	.controls { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 	.court-layer { display: contents; }
+	.round-announcement { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+	.hex-purchases { padding-inline-start: 20px; font: 500 13px/1.5 system-ui, sans-serif; }
 
-
-
-
-
-
-
-
-
-	.round-result { position: absolute; z-index: 5; inset: auto 0 var(--ui-bar-height); display: grid; justify-items: center; pointer-events: none; }
-	.result-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-	.result-board { max-width: min(94%, 50ch); margin: 0; padding: 4px 8px; color: var(--paper); background: var(--forest); border-radius: 0 0 6px 6px; text-align: center; font: 600 11px/1.25 system-ui, sans-serif; }
-	.result-board:empty { display: none; }
-	.result-board:focus-visible { outline: 2px solid var(--paper); outline-offset: -2px; }
-	.round-result dl { box-sizing: border-box; display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: clamp(6px, 2vw, 21px); max-width: calc(100% - 12px); margin: 0; padding: 6px clamp(8px, 2vw, 21px); border: 1px solid var(--gold); border-radius: 6px 6px 0 0; color: var(--paper); background: var(--forest); font: 650 clamp(11px, 1vw, 14px)/1.2 system-ui, sans-serif; }
-	.receipt { box-sizing: border-box; max-width: calc(100% - 12px); display: grid; justify-items: stretch; width: fit-content; border: 1px solid var(--gold); border-radius: 7px; background: var(--forest); box-shadow: 0 3px 12px #080d0c80; }
-	.result-verdict { margin: 0; padding: 4px 8px; border-bottom: 1px solid #c6a7685c; color: var(--paper); font: 750 .68rem/1.2 system-ui, sans-serif; text-align: center; text-transform: uppercase; letter-spacing: .11em; }
-	.receipt[data-outcome='profit'] .result-verdict { color: var(--jade); }
-	.receipt[data-outcome='profit'] dl > div:nth-child(3) dd { color: var(--jade); animation: result-rise .28s cubic-bezier(.2,.7,.25,1) both; }
-	@keyframes result-rise { from { transform: translateY(3px); opacity: .7; } to { transform: none; opacity: 1; } }
-	.round-result .receipt dl { border: 0; background: transparent; max-width: 100%; border-radius: 0; }
-	.round-result .receipt .result-board { max-width: 100%; border-top: 1px solid #c6a76841; background: transparent; }
-	.round-result dl > div:nth-child(2) dd, .round-result dl > div:nth-child(3) dd { font-weight: 800; font-size: 1.12em; }
 	.feature-art { border-radius: 50%; background: radial-gradient(#422b62, #171120 72%); outline: 1px solid #b39463; outline-offset: 3px; }
 	.controls :global(.spin.spinning .core) { animation: cast-impact .24s cubic-bezier(.2,.72,.24,1) both; }
 	@keyframes cast-impact { from { scale: .77; opacity: .72; } 62% { scale: 1.08; } to { scale: 1; opacity: 1; } }
-	@media (prefers-reduced-motion: reduce) { .controls :global(.spin.spinning .core), .receipt[data-outcome='profit'] dl > div:nth-child(3) dd { animation: none; } }
-	.round-result dl > div { display: grid; justify-items: center; gap: 2px; min-width: 0; }
-	.round-result dt { color: #ebd7a8; }
-	.round-result dd { margin: 0; font-family: system-ui, sans-serif; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+	@media (prefers-reduced-motion: reduce) { .controls :global(.spin.spinning .core) { animation: none; } }
 	.controls :global(.spin) { --ui-cast-label-size: clamp(11px, 1.2vw, 17px); --ui-cast-amount-size: clamp(11px, .9vw, 14px); }
 	.controls :global(.right .spin) { border-radius: 50%; color: #fff1c7; filter: drop-shadow(0 4px 9px #080704c7); }
 	.controls :global(.right .spin::before) { z-index: 0; clip-path: none; background: var(--cast-bezel) center / contain no-repeat; pointer-events: none; }
@@ -450,49 +430,18 @@
 	.quiet .controls :global(.bar .tool:not(.turbo)::before), .quiet .controls :global(.bar .tool:not(.turbo)::after) { display: none; }
 	.quiet .controls :global(.bar .feature .monogram) { width: 61%; height: 61%; }
 	.spread .controls :global(.right) { right: auto; left: calc(var(--court-edge) + var(--support-width) - var(--hero) - 3px); }
-	.spread .result-verdict { padding-block: 2px; }
-	.spread .receipt dl { padding-block: 4px; }
-	@media (orientation: landscape) {
-		.round-result {
-			--receipt-edge: max(8px, 2vw, env(safe-area-inset-left));
-			inset: auto auto calc(var(--ui-bar-height) + 6px) var(--receipt-edge);
-			width: clamp(0px, calc(var(--dock-left) - var(--receipt-edge) - 8px), 400px);
-			justify-items: start;
-			container-type: inline-size;
-		}
-		.quiet .round-result { bottom: max(10px, env(safe-area-inset-bottom)); }
-		.round-result .receipt dl { border-radius: 6px; }
-	}
-	@container (max-width: 240px) {
-		.round-result .receipt dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-	}
 	@media (orientation: portrait) {
-		.round-result { top: calc(var(--board-bottom) + 6px); bottom: auto; }
-		.quiet .round-result { inset: calc(var(--receipt-frame-bottom) + 6px) auto calc(var(--dock-bottom) + 6px) var(--dock-left); width: var(--dock-width); grid-template-rows: minmax(0, 1fr); }
-		.quiet .round-result .receipt { display: flex; flex-direction: column; align-self: end; width: 100%; max-width: 100%; min-height: 0; max-height: 100%; }
-		.quiet .receipt :is(.result-verdict, dl) { flex: none; }
-		.quiet .receipt .result-board { min-height: 0; overflow: auto; overscroll-behavior: contain; pointer-events: auto; }
 		.controls :global(.bar.portrait) { --utility: clamp(38px, 10vw, 44px); --hero: clamp(62px, 19.5vw, 89px); }
 		.controls :global(.portrait .utility) { top: 50%; bottom: auto; transform: translateY(-50%); }
 		.controls :global(.portrait .left-tools) { left: calc(100% + 4px); }
 		.controls :global(.portrait .right-tools) { right: calc(100% + 4px); }
 		.controls :global(.portrait .values .label) { white-space: normal; }
 		.controls :global(.portrait .bet-value) { padding-inline: 5px; }
-		.round-result .receipt { width: min(95%, 355px); }
-		.round-result .receipt .result-board { padding-block: 2px; font-size: .67rem; }
-		.round-result .receipt dl { padding-block: 4px; }
-		.result-verdict { padding-block: 2px; }
 		.controls :global(.values) { padding-inline: 5px; }
 
-		.round-result dl { border-radius: 6px; }
-		.result-visible :global(.retrigger-note) { visibility: hidden; }
-		.quiet :global(.court-hud.portrait > .logo) { top: max(10px, 3%); }
+		.quiet :global(.court-hud.portrait:not(.bonus) > .logo) { top: max(10px, 3%); }
 	}
 
-	@media (orientation: landscape) and (max-height: 460px) {
-		.round-result dl { gap: 6px; padding-inline: 6px; }
-		.result-board { text-align: start; }
-	}
 	.shell :global(.croak-help) { margin-left: auto; margin-right: 10px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; color: #ffe8b2; background: #153a31; border: 1px solid #e2c072; border-radius: 6px; cursor: pointer; }
 	.loading-art { position: absolute; inset: 0; z-index: 100; }
 	.loading-art :global(.loading) { background: linear-gradient(#0b091352, #0c0915a0), var(--emission) center/cover, var(--plate) center/cover; background-blend-mode: normal, screen, normal; }

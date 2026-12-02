@@ -25,6 +25,7 @@ import type {
 	ToadToPondEvent,
 } from './events';
 import { asset, cellSparkle, deflateBooks, dudPuff, fireballs, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
+import { sampleWheelPose, wheelLanding, type SpinTiming } from './spell-wheel';
 
 const std = STANDARD_HANDLERS as unknown as Record<string, (e: unknown, ctx: PresenterContext) => Promise<void> | void>;
 const court = (ctx: PresenterContext) => courtOf(ctx.view);
@@ -77,17 +78,16 @@ async function roll(ctx: PresenterContext, s: CourtState, key: 'spinWin' | 'bonu
 }
 
 // ------------------------------------------------------------------------------------------- Hex Wheel
-type SpinTiming = { durationSeconds: number; fps: number; poses: { clockwiseDeg: number; pointerClockwiseDeg: number; flare: number }[];
-	allTargetsRotationModulo360: Record<string, number>; tickFrames: number[]; beats: Record<string, number> };
 let timing: Promise<SpinTiming | null> | undefined;
-const spinTiming = () => (timing ??= fetch(asset('ui/W1/spin.json')).then((r) => r.json() as Promise<SpinTiming>).catch(() => null));
+const spinTiming = () => (timing ??= fetch(asset('ui/W1/spin.json'))
+	.then((response) => response.ok ? response.json() as Promise<SpinTiming> : null).catch(() => null));
 
 /** The wheel is still until a spellCast: grow over the board, spin once to the book's spell, light it, explain it, shrink. */
 async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	const s = court(ctx);
 	const segment = SEGMENT[e.spell];
-	const data = await spinTiming();
-	const target = data?.allTargetsRotationModulo360[segment] ?? 0;
+	const data = ctx.instant ? null : await spinTiming();
+	const target = wheelLanding(segment, data);
 	const mod = (v: number) => ((v % 360) + 360) % 360;
 	s.lastSpell = e.spell;
 	if (ctx.instant || !data) {
@@ -100,9 +100,7 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	await wait(ctx.clock, 420);
 	const a0 = s.wheel.angle;
 	const delta = mod(target - a0);
-	if (reducedMotion()) {
-		s.wheel = { ...s.wheel, angle: a0 + delta };
-	} else {
+	if (!reducedMotion()) {
 		ctx.sound.play('spin_start');
 		const poses = data.poses, last = poses.length - 1;
 		const settle = data.beats.overshoot ?? 134;
@@ -110,22 +108,25 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 		let frame = -1;
 		const box = { f: 0 };
 		await tween(ctx.clock, box, { f: last }, { duration: data.durationSeconds * 1000 * 0.86, ease: (x) => x, onUpdate: () => {
-			const f = Math.min(last, Math.floor(box.f));
+			const playhead = Math.min(last, box.f);
+			const f = Math.floor(playhead);
 			for (let k = frame + 1; k <= f; k++) {
 				if (ticks.has(k)) ctx.sound.play('wheel_tick');
 				if (k === settle) ctx.sound.play('wheel_stop');
 			}
 			frame = f;
-			const pose = poses[f];
+			const pose = sampleWheelPose(poses, playhead);
 			const base = pose.clockwiseDeg;
 			const angle = base <= 1440 ? a0 + base * (1 + delta / 1440) : a0 + 1440 + delta + (base - 1440);
 			// Pointer: authored flick while ticking, then a damped bounce on the landed segment.
-			const after = f - settle;
-			const bounce = after >= 0 ? 16 * Math.exp(-after / 9) * Math.cos(after / 2.6) : 0;
-			s.wheel = { ...s.wheel, angle, pointer: pose.pointerClockwiseDeg + bounce, flare: Math.max(s.wheel.flare, f >= settle ? pose.flare : 0) };
+			const after = playhead - settle;
+			const bounce = after >= 0 ? 7 * Math.exp(-after / 7) * Math.sin(after / 2.4) : 0;
+			s.wheel.angle = angle;
+			s.wheel.pointer = pose.pointerClockwiseDeg + bounce;
+			if (f >= settle) s.wheel.flare = Math.max(s.wheel.flare, pose.flare);
 		} });
 	}
-	s.wheel = { ...s.wheel, angle: a0 + delta, pointer: 0, lit: true, flare: 1 };
+	s.wheel = { ...s.wheel, angle: target, pointer: 0, lit: true, flare: 1 };
 	ctx.sound.play(good ? 'spell_good' : 'spell_dud');
 	s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
 	await wait(ctx.clock, good ? 1500 : 1900);
@@ -537,7 +538,10 @@ async function freeSpinTrigger(e: FreeSpinTriggerEvent, ctx: PresenterContext) {
 	if (e.type === 'freeSpinRetrigger' || ctx.instant) {
 		if (e.type === 'freeSpinRetrigger' && !ctx.instant && e.totalFs > before) s.spinsPop = { text: `+${e.totalFs - before}`, key: s.key() };
 		await std.freeSpinTrigger(e, ctx);
-		if (e.type === 'freeSpinTrigger') s.wheel = { ...s.wheel, mode: 'slot' };
+		if (e.type === 'freeSpinTrigger') {
+			s.wheel = { ...s.wheel, mode: 'slot' };
+			resizePresentationBoard(ctx, s.rows || ctx.config.game.board.rows[0]);
+		}
 		return;
 	}
 
@@ -573,6 +577,7 @@ async function freeSpinTrigger(e: FreeSpinTriggerEvent, ctx: PresenterContext) {
 			s.scoredHexHourStart = start.index;
 		} else s.wheel = { ...s.wheel, mode: 'slot' };
 		await std.freeSpinTrigger(e, { ...ctx, instant: true });
+		resizePresentationBoard(ctx, s.rows || ctx.config.game.board.rows[0]);
 	}, () => {
 		ctx.sound.play(ctx.config.sounds.hexhour_intro && !ctx.turbo ? 'hexhour_intro' : 'freespins_intro');
 		playStageMusic(ctx, stage, ctx.turbo ? 300 : 660);
