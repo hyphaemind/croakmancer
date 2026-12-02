@@ -13,6 +13,10 @@ it('recovers a failed startup and loads only the requested books without advanci
 	const fetch = vi.fn()
 		.mockResolvedValueOnce(new Response('', { status: 503 }))
 		.mockResolvedValueOnce(json({ modeCosts: { base: 1, ante: 1.25 }, base: [book(1)], counts: { base: 2, ante: 1 } }))
+		.mockResolvedValueOnce(json({
+			base: { prefix: 1, size: 16, ids: [1, 2] },
+			ante: { prefix: 0, size: 16, ids: [3] },
+		}))
 		.mockRejectedValueOnce(new TypeError('offline'))
 		.mockResolvedValueOnce(json([book(2)]))
 		.mockResolvedValueOnce(json([book(3)]));
@@ -28,7 +32,10 @@ it('recovers a failed startup and loads only the requested books without advanci
 	expect((await play('base')).round).toMatchObject({ betID: 2, state: book(2).events });
 	expect((await play('base')).round.state).toEqual(book(1).events);
 	expect((await play('ante'))).toMatchObject({ balance: { amount: 999_575_000 }, round: { state: book(3).events } });
-	expect(fetch.mock.calls.map(([url]) => url)).toEqual(['./demo/start.json', './demo/start.json', './demo/base.json', './demo/base.json', './demo/ante.json']);
+	expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+		'./demo/start.json', './demo/start.json', './demo-rounds/index.json',
+		'./demo-rounds/base-0.json', './demo-rounds/base-0.json', './demo-rounds/ante-0.json',
+	]);
 });
 
 it('loads and caches the guided book on demand with low priority', async () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
 	FixtureTransport,
 	GameSession,
@@ -43,6 +43,19 @@ function setup(books: Book[], opts: Partial<ConstructorParameters<typeof Fixture
 }
 
 describe('GameSession', () => {
+	it('keeps the recorded order, wraparound and payouts when loading individual books', async () => {
+		const load = vi.fn(async () => LOSS);
+		const { transport } = setup([WIN], {
+			indexedBooks: { counts: { base: 2 }, load, find: async () => LOSS },
+		});
+		expect((await transport.play(1_000_000, 'base')).round.payout).toBe(2_500_000);
+		await transport.endRound();
+		expect(load).not.toHaveBeenCalled();
+		expect((await transport.play(1_000_000, 'base')).round.payout).toBe(0);
+		expect(load).toHaveBeenCalledTimes(1);
+		expect(load).toHaveBeenCalledWith('base', 1);
+		expect((await transport.play(1_000_000, 'base')).round.payout).toBe(2_500_000);
+	});
 	it('authenticates and uses RGS bet levels (never hardcoded)', async () => {
 		const { session } = setup([WIN], { betLevels: [10_000_000, 20_000_000] });
 		await session.start();

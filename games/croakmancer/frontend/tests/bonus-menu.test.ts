@@ -36,7 +36,7 @@ describe('bonus menu', () => {
 		expect(html).not.toContain(GAME.betModes.backfire.label);
 		expect(html).toContain(`${GAME.betModes.bribe.cost} test-credit`);
 		expect(html).toContain('Hexbooks anywhere on the board trigger Hex Hour');
-		expect(html).toContain('no Hexbooks are needed');
+		expect(html).toMatch(/no Hexbooks are needed/i);
 		expect(html).toContain(__STUDIO_DEMO__ ? '>Buy</button>' : '>Review</button>');
 	});
 
@@ -50,8 +50,8 @@ describe('bonus menu', () => {
 	});
 
 	it('discloses starting state and the distinguishing guarantee for the new buys', () => {
-		expect(i18n.t(buyCards.decree.description)).toMatch(/10 spins.*[Ss]tage 2.*6×6.*6 candles.*Hoard: 15/s);
-		expect(i18n.t(buyCards.toadpocalypse.description)).toMatch(/7 spins.*[Ss]tage 3.*6×7.*9 candles.*Hoard: 0/s);
+		expect(menu(['decree'], 1_000_000_000)).toMatch(/<dd[^>]*>10<\/dd>.*<dd[^>]*>2<\/dd>.*<dd[^>]*>6×6<\/dd>.*<dd[^>]*>15<\/dd>/s);
+		expect(menu(['toadpocalypse'], 1_000_000_000)).toMatch(/<dd[^>]*>7<\/dd>.*<dd[^>]*>3<\/dd>.*<dd[^>]*>6×7<\/dd>.*<dd[^>]*>0<\/dd>/s);
 		expect(i18n.t(buyCards.toadpocalypse.detail)).toMatch(/guaranteed Toad Storm.*Crown Toad.*every winning spin/s);
 	});
 

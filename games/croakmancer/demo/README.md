@@ -26,6 +26,8 @@ in Git Bash, then run the same install and build commands.
 Open `http://127.0.0.1:8624/croakmancer/`. Each build replaces the isolated output directory.
 `fixture-checksums.json` records the expected SHA-256 for each generated fixture. Reloading starts
 a fresh fictional session over the same recorded sample. SvelteKit generates a new build version.
+The demo fetches additional recordings in pages from `demo-rounds/`. The original fixtures in
+`demo/` remain available so existing builds, replay IDs and published checksums stay reproducible.
 
 ## Regression checks
 

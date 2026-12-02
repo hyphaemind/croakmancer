@@ -16,6 +16,12 @@ export interface FixtureOptions<TEvent extends BaseBookEvent> {
 	books: Record<string, Book<TEvent>[]>; // complete mode, or its opening prefix when using loadBooks
 	/** Return the complete ordered mode, including any opening prefix. */
 	loadBooks?: (mode: string) => Promise<Book<TEvent>[]>;
+	/** Load one position without fetching every book in the mode. Opening books still take precedence. */
+	indexedBooks?: {
+		counts: Readonly<Record<string, number>>;
+		load: (mode: string, index: number) => Promise<Book<TEvent>>;
+		find: (mode: string, id: string) => Promise<Book<TEvent> | undefined>;
+	};
 	modeCosts: Record<string, number>;
 	balance?: number;
 	currency?: string;
@@ -98,16 +104,25 @@ export class FixtureTransport<TEvent extends BaseBookEvent = BaseBookEvent> impl
 		const debit = Math.round(amount * cost);
 		if (debit > this.balanceValue) throw new RgsError('ERR_IPB', 400, 'insufficient balance');
 		let books = this.options.books[mode];
-		if (this.options.loadBooks && (this.cursor[mode] ?? 0) >= (books?.length ?? 0)) {
+		const indexed = this.options.indexedBooks;
+		if (!indexed && this.options.loadBooks && (this.cursor[mode] ?? 0) >= (books?.length ?? 0)) {
 			books = await this.loadMode(mode);
 			// Another caller can have opened or paid for a round while the chunk was loading.
 			if (this.active) throw new RgsError('ERR_VAL', 400, 'round already active');
 			if (debit > this.balanceValue) throw new RgsError('ERR_IPB', 400, 'insufficient balance');
 		}
-		if (!books?.length) throw new RgsError('ERR_VAL', 400, 'unknown mode');
-		const i = (this.cursor[mode] ?? 0) % books.length;
+		const count = indexed?.counts[mode] ?? books?.length ?? 0;
+		if (!count) throw new RgsError('ERR_VAL', 400, 'unknown mode');
+		const i = (this.cursor[mode] ?? 0) % count;
+		let book = books?.[i];
+		if (!book && indexed) {
+			const betId = this.nextBetId;
+			book = await indexed.load(mode, i).catch(() => { throw new RgsError('NETWORK', 0, 'could not load demo round'); });
+			if (this.active || betId !== this.nextBetId) throw new RgsError('ERR_VAL', 400, 'another round was played');
+			if (debit > this.balanceValue) throw new RgsError('ERR_IPB', 400, 'insufficient balance');
+		}
+		if (!book) throw new RgsError('ERR_VAL', 400, 'unknown mode');
 		this.cursor[mode] = i + 1;
-		const book = books[i];
 		this.balanceValue -= debit;
 		const payout = Math.round((amount * book.payoutMultiplier) / 100);
 		const round: Round<TEvent> = {
@@ -138,6 +153,9 @@ export class FixtureTransport<TEvent extends BaseBookEvent = BaseBookEvent> impl
 		this.maybeFail();
 		const matches = (b: Book<TEvent>) => String(b.id) === event;
 		let book = Object.hasOwn(this.options.books, mode) ? this.options.books[mode].find(matches) : undefined;
+		if (!book && this.options.indexedBooks && Object.hasOwn(this.options.modeCosts, mode)) {
+			book = await this.options.indexedBooks.find(mode, event).catch(() => { throw new RgsError('NETWORK', 0, 'could not load demo replay'); });
+		}
 		if (!book && this.options.loadBooks && Object.hasOwn(this.options.modeCosts, mode)) {
 			book = (await this.loadMode(mode)).find(matches);
 		}

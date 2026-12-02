@@ -22,7 +22,7 @@ import type {
 	WinInfoEvent,
 	WincapEvent,
 } from 'studio-slot-core';
-import { tierLadder, type TierSegment, type WinTier } from 'studio-slot-pixi';
+import { tierLadder, type TierSegment, type WinTier, type ReelLanding, type TumbleMotion } from 'studio-slot-pixi';
 import { toAmount, type PresenterContext } from './context';
 
 type Handler<E> = (event: E, ctx: PresenterContext) => Promise<void> | void;
@@ -143,27 +143,27 @@ export async function celebrateRoundWin(ctx: PresenterContext, amount: number) {
 	ctx.view.win = amount;
 }
 
-export const reveal: Handler<RevealEvent> = async (e, ctx) => {
+export async function reveal(e: RevealEvent, ctx: PresenterContext, motion?: ReelLanding) {
 	ctx.reels.clearHighlight();
 	if (ctx.instant) {
 		ctx.reels.setBoard(e.board);
 		return;
 	}
-	if (!ctx.reels.spinning) {
+	if (!ctx.reels.spinning && !motion?.dissolve) {
 		ctx.reels.spinAll();
 		ctx.sound.play('spin_start');
-		await wait(ctx.clock, ctx.turbo ? 120 : 380);
+		if (!motion) await wait(ctx.clock, ctx.turbo ? 120 : 380);
 	}
 	await ctx.reels.stopAll(
 		e.board,
-		ctx.turbo ? [] : e.anticipation,
+		ctx.turbo || motion?.dissolve ? [] : e.anticipation,
 		(reel) => {
-			const scatter = scatterColumnLanded(ctx, reel);
+			const scatter = !motion?.dissolve && scatterColumnLanded(ctx, reel);
 			ctx.sound.play(scatter ? 'reel_stop_scatter' : 'reel_stop');
 		},
-		() => ctx.sound.play('anticipation'),
+		() => ctx.sound.play('anticipation'), motion,
 	);
-};
+}
 
 export const winInfo: Handler<WinInfoEvent> = async (e, ctx) => {
 	if (ctx.instant || !e.wins.length) return;
@@ -245,9 +245,9 @@ export const updateGlobalMult: Handler<UpdateGlobalMultEvent> = (e, ctx) => {
 	ctx.view.multiplier = e.globalMult;
 };
 
-export async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext, onRefill?: () => void) {
+export async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext, onRefill?: () => void, motion?: TumbleMotion) {
 	// Preserve the book's board in resume fast-forward; the clock completes these tweens immediately.
-	try { await ctx.reels.tumble(e.explodingSymbols, e.newSymbols, undefined, onRefill); }
+	try { await ctx.reels.tumble(e.explodingSymbols, e.newSymbols, undefined, onRefill, motion); }
 	finally { ctx.reels.clearHighlight(); }
 }
 

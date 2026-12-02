@@ -11,6 +11,7 @@ import { handlers } from './handlers';
 import { courtArt } from './court-art';
 import { asset, courtLayout, decorate, symbolIds } from './presentation';
 import { rules } from './rules';
+import { reducedMotion } from './court.svelte';
 
 const src = (name: string) => ['ogg', 'm4a'].map((ext) => `assets/audio/${ext}/${name}.${ext}`);
 const sfx = (name: string, volume: number) => ({ src: src(name), channel: 'sfx' as const, volume });
@@ -60,15 +61,24 @@ const display = { fontFamily: 'Cinzel Decorative', fontWeight: '700' as const, f
 export const config: SlotGameConfig = {
 	game: GAME,
 	layout: courtLayout,
+	reduceMotion: reducedMotion,
 	assets: {
 		symbols,
 		// Shared stage fallback uses the same plate as the title shell and intro.
 		scenes: { base: { landscape: `assets/${courtArt('base', false)}`, portrait: `assets/${courtArt('base', true)}` } },
 		particles: { spark: 'assets/vfx/particles/sparks.png', ember: 'assets/branding/G2_bigwin_particle_coin.png', glow: 'assets/vfx/particles/stars_glow_add.png', shard: 'assets/branding/G2_bigwin_particle_toad.png' },
 		logo: 'assets/branding/royal-wordmark.webp',
-		fonts: [{ family: 'Cinzel Decorative', src: 'assets/fonts/CinzelDecorative-Bold.ttf', weight: '700' }, { family: 'Cinzel', src: 'assets/fonts/Cinzel.ttf', weight: '400 900' }],
+		fonts: [
+			{ family: 'Cinzel Decorative', src: 'assets/fonts/CinzelDecorative-Bold.ttf', weight: '700' },
+			{ family: 'Cinzel', src: 'assets/fonts/Cinzel.ttf', weight: '400 900' },
+			{ family: 'Plus Jakarta Sans', src: 'assets/fonts/PlusJakartaSans.woff2', weight: '400 800' },
+		],
 	},
-	symbolStyles: Object.fromEntries(symbolIds.map((id) => [id, { glow: id === 'S' ? purple : id === 'T' ? moss : 0xfff3df, special: ['S', 'T'].includes(id), scale: symbolScale[id] ?? .88 }])),
+	symbolStyles: Object.fromEntries(symbolIds.map((id) => [id, {
+		glow: id === 'S' ? purple : id === 'T' ? moss : 0xfff3df,
+		special: ['S', 'T'].includes(id), scale: symbolScale[id] ?? .88,
+		portraitContrast: /^H[1-4]$/.test(id) ? .14 : undefined,
+	}])),
 	cell: { width: 128, height: 128, gap: 0 },
 	filler: ['L3', 'H4', 'L1', 'H2', 'L5', 'H5', 'H3', 'L4', 'L2', 'H1', 'S'],
 	sounds: {

@@ -3,7 +3,7 @@
  * container), spell effect flipbooks and the celebration plate. Values shown come from book events only.
  */
 import { Assets, Container, NineSliceSprite, Rectangle, Sprite, Text, Texture, UPDATE_PRIORITY } from 'pixi.js';
-import { backOut, quadIn, tween, wait } from 'studio-slot-animation';
+import { backOut, cubicBezier, quadIn, tween, wait } from 'studio-slot-animation';
 import type { Position } from 'studio-slot-core';
 import type { PresenterContext } from 'studio-slot-game';
 import { computeLayout, ReelSet, type Layout, type LayoutInput, type SymbolView } from 'studio-slot-pixi';
@@ -16,11 +16,11 @@ export const asset = (name: string) => `./assets/${name}${/^symbols\/H[1-5](?:_g
 export const symbolIds = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'T'];
 export const winMetal: Record<string, string> = { big: 'bronze', mega: 'silver', epic: 'gold', croakmancer: 'rainbow' };
 export const buyCards = {
-	bribe: { art: 'buy_cards/B1_bribe_the_king.png', label: 'bribeCard', description: 'bribeDescription', detail: 'bribeDetail', backdrop: true },
-	backfire: { art: 'buy_cards/B2_royal_backfire.png', label: 'backfireCard', description: 'backfireDescription', detail: 'backfireDetail', backdrop: true },
-	decree: { art: 'symbols/S.png', label: 'decreeCard', description: 'decreeDescription', detail: 'decreeDetail', backdrop: false },
-	toadpocalypse: { art: 'symbols/T.png', label: 'toadpocalypseCard', description: 'toadpocalypseDescription', detail: 'toadpocalypseDetail', backdrop: false },
-	ante: { art: 'symbols/H1.png', label: 'anteCard', description: 'anteDescription', detail: 'anteDetail', backdrop: false },
+	bribe: { art: 'buy_cards/B1_bribe_the_king.png', label: 'bribeCard', detail: 'bribeDetail', backdrop: true },
+	backfire: { art: 'buy_cards/B2_royal_backfire.png', label: 'backfireCard', detail: 'backfireDetail', backdrop: true },
+	decree: { art: 'buy_cards/B3_royal_decree.webp', label: 'decreeCard', detail: 'decreeDetail', backdrop: true },
+	toadpocalypse: { art: 'buy_cards/B4_toadpocalypse_now.webp', label: 'toadpocalypseCard', detail: 'toadpocalypseDetail', backdrop: true },
+	ante: { art: 'symbols/H1.png', label: 'anteCard', detail: 'anteDetail', backdrop: false },
 } as const;
 export type BuyMode = keyof typeof buyCards;
 export const buyModes = Object.keys(buyCards) as BuyMode[];
@@ -151,6 +151,33 @@ export function resizePresentationBoard(ctx: PresenterContext, rows: number) {
 	ctx.reels = next;
 	placeBoard(ctx, stage.layout);
 	courtOf(ctx.view).rows = rows;
+}
+
+const openEase = cubicBezier(.16, 1, .3, 1);
+
+/** Open the frame above the existing reels, then let the recorded reveal land in the larger board. */
+export async function growPresentationBoard(ctx: PresenterContext, rows: number) {
+	const previous = ctx.reels;
+	const added = rows - previous.boardHeight / ctx.config.cell.height;
+	resizePresentationBoard(ctx, rows);
+	if (previous === ctx.reels || added <= 0 || ctx.view.scene !== 'free') return false;
+	if (ctx.instant || reducedMotion()) return true;
+	const next = ctx.reels;
+	const state = courtOf(ctx.view);
+	const oldY = previous.y;
+	previous.visible = true;
+	previous.y = oldY + added * ctx.config.cell.height;
+	next.visible = false;
+	state.opening = added;
+	try {
+		await tween(ctx.clock, state, { opening: 0 }, { duration: 320, ease: openEase, signal: ctx.presentationSignal });
+	} finally {
+		previous.y = oldY;
+		previous.visible = false;
+		next.visible = true;
+		state.opening = 0;
+	}
+	return true;
 }
 
 // ---------------------------------------------------------------------------------------------- VFX

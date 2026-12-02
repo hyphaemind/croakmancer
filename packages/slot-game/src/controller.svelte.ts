@@ -132,7 +132,7 @@ export class SlotController {
 			load(assets.particles.glow), Promise.all(ids.map((id) => load(assets.symbols[id]))),
 			load(assets.particles.spark), load(assets.particles.ember), load(assets.particles.shard), load(assets.frame?.image),
 		]);
-		const textures = new SymbolTextureSet(this.config.symbolStyles, glow ?? Texture.WHITE);
+		const textures = new SymbolTextureSet(this.config.symbolStyles, glow ?? Texture.WHITE, orientation === 'portrait');
 		ids.forEach((id, i) => {
 			const tex = symbolTextures[i];
 			if (!tex) this.ui.usesPlaceholders = true;
@@ -326,9 +326,11 @@ export class SlotController {
 		}
 		this.sound.play('button');
 		this.ctx.reels.clearHighlight();
-		this.ctx.reels.spinAll();
 		this.ui.reelsMoving = true;
-		this.sound.play('spin_start');
+		if (!this.config.reduceMotion?.()) {
+			this.ctx.reels.spinAll();
+			this.sound.play('spin_start');
+		}
 		let ok: boolean;
 		try { ok = await s.bet(mode); }
 		finally { this.ui.reelsMoving = false; }
