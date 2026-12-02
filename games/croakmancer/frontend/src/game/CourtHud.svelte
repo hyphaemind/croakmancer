@@ -11,10 +11,17 @@
 	const columns = c.config.game.board.reels;
 	const rows = $derived(court.rows || c.config.game.board.rows[0]);
 	const layout = $derived(c.ui.layout);
-	const board = $derived(layout ? aperture(layout, columns, rows) : null);
+	const bonus = $derived(c.view.scene === 'free');
+	const board = $derived(layout ? aperture(layout, columns, rows, bonus) : null);
 	const portrait = $derived(layout?.orientation === 'portrait');
 	const spread = $derived(layout && courtColumns(layout));
-	const bonus = $derived(c.view.scene === 'free');
+	const portraitCounterWidth = $derived(layout && board ? Math.min(board.dock.width, Math.max(150, Math.min(232, layout.width * .5))) : 0);
+	const supporting = $derived(bonus && !portrait && layout && board
+		? Math.max(0, board.dock.x - Math.max(8, layout.width * .025) - 8)
+		: spread?.support);
+	const croakusTop = $derived(layout ? layout.height * (portrait
+		? bonus ? layout.compact ? .096 : .083 : layout.compact ? .068 : .085
+		: spread ? .185 : .155) : 0);
 
 	const spinsLeft = $derived(c.view.freeSpins ? Math.max(0, c.view.freeSpins.total - c.view.freeSpins.current) : null);
 
@@ -31,30 +38,23 @@
 	const wheelBox = $derived.by(() => {
 		if (!board || !layout) return null;
 		if (court.wheel.mode === 'big') {
-			const size = Math.min(board.width, board.height) * 0.66;
-			return { x: board.x + board.width / 2 - size / 2, y: board.y + board.height * 0.4 - size / 2, size };
+			const size = Math.min(board.width, board.height) * 0.62;
+			return { x: board.x + (board.width - size) / 2, y: board.y + (board.height - size) / 2, size };
 		}
 		const size = Math.max(28, Math.min(layout.height * .073, layout.width * (portrait ? .16 : .06)));
+		if (portrait) {
+			const space = board.dock.width - portraitCounterWidth;
+			const slot = Math.min(size, Math.max(22, space - 8));
+			return { x: board.dock.x + Math.max(4, space - slot - 6), y: Math.max(8, board.envelopeTop - slot - 24), size: slot };
+		}
 		return {
-			x: board.x + board.width / 2 - (portrait ? size / 2 : size + 5),
-			y: board.y - size - (portrait ? 29 : 13),
+			x: board.x + (board.width - size) / 2,
+			y: Math.max(8, board.envelopeTop - size - 10),
 			size,
 		};
 	});
-	const POINTER_ORIGIN = '49.55% 5.58%';
-	// Croakus stands below the logo, or below the Hex Hour counters (measured, they sit in the same column).
-	let countersEl = $state<HTMLElement>();
-	let croakusTop = $state(0);
-	$effect(() => {
-		if (!layout) return;
-		void bonus;
-		const raf = requestAnimationFrame(() => {
-			const logo = layout.height * (spread ? .185 : .155);
-			const counters = countersEl?.getBoundingClientRect();
-			croakusTop = Math.max(logo, counters && counters.height ? counters.bottom + 6 : 0);
-		});
-		return () => cancelAnimationFrame(raf);
-	});
+	const WHEEL_ART_SIZE = 448;
+	const rimArt = asset('ui/W1/rim_spokes_hub_2x.png');
 	const card = $derived(court.card);
 </script>
 
@@ -69,11 +69,14 @@
 		<div class="frame"></div>
 	</div>
 
-	<Croakus {court} {portrait} supporting={spread?.support} width={layout.width} height={layout.height} bar={layout.height - board.dock.top} {board} top={portrait ? layout.height * (layout.compact && !bonus ? .068 : .085) : croakusTop} />
+	<Croakus {court} {portrait} {supporting} width={layout.width} height={layout.height} bar={layout.height - board.dock.top} {board} top={croakusTop}
+		envelopeTop={bonus ? board.envelopeTop : undefined} />
 
 	<div class="court-hud" class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
 		style:--board-x={`${board.x}px`} style:--board-y={`${board.y}px`} style:--board-w={`${board.width}px`} style:--board-h={`${board.height}px`}
-		style:--frame-bottom={`${board.y + board.height + board.rail + board.rim}px`} style:--vw={`${layout.width}px`}>
+		style:--frame-bottom={`${board.y + board.height + board.rail + board.rim}px`} style:--frame-x={`${board.dock.x}px`}
+		style:--frame-w={`${board.dock.width}px`} style:--envelope-top={`${board.envelopeTop}px`}
+		style:--portrait-counters={`${portraitCounterWidth}px`}>
 		<img class="logo" src={asset('branding/royal-wordmark.webp')} alt={c.config.game.title} />
 		{#if court.cascadeBeat}
 			<div class="cascade-beat" data-beat={court.cascadeBeat} aria-hidden="true">
@@ -96,17 +99,22 @@
 		{#if wheelBox && bonus}
 			<div class="wheel" class:shown={bonus && court.wheel.mode !== 'hidden'} class:big={court.wheel.mode === 'big'} class:lit={court.wheel.lit}
 				role="img" aria-label={t('hexWheel')} use:anchor={'wheel'}
-				style:left={`${wheelBox.x}px`} style:top={`${wheelBox.y}px`} style:width={`${wheelBox.size}px`} style:height={`${wheelBox.size}px`}>
-				<img class="disc" src={asset('ui/W1/segment_disc_2x.png')} alt="" style:transform={`rotate(${court.wheel.angle}deg)`} />
-				{#if court.wheel.segment}
-					<img class="flare" src={asset(`ui/W1/flare_${court.wheel.segment}_glow_2x.png`)} alt="" style:transform={`rotate(${court.wheel.angle}deg)`}
-						style:opacity={court.wheel.lit ? (court.wheel.mode === 'big' ? 1 : 0.55) : court.wheel.flare * 0.8} />
-				{/if}
-				<img class="rim" src={asset('ui/W1/rim_spokes_hub_2x.png')} alt="" />
-				<img class="pointer" src={asset('ui/W1/pointer_2x.png')} alt="" style:transform-origin={POINTER_ORIGIN} style:transform={`rotate(${court.wheel.pointer}deg)`} />
+				style:--art-size={`${WHEEL_ART_SIZE}px`} style:--wheel-travel={c.ui.turbo ? '180ms' : '380ms'}
+				style:transform={`translate(${wheelBox.x}px, ${wheelBox.y}px) scale(${wheelBox.size / WHEEL_ART_SIZE})`}>
+				<div class="rotor" style:transform={`rotate(${court.wheel.angle}deg)`}>
+					<img src={asset('ui/W1/segment_disc_2x.png')} alt="" />
+					{#if court.wheel.segment}
+						<img class="flare" src={asset(`ui/W1/flare_${court.wheel.segment}_glow_2x.png`)} alt=""
+							style:opacity={court.wheel.lit ? (court.wheel.mode === 'big' ? 0.5 : 0.28) : court.wheel.flare * 0.45} />
+					{/if}
+					<img class="spokes" src={rimArt} alt="" />
+				</div>
+				<img class="rim" src={rimArt} alt="" />
+				<img class="hub" src={rimArt} alt="" />
+				<img class="pointer" src={asset('ui/W1/pointer_2x.png')} alt="" style:transform={`rotate(${court.wheel.pointer}deg)`} />
 			</div>
 			{#if bonus && court.wheel.mode === 'slot' && court.lastSpell}
-				<div class="spell-tag" class:under={portrait} style:left={portrait ? `${wheelBox.x + wheelBox.size / 2}px` : `${wheelBox.x + wheelBox.size + 8}px`}
+				<div class="spell-tag" class:under={portrait} style:left={portrait ? `${wheelBox.x + wheelBox.size * (layout.compact ? 1 : .5)}px` : `${wheelBox.x + wheelBox.size + 8}px`}
 					style:top={portrait ? `${wheelBox.y + wheelBox.size + 2}px` : `${wheelBox.y + wheelBox.size / 2}px`}>
 					<small>{t('spellSlot')}</small><strong>{t(`spell_${court.lastSpell}`)}</strong>
 				</div>
@@ -155,49 +163,51 @@
 		{/if}
 
 		{#if bonus}
-			<!-- Hex Hour counters: spins left, this spin's win, the bonus total -->
-			<section class="counters panel" aria-live="polite" bind:this={countersEl}>
-				<div class="spins"><small>{t('spinsLeft')}</small><strong>{spinsLeft ?? '-'}</strong>
-					{#if court.spinsPop}{#key court.spinsPop.key}<em class="pop">{court.spinsPop.text}</em>{/key}{/if}</div>
-				<div class="win-row" use:anchor={'spinWin'}><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
-				<div class="win-row total" use:anchor={'bonusTotal'}><small>{t('bonusTotal')}</small>{#key court.totalPulse}<strong class="bump">{c.money(court.bonusTotal)}</strong>{/key}</div>
-			</section>
+			<div class="bonus-rail">
+				<!-- Hex Hour counters: spins left, this spin's win, the bonus total -->
+				<section class="counters panel" aria-live="polite">
+					<div class="spins"><small>{t('spinsLeft')}</small><strong>{spinsLeft ?? '-'}</strong>
+						{#if court.spinsPop}{#key court.spinsPop.key}<em class="pop">{court.spinsPop.text}</em>{/key}{/if}</div>
+					<div class="win-row" use:anchor={'spinWin'}><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
+					<div class="win-row total" use:anchor={'bonusTotal'}><small>{t('bonusTotal')}</small>{#key court.totalPulse}<strong class="bump">{c.money(court.bonusTotal)}</strong>{/key}</div>
+				</section>
 
-			<div class="meters">
-				<section class="hoard panel" class:inactive={!court.hoardActive} use:anchor={'hoard'} aria-live="polite">
-					<h2>{t('royalHoard')}</h2>
-					<div class="hoard-value">{#key court.hoardPulse}<strong class="bump">+{court.hoard}</strong>{/key}
-						{#if court.hoardPop}{#key court.hoardPop.key}<em class="pop">{court.hoardPop.text}</em>{/key}{/if}</div>
-					<small class="state">{court.hoardActive ? t('hoardActive') : t('hoardInactive', { stage: M.backfire.hoardActiveFrom })}</small>
-					<p class="caption">{t('hoardCaption', { stage: M.backfire.hoardActiveFrom })}</p>
-				</section>
-				<section class="candles panel" aria-live="polite">
-					<h2>{t('backfireCandles')}</h2>
-					<div class="groups">
-						{#each stages as stage, g (stage)}
-							{@const from = g === 0 ? 0 : candlesFor(stage - 1)}
-							{@const to = candlesFor(stage)}
-							<div class="group" class:reached={court.stage >= stage} class:next={court.stage === stage - 1}>
-								<div class="pips">
-									{#each Array.from({ length: to - from }) as _, k (k)}
-										{@const i = from + k}
-										<div class="pip" use:anchor={`pip-${i}`}>
-											<img src={asset(`ui/M1_pip_${i < court.charge ? 'charged' : 'empty'}_large.png`)} alt="" />
-											{#if i < court.charge}{#key court.litPip === i ? court.charge : -1}<img class="pip-glow" class:fresh={court.litPip === i} src={asset('ui/M1_pip_charged_glow_large.png')} alt="" />{/key}{/if}
-										</div>
-									{/each}
+				<div class="meters">
+					<section class="hoard panel" class:inactive={!court.hoardActive} use:anchor={'hoard'} aria-live="polite">
+						<h2>{t('royalHoard')}</h2>
+						<div class="hoard-value">{#key court.hoardPulse}<strong class="bump">+{court.hoard}</strong>{/key}
+							{#if court.hoardPop}{#key court.hoardPop.key}<em class="pop">{court.hoardPop.text}</em>{/key}{/if}</div>
+						<small class="state">{court.hoardActive ? t('hoardActive') : t('hoardInactive', { stage: M.backfire.hoardActiveFrom })}</small>
+						<p class="caption">{t('hoardCaption', { stage: M.backfire.hoardActiveFrom })}</p>
+					</section>
+					<section class="candles panel" aria-live="polite">
+						<h2>{t('backfireCandles')}</h2>
+						<div class="groups">
+							{#each stages as stage, g (stage)}
+								{@const from = g === 0 ? 0 : candlesFor(stage - 1)}
+								{@const to = candlesFor(stage)}
+								<div class="group" class:reached={court.stage >= stage} class:next={court.stage === stage - 1}>
+									<div class="pips">
+										{#each Array.from({ length: to - from }) as _, k (k)}
+											{@const i = from + k}
+											<div class="pip" use:anchor={`pip-${i}`}>
+												<img src={asset(`ui/M1_pip_${i < court.charge ? 'charged' : 'empty'}_large.png`)} alt="" />
+												{#if i < court.charge}{#key court.litPip === i ? court.charge : -1}<img class="pip-glow" class:fresh={court.litPip === i} src={asset('ui/M1_pip_charged_glow_large.png')} alt="" />{/key}{/if}
+											</div>
+										{/each}
+									</div>
+									<b aria-current={court.stage === stage ? 'step' : undefined}>{t('stageShort', { stage })}{#if court.stage >= stage} <span aria-hidden="true">✓</span>{/if}</b>
+									<ul>{#each stageRewards(stage, t) as line (line)}<li>{line}</li>{/each}</ul>
 								</div>
-								<b aria-current={court.stage === stage ? 'step' : undefined}>{t('stageShort', { stage })}{#if court.stage >= stage} <span aria-hidden="true">✓</span>{/if}</b>
-								<ul>{#each stageRewards(stage, t) as line (line)}<li>{line}</li>{/each}</ul>
-							</div>
-						{/each}
-					</div>
-					{#if portrait}
-						{@const next = Math.min(3, court.stage + 1)}
-						<p class="next-reward"><b>{t('stageShort', { stage: next })}:</b> {stageRewards(next, t).join(' · ')}</p>
-					{/if}
-					<p class="caption">{t('candlesCaption')}</p>
-				</section>
+							{/each}
+						</div>
+						{#if portrait}
+							{@const next = Math.min(3, court.stage + 1)}
+							<p class="next-reward"><b>{t('stageShort', { stage: next })}:</b> {stageRewards(next, t).join(' · ')}</p>
+						{/if}
+						<p class="caption">{t('candlesCaption')}</p>
+					</section>
+				</div>
 			</div>
 		{/if}
 
@@ -239,9 +249,6 @@
 	.portrait:not(.bonus) .cascade-beat { top: calc(var(--frame-bottom) + 6px); transform: translateX(-50%); }
 
 	.spread .logo { left: var(--court-edge); width: var(--support-width); top: 7%; }
-	.spread .meters { left: calc(var(--court-edge) + var(--support-width) * .52); right: auto; width: calc(var(--support-width) * .48); box-sizing: border-box; top: 23%; }
-	.spread .counters { left: var(--court-edge); top: 23%; width: calc(var(--support-width) * .46); box-sizing: border-box; }
-	.meters, .counters { color: var(--paper); }
 	.bonus .panel h2 { color: var(--amethyst); }
 	.architecture { position: absolute; z-index: 1; pointer-events: none; }
 	/* Recessed compartments use the same square aperture as the reel mask. */
@@ -255,24 +262,51 @@
 
 
 	.court-hud { position: absolute; z-index: 3; inset: 0; pointer-events: none; color: #ffe6ae; --gold: #ffe4a3; --gold-2: #d9a948; --emerald: #153a31; --ink: #100907;
-		--rail-width: min(17vw, max(0px, calc(var(--vw) - var(--board-x) - var(--board-w) - 4vw))); --ease-pop: cubic-bezier(.3, 1.6, .5, 1); font-family: 'Cinzel', Georgia, serif; }
+		--ease-pop: cubic-bezier(.3, 1.6, .5, 1); font-family: 'Cinzel', Georgia, serif; }
+	.court-hud.bonus {
+		--hud-inset: clamp(8px, 2.5vw, 48px);
+		--hud-gap: clamp(6px, 1.15dvh, 14px);
+		--hud-gutter: clamp(10px, 1.15vw, 22px);
+		--hud-start: calc(var(--frame-x) + var(--frame-w) + var(--hud-gutter));
+		--wordmark-width: calc(var(--frame-x) - var(--hud-inset) - var(--hud-gutter));
+		--wordmark-top: max(8px, 3dvh);
+		--wordmark-height: clamp(24px, 8.5dvh, 100px);
+	}
+	.bonus:not(.portrait) .logo { left: var(--hud-inset); top: var(--wordmark-top); width: var(--wordmark-width); height: var(--wordmark-height); max-height: none; object-position: left center; }
+	.bonus-rail {
+		position: absolute;
+		left: var(--hud-start);
+		top: var(--envelope-top);
+		width: min(25rem, calc(100% - var(--hud-start) - var(--hud-inset)));
+		height: calc(var(--frame-bottom) - var(--envelope-top));
+		display: grid;
+		align-content: safe center;
+		gap: var(--hud-gap);
+	}
+	.bonus:not(.portrait) .bonus-rail { container-type: inline-size; }
 	.court-hud :is(strong, h2, h3, small, b, p, li, span) { text-shadow: 0 2px 2px var(--ink); }
 	.logo { position: absolute; left: 2%; top: 2.7%; width: min(28vw, calc(var(--board-x) - 4vw)); height: auto; max-height: 12%; object-fit: contain; object-position: center; }
 	h2, h3 { margin: 0; font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700; color: var(--gold); letter-spacing: .03em; }
-	.panel { position: absolute; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(7px, .7vw, 14px) clamp(8px, .75vw, 16px); }
+	.panel { position: relative; isolation: isolate; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(7px, .7vw, 14px) clamp(8px, .75vw, 16px); }
 	.panel::before { content: ''; position: absolute; z-index: -1; inset: 0; border: clamp(8px, 1.1vw, 22px) solid transparent; border-image: var(--u1) 32 fill round; }
 	.caption { margin: .4em 0 0; font-size: clamp(9px, .72vw, 14px); line-height: 1.25; color: #e8d6ad; opacity: .9; }
 
 	/* Wheel */
 	.dim { position: absolute; background: radial-gradient(closest-side, #07040cd8, #07040cb0); opacity: 0; transition: opacity .35s ease; }
 	.dim.on { opacity: 1; }
-	.wheel { position: absolute; opacity: 0; visibility: hidden; transition: left .42s cubic-bezier(.3, 1.25, .5, 1), top .42s cubic-bezier(.3, 1.25, .5, 1), width .42s cubic-bezier(.3, 1.25, .5, 1), height .42s cubic-bezier(.3, 1.25, .5, 1), opacity .3s, filter .3s;
-		filter: brightness(.62) saturate(.55) drop-shadow(0 6px 8px #000a); }
+	.wheel { position: absolute; top: 0; left: 0; width: var(--art-size); height: var(--art-size); transform-origin: 0 0;
+		opacity: 0; visibility: hidden; filter: brightness(.62) saturate(.55) drop-shadow(0 8px 12px #000a);
+		transition: transform var(--wheel-travel) cubic-bezier(.22, .75, .23, 1), opacity .2s, filter .2s; }
 	.wheel.shown { opacity: 1; visibility: visible; }
 	.wheel.lit, .wheel.big { filter: brightness(1) saturate(1) drop-shadow(0 10px 22px #000c); }
 	.wheel.big { z-index: 6; }
-	.wheel.big.lit { animation: land-pop .42s cubic-bezier(.3, 1.8, .5, 1); }
 	.wheel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+	.rotor { position: absolute; inset: 0; isolation: isolate; clip-path: circle(39%); }
+	/* The spokes belong to the rotating disc. Feather the cuts underneath the fixed bezel and hub. */
+	.spokes { mask-image: radial-gradient(circle closest-side, transparent 28%, #000 32%); }
+	.rim { mask-image: radial-gradient(circle closest-side, transparent 73%, #000 78%); }
+	.hub { mask-image: radial-gradient(circle closest-side, #000 29%, transparent 34%); }
+	.pointer { transform-origin: 222px 25px; }
 	.flare { mix-blend-mode: screen; }
 	.spell-tag { position: absolute; transform: translateY(-50%); display: flex; align-items: baseline; gap: .6em; white-space: nowrap; padding: 4px 9px; border-radius: 4px; background: linear-gradient(#1d2a26f0, #0f1714f0); border: 1px solid #a7854a; box-shadow: 0 3px 8px #0009; }
 	.spell-tag.under { transform: translateX(-50%); flex-direction: row; align-items: baseline; gap: 6px; padding: 1px 8px 2px; }
@@ -311,29 +345,33 @@
 	.equation .result:not(.hidden) { animation: bump .4s var(--ease-pop); }
 	.hidden { visibility: hidden; }
 
-	/* Counters (left column), meters (right column) */
-	.counters { left: 2%; top: 15%; width: min(21vw, calc(var(--board-x) - 4vw)); gap: .24em; }
-	.counters :is(.spins, .win-row) { position: relative; display: flex; align-items: baseline; justify-content: space-between; width: 100%; gap: .4em; font-variant-numeric: tabular-nums; }
-	.counters small { font-size: clamp(10px, .8vw, 15px); letter-spacing: .12em; text-transform: uppercase; color: #d8c391; }
-	.counters .spins strong { font-family: 'Cinzel Decorative', Georgia, serif; font-size: clamp(16px, 1.5vw, 30px); }
-	.win-row strong { white-space: nowrap; }
-	.win-row strong { font-family: 'Cinzel Decorative', Georgia, serif; font-size: clamp(13px, 1.24vw, 25px); color: #fff1c9; display: inline-block; }
-	.win-row.total strong { color: #9dffb4; }
-	.meters { position: absolute; top: calc(var(--board-y) + 1vh); right: 2%; width: var(--rail-width); display: grid; gap: .75vh; }
-	.meters .panel { position: relative; }
-	.hoard h2, .candles h2 { font-size: clamp(12px, 1.15vw, 24px); }
-	.hoard-value { position: relative; }
-	.hoard-value strong { display: inline-block; font-family: 'Cinzel Decorative', Georgia, serif; font-size: clamp(20px, 2.3vw, 46px); color: #9dffb4; line-height: 1.1; }
-	.hoard .state { font-size: clamp(9px, .74vw, 14px); color: #c8f3d1; letter-spacing: .06em; }
-	.hoard.inactive .hoard-value strong { color: #a9a49a; }
-	.hoard.inactive .state { color: #cfc6b4; padding: 1px 8px; border: 1px solid #8a8274; border-radius: 3px; }
-	.groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; margin-top: .4em; }
-	.group { display: flex; flex-direction: column; align-items: center; padding: 5px 3px 6px; border-radius: 5px; border: 1px solid #a7854a44; background: #0c0a0a55; }
+	.counters, .meters { color: var(--paper); }
+	.counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; text-align: left; }
+	.counters :is(.spins, .win-row) { position: relative; display: grid; align-content: end; gap: 2px; min-width: 0; padding-inline: clamp(5px, 1vw, 14px); font-variant-numeric: tabular-nums; }
+	.counters :is(.spins, .win-row):first-child { padding-inline-start: 0; }
+	.counters :is(.spins, .win-row):last-child { padding-inline-end: 0; }
+	.counters :is(.spins, .win-row) + .win-row { border-inline-start: 1px solid #bda37059; }
+	.counters small { color: #e4c999; font: 700 clamp(9px, .83vw, 14px)/1.2 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+	.counters strong { min-width: 0; color: #fff1c9; font: 750 clamp(14px, 1.55vw, 30px)/1.15 system-ui, sans-serif; overflow-wrap: anywhere; }
+	.counters .spins strong { color: #f0d2ff; font-size: clamp(16px, 2vw, 36px); }
+	.win-row.total strong { color: #a4efb8; }
+	.meters { display: grid; gap: var(--hud-gap); }
+	.hoard, .candles { text-align: left; align-items: stretch; }
+	.hoard h2, .candles h2 { font-size: clamp(12px, 1.25vw, 24px); line-height: 1.22; }
+	.hoard { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; }
+	.hoard-value { position: relative; grid-column: 2; grid-row: 1 / 3; }
+	.hoard-value strong { display: inline-block; font: 750 clamp(21px, 2.65vw, 48px)/1 system-ui, sans-serif; color: #a4efb8; font-variant-numeric: tabular-nums; }
+	.hoard .state { justify-self: start; font: 650 clamp(9px, .8vw, 14px)/1.2 system-ui, sans-serif; color: #c8f3d1; }
+	.hoard.inactive .hoard-value strong { color: #d0c6bc; }
+	.hoard.inactive .state { color: #e4d5ba; }
+	.hoard .caption { grid-column: 1 / -1; }
+	.groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, .6vw, 10px); margin-top: 7px; }
+	.group { display: flex; flex-direction: column; align-items: center; padding: 5px 4px 6px; border-radius: 5px; border: 1px solid #baa27d57; background: #15111eaa; text-align: center; }
 	.group.next { border-color: #f1c86aaa; box-shadow: inset 0 0 10px #f1c86a33; }
 	.group.reached { border-color: #9dffb4aa; background: #12301f66; }
-	.group b { font-size: clamp(9px, .72vw, 14px); color: var(--gold); letter-spacing: .05em; margin-top: 2px; }
-	.group ul { margin: 2px 0 0; padding: 0; list-style: none; font-size: clamp(8px, .6vw, 12px); line-height: 1.18; color: #ecdcb6; }
-	.pips { display: flex; width: 100%; height: clamp(22px, 2.6vw, 50px); }
+	.group b { color: var(--gold); font: 750 clamp(10px, .85vw, 15px)/1.2 system-ui, sans-serif; margin-top: 2px; }
+	.group ul { margin: 3px 0 0; padding: 0; list-style: none; font: 500 clamp(9px, .72vw, 13px)/1.25 system-ui, sans-serif; color: #ecdfc5; }
+	.pips { display: flex; width: 100%; height: clamp(24px, 2.6vw, 46px); }
 	.pip { position: relative; flex: 1; min-width: 0; }
 	.pip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 	.pip-glow { mix-blend-mode: screen; }
@@ -361,53 +399,76 @@
 
 	.scrim { position: absolute; inset: 0; z-index: 9; background: #07050bb0; animation: fade-in .3s ease both; }
 
-	/* Portrait: Croakus, spell slot and counters share the band above the board; meters sit below it. */
+	/* Portrait aligns the meters and counters to the stable board frame. */
 	.portrait .logo { left: 50%; transform: translateX(-50%); width: 85%; height: auto; top: 3%; }
-	.portrait .counters { left: auto; right: 2.5%; top: 12.4%; width: 39%; padding: 6px 8px; gap: 1px; }
-	.portrait .counters small { font-size: 9px; letter-spacing: .06em; }
-	.portrait .counters .spins strong, .portrait .win-row strong { font-size: clamp(10px, 3vw, 13px); }
-	.portrait .meters { top: calc(var(--frame-bottom) + 6px); left: var(--board-x); right: auto; width: var(--board-w); grid-template-columns: .72fr 1.6fr; gap: 5px; }
-	.portrait .meters .panel { padding: 5px 5px 4px; }
+	.portrait.bonus .logo { top: 2%; max-height: 7%; }
+	.portrait .bonus-rail { display: contents; }
+	.portrait .counters {
+		position: absolute;
+		right: calc(100% - var(--frame-x) - var(--frame-w));
+		top: max(52px, calc(var(--envelope-top) - 86px));
+		width: var(--portrait-counters);
+		grid-template-columns: minmax(0, 1fr);
+		padding: 6px 8px;
+		gap: 2px;
+	}
+	.portrait .counters :is(.spins, .win-row) { padding: 0; border: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }
+	.portrait .counters small { font-size: 9px; letter-spacing: .02em; }
+	.portrait .counters strong { font-size: clamp(11px, 3.1vw, 15px); }
+	.portrait .counters .spins strong { font-size: clamp(14px, 4vw, 19px); }
+	.portrait .meters { position: absolute; top: calc(var(--frame-bottom) + 6px); left: var(--frame-x); width: var(--frame-w); grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); gap: 5px; }
+	.portrait .meters .panel { padding: 5px; }
 	.portrait .meters .panel::before { border-width: 7px; }
+	.portrait .hoard { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+	.portrait .hoard-value { grid-column: auto; grid-row: auto; }
 	.portrait .hoard h2, .portrait .candles h2 { font-size: 11px; }
-	.portrait .groups { gap: 3px; margin-top: 2px; }
+	.portrait .groups { gap: 3px; margin-top: 3px; }
 	.portrait .group { padding: 2px 2px 3px; }
 	.portrait .group ul { display: none; }
-	.next-reward { margin: 3px 0 0; font-size: 9px; line-height: 1.2; color: #ecdcb6; }
+	.next-reward { margin: 3px 0 0; font: 600 9px/1.2 system-ui, sans-serif; color: #ecdcb6; }
 	.next-reward b { color: var(--gold); }
 	.portrait .caption { display: none; }
 	.portrait .hoard-value strong { font-size: 22px; }
 	.portrait .hoard .state { font-size: 9px; }
-	.portrait .group b { font-size: 8.5px; margin-top: 0; }
+	.portrait .group b { font-size: 8px; margin-top: 0; }
 	.portrait .pips { height: 22px; }
 
 	.portrait .spell-card { min-width: 0; width: 92vw; }
 	.portrait .equation { font-size: 15px; padding: 8px 12px; width: max-content; max-width: calc(100vw - 18px); flex-wrap: wrap; justify-content: center; }
 	.portrait .callout { font-size: 14px; }
 	.portrait.compact:not(.bonus) .logo { left: auto; right: 4%; transform: none; width: 69%; max-height: 10%; }
-	.portrait.compact .counters { top: 9.8%; width: 43%; padding: 4px 6px; }
-	.portrait.compact .counters small { font-size: 8px; letter-spacing: 0; }
-	.portrait.compact .meters { width: calc(100% - 16px); left: 8px; grid-template-columns: 29% minmax(0, 1fr); }
-	.portrait.compact .meters .panel { padding: 4px 3px 3px; line-height: 1.15; }
+	.portrait.compact .counters { padding: 4px 6px; }
+	.portrait.compact .meters .panel { padding: 4px; }
 	.portrait.compact .meters h2 { font-size: 10px; }
-	.portrait.compact .hoard .state { padding-inline: 2px; }
 	.portrait.compact .next-reward { display: none; }
 	.portrait.compact .pips { height: 16px; }
+	.portrait.compact .spell-tag.under { transform: translateX(-100%); padding-inline: 4px; }
+	.portrait.compact .spell-tag small { display: none; }
+	.portrait.compact .spell-tag strong { font-size: 10px; }
 
 	.compact:not(.portrait) .caption { display: none; }
+	@container (max-width: 248px) {
+		.bonus:not(.portrait) .counters { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+		.bonus:not(.portrait) .counters :is(.spins, .win-row) { padding: 0; border: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px; }
+		.bonus:not(.portrait) .counters strong { font-size: 14px; }
+		.bonus:not(.portrait) .hoard { gap: 3px 5px; }
+	}
 	@media (max-height: 560px) and (orientation: landscape) {
-		.caption, .hoard .state { display: none; }
-		.meters { gap: 4px; top: calc(var(--board-y) - 2px); }
+		.caption { display: none; }
 		.meters .panel, .counters { padding: 5px 6px; }
 		.meters .panel::before, .counters::before { border-width: 7px; }
 		.pips { height: 18px; }
-		.group ul { font-size: 7.5px; }
-		.counters { top: 15%; }
+		.group ul { font-size: 8px; }
 		.counters small { letter-spacing: 0; }
+	}
+	@media (max-height: 340px) and (orientation: landscape) {
+		.group ul { display: none; }
+		.groups { gap: 3px; }
+		.group { padding: 2px; }
+		.group b { font-size: 8px; }
 	}
 
 	@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-	@keyframes land-pop { 0% { scale: 1; } 35% { scale: 1.07; } 100% { scale: 1; } }
 	@keyframes card-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.82); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 	@keyframes callout-in { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.85); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 	@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
@@ -416,7 +477,6 @@
 	@keyframes banner-in { 0% { opacity: 0; transform: translateY(-50%) scaleY(.2); } 12% { opacity: 1; transform: translateY(-50%) scaleY(1.06); } 18% { transform: translateY(-50%) scaleY(1); } 88% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50%); } }
 	@media (prefers-reduced-motion: reduce) {
 		.wheel { transition: opacity .2s; }
-		.wheel.big.lit { animation: none; }
 		.spell-card, .callout, .equation, .stage-banner, .bump, .pop, .pip-glow.fresh, .equation .term, .equation .result { animation: none !important; }
 		.spell-card, .equation, .callout { transform: translate(-50%, -50%); }
 		.stage-banner { transform: translateY(-50%); }

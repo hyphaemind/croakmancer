@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import Dialog from './Dialog.svelte';
 
 	export interface PaytableEntry {
@@ -28,8 +29,11 @@
 		footer: string;
 	}
 
-	type Props = { open: boolean; content: InfoContent; onclose: () => void };
-	const { open, content, onclose }: Props = $props();
+	type Props = {
+		open: boolean; content: InfoContent; onclose: () => void;
+		renderRule?: Snippet<[InfoContent['rules'][number], Snippet]>;
+	};
+	const { open, content, onclose, renderRule }: Props = $props();
 	type Tab = keyof InfoContent['tabs'];
 	let tab = $state<Tab>('paytable');
 	const tabs: Tab[] = ['paytable', 'rules', 'modes', 'guide', 'disclaimer'];
@@ -56,8 +60,11 @@
 		</div>
 	{:else if tab === 'rules'}
 		{#each content.rules as r (r.heading)}
-			<h3>{r.heading}</h3>
-			<p>{r.text}</p>
+			{#snippet defaultRule()}
+				<h3>{r.heading}</h3>
+				<p>{r.text}</p>
+			{/snippet}
+			{#if renderRule}{@render renderRule(r, defaultRule)}{:else}{@render defaultRule()}{/if}
 		{/each}
 	{:else if tab === 'modes'}
 		<table>

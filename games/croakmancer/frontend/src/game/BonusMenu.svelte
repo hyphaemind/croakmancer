@@ -2,7 +2,8 @@
 	import { tick } from 'svelte';
 	import type { SlotController } from 'studio-slot-game';
 	import { asset, buyCards, type BuyMode } from './presentation';
-	import { hexHourEntry, hexHourPurchase } from './rules';
+	import { hexHourPurchase } from './rules';
+	import HexHourRules from './HexHourRules.svelte';
 	type Quote = { mode: BuyMode; cost: number; multiplier: number; base: number };
 	const { controller: c, open, modes, selected, ante, canSelect, onclose, onselect, onconfirm }: {
 		controller: SlotController; open: boolean; modes: readonly BuyMode[]; selected: Quote | null; ante: boolean;
@@ -81,7 +82,10 @@
 				</div>
 			{:else}
 				{#if modes.some((mode) => mode !== 'ante')}
-					<p class="entry">{hexHourEntry(t)}</p>
+					<details class="hex-rules-disclosure">
+						<summary><img src={asset('symbols/S.png')} alt="" width="28" height="28" />{t('hexHourRules')}</summary>
+						<HexHourRules {t} heading={false} />
+					</details>
 				{/if}
 				{#if __STUDIO_DEMO__ && modes.some((mode) => mode !== 'ante')}
 					<p class="entry recording">{t('demoBonusRecording')}</p>
@@ -133,6 +137,36 @@
 	h2 { font-size: clamp(17px, 3vw, 26px); }
 	h3 { font-size: clamp(16px, 2.3vw, 21px); }
 	.body { min-height: 0; overflow-y: auto; padding: 12px; }
+	.hex-rules-disclosure { margin-block-end: 10px; }
+	.hex-rules-disclosure summary {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		box-sizing: border-box;
+		min-height: 44px;
+		padding: 6px 12px;
+		border: 1px solid #ba96d368;
+		border-radius: 6px;
+		background: #2d2238;
+		color: #ebd2fa;
+		font: 700 14px/1.3 system-ui, sans-serif;
+		cursor: pointer;
+		list-style: none;
+	}
+	.hex-rules-disclosure summary::-webkit-details-marker { display: none; }
+	.hex-rules-disclosure summary img { flex: none; object-fit: contain; }
+	.hex-rules-disclosure summary::after {
+		content: '';
+		width: 7px;
+		height: 7px;
+		margin-inline-start: auto;
+		border: solid currentColor;
+		border-width: 0 2px 2px 0;
+		transform: rotate(45deg);
+	}
+	.hex-rules-disclosure[open] summary { margin-block-end: 6px; }
+	.hex-rules-disclosure[open] summary::after { transform: rotate(225deg); }
+	.hex-rules-disclosure summary:focus-visible { outline: 2px solid #fff0aa; outline-offset: 2px; }
 	.entry { margin: 0 0 8px; }
 	.recording { color: #d8c6e6; }
 	.bonus-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

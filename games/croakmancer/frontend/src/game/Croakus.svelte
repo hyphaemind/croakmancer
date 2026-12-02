@@ -2,8 +2,8 @@
 	import { asset } from './presentation';
 	import type { CourtState } from './court.svelte';
 	type Box = { x: number; y: number; width: number; height: number };
-	type Props = { court: CourtState; portrait: boolean; width: number; height: number; bar: number; board: Box; top: number; supporting?: number };
-	const { court, portrait, width, height, bar, board, top, supporting }: Props = $props();
+	type Props = { court: CourtState; portrait: boolean; width: number; height: number; bar: number; board: Box; top: number; supporting?: number; envelopeTop?: number };
+	const { court, portrait, width, height, bar, board, top, supporting, envelopeTop }: Props = $props();
 	const ASPECT = 637 / 500; // croakus_stand.webp height / width
 	let el = $state<HTMLDivElement>();
 
@@ -13,14 +13,16 @@
 	 */
 	const place = $derived.by(() => {
 		if (portrait) {
-			const floor = board.y - (board.width / 6) * 0.22;
+			const floor = envelopeTop === undefined ? board.y - (board.width / 6) * 0.22 : envelopeTop - 8;
 			const h = Math.max(20, Math.min(floor - top, height * 0.23));
 			const w = h / ASPECT;
-			return { left: Math.max(4, board.x - 4), bottom: height - floor, w, h };
+			const left = envelopeTop === undefined ? board.x - 4 : Math.min(board.x - 4, width * .03);
+			return { left: Math.max(4, left), bottom: height - floor, w, h };
 		}
 		if (supporting) {
 			const floor = board.y + board.height - 2;
-			const h = Math.max(20, Math.min(board.height * .96, (supporting - 28) * ASPECT, floor - top));
+			const available = envelopeTop === undefined ? board.height : floor - envelopeTop;
+			const h = Math.max(20, Math.min(available * .96, (supporting - 28) * ASPECT, floor - top));
 			const w = h / ASPECT;
 			return { left: width * .025 + (supporting - w) / 2, bottom: height - floor, w, h };
 		}

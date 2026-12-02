@@ -7,8 +7,10 @@ import { backOut, quadIn, tween, wait } from 'studio-slot-animation';
 import type { Position } from 'studio-slot-core';
 import type { PresenterContext } from 'studio-slot-game';
 import { computeLayout, ReelSet, type Layout, type LayoutInput, type SymbolView } from 'studio-slot-pixi';
+import { GAME } from '../generated/game';
 import { courtOf, reducedMotion } from './court.svelte';
 import { ROYAL_SEAL_ART } from './hexbook';
+import { M } from './rules';
 
 export const asset = (name: string) => `./assets/${name}${/^symbols\/H[1-5](?:_glow)?\.png$/.test(name) ? '?v=original-portraits' : ''}`;
 export const symbolIds = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'T'];
@@ -47,34 +49,39 @@ export function courtColumns({ width, height, orientation }: Pick<Layout, 'width
 	return { edge, gap, board, support, x: edge + support + gap };
 }
 
-/** Fit the active book's square cells and align the dock with the outside of the frame. */
-export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'>, columns: number, rows: number) {
+const maxBonusRows = Math.max(...GAME.board.rows, ...Object.values(M.backfire.rows));
+
+/** During Hex Hour the seven-row envelope keeps the scale and dock fixed while rows grow upward. */
+export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'>, columns: number, rows: number, bonus = false) {
 	const { width, height, orientation } = layout;
 	const portrait = orientation === 'portrait';
 	const spread = courtColumns(layout);
+	const fittedRows = bonus ? Math.max(rows, maxBonusRows) : rows;
 	const stacked = portrait || height <= 600 || width < 1000;
 	const dockHeight = portrait ? 112 : stacked ? 104 : Math.min(92, Math.max(78, Math.round(height * .084)));
 	const dockTop = height - 10 - dockHeight;
-	// Leave a dependable slot for the receipt (or Hex Hour meters) without changing the board at settlement.
-	const gap = portrait ? 94 : 9;
+	// Keep the bottom edge fixed and reserve space for the portrait meters.
+	const gap = portrait ? (bonus ? 104 : 94) : 9;
 	// Wide five-row play puts the title beside the frame; taller bonus boards keep the meter clearance.
-	const top = height * (portrait ? (rows > 5 ? .20 : .14) : stacked ? .105 : spread && rows === 5 ? .055 : .121);
+	const top = height * (portrait ? (fittedRows > 5 ? .20 : .14) : stacked ? .105 : spread && fittedRows === 5 ? .055 : .121);
 	const frameBottom = dockTop - gap;
-	const frameWidth = spread?.board ?? (portrait ? width - 12 : width * (height <= 600 ? .72 : .65));
+	// The bonus keeps a lane on either side of the board, even on nearly square screens.
+	const frameWidth = bonus && !portrait ? width * .55 : spread?.board ?? (portrait ? width - 12 : width * (height <= 600 ? .72 : .65));
 	const rim = 4;
 	const minRail = 4;
 	const railScale = .071;
 	// Both fit limits include both rails and the frame's solid outline, not its soft shadow.
 	const fit = (space: number, cells: number) => Math.min((space - 2 * (rim + minRail)) / cells, (space - 2 * rim) / (cells + 2 * railScale));
-	const cell = Math.max(1, Math.min(fit(frameWidth, columns), fit(frameBottom - top, rows)));
+	const cell = Math.max(1, Math.min(fit(frameWidth, columns), fit(frameBottom - top, fittedRows)));
 	const rail = Math.max(minRail, cell * railScale);
 	const frameInset = rail + rim;
 	const w = cell * columns;
 	const h = cell * rows;
 	const shift = portrait || height <= 600 ? 0 : Math.min(width * .032, height * .055);
-	const x = spread ? spread.x + (spread.board - w) / 2 : (width - w) / 2 + shift;
+	const x = spread && !bonus ? spread.x + (spread.board - w) / 2 : (width - w) / 2 + shift;
 	return {
 		x, y: frameBottom - frameInset - h, width: w, height: h, cell, rail, rim,
+		envelopeTop: frameBottom - 2 * frameInset - cell * fittedRows,
 		dock: { x: x - frameInset, top: dockTop, width: w + 2 * frameInset, height: dockHeight, stacked },
 	};
 }
@@ -116,7 +123,7 @@ export function snapshotGuidedBoard(view: PresenterContext['view']) {
 function placeBoard(ctx: PresenterContext, layout: Layout) {
 	const { reels, stage } = ctx;
 	const cell = ctx.config.cell;
-	const a = aperture(layout, ctx.config.game.board.reels, Math.round(reels.boardHeight / cell.height));
+	const a = aperture(layout, ctx.config.game.board.reels, Math.round(reels.boardHeight / cell.height), ctx.view.scene === 'free');
 	stage.boardRoot.position.set(a.x, a.y);
 	stage.boardRoot.scale.set(a.width / reels.boardWidth);
 }
@@ -126,7 +133,11 @@ export function resizePresentationBoard(ctx: PresenterContext, rows: number) {
 	const { reels, stage, config } = ctx;
 	const h = config.cell.height;
 	const cache = layouts.get(ctx);
-	if (!cache || rows * h === reels.boardHeight || rows < 3 || rows > 7 || !Number.isInteger(rows)) return;
+	if (!cache || rows < 3 || rows > 7 || !Number.isInteger(rows)) return;
+	if (rows * h === reels.boardHeight) {
+		placeBoard(ctx, stage.layout);
+		return;
+	}
 	let next = cache.get(rows);
 	if (!next) {
 		next = new ReelSet(reels.textures, { reels: config.game.board.reels, rows, cellWidth: config.cell.width,
