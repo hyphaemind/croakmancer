@@ -124,7 +124,7 @@
 		<!-- Spell result: plainly good (gold) or a dud (grey) -->
 		{#if card && board}
 			{#key card.key}
-				<div class="spell-card" class:good={card.good} class:dud={!card.good} style:left={`${board.x + board.width / 2}px`} style:top={`${board.y + board.height * 0.875}px`}>
+				<div class="spell-card" class:good={card.good} class:dud={!card.good} style:left={`${board.x + board.width / 2}px`}>
 					<span class="tag">{card.good ? t('spellGood') : t('spellNone')}</span>
 					<div class="card-row">
 						<img src={asset(`ui/W1/icon_${SEGMENT[card.spell]}_2x.png`)} alt="" />
@@ -313,8 +313,8 @@
 	.spell-tag small { font-size: clamp(9px, .66vw, 13px); letter-spacing: .18em; text-transform: uppercase; color: #cdb98a; }
 	.spell-tag strong { font-family: 'Cinzel Decorative', Georgia, serif; font-size: clamp(11px, .95vw, 19px); color: var(--gold); }
 
-	.spell-card { position: absolute; z-index: 7; transform: translate(-50%, -50%); min-width: min(88vw, 470px); max-width: 92vw; padding: 16px 22px 14px; border-radius: 10px; text-align: left;
-		animation: card-in .34s var(--ease-pop) both; }
+	.spell-card { position: absolute; z-index: 7; bottom: calc(100% - var(--frame-bottom) + 16px); transform: translateX(-50%); box-sizing: border-box; width: min(calc(var(--frame-w) - 12px), 35rem); padding: 16px 22px 14px; border-radius: 10px; text-align: left;
+		animation: spell-card-in .34s var(--ease-pop) both; }
 	.spell-card.good { background: linear-gradient(180deg, #3a2a0ff2, #1c140af2); border: 2px solid #f1c86a; box-shadow: 0 0 0 1px #5d4416, 0 0 34px #ffcf6a77, 0 12px 28px #000c; }
 	.spell-card.dud { background: linear-gradient(180deg, #2b2b30f2, #1a1a1ef2); border: 2px solid #77777e; box-shadow: 0 12px 28px #000c; filter: saturate(.25); }
 	.spell-card .tag { position: absolute; top: -12px; left: 18px; padding: 2px 10px; border-radius: 3px; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
@@ -433,7 +433,7 @@
 	.portrait .group b { font-size: 8px; margin-top: 0; }
 	.portrait .pips { height: 22px; }
 
-	.portrait .spell-card { min-width: 0; width: 92vw; }
+	.portrait .spell-card { width: 92vw; }
 	.portrait .equation { font-size: 15px; padding: 8px 12px; width: max-content; max-width: calc(100vw - 18px); flex-wrap: wrap; justify-content: center; }
 	.portrait .callout { font-size: 14px; }
 	.portrait.compact:not(.bonus) .logo { left: auto; right: 4%; transform: none; width: 69%; max-height: 10%; }
@@ -455,6 +455,11 @@
 	}
 	@media (max-height: 560px) and (orientation: landscape) {
 		.caption { display: none; }
+		.spell-card { padding: 8px; }
+		.card-row { gap: 6px; }
+		.card-row > img { width: 28px; }
+		.spell-card h3 { font-size: 14px; }
+		.spell-card p { font: 500 11px/1.2 system-ui, sans-serif; }
 		.meters .panel, .counters { padding: 5px 6px; }
 		.meters .panel::before, .counters::before { border-width: 7px; }
 		.pips { height: 18px; }
@@ -470,6 +475,7 @@
 
 	@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 	@keyframes card-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.82); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+	@keyframes spell-card-in { from { opacity: 0; transform: translate(-50%, 6px) scale(.94); } to { opacity: 1; transform: translateX(-50%); } }
 	@keyframes callout-in { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.85); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 	@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 	@keyframes pop-up { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1.15); } 70% { opacity: 1; transform: translateY(-6px) scale(1); } 100% { opacity: 0; transform: translateY(-16px); } }
@@ -478,7 +484,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.wheel { transition: opacity .2s; }
 		.spell-card, .callout, .equation, .stage-banner, .bump, .pop, .pip-glow.fresh, .equation .term, .equation .result { animation: none !important; }
-		.spell-card, .equation, .callout { transform: translate(-50%, -50%); }
+		.equation, .callout { transform: translate(-50%, -50%); }
 		.stage-banner { transform: translateY(-50%); }
 	}
 </style>
