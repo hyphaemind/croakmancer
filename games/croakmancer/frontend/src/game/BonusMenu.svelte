@@ -53,8 +53,9 @@
 	</div>
 {/snippet}
 
-{#snippet benefit(mode: BuyMode)}
+{#snippet benefit(mode: BuyMode, compare = false)}
 	{@const start = M.buyStarts[mode]}
+	{@const detail = M.openBonusBoard && mode === 'decree' ? 'decreeOpenBoardDetail' : buyCards[mode].detail}
 	{#if start}
 		<dl class="chips">
 			<div><dt>{t('bonusChipSpins')}</dt><dd>{start.spins}</dd></div>
@@ -63,7 +64,7 @@
 			<div><dt>{t('bonusChipHoard')}</dt><dd>{start.hoard}</dd></div>
 		</dl>
 	{/if}
-	<p class="details">{t(M.openBonusBoard && mode === 'decree' ? 'decreeOpenBoardDetail' : buyCards[mode].detail)}</p>
+	<p class="details">{t(compare && mode === 'toadpocalypse' ? 'toadpocalypseCompare' : detail)}</p>
 {/snippet}
 
 <dialog bind:this={panel} class:review={selected !== null} aria-labelledby="croak-bonus-heading"
@@ -112,9 +113,12 @@
 							{@render artwork(mode)}
 							<div class="card-copy">
 								<h3>{name(mode)}</h3>
-								{@render benefit(mode)}
+								{@render benefit(mode, true)}
 								<div class="card-action">
-									<p class="price" id={`croak-bonus-price-${mode}`}>{price(cost, c.modeCost(mode))}</p>
+									<p class="price" id={`croak-bonus-price-${mode}`}>
+										<strong>{__STUDIO_DEMO__ ? t('bonusPriceCredits', { cost: c.money(cost) }) : c.money(cost)}</strong>
+										<span>{t('bonusPriceMultiplier', { multiplier: c.modeCost(mode) })}</span>
+									</p>
 									<button type="button" class="primary" disabled={!available || !enough} aria-label={`${action} ${name(mode)}`} aria-describedby={`croak-bonus-price-${mode}`} onclick={() => activate(mode)}>{action}</button>
 								</div>
 								{#if reason}<p class="mode-status" role="status">{t(reason)}</p>{/if}
@@ -200,8 +204,10 @@
 	p { margin: 0; font: 500 clamp(12px, 1vw, 14px)/1.36 var(--ui-font-body); }
 	[role='status'] { color: #ffb4a3; }
 	.card-copy p { margin: 4px 0; }
-	.card-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-top: auto; padding-top: 4px; }
+	.card-action { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; }
 	.price { color: #ffe082; font-size: clamp(15px, 1.24vw, 18px); font-weight: 700; font-variant-numeric: tabular-nums; }
+	.card-action .price { margin: 0; line-height: 1.2; }
+	.card-action .price span { display: block; margin-top: 2px; color: #ebdeca; font-size: .75rem; }
 	.chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 7px 0 1px; padding: 0; font: 600 11px/1.2 var(--ui-font-body); }
 	.chips div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 6px; padding: 4px 3px; border: 1px solid var(--court-panel-border); border-radius: 4px; background: var(--court-panel); }
 	.chips dt { color: var(--court-label); }
@@ -222,6 +228,7 @@
 		.body { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 		dialog.review footer { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 		.bonus-cards { grid-template-columns: minmax(0, 1fr); }
+		.chips div { gap: 2px; padding-inline: 2px; }
 		.bonus-card { display: grid; grid-template-columns: 68px minmax(0, 1fr); }
 		.bonus-card .art { height: auto; min-height: 76px; align-items: start; padding-top: 12px; border-right: 1px solid var(--ink); border-bottom: 0; background: radial-gradient(ellipse at center 44px, var(--glow), var(--plate) 64px); }
 		.bonus-card .art img { max-width: 100%; height: 56px; }
