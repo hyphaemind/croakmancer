@@ -47,13 +47,14 @@
 		sheets.set(id, pending);
 		return pending;
 	}
-	// Dust, fireflies and shallow water mist. Old fixed candle/shaft positions did not match the paintings.
+	// The library uses a CSS light. Only Hex Hour and Toadpocalypse have particle sheets.
 	$effect(() => {
 		const current = scene;
+		if (current === 'base') return;
 		let raf = 0, cancelled = false, last = -1;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
-		const ids = current === 'base' ? ['AMB1'] : current === 'free' ? ['AMB5', 'AMB2'] : ['AMB5'];
+		const ids = current === 'free' ? ['AMB5', 'AMB2'] : ['AMB5'];
 		void Promise.all(ids.map(async (id) => [id, await atlas(id)] as const)).then((entries) => {
 			const sheets = Object.fromEntries(entries);
 			function paint(now: number) {
@@ -79,12 +80,8 @@
 							ctx.drawImage(glow, sx, sy, fw, fh, x, y, width, height);
 						}
 					};
-					if (current === 'base') {
-						draw('AMB1', 0, 0, w, h, 0, .55);
-					} else {
-						draw('AMB5', 0, h * .68, w, h * .25, 0, .48);
-						if (current === 'free') draw('AMB2', 0, 0, w, h, 0, .50);
-					}
+					draw('AMB5', 0, h * .68, w, h * .25, 0, .48);
+					if (current === 'free') draw('AMB2', 0, 0, w, h, 0, .50);
 				}
 				raf = requestAnimationFrame(paint);
 			}
@@ -110,12 +107,22 @@
 	.court, .group, canvas, .plate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 	.court { isolation: isolate; overflow: hidden; background: #101b1c; }
 	.plate { object-fit: cover; object-position: center top; }
+	.court[data-scene='base']::before {
+		content: ''; position: absolute; inset: 0; z-index: 1;
+		background: radial-gradient(ellipse at 12% 35%, #ffb15c28 0%, #ffb15c0a 22%, transparent 49%);
+		opacity: .62; animation: lamplight 9s ease-in-out infinite alternate;
+	}
+	@keyframes lamplight { from { opacity: .38; } to { opacity: .87; } }
 	.court::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 62% 45%, transparent 47%, #141b2166 100%); }
 	.court[data-scene='free']::after { background: radial-gradient(ellipse at 48% 19%, #9c62d83b, #37265139 56%, #15162376 96%); }
 	/* The omen regrades the same pixels, so the sky and reflections change without moving landmarks. */
 	.omen { opacity: 0; transition: opacity 1.05s ease-in-out; }
 	.omen.on { opacity: 1; }
 	.covered-entry .omen { transition: none; }
-	@media (prefers-reduced-motion: reduce) { .omen { transition: none; } }
+	@media (prefers-reduced-motion: reduce) {
+		.omen { transition: none; }
+		.court[data-scene='base']::before { animation: none; }
+	}
 	.ambient { z-index: 2; }
+	.court[data-scene='base'] .ambient { display: none; }
 </style>

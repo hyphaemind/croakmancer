@@ -181,7 +181,7 @@ export const en: Record<string, string> = {
 	introHex: 'Hex Hour',
 	introHexText: '{books}+ Hexbooks trigger Hex Hour.',
 	introHexTable: 'Hexbooks and spins awarded',
-	introHexEntry: '{books}: {spins} spins',
+	introHexSpins: '{spins} spins',
 	introRetrigger: '{books}+ Hexbooks during Hex Hour add {spins} spins.',
 
 	introDev: 'Development build — not approved for release',
