@@ -5,11 +5,11 @@
 	import { aperture, asset } from './presentation';
 
 	type Props = {
-		controller: SlotController; castAmount: string; payout: string; running: boolean; profit: boolean;
-		ante: boolean; feature: boolean; blocked: boolean;
-		onspin: () => void; onamount: () => void; oninfo: () => void; onbonus: () => void; onauto: () => void;
+		controller: SlotController; castAmount: string; payout: string; running: boolean; payoutHighlighted: boolean;
+		ante: boolean; feature: boolean; petition: boolean; blocked: boolean;
+		onspin: () => void; onamount: () => void; oninfo: () => void; onbonus: () => void; onauto: () => void; onpetition: () => void;
 	};
-	const { controller: c, castAmount, payout, running, profit, ante, feature, blocked, onspin, onamount, oninfo, onbonus, onauto }: Props = $props();
+	const { controller: c, castAmount, payout, running, payoutHighlighted, ante, feature, petition, blocked, onspin, onamount, oninfo, onbonus, onauto, onpetition }: Props = $props();
 	const t = (key: string, vars?: Record<string, string | number>) => c.i18n.t(key, vars);
 	const court = courtOf(c.view);
 	const boardConfig = c.config.game.board;
@@ -31,7 +31,7 @@
 		<div class="ledger">
 			<button type="button" class="tool info" aria-label={t('info')} title={t('info')} aria-haspopup="dialog" onclick={oninfo}><Icon name="menu" /></button>
 			<div class="credits"><ValueDisplay label={t('fictionalBalance')} value={c.session?.balance ? c.money(c.session.balance.amount) : '-'} align="left" /></div>
-			<div class="payout" class:profit><ValueDisplay label={t(running ? 'payoutRunning' : 'payoutLast')} value={payout} align="left" /></div>
+			<div class="payout" class:highlighted={payoutHighlighted}><ValueDisplay label={t(running ? 'payoutRunning' : 'payoutLast')} value={payout} align="left" /></div>
 		</div>
 		<div class="station">
 			<div class="wager">
@@ -47,6 +47,12 @@
 					{/each}
 				</div>
 			</div>
+			{#if petition}
+				<button class="petition-toggle" type="button" aria-label={t('anteCard')} title={t('anteCard')} aria-pressed={ante} aria-haspopup="dialog" disabled={!canSet} onclick={onpetition}>
+					<img src={asset('symbols/L4.png')} alt="" width="24" height="24" draggable="false" />
+					<span>{t('dockPetition')}</span>
+				</button>
+			{/if}
 			{#if (!jur?.disabledAutoplay && !ante) || !jur?.disabledTurbo}
 				<div class="shortcuts">
 					{#if !jur?.disabledAutoplay && !ante}
@@ -56,7 +62,7 @@
 				</div>
 			{/if}
 			{#if feature}
-				<button class="feature" class:petition={ante} type="button" title={ante ? t('anteActive') : undefined} aria-haspopup="dialog" disabled={!canSet} onclick={onbonus}>
+				<button class="feature" type="button" aria-haspopup="dialog" disabled={!canSet} onclick={onbonus}>
 					<img src={asset('symbols/S.png')} alt="" draggable="false" />
 					<span>{t('featureTitle')}</span>
 				</button>
@@ -101,7 +107,7 @@
 	}
 	.dock button { pointer-events: auto; cursor: pointer; font-family: inherit; }
 	.dock button:disabled { cursor: default; }
-	.tool:disabled, .feature:disabled { opacity: .5; }
+	.tool:disabled, .feature:disabled, .petition-toggle:disabled { opacity: .5; }
 	.dock button:focus-visible { outline: 2px solid #fff2d2; outline-offset: 2px; z-index: 1; }
 	.in-bonus:not(.stacked) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
 	.in-bonus .steps { display: none; }
@@ -111,7 +117,8 @@
 	.payout { border-inline-start: 1px solid var(--rule); padding-inline-start: 9px; }
 	.dock :global(.label) { font: 600 clamp(10px, .8vw, 12px)/1.2 var(--ui-font-body); letter-spacing: .08em; color: var(--court-label); }
 	.dock :global(.amount) { font: 700 clamp(15px, 1.35vw, 22px)/1.12 var(--ui-font-body); font-variant-numeric: tabular-nums; color: var(--paper); }
-	.payout.profit :global(.amount) { color: var(--jade); animation: pay-flash 400ms ease-out; }
+	.payout.highlighted { border-inline-start-color: #62f0b26b; }
+	.payout.highlighted :global(.amount) { color: var(--jade); animation: pay-flash 400ms ease-out; }
 	@keyframes pay-flash { from { text-shadow: 0 0 12px #62f0b2b3; } to { text-shadow: none; } }
 	.wager { display: flex; align-items: center; flex: 1 1 0; min-width: 0; align-self: stretch; }
 	.bet-value { display: grid; align-items: center; min-width: 0; min-height: 44px; flex: 1 1 0; padding: 3px 5px; border: 0; border-radius: 4px; background: transparent; color: inherit; text-align: left; }
@@ -138,7 +145,9 @@
 		font-size: clamp(.68rem, .48rem + .35vw, .89rem);
 	}
 	.feature img { width: clamp(18px, 2.1vw, 36px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 4px #ce8df985); }
-	.feature.petition::before { content: ''; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: #e9ceff; box-shadow: 0 0 7px #dab5ff; }
+	.petition-toggle { display: grid; place-items: center; align-content: center; flex: 0 0 46px; height: 44px; padding: 0; color: #f5d8a3; background: #311e26; border: 1px solid #ac8052; border-radius: 4px; font-size: 9px; font-weight: 800; }
+	.petition-toggle img { object-fit: contain; }
+	.petition-toggle[aria-pressed='true'] { color: #d5ffc7; background: #244235; border-color: #8ed07d; }
 	.cast {
 		min-width: 54px;
 		flex: 0 1 clamp(73px, 7vw, 130px);
@@ -181,5 +190,5 @@
 	.narrow .bet-value { padding-inline: 2px; }
 	.narrow .cast { min-width: 46px; }
 	@media (hover: hover) { .tool:enabled:hover, .bet-value:enabled:hover { background: #73563765; } .feature:enabled:hover, .cast:enabled:hover { filter: brightness(1.13); } }
-	@media (prefers-reduced-motion: reduce) { .cast { transition: none; } .cast:enabled:active { transform: none; } .payout.profit :global(.amount) { animation: none; } }
+	@media (prefers-reduced-motion: reduce) { .cast { transition: none; } .cast:enabled:active { transform: none; } .payout.highlighted :global(.amount) { animation: none; } }
 </style>

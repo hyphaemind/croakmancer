@@ -74,19 +74,13 @@
 		envelopeTop={bonus ? board.envelopeTop : undefined} />
 
 	<div class="court-hud" class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
-		style:--board-x={`${board.x}px`} style:--board-y={`${board.y}px`} style:--board-w={`${board.width}px`} style:--board-h={`${board.height}px`}
+		style:--board-x={`${board.x}px`}
 		style:--frame-bottom={`${board.y + board.height + board.rail + board.rim}px`} style:--frame-x={`${board.dock.x}px`}
 		style:--frame-w={`${board.dock.width}px`} style:--envelope-top={`${board.envelopeTop}px`}
 		style:--portrait-counters={`${portraitCounterWidth}px`}>
 		<img class="logo" src={asset('branding/royal-wordmark.webp')} alt={c.config.game.title} />
-		{#if court.cascadeBeat}
-			<div class="cascade-beat" data-beat={court.cascadeBeat} aria-hidden="true">
-				<span>{court.cascadeBeat === 'match' ? '◆' : court.cascadeBeat === 'clear' ? '◇' : '↓'}</span>
-				{#if court.cascadeBeat === 'match' && court.matchAmount > 0}<strong>{c.money(court.matchAmount)}</strong>
-				{:else}{t(court.cascadeBeat === 'match' ? 'cascadeMatched' : court.cascadeBeat === 'clear' ? 'clearCue' : 'cascadeRefill')}{/if}
-				{#if court.cascade > 1}<b>· {court.cascade}</b>{/if}
-			</div>
-			<div class="match-cells" class:clearing={court.cascadeBeat === 'clear'} aria-hidden="true"
+		{#if court.matchCells.length}
+			<div class="match-cells" class:clearing={court.clearingMatch} aria-hidden="true"
 				style:left={`${board.x}px`} style:top={`${board.y}px`} style:--tile={`${board.cell}px`}>
 				{#each court.matchCells as pos}
 					<i style:--col={pos.reel} style:--slot={pos.row - 1}></i>
@@ -160,7 +154,7 @@
 					<span class="term" class:hidden={court.equation.shown < i + 2} use:anchor={`term-${i + 1}`}>{part}</span>
 				{/each}
 				<span class="op" class:hidden={court.equation.shown < 2}>)</span>
-				<span class="result" class:hidden={court.equation.shown <= court.equation.parts.length} use:anchor={'equation-result'}>= {court.equation.result}</span>
+				<span class="result" class:hidden={court.equation.shown <= court.equation.parts.length}>= {court.equation.result}</span>
 			</div>
 		{/if}
 
@@ -170,8 +164,8 @@
 				<section class="counters panel" aria-live="polite">
 					<div class="spins"><small>{t('spinsLeft')}</small><strong>{spinsLeft ?? '-'}</strong>
 						{#if court.spinsPop}{#key court.spinsPop.key}<em class="pop">{court.spinsPop.text}</em>{/key}{/if}</div>
-					<div class="win-row" use:anchor={'spinWin'}><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
-					<div class="win-row total" use:anchor={'bonusTotal'}><small>{t('bonusTotal')}</small>{#key court.totalPulse}<strong class="bump">{c.money(court.bonusTotal)}</strong>{/key}</div>
+					<div class="win-row"><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
+					<div class="win-row total"><small>{t('bonusTotal')}</small>{#key court.totalPulse}<strong class="bump">{c.money(court.bonusTotal)}</strong>{/key}</div>
 				</section>
 
 				<div class="meters">
@@ -232,19 +226,12 @@
 {/if}
 
 <style>
-	.cascade-beat { position: absolute; left: calc(var(--board-x) + var(--board-w) / 2); top: var(--board-y); transform: translate(-50%, -82%); z-index: 8; background: var(--forest); color: var(--paper); border: 1px solid #c6a768; border-radius: 4px; padding: 4px 9px; font: 750 12px/1.15 system-ui, sans-serif; white-space: nowrap; }
-	.cascade-beat span { color: #f1d9a2; margin-inline-end: 3px; }
-	.cascade-beat[data-beat='refill'] { border-color: var(--jade); }
-	.cascade-beat[data-beat='refill'] span { color: var(--jade); }
 	.match-cells { position: absolute; z-index: 7; pointer-events: none; }
-	.cascade-beat[data-beat='match'] { border-color: var(--court-win); }
-	.cascade-beat[data-beat='match'] strong { color: var(--jade); font: 750 clamp(16px, 2.2vw, 28px)/1 var(--ui-font-body); font-variant-numeric: tabular-nums; }
 	.match-cells i { position: absolute; box-sizing: border-box; width: calc(var(--tile) - 4px); height: calc(var(--tile) - 4px); left: calc(var(--col) * var(--tile) + 2px); top: calc(var(--slot) * var(--tile) + 2px); border: 2px solid var(--court-win); border-radius: 5px; box-shadow: inset 0 0 9px #62f0b252, 0 0 5px #141b21; animation: court-mark .22s cubic-bezier(.2,.8,.2,1) both; }
 	.match-cells.clearing i { border-style: dashed; animation: court-clear .22s ease-in both; }
 	@keyframes court-mark { from { opacity: .6; scale: .91; } to { opacity: 1; scale: 1; } }
 	@keyframes court-clear { from { opacity: 1; scale: 1; } to { opacity: .22; scale: .71; } }
 	@media (prefers-reduced-motion: reduce) { .match-cells i, .match-cells.clearing i { animation: none; } }
-	.portrait:not(.bonus) .cascade-beat { top: calc(var(--frame-bottom) + 6px); transform: translateX(-50%); }
 
 	.spread .logo { left: var(--court-edge); width: var(--support-width); top: 7%; }
 	.bonus .panel h2 { color: var(--amethyst); }
@@ -382,7 +369,6 @@
 	.flight { position: absolute; z-index: 8; pointer-events: none; font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700; white-space: nowrap; }
 	.flight.plate { padding: 2px 10px; border-radius: 5px; background: linear-gradient(#9a6a35, #5e3b19); border: 2px solid #f1c86a; color: #fff1c4; font-size: clamp(16px, 1.5vw, 30px); box-shadow: 0 0 16px #ffcf6a99; }
 	.flight.hoard { padding: 2px 10px; border-radius: 5px; background: #173f33; border: 2px solid #9dffb4; color: #d9ffe3; font-size: clamp(16px, 1.5vw, 30px); box-shadow: 0 0 16px #79d69a99; }
-	.flight.win { color: #fff1c9; font-size: clamp(18px, 1.7vw, 34px); text-shadow: 0 0 12px #ffcf6a, 0 2px 2px #000; }
 	.flight.flame { width: 22px; height: 30px; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 70%, #fff6c8, #ffc24a 40%, #ff7a1a 70%, transparent 72%); box-shadow: 0 0 18px #ffb347; }
 	.flight.trail { z-index: 7; box-shadow: none; }
 

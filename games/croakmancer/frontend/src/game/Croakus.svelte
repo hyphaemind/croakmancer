@@ -51,12 +51,10 @@
 	style:--art={`url('${asset('ui/croakus_stand.webp')}')`}>
 	<div class="shadow"></div>
 	<div class="figure">
-		<div class="breath">
-			<img src={asset('ui/croakus_stand.webp')} alt="" draggable="false" />
-			<div class="light"></div>
-			{#if pose === 'sneeze'}<div class="puff"></div>{/if}
-			{#if pose === 'cheer'}<div class="cheer-glow"></div>{/if}
-		</div>
+		<img src={asset('ui/croakus_stand.webp')} alt="" draggable="false" />
+		<div class="light"></div>
+		{#if pose === 'sneeze'}<div class="puff"></div>{/if}
+		{#if pose === 'cheer'}<div class="cheer-glow"></div>{/if}
 	</div>
 </div>
 {#if beam}
@@ -71,34 +69,33 @@
 	.croakus { position: absolute; z-index: 1; pointer-events: none; }
 	.shadow { position: absolute; left: -12%; right: -12%; bottom: -5%; height: 11%; border-radius: 50%;
 		background: radial-gradient(closest-side, #050304d0, #05030470 55%, transparent); }
-	.figure, .breath { position: absolute; inset: 0; transform-origin: 50% 100%; }
-	.figure { transition: transform .38s cubic-bezier(.3, 1.5, .5, 1); }
-	.breath { animation: breathe 4.2s ease-in-out infinite alternate; }
+	.figure { position: absolute; inset: 0; transform-origin: 50% 100%; transition: transform .28s ease-out; }
 	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom;
 		filter: brightness(.99) saturate(.95) drop-shadow(0 6px 10px #0009); }
 	/* Warm candle light from the hall's left candelabra, clipped to the figure's own alpha. */
 	.light { position: absolute; inset: 0; mix-blend-mode: soft-light; -webkit-mask: var(--art) bottom / contain no-repeat; mask: var(--art) bottom / contain no-repeat;
 		background: linear-gradient(100deg, #ffb45ccc 0%, #ffb45c55 32%, transparent 58%), linear-gradient(0deg, #1a0d0590 0%, transparent 30%); }
-	[data-pose='point'] .figure { transform: rotate(2.6deg) translateX(3%) scale(1.03); }
-	[data-pose='sneeze'] .figure { animation: sneeze .9s cubic-bezier(.3, 1.4, .5, 1) both; }
-	[data-pose='cheer'] .figure { animation: cheer 1.1s cubic-bezier(.3, 1.5, .5, 1) 2; }
+	[data-pose='point'] .figure { transform: rotate(1.4deg); }
+	[data-pose='sneeze'] .figure { animation: sneeze .58s ease-in-out both; }
+	[data-pose='cheer'] .figure { animation: cheer .58s ease-out both; }
 	.cheer-glow { position: absolute; inset: -6%; mix-blend-mode: screen; -webkit-mask: var(--art) bottom / contain no-repeat; mask: var(--art) bottom / contain no-repeat;
-		background: radial-gradient(closest-side, #ffe9ad, #ffb45c66 55%, transparent); animation: cheer-glow 1.1s ease-out 2; }
+		background: radial-gradient(closest-side, #ffe9ad, #ffb45c66 55%, transparent); animation: cheer-glow .66s ease-out both; }
 	.puff { position: absolute; left: 30%; top: 22%; width: 40%; aspect-ratio: 1; border-radius: 50%;
-		background: radial-gradient(closest-side, #fff6dccc, #e9dcff66 60%, transparent); animation: puff .9s ease-out both; }
+		background: radial-gradient(closest-side, #fff6dc80, #e9dcff40 60%, transparent); animation: puff .62s ease-out both; }
 	.beam { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: visible; }
 	.beam path { fill: none; stroke: url(#beam-g); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 6px #ffd98a);
 		stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: draw .45s ease-out forwards, fadeout .5s ease-in 1.1s forwards; }
 	.portrait .shadow { bottom: -4%; }
-	@keyframes breathe { from { transform: scale(1, 1); } to { transform: scale(1.008); } }
-	@keyframes sneeze { 0% { transform: scale(1, 1); } 30% { transform: scale(1.05, .93); } 55% { transform: scale(.97, 1.06) rotate(-1.5deg); } 100% { transform: scale(1, 1); } }
-	@keyframes puff { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6) translateY(-20%); opacity: 0; } }
-	@keyframes cheer { 0%, 100% { transform: scale(1, 1) translateY(0); } 25% { transform: scale(.94, 1.08) translateY(2%); } 55% { transform: scale(1.06, .95) translateY(-4%); } 80% { transform: scale(.98, 1.03) translateY(0); } }
-	@keyframes cheer-glow { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }
+	@keyframes sneeze { 38% { transform: rotate(1deg); } 60% { transform: rotate(-1.6deg); } 100% { transform: none; } }
+	@keyframes puff { from { transform: scale(.55); opacity: .75; } to { transform: scale(1.07) translateY(-8%); opacity: 0; } }
+	@keyframes cheer { 40% { transform: translateY(-1%); } 100% { transform: none; } }
+	@keyframes cheer-glow { 0% { opacity: 0; } 30% { opacity: .63; } 100% { opacity: 0; } }
 	@keyframes draw { to { stroke-dashoffset: 0; } }
 	@keyframes fadeout { to { opacity: 0; } }
 	@media (prefers-reduced-motion: reduce) {
-		.breath, [data-pose='sneeze'] .figure, [data-pose='cheer'] .figure, .puff, .cheer-glow, .beam path { animation: none; }
+		.figure { transition: none; transform: none !important; animation: none !important; }
+		.puff, .cheer-glow { display: none; }
+		.beam path { animation: none; }
 		.beam path { stroke-dashoffset: 0; }
 	}
 </style>
