@@ -88,12 +88,17 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 	.plate::before { left: -6px; } .plate::after { right: -6px; }
 	.plate img { display: block; margin: -42px auto 7px; object-fit: contain; filter: drop-shadow(0 5px 10px #0009); }
 	.eyebrow { color: var(--seal-ink); text-transform: uppercase; letter-spacing: .14em; font: 750 clamp(.69rem, 2.7vw, .89rem) var(--ui-font, Georgia); margin: 0 0 7px; }
-	h2 { color: #ffe8ad; font: 700 clamp(1.7rem, 7vw, 3.75rem)/1.05 var(--ui-font-display, Georgia); margin: 0; text-shadow: 0 2px 0 #84512b, 0 5px 10px #000b; }
-	.spins { color: #fff5d7; font: 800 clamp(1.25rem, 5vw, 2rem)/1.25 var(--ui-font, Georgia); margin: .44rem 0; }
+	h2 {
+		color: #ffe596; font: 900 clamp(2.4rem, 10vw, 5rem)/.91 var(--ui-font-marquee);
+		margin: 0; letter-spacing: .015em; text-transform: uppercase; text-wrap: balance;
+		text-shadow: 0 2px #b56b2c, 0 4px #542b20, 0 6px 12px #000b;
+	}
+	.spins { color: #fdf5d9; font: 900 clamp(1.55rem, 6vw, 2.75rem)/1 var(--ui-font-marquee); margin: .44rem 0; text-transform: uppercase; }
 	.rule { color: var(--paper); font: 500 clamp(.82rem, 3.8vw, 1rem)/1.35 system-ui; margin: 0; }
 	.tips { margin: 8px auto 0; padding-inline-start: 18px; max-width: 42ch; color: #ede1e8; text-align: start; font: 500 13px/1.35 system-ui, sans-serif; }
-	.closing .spins { font-variant-numeric: tabular-nums; font-size: clamp(2rem, 6.6vw, 4rem); }
-	.closing.earned .spins { color: #ffe2a0; text-shadow: 0 0 20px #bf7e5566; }
+	.closing h2 { font-size: clamp(1.65rem, 7vw, 3.4rem); }
+	.closing .spins { font-variant-numeric: tabular-nums; font-size: clamp(2.25rem, 13vw, 5.2rem); overflow-wrap: anywhere; }
+	.closing.earned .spins { color: #ffe2a0; text-shadow: 0 2px #a56022, 0 0 20px #bf7e5566; }
 	.closing dl { display: flex; flex-wrap: wrap; gap: .8em; margin: .9em 0 0; justify-content: center; }
 	.closing dl > div { flex: 1 0 22%; }
 	.closing dt { font: 600 .72rem system-ui; color: #d5c9bf; }
@@ -103,7 +108,7 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 	.action { border: 0; font: 750 .84rem system-ui; color: inherit; background: transparent; }
 	.action[aria-disabled='false'] { cursor: pointer; }
 	.action span { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); border: 1px solid var(--seal-ink); background: #130e20eb; padding: .68rem 1.05rem; border-radius: 100px; white-space: nowrap; }
-	.proceed { margin-top: 16px; min-height: 44px; padding: 9px 22px; border: 1px solid var(--seal-ink); border-radius: 6px; background: #261b39; color: var(--amethyst); cursor: pointer; }
+	.proceed { margin-top: 16px; min-height: 44px; padding: 9px 22px; border: 1px solid var(--seal-ink); border-radius: 6px; background: #261b39; color: #f0d9ff; cursor: pointer; font: 900 clamp(1.05rem, 4vw, 1.35rem)/1 var(--ui-font-marquee); letter-spacing: .035em; text-transform: uppercase; }
 	.action:focus-visible span, .proceed:focus-visible { outline: 2px solid #fff5d5; outline-offset: 3px; }
 	@media (max-height: 450px) {
 		.landing { padding-block: 32px 12px; }
@@ -111,6 +116,7 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 		.plate img { width: 44px; height: 44px; margin-top: -24px; margin-bottom: 3px; }
 		h2 { font-size: min(7vw, 2rem); }
 		.spins { margin-block: .28rem; font-size: 1.6rem; }
+		.closing .spins { font-size: min(10vh, 3.7rem); }
 		.tips { margin-top: 5px; }
 		.proceed { margin-top: 9px; }
 	}

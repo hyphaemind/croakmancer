@@ -307,7 +307,7 @@
 	.card-row { display: flex; gap: 14px; align-items: center; }
 	.card-row > img { width: clamp(44px, 4.2vw, 72px); flex: none; filter: drop-shadow(0 0 8px #ffcf6a88); }
 	.dud .card-row > img { filter: grayscale(1) brightness(.85); }
-	.spell-card h3 { font-size: clamp(18px, 1.9vw, 34px); line-height: 1.1; }
+	.spell-card h3 { font: 900 clamp(22px, 2.6vw, 42px)/1 var(--ui-font-marquee); text-transform: uppercase; letter-spacing: .025em; }
 	.dud h3 { color: #d9d9de; }
 	.spell-card p { margin: 4px 0 0; font: 500 clamp(12px, 1vw, 14px)/1.4 var(--ui-font-body); color: var(--paper); }
 	.dud p { color: #c9c9cf; }
@@ -376,7 +376,7 @@
 		background: linear-gradient(90deg, transparent, #1b1208f2 12%, #2c1f0bf7 50%, #1b1208f2 88%, transparent); border-block: 2px solid #f1c86a; box-shadow: 0 0 40px #ffcf6a44;
 		animation: banner-in 2.8s cubic-bezier(.2, .9, .3, 1) both; }
 	.stage-banner small { letter-spacing: .3em; text-transform: uppercase; color: #d8c391; font-size: clamp(11px, 1vw, 18px); }
-	.stage-banner h2 { font-size: clamp(26px, 3.6vw, 68px); }
+	.stage-banner h2 { font: 900 clamp(32px, 5vw, 88px)/.94 var(--ui-font-marquee); text-transform: uppercase; text-shadow: 0 3px #744022, 0 7px 14px #050306; }
 	.stage-banner .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 	.stage-banner .chips span { padding: 4px 14px; border-radius: 999px; border: 1px solid #9dffb4; background: #12301fcc; color: #d9ffe3; font-size: clamp(12px, 1.2vw, 22px); }
 
@@ -437,7 +437,7 @@
 		.spell-card { padding: 8px; }
 		.card-row { gap: 6px; }
 		.card-row > img { width: 28px; }
-		.spell-card h3 { font-size: 14px; }
+		.spell-card h3 { font-size: 18px; }
 		.spell-card p { font: 500 11px/1.2 system-ui, sans-serif; }
 		.meters .panel, .counters { padding: 5px 6px; }
 		.pips { height: 18px; }

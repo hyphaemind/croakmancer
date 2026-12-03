@@ -57,6 +57,11 @@ const gold = 0xffe4a3, moss = 0x91dfc6, purple = 0xc9aaff;
 // Leave breathing room around badges and keep long props large without stretching their art.
 const symbolScale: Record<string, number> = { L1: .91, L2: .99, L3: .91, L4: 1.015, L5: .92, S: .96, T: .94 };
 const display = { fontFamily: 'Cinzel Decorative', fontWeight: '700' as const, fill: gold, stroke: { color: 0x21180c, width: 6 } };
+const marquee = {
+	fontFamily: ['Barlow Condensed', 'Arial Narrow', 'sans-serif'], fontWeight: '900' as const, fill: gold,
+	stroke: { color: 0x24120d, width: 9 },
+	dropShadow: { color: 0x61360f, alpha: .95, blur: 1, distance: 8, angle: Math.PI / 2 },
+};
 
 export const config: SlotGameConfig = {
 	game: GAME,
@@ -69,6 +74,7 @@ export const config: SlotGameConfig = {
 		particles: { spark: 'assets/vfx/particles/sparks.png', ember: 'assets/branding/G2_bigwin_particle_coin.png', glow: 'assets/vfx/particles/stars_glow_add.png', shard: 'assets/branding/G2_bigwin_particle_toad.png' },
 		logo: 'assets/branding/royal-wordmark.webp',
 		fonts: [
+			{ family: 'Barlow Condensed', src: 'assets/fonts/BarlowCondensed-Black.woff2', weight: '900' },
 			{ family: 'Cinzel Decorative', src: 'assets/fonts/CinzelDecorative-Bold.ttf', weight: '700' },
 			{ family: 'Cinzel', src: 'assets/fonts/Cinzel.ttf', weight: '400 900' },
 			{ family: 'Plus Jakarta Sans', src: 'assets/fonts/PlusJakartaSans.woff2', weight: '400 800' },
@@ -125,7 +131,7 @@ export const config: SlotGameConfig = {
 	],
 	i18n: { messages, social },
 	text: {
-		title: { ...display, fontSize: 84 }, amount: { ...display, fontSize: 88 },
+		title: { ...marquee, fontSize: 116, letterSpacing: 3 }, amount: { ...marquee, fontSize: 144 },
 		heading: { ...display, fontSize: 96 }, detail: { ...display, fontSize: 65 },
 		hint: { ...display, fontSize: 36 }, floating: { ...display, fontSize: 58 },
 	},

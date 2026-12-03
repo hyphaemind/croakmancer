@@ -148,9 +148,9 @@
 	header, footer { display: flex; gap: 8px; align-items: center; padding: 10px 14px; }
 	header { justify-content: space-between; border-bottom: 1px solid #ab8b5455; }
 	footer { justify-content: end; border-top: 1px solid #ab8b5455; }
-	h2, h3 { font-family: var(--ui-font); color: var(--paper); margin: 0; line-height: 1.13; font-weight: 800; }
-	h2 { font-size: clamp(21px, 2.5vw, 32px); color: #ffe19b; }
-	h3 { font-size: clamp(17px, 1.85vw, 25px); color: var(--ink); }
+	h2, h3 { font-family: var(--ui-font-marquee); color: var(--paper); margin: 0; line-height: 1.02; font-weight: 900; letter-spacing: .025em; text-transform: uppercase; }
+	h2 { font-size: clamp(23px, 2.7vw, 36px); color: #ffe19b; text-shadow: 0 2px #613919; }
+	h3 { font-size: clamp(19px, 2.05vw, 28px); color: var(--ink); text-shadow: 0 2px #151016; }
 	.body { min-height: 0; overflow-y: auto; padding: 12px; }
 	.hex-rules-disclosure { margin-top: auto; padding-top: 5px; }
 	.hex-rules-disclosure summary {
@@ -218,7 +218,7 @@
 	button:not(:disabled):hover { border-color: #ffe8b2; }
 	button:focus-visible { outline: 2px solid #fff0aa; outline-offset: 2px; }
 	button:disabled { opacity: .6; }
-	.primary { color: #181209; background: var(--court-cta); border-color: #b78232; }
+	.primary { color: #181209; background: var(--court-cta); border-color: #b78232; font: 900 1.05rem/1 var(--ui-font-marquee); letter-spacing: .02em; text-transform: uppercase; }
 	@keyframes glint { 0%, 65%, 100% { opacity: 0; transform: translateX(-65%); } 79% { opacity: .42; } 93% { opacity: 0; transform: translateX(65%); } }
 	@keyframes seal { 50% { transform: scale(.9); opacity: .8; } }
 	@keyframes storm { 50% { transform: translateX(18px); opacity: .28; } }
