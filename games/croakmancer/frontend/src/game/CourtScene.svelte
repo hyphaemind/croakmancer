@@ -107,9 +107,11 @@
 	.court, .group, canvas, .plate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 	.court { isolation: isolate; overflow: hidden; background: #101b1c; }
 	.plate { object-fit: cover; object-position: center top; }
+	.court[data-scene='base'] .plate { filter: brightness(1.19) saturate(1.15); }
 	.court[data-scene='base']::before {
 		content: ''; position: absolute; inset: 0; z-index: 1;
-		background: radial-gradient(ellipse at 12% 35%, #ffb15c28 0%, #ffb15c0a 22%, transparent 49%);
+		background: radial-gradient(ellipse at 10% 32%, #ffc06a43, #ffb15c14 25%, transparent 54%),
+			radial-gradient(ellipse at 92% 47%, #58c9a729, transparent 44%);
 		opacity: .62; animation: lamplight 9s ease-in-out infinite alternate;
 	}
 	@keyframes lamplight { from { opacity: .38; } to { opacity: .87; } }

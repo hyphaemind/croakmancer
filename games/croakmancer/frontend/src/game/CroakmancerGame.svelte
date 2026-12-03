@@ -26,7 +26,7 @@
 	import { courtOf } from './court.svelte';
 	import { asset, buyModes, courtColumns, isBonusOffered, type BuyMode } from './presentation';
 	import { createRoundResults, resultKind, type RoundResult } from './round-results';
-	import { hexHourPurchase, M } from './rules';
+	import { hexHourPurchase } from './rules';
 
 
 	type Props = { controller: SlotController; production: boolean; base?: string };
@@ -37,7 +37,7 @@
 	let helpReturn: string | undefined;
 	let selected = $state<{ mode: BuyMode; cost: number; multiplier: number; base: number } | null>(null);
 	let ante = $state(false);
-	let dialog = $state<null | 'bet' | 'autoplay' | 'feature' | 'info' | 'settings'>(null);
+	let dialog = $state<null | 'bet' | 'autoplay' | 'feature' | 'petition' | 'info' | 'settings'>(null);
 	const HELP_KEY = 'croakmancer.help.hidden.v1';
 	const helpHidden = () => { try { return localStorage.getItem(HELP_KEY) === '1'; } catch { return false; } };
 	let help = $state(false);
@@ -65,7 +65,8 @@
 	const payoutHighlighted = $derived(busy
 		? scene === 'base' && session?.status === 'playing' && payoutAmount > 0
 		: (result?.net ?? 0) > 0);
-	const offeredModes = $derived(buyModes.filter((mode) => (mode === 'ante' && ante) || offered(mode)));
+	const offeredModes = $derived(buyModes.filter(offered));
+	const petitionAvailable = $derived(ante || offered('ante'));
 	const castCost = $derived(session ? c.totalCost(ante ? 'ante' : 'base') : 0);
 	const castAmount = $derived(c.money(castCost));
 	const art = (name: string) => `url('${asset(name)}')`;
@@ -76,15 +77,14 @@
 			guideAutoplay: 'demoAutoGuide', guideFeature: 'demoFeatureGuide',
 		};
 		const content = buildInfo(c.config, (key, vars) => t((__STUDIO_DEMO__ && copy[key]) || key, vars), c.money, c.betAmount || 1_000_000, (m) => c.modeCost(m), base);
-		if (__STUDIO_DEMO__) {
-			content.rules.unshift({ heading: t('demoTheoryTitle'), text: t('demoTheory') });
-			const modes = Object.keys(c.config.game.betModes);
-			content.modes = content.modes.flatMap((row, index) => {
-				const mode = modes[index];
-				if (mode !== 'base' && !offeredModes.some((id) => id === mode)) return [];
-				return [{ ...row, description: t(mode === 'base' ? 'demoBaseMode' : mode === 'ante' ? 'demoAnteMode' : 'demoBuyMode') }];
-			});
-		}
+		if (__STUDIO_DEMO__) content.rules.unshift({ heading: t('demoTheoryTitle'), text: t('demoTheory') });
+		const modes = Object.keys(c.config.game.betModes);
+		content.modes = content.modes.flatMap((row, index) => {
+			const mode = modes[index];
+			const visible = mode === 'base' || (mode === 'ante' ? petitionAvailable : offeredModes.some((id) => id === mode));
+			if (!c.replay && !visible) return [];
+			return [__STUDIO_DEMO__ ? { ...row, description: t(mode === 'base' ? 'demoBaseMode' : mode === 'ante' ? 'demoAnteMode' : 'demoBuyMode') } : row];
+		});
 		return content;
 	});
 
@@ -149,23 +149,20 @@
 		}
 		void c.spin(ante ? 'ante' : 'base');
 	}
-	function offered(mode: BuyMode) {
+	function offered(mode: BuyMode | 'ante') {
 		return Boolean(session?.config && c.config.game.betModes[mode] && isBonusOffered(mode, session.config.gameModes, Boolean(jur?.disabledBuyFeature)));
 	}
-	function canSelect(mode: BuyMode) {
+	function canSelect(mode: BuyMode | 'ante') {
 		return offered(mode) && c.canBet && c.ui.autoplayRemaining === 0 && c.betAmount > 0 && c.isModeAvailable(mode);
 	}
 	function selectFeature(mode: BuyMode) {
-		if (dialog !== 'feature' || selected) return;
-		if (mode === 'ante' && ante && c.canBet) { ante = false; dialog = null; return; }
-		if (!canSelect(mode)) return;
+		if (dialog !== 'feature' || selected || !canSelect(mode)) return;
 		const cost = c.totalCost(mode);
 		if (__STUDIO_DEMO__) {
-			if (mode !== 'ante' && (session?.balance?.amount ?? 0) < cost) return;
+			if ((session?.balance?.amount ?? 0) < cost) return;
 			// Consume the dialog action synchronously; a second tap cannot place another order.
 			dialog = null;
-			if (mode === 'ante') ante = true;
-			else void c.spin(mode);
+			void c.spin(mode);
 			return;
 		}
 		selected = { mode, cost, multiplier: c.modeCost(mode), base: c.betAmount };
@@ -178,11 +175,15 @@
 		if (dialog !== 'feature' || !selected) return;
 		const { mode, cost, multiplier, base: quotedBase } = selected;
 		if (!canSelect(mode) || c.betAmount !== quotedBase || c.modeCost(mode) !== multiplier || c.totalCost(mode) !== cost) return;
-		if (mode !== 'ante' && (session?.balance?.amount ?? 0) < cost) return;
+		if ((session?.balance?.amount ?? 0) < cost) return;
 		selected = null;
 		dialog = null;
-		if (mode === 'ante') ante = true;
-		else void c.spin(mode);
+		void c.spin(mode);
+	}
+	function togglePetition() {
+		if (dialog !== 'petition' || !(ante ? c.canBet : canSelect('ante'))) return;
+		ante = !ante;
+		dialog = null;
 	}
 	function onKey(e: KeyboardEvent) {
 		if (help) return;
@@ -229,11 +230,13 @@
 {#snippet renderRule(rule: InfoContent['rules'][number], fallback: Snippet)}
 	{#if rule.heading === t('ruleHexHourHeading')}
 		<HexHourRules {t} />
-		<ul class="hex-purchases">
-			{#each Object.keys(M.buyStarts) as mode (mode)}
-				<li>{hexHourPurchase(mode, t)}</li>
-			{/each}
-		</ul>
+		{#if offeredModes.length}
+			<ul class="hex-purchases">
+				{#each offeredModes as mode (mode)}
+					<li>{hexHourPurchase(mode, t)}</li>
+				{/each}
+			</ul>
+		{/if}
 	{:else}
 		{@render fallback()}
 	{/if}
@@ -267,6 +270,7 @@
 		{#if __STUDIO_DEMO__}
 			<CourtDock {controller} {castAmount} {ante} running={busy}
 				payout={c.money(payoutAmount)} {payoutHighlighted} feature={offeredModes.length > 0 && scene === 'base'}
+				petition={petitionAvailable && scene === 'base'} onpetition={() => (dialog = 'petition')}
 				blocked={session.status === 'error'} onspin={onSpin}
 				onamount={() => (dialog = 'bet')} oninfo={() => (dialog = 'info')} onbonus={() => (dialog = 'feature')}
 				onauto={() => (c.ui.autoplayRemaining > 0 ? c.stopAutoplay() : (dialog = 'autoplay'))} />
@@ -294,7 +298,7 @@
 			showAutoplay={!jur?.disabledAutoplay && !ante}
 			showFeature={offeredModes.length > 0 && scene === 'base'}
 			showFullscreen={!jur?.disabledFullscreen}
-			featureLabel={t(ante ? 'anteActive' : 'featureTitle')}
+			featureLabel={t('featureTitle')}
 
 			freeSpins={c.view.freeSpins ? { remaining: Math.max(0, c.view.freeSpins.total - c.view.freeSpins.current), label: t('spinsLeft'), showCount: false } : undefined}
 			orientation={layout?.orientation ?? 'landscape'}
@@ -333,10 +337,28 @@
 		</div>
 		<BetSelector open={dialog === 'bet'} title={t('selectBet')} closeLabel={t('close')} levels={c.betLevels} selected={session.betLevelIndex} format={c.money} onselect={(i) => c.setBetLevel(i)} onclose={() => (dialog = null)} />
 		<AutoplayDialog open={dialog === 'autoplay'} title={t('autoplayTitle')} message={t(__STUDIO_DEMO__ ? 'demoAutoGuide' : 'autoplayMessage')} quote={__STUDIO_DEMO__ ? (n) => t('demoAutoQuote', { count: n, each: castAmount, total: c.money(n * castCost) }) : undefined} confirmLabel={t('autoplayStart')} cancelLabel={t('cancel')} oncancel={() => (dialog = null)} onconfirm={(n) => { dialog = null; void c.autoplay(n); }} />
-		<BonusMenu {controller} open={dialog === 'feature'} modes={offeredModes} {selected} {ante} {canSelect} onclose={closeFeature} onselect={selectFeature} onconfirm={confirmFeature} />
+		<BonusMenu {controller} open={dialog === 'feature'} modes={offeredModes} {selected} {canSelect} onclose={closeFeature} onselect={selectFeature} onconfirm={confirmFeature} />
+		<Dialog title={t('anteCard')} open={dialog === 'petition'} onclose={() => (dialog = null)} closeLabel={t('close')}>
+			<div class="petition-details">
+				<p>{t('anteDescription')}</p>
+				<p class="petition-price">{t('anteCost', { cost: c.money(c.totalCost('ante')), multiplier: c.modeCost('ante') })}</p>
+				<p>{t('anteDetail')}</p>
+				{#if __STUDIO_DEMO__}<p>{t('anteDemoDetail')}</p>{/if}
+			</div>
+			{#snippet footer()}
+				<button type="button" class="petition-action" disabled={!(ante ? c.canBet : canSelect('ante'))} onclick={togglePetition}>
+					{t(ante ? 'anteDisable' : 'anteEnable')}
+				</button>
+			{/snippet}
+		</Dialog>
 		{#if !__STUDIO_DEMO__}
 		<Dialog title={t('settingsTitle')} open={dialog === 'settings'} onclose={() => (dialog = null)} closeLabel={t('close')}>
 			<button class="row link" onclick={openHelp}>{t('howToPlay')}</button>
+			{#if petitionAvailable && scene === 'base'}
+				<button class="row link" type="button" disabled={busy || c.ui.autoplayRemaining > 0} onclick={() => (dialog = 'petition')}>
+					{t('anteCard')}{#if ante}<span>{t('anteActive')}</span>{/if}
+				</button>
+			{/if}
 			<label class="row"><span>{c.ui.muted ? t('soundOff') : t('soundOn')}</span><input type="checkbox" checked={!c.ui.muted} onchange={() => c.toggleSound()} /></label>
 			{#if !jur?.disabledTurbo}<label class="row"><span>{t('turbo')}</span><input type="checkbox" checked={c.ui.turbo} onchange={() => c.toggleTurbo()} /></label>{/if}
 			{#if !jur?.disabledFullscreen}<button class="row link" onclick={fullscreen}>{t('fullscreen')}</button>{/if}
@@ -420,6 +442,10 @@
 	.round-announcement { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 	.hex-purchases { padding-inline-start: 20px; font: 500 13px/1.5 var(--ui-font-body); }
 	.shell :global(.dialog p) { font: 500 clamp(12px, 1vw, 14px)/1.45 var(--ui-font-body); text-transform: none; }
+	.petition-details p { margin: 0 0 9px; }
+	.shell .petition-details .petition-price { color: #ffe29b; font-weight: 800; font-variant-numeric: tabular-nums; }
+	.petition-action { min-height: 44px; color: #211305; background: var(--court-cta); cursor: pointer; }
+	.petition-action:disabled { opacity: .6; cursor: default; }
 
 	.feature-art { border-radius: 50%; background: radial-gradient(#422b62, #171120 72%); outline: 1px solid #b39463; outline-offset: 3px; }
 	.controls :global(.spin.spinning .core) { animation: cast-impact 90ms ease-out both; }

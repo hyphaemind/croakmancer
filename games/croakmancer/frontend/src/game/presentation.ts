@@ -16,17 +16,15 @@ export const asset = (name: string) => `./assets/${name}${/^symbols\/H[1-5](?:_g
 export const symbolIds = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5', 'S', 'T'];
 export const winMetal: Record<string, string> = { big: 'bronze', mega: 'silver', epic: 'gold', croakmancer: 'rainbow' };
 export const buyCards = {
-	bribe: { art: 'buy_cards/B1_bribe_the_king.png', label: 'bribeCard', detail: 'bribeDetail', backdrop: true },
-	backfire: { art: 'buy_cards/B2_royal_backfire.png', label: 'backfireCard', detail: 'backfireDetail', backdrop: true },
-	decree: { art: 'buy_cards/B3_royal_decree.webp', label: 'decreeCard', detail: 'decreeDetail', backdrop: true },
-	toadpocalypse: { art: 'buy_cards/B4_toadpocalypse_now.webp', label: 'toadpocalypseCard', detail: 'toadpocalypseDetail', backdrop: true },
-	ante: { art: 'symbols/H1.png', label: 'anteCard', detail: 'anteDetail', backdrop: false },
+	bribe: { art: 'buy_cards/B1_bribe_the_king.png', label: 'bribeCard', detail: 'bribeDetail' },
+	decree: { art: 'buy_cards/B3_royal_decree.webp', label: 'decreeCard', detail: 'decreeDetail' },
+	toadpocalypse: { art: 'buy_cards/B4_toadpocalypse_now.webp', label: 'toadpocalypseCard', detail: 'toadpocalypseDetail' },
 } as const;
 export type BuyMode = keyof typeof buyCards;
 export const buyModes = Object.keys(buyCards) as BuyMode[];
 
 /** A legacy response without a mode listing falls back to the title config and session max-bet check. */
-export function isBonusOffered(mode: BuyMode, offers: readonly { mode: string }[], disabled: boolean) {
+export function isBonusOffered(mode: BuyMode | 'ante', offers: readonly { mode: string }[], disabled: boolean) {
 	return !disabled && (offers.length === 0 || offers.some((offer) => offer.mode.toLowerCase() === mode));
 }
 
