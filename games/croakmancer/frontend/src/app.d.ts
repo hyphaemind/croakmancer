@@ -5,6 +5,7 @@ declare global {
 	const __STUDIO_DEMO__: boolean;
 	/** Rule numbers read from game.yaml at build time (vite.config.ts `mechanics()`). */
 	const __CROAK_MECHANICS__: {
+		openBonusBoard: boolean;
 		lows: string[];
 		premiums: string[];
 		royalSneeze: { chance: number; spells: string[]; modes: string[] };

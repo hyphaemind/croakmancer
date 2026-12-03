@@ -25,6 +25,7 @@ export const en: Record<string, string> = {
 	backfireDetail: 'The Royal Hoard adds to winning multipliers from the start. Premium symbols are more common on the regular bonus reels.',
 	decreeCard: 'Royal Decree',
 	decreeDetail: 'Start on a larger board. If you reach Stage 3, toad plates are heavier on the regular bonus reels.',
+	decreeOpenBoardDetail: 'If you reach Stage 3, toad plates are heavier on the regular bonus reels.',
 	toadpocalypseCard: 'Toadpocalypse Now',
 	toadpocalypseDetail: 'Opens with a guaranteed Toad Storm. Its biggest toad becomes the Crown Toad and boosts every winning spin. Each storm places at least two toads, and Double Hex is more likely.',
 	anteCard: 'Royal Petition',
