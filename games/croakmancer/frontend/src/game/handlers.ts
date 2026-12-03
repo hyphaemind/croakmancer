@@ -220,7 +220,6 @@ export async function toadMultiply(e: ToadMultiplyEvent, ctx: PresenterContext) 
 	if (s.equation) s.equation = { ...s.equation, shown: parts.length + 1 };
 	ctx.sound.play(s.bonusTotal > ctx.bet * ctx.cost ? 'multiply_hit' : 'counter_tick');
 	await wait(ctx.clock, 700);
-	await fly(ctx, 'win', ctx.money(toAmount(ctx, e.win)), s.anchor('equation-result'), s.anchor('spinWin'), 520);
 	s.spinWinPulse++;
 	await roll(ctx, s, 'spinWin', toAmount(ctx, e.win), 600);
 	await wait(ctx.clock, 500);
@@ -333,9 +332,9 @@ const landingEase = cubicBezier(.22, 1, .36, 1);
 
 async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	s.cascadeBeat = null;
+	s.clearingMatch = false;
 	s.matchCells = [];
-	s.cascade = 0;
+	s.matchedInReveal = false;
 	if (!ctx.instant && !inBonus(ctx)) {
 		for (const event of ctx.upcoming?.() ?? []) {
 			if (event.type === 'freeSpinTrigger') { warmRoyalSeal(); break; }
@@ -421,22 +420,21 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 	const reduced = reducedMotion();
 	const speed = ctx.clock.speed;
 	const s = court(ctx);
-	const showBeat = !ctx.instant && !inBonus(ctx) && s.cascade > 0;
-	if (showBeat) {
+	const showClear = !ctx.instant && !inBonus(ctx) && s.matchedInReveal;
+	if (showClear) {
 		s.matchCells = e.explodingSymbols;
-		s.cascadeBeat = 'clear';
+		s.clearingMatch = true;
 	}
 	try {
-		await playTumble(e, ctx, showBeat ? () => {
+		await playTumble(e, ctx, showClear ? () => {
 			s.matchCells = [];
-			s.cascadeBeat = 'refill';
 		} : undefined, {
 			clear: (reduced ? 75 : ctx.turbo ? 60 : 100) * speed,
 			fall: (reduced ? 75 : ctx.turbo ? 120 : 240) * speed,
 			dissolve: reduced,
 		});
 	} finally {
-		s.cascadeBeat = null;
+		s.clearingMatch = false;
 		s.matchCells = [];
 	}
 	resetTints(ctx);
@@ -503,18 +501,12 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	if (!reduced && !inBonus(ctx) && roundMultiple(ctx) >= NICE_WIN) void cellSparkle(ctx, positions);
 	const s = court(ctx);
 	s.matchCells = positions;
-	s.matchAmount = toAmount(ctx, e.totalWin);
-	s.cascadeBeat = 'match';
-	if (!inBonus(ctx)) {
-		s.cascade += 1;
-	}
+	s.matchedInReveal = true;
 	try {
 		ctx.sound.play('counter_tick');
 		await holdMatch(ctx, positions, reduced);
 	} finally {
-		s.cascadeBeat = null;
 		s.matchCells = [];
-		s.matchAmount = 0;
 	}
 }
 
@@ -571,15 +563,13 @@ async function setWin(e: SetWinEvent, ctx: PresenterContext) {
 	court(ctx).spinWin = toAmount(ctx, e.amount);
 }
 
-/** Hex Hour: the finished spin's win flies into BONUS TOTAL, which rolls to the book's total. */
+/** Hex Hour: update the fixed bonus counter to the running total reported by the book. */
 async function setTotalWin(e: SetTotalWinEvent, ctx: PresenterContext) {
 	if (!inBonus(ctx)) return std.setTotalWin(e, ctx);
 	const s = court(ctx);
 	const target = toAmount(ctx, e.amount);
 	showRoundGain(ctx, target);
 	if (!ctx.instant && target !== s.bonusTotal && s.spinWin > 0) {
-		await wait(ctx.clock, 250);
-		await fly(ctx, 'win', ctx.money(s.spinWin), s.anchor('spinWin'), s.anchor('bonusTotal'), 560);
 		ctx.sound.play('counter_tick');
 		s.totalPulse++;
 	}

@@ -60,6 +60,11 @@
 	const spread = $derived(layout && courtColumns(layout));
 	const portrait = $derived(layout ? layout.orientation === 'portrait' : typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.05);
 	const scene = $derived(c.view.scene === 'base' ? 'base' : court.stage === 3 ? 'storm' : 'free');
+	const runningPayout = $derived(scene === 'base' ? c.view.win : court.bonusTotal);
+	const payoutAmount = $derived(busy && session?.status !== 'betting' ? runningPayout : result?.payout ?? 0);
+	const payoutHighlighted = $derived(busy
+		? scene === 'base' && session?.status === 'playing' && payoutAmount > 0
+		: (result?.net ?? 0) > 0);
 	const offeredModes = $derived(buyModes.filter((mode) => (mode === 'ante' && ante) || offered(mode)));
 	const castCost = $derived(session ? c.totalCost(ante ? 'ante' : 'base') : 0);
 	const castAmount = $derived(c.money(castCost));
@@ -261,8 +266,7 @@
 		<div class="controls" bind:this={controls}>
 		{#if __STUDIO_DEMO__}
 			<CourtDock {controller} {castAmount} {ante} running={busy}
-				payout={c.money(busy && session.status !== 'betting' ? c.view.win : result?.payout ?? 0)}
-				profit={!busy && (result?.net ?? 0) > 0} feature={offeredModes.length > 0 && scene === 'base'}
+				payout={c.money(payoutAmount)} {payoutHighlighted} feature={offeredModes.length > 0 && scene === 'base'}
 				blocked={session.status === 'error'} onspin={onSpin}
 				onamount={() => (dialog = 'bet')} oninfo={() => (dialog = 'info')} onbonus={() => (dialog = 'feature')}
 				onauto={() => (c.ui.autoplayRemaining > 0 ? c.stopAutoplay() : (dialog = 'autoplay'))} />
@@ -275,8 +279,8 @@
 			}}
 			balance={session.balance ? c.money(session.balance.amount) : '-'}
 			bet={castAmount}
-			win={c.money(busy && session.status !== 'betting' ? c.view.win : result?.payout ?? 0)}
-			winHighlight={!busy && (result?.net ?? 0) > 0}
+			win={c.money(payoutAmount)}
+			winHighlight={payoutHighlighted}
 			announceWin={false}
 			spinAmount={castAmount}
 			spinAmountLabel={t('castWithAmount', { amount: castAmount })}
