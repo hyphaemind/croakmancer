@@ -63,7 +63,7 @@
 			<div><dt>{t('bonusChipHoard')}</dt><dd>{start.hoard}</dd></div>
 		</dl>
 	{:else if mode === 'ante'}<p class="details">{t('anteDescription')}</p>{/if}
-	<p class="details">{t(buyCards[mode].detail)}</p>
+	<p class="details">{t(M.openBonusBoard && mode === 'decree' ? 'decreeOpenBoardDetail' : buyCards[mode].detail)}</p>
 	{#if mode === 'ante' && __STUDIO_DEMO__}<p class="details">{t('anteDemoDetail')}</p>{/if}
 {/snippet}
 

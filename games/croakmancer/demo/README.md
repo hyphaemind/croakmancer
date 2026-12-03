@@ -29,6 +29,11 @@ a fresh fictional session over the same recorded sample. SvelteKit generates a n
 The demo fetches additional recordings in pages from `demo-rounds/`. The original fixtures in
 `demo/` remain available so existing builds, replay IDs and published checksums stay reproducible.
 
+To build the play-money preview where every Hex Hour spin starts on the full 6×7 board, install the
+pinned Math SDK using the commands below, then run `python games/croakmancer/demo/build.py --open-bonus`.
+This build records new rounds in the SDK with all seven bonus rows enabled. The canonical sample
+and the standard demo build retain their original stage progression and payouts.
+
 ## Regression checks
 
 ```sh

@@ -1019,3 +1019,28 @@ def test_published_ante_trigger_rate(harness):
     total = sum(weights.values())
     hex_hour = sum(w for i, w in weights.items() if crit.get(i) in ("freegame", "wincap"))
     assert 180 <= total / hex_hour <= 186, total / hex_hour
+
+
+def test_open_bonus_preview_uses_full_boards_and_settles_from_the_generated_books(harness, monkeypatch):
+    from games.croakmancer.demo.build import open_bonus_sample
+
+    reference = json.loads((GAME / "demo" / "reference-books.json").read_bytes())
+    sample = open_bonus_sample(reference)
+    stages = harness.spec.data["mechanics"]["backfire"]["rows"]
+    rows = max(stages.values())
+    for stage in stages:
+        monkeypatch.setitem(stages, stage, rows)
+
+    assert sample["modeCosts"] == reference["modeCosts"]
+    assert sample["modes"]["base"][:16] == reference["modes"]["base"][:16]
+    assert sample["modes"]["toadpocalypse"] == reference["modes"]["toadpocalypse"]
+    for mode, books in sample["modes"].items():
+        bonus = [book for book in books if any(e["type"] == "hexHourStart" for e in book["events"])]
+        assert bonus, mode
+        for book in bonus:
+            for e in book["events"]:
+                if e["type"] in {"hexHourStart", "stageUp"}:
+                    assert e["rows"] == rows, (mode, book["id"])
+                if e["type"] == "reveal" and e["gameType"] == "freegame":
+                    assert len(e["board"]) == REELS and all(len(column) == rows + 2 for column in e["board"])
+        replay(harness, mode, bonus[0])

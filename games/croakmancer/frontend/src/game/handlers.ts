@@ -25,6 +25,7 @@ import type {
 	ToadToPondEvent,
 } from './events';
 import { asset, cellSparkle, deflateBooks, dudPuff, fireballs, growPresentationBoard, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
+import { M } from './rules';
 import { sampleWheelPose, wheelLanding, type SpinTiming } from './spell-wheel';
 
 const std = STANDARD_HANDLERS as unknown as Record<string, (e: unknown, ctx: PresenterContext) => Promise<void> | void>;
@@ -604,6 +605,9 @@ async function freeSpinTrigger(e: FreeSpinTriggerEvent, ctx: PresenterContext) {
 	warmRoyalSeal();
 	const next = ctx.upcoming?.()[Symbol.iterator]().next().value;
 	const start = next?.type === 'hexHourStart' && !checkHexHourStart(next as unknown as Record<string, unknown>) ? next as HexHourStartEvent : undefined;
+	const opening = M.openBonusBoard && start
+		? [...(ctx.upcoming?.() ?? [])].find((event): event is RevealEvent => event.type === 'reveal' && (event as RevealEvent).gameType === 'freegame')
+		: undefined;
 	const seen = new Set<string>();
 	const { width, height } = ctx.stage.layout;
 	const sources = e.positions.flatMap((pos) => {
@@ -631,7 +635,8 @@ async function freeSpinTrigger(e: FreeSpinTriggerEvent, ctx: PresenterContext) {
 			s.scoredHexHourStart = start.index;
 		} else s.wheel = { ...s.wheel, mode: 'slot' };
 		await std.freeSpinTrigger(e, { ...ctx, instant: true });
-		resizePresentationBoard(ctx, s.rows || ctx.config.game.board.rows[0]);
+		resizePresentationBoard(ctx, opening ? opening.board[0].length - 2 : s.rows || ctx.config.game.board.rows[0]);
+		if (opening) ctx.reels.setBoard(opening.board);
 	}, () => {
 		ctx.sound.play(ctx.config.sounds.hexhour_intro && !ctx.turbo ? 'hexhour_intro' : 'freespins_intro');
 		playStageMusic(ctx, stage, ctx.turbo ? 300 : 660);
