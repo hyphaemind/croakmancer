@@ -105,7 +105,7 @@
 		color: var(--paper);
 		font: 600 14px/1.15 var(--ui-font-body);
 	}
-	.dock button { pointer-events: auto; cursor: pointer; font-family: inherit; }
+	.dock button { pointer-events: auto; cursor: pointer; }
 	.dock button:disabled { cursor: default; }
 	.tool:disabled, .feature:disabled, .petition-toggle:disabled { opacity: .5; }
 	.dock button:focus-visible { outline: 2px solid #fff2d2; outline-offset: 2px; z-index: 1; }
@@ -142,10 +142,13 @@
 		background: linear-gradient(160deg, #54366d, #30203f 65%, #281a36);
 		box-shadow: inset 0 1px #e1afff40, inset 0 -3px #180d21a6;
 		color: #fae5ff;
-		font-size: clamp(.68rem, .48rem + .35vw, .89rem);
+		font: 900 clamp(.75rem, .58rem + .42vw, 1.05rem)/1 var(--ui-font-marquee);
+		letter-spacing: .025em;
+		text-transform: uppercase;
 	}
 	.feature img { width: clamp(18px, 2.1vw, 36px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 4px #ce8df985); }
-	.petition-toggle { display: grid; place-items: center; align-content: center; flex: 0 0 46px; height: 44px; padding: 0; color: #f5d8a3; background: #311e26; border: 1px solid #ac8052; border-radius: 4px; font-size: 9px; font-weight: 800; }
+	.feature span { font: inherit; }
+	.petition-toggle { display: grid; place-items: center; align-content: center; flex: 0 0 46px; height: 44px; padding: 0; color: #f5d8a3; background: #311e26; border: 1px solid #ac8052; border-radius: 4px; font: 800 9px/1.15 var(--ui-font-body); }
 	.petition-toggle img { object-fit: contain; }
 	.petition-toggle[aria-pressed='true'] { color: #d5ffc7; background: #244235; border-color: #8ed07d; }
 	.cast {
@@ -156,14 +159,16 @@
 		background: var(--court-cta);
 		box-shadow: inset 0 1px #fff2ce, inset 0 -3px #a56c2b7d, 0 2px 8px #08050585;
 		color: #181209;
-		font-size: clamp(.88rem, .54rem + .7vw, 1.35rem);
+		font: 900 clamp(1.3rem, .65rem + 1.35vw, 2.15rem)/.95 var(--ui-font-marquee);
+		letter-spacing: .02em;
+		text-transform: uppercase;
 		transition: filter 90ms ease-out, transform 90ms ease-out;
 	}
 	.cast.spinning { filter: saturate(.72); }
 	.cast:disabled { filter: saturate(.5) brightness(.82); }
 	.cast:enabled:active { transform: translateY(1px); filter: brightness(.88); }
 	.cast.bonus-spin { background: linear-gradient(#53416d, #332041); color: #ffedff; border-color: #d0a1fa; box-shadow: inset 0 1px #d0a1fa6b; }
-	.core { display: flex; justify-content: center; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+	.core { display: flex; justify-content: center; align-items: center; gap: 4px; font: inherit; font-variant-numeric: tabular-nums; }
 	.core :global(svg) { width: 1em; height: 1em; }
 	.casting-mark { line-height: .75; letter-spacing: .12em; }
 	.stacked {

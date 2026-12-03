@@ -52,11 +52,11 @@ export const en: Record<string, string> = {
 	bonusQuoteChanged: 'The price changed. Go back and review the new price.',
 	freeSpinsWon: 'Hex Hour',
 	freeSpinsComplete: 'Hex Hour Complete',
-	tierBig: 'Big Hex',
-	tierMega: 'Mega Hex',
-	tierEpic: 'Epic Hex',
-	tierCroakmancer: 'Croakmancer',
-	tierMax: 'Max Win',
+	tierBig: 'BIG HEX',
+	tierMega: 'MEGA HEX',
+	tierEpic: 'EPIC HEX',
+	tierCroakmancer: 'CROAKMANCER',
+	tierMax: 'MAX WIN',
 	listAnd: 'and',
 
 	// HUD

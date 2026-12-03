@@ -415,6 +415,7 @@
 		background: var(--ink);
 		--ui-font: 'Cinzel', Georgia, serif;
 		--ui-font-display: var(--ui-font);
+		--ui-font-marquee: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
 		--ui-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
 		--ui-text: var(--paper);
 		--ui-text-dim: #ded6c3;
@@ -451,7 +452,9 @@
 	.controls :global(.spin.spinning .core) { animation: cast-impact 90ms ease-out both; }
 	@keyframes cast-impact { from { scale: .77; opacity: .72; } 62% { scale: 1.08; } to { scale: 1; opacity: 1; } }
 	@media (prefers-reduced-motion: reduce) { .controls :global(.spin.spinning .core) { animation: none; } }
-	.controls :global(.spin) { --ui-cast-label-size: clamp(11px, 1.2vw, 17px); --ui-cast-amount-size: clamp(11px, .9vw, 14px); }
+	.controls :global(.spin) { --ui-cast-label-size: clamp(15px, 1.7vw, 24px); --ui-cast-amount-size: clamp(11px, .9vw, 14px); }
+	.controls :global(.right .spin .core) { font-family: var(--ui-font-marquee); font-weight: 900; }
+	.controls :global(.right .spin .idle-amount strong) { font-family: var(--ui-font-marquee); font-weight: 900; text-transform: uppercase; }
 	.controls :global(.right .spin) { border-radius: 50%; color: #fff1c7; filter: drop-shadow(0 4px 9px #080704c7); }
 	.controls :global(.right .spin::before) { z-index: 0; clip-path: none; background: var(--cast-bezel) center / contain no-repeat; pointer-events: none; }
 	.controls :global(.right .spin::after) { inset: 6%; border-radius: 50%; clip-path: none; }
