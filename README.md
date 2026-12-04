@@ -1,6 +1,6 @@
 # Croakmancer
 
-**[Jugar la demo en vivo](https://arrojchino.github.io/croakmancer/)** · [Build and test locally](games/croakmancer/demo/README.md)
+**[Jugar la demo actual](https://croakmancer-42.novashade.chatgpt.site/croakmancer/)** (revisión privada) · [Build and test locally](games/croakmancer/demo/README.md)
 
 Cast spells, chain cascading matches, and meet the frog king in his royal library. The demo plays
 recorded rounds with fictional credits.
@@ -21,8 +21,10 @@ The engine snapshot starts from [Slot Template at `918e46f`](https://github.com/
 It includes the packages required to install, validate and build this game with the committed lockfile,
 plus the shared demo, asset validation and reel lock patches from the recovery.
 Submit changes that apply to other games to Slot Template first and record the source revision when
-updating the snapshot. The [public Pages repository](https://github.com/arrojchino/arrojchino.github.io)
-publishes the built demo.
+updating the snapshot. The current review demo uses the full 6×7 play-money bonus and the
+frontend at [`d20879b`](https://github.com/hyphaemind/croakmancer/commit/d20879beebc4e05b0c5304e99505a591f56ee070).
+The [older public demo](https://arrojchino.github.io/croakmancer/) is hosted by the
+[Pages repository](https://github.com/arrojchino/arrojchino.github.io).
 
 The recovered UI includes the four Hermes worktree changes for the dock and feature cards
 (`fb6fa1f` → `8bd6dd3`), the charcoal board and portraits (`815319a` → `d5dc713`),
