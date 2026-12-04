@@ -5,6 +5,13 @@ on:
   push:
     branches: [main]
 
+  workflow_dispatch:
+    inputs:
+      publish_pages:
+        description: Publish the play-money demo to arrojchino.github.io
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -89,6 +96,27 @@ jobs:
                   assert not (build / "assets/audio" / extension / f"{name}.{extension}").exists(), name
           PY
 
+      - name: Build the full-board play-money demo for Pages
+        run: |
+          git submodule update --init upstream/math-sdk
+          python -m pip install -r requirements/math-sdk.txt
+          python -m pip install -e upstream/math-sdk --no-deps
+          unset CROAKMANCER_PRIVATE_DEMO CROAKMANCER_SEAL_MIX CROAKMANCER_INCLUDE_DEV_AUDIO
+          python games/croakmancer/demo/build.py --open-bonus
+          demo=artifacts/croakmancer/demo/croakmancer
+          test -s "$demo/index.html"
+          test -s "$demo/app/version.json"
+          jq -e 'any(.events[]; .type == "hexHourStart" and .rows == 7)' "$demo/demo/guided.json"
+          jq -n --arg commit "$(git rev-parse HEAD)" --arg variant open-bonus \
+            '{commit: $commit, variant: $variant}' > "$demo/deployment.json"
+      - name: Store the Pages build in GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: croakmancer-pages
+          path: artifacts/croakmancer/demo/croakmancer/
+          if-no-files-found: error
+          retention-days: 7
+
   math:
     name: Math tests with the pinned SDK
     runs-on: ubuntu-latest
@@ -105,3 +133,54 @@ jobs:
           python -m pip install -e upstream/math-sdk --no-deps
           python -m pip install -e '.[dev]'
       - run: python -m pytest games/croakmancer/tests/test_math.py -rs
+
+  publish:
+    name: Publish the Croakmancer demo to Pages
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_pages
+    needs: [demo, math]
+    runs-on: ubuntu-latest
+    environment:
+      name: croakmancer-pages
+      url: https://arrojchino.github.io/croakmancer/
+    steps:
+      - name: Download the verified play-money build
+        uses: actions/download-artifact@v4
+        with:
+          name: croakmancer-pages
+          path: ${{ runner.temp }}/croakmancer-demo
+      - name: Check out the public Pages repository
+        uses: actions/checkout@v4
+        with:
+          repository: arrojchino/arrojchino.github.io
+          ref: main
+          token: ${{ secrets.CROAKMANCER_PAGES_TOKEN }}
+          path: pages
+      - name: Commit the update to the public demo directory
+        working-directory: pages
+        run: |
+          artifact="$RUNNER_TEMP/croakmancer-demo"
+          jq -e --arg commit "$GITHUB_SHA" '.commit == $commit and .variant == "open-bonus"' "$artifact/deployment.json"
+          mkdir -p croakmancer
+          rsync -a --delete "$artifact/" croakmancer/
+          git add -A -- croakmancer/
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Publish Croakmancer demo from ${GITHUB_SHA:0:12}"
+          git push origin HEAD:main
+      - name: Confirm that Pages serves this source commit
+        timeout-minutes: 7
+        run: |
+          for attempt in {1..20}; do
+            if curl --fail --silent --max-time 8 \
+              "https://arrojchino.github.io/croakmancer/deployment.json?run=$GITHUB_RUN_ID-$attempt" |
+              jq -e --arg commit "$GITHUB_SHA" '.commit == $commit and .variant == "open-bonus"' >/dev/null; then
+              echo "GitHub Pages is serving Croakmancer from $GITHUB_SHA."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The demo commit is not live. Check https://github.com/arrojchino/arrojchino.github.io/actions/workflows/pages.yml"
+          exit 1
