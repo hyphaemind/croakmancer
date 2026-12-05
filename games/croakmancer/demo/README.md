@@ -1,6 +1,6 @@
 # Build and test the Croakmancer demo
 
-[Project overview](../README.md) · [Play on GitHub Pages](https://arrojchino.github.io/croakmancer/)
+[Project overview](../README.md) · [GitHub Pages](https://hyphaemind.github.io/croakmancer/)
 
 ## Build and publish in GitHub Actions
 
@@ -14,5 +14,3 @@ Select **GitHub Actions** as the source in the [repository’s Pages settings](h
 - **Canonical demo** uses `build.py` and the committed [recorded sample](reference-books.json). Stage progression and payouts stay as recorded. CI compares its output against the [fixture checksums](fixture-checksums.json).
 
 Both variants are built by [Croakmancer CI](https://github.com/hyphaemind/croakmancer/actions/workflows/ci.yml). The builder places the static site in `artifacts/croakmancer/demo/croakmancer/`. The site loads additional recorded rounds in pages from `demo-rounds/`; it keeps the original `demo/` fixtures for existing replay IDs and checksums.
-
-The [historical Pages build at `0106c2a`](https://github.com/arrojchino/arrojchino.github.io/commit/0106c2a2677fbd9ceb3b19decfa503b9908a7914) serves the canonical fixtures.
