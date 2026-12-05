@@ -6,15 +6,6 @@ on:
     branches: [main]
 
   workflow_dispatch:
-    inputs:
-      publish_pages:
-        description: Publish the play-money demo to arrojchino.github.io
-        type: boolean
-        default: false
-      publish_public:
-        description: Publish to hyphaemind/croakmancer-demo
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -25,6 +16,8 @@ concurrency:
 
 jobs:
   demo:
+    outputs:
+      publish: ${{ steps.pages.outputs.enabled }}
     name: Frontend, assets and recorded demo
     runs-on: ubuntu-latest
     steps:
@@ -125,6 +118,23 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Check Pages settings
+        if: github.ref == 'refs/heads/main'
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
+          printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" != true ]; then
+            echo "::notice::Select GitHub Actions as the source in the repository's Pages settings."
+          fi
+      - name: Upload the verified site for GitHub Pages
+        if: steps.pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: artifacts/croakmancer/demo/croakmancer/
+
   math:
     name: Math tests with the pinned SDK
     runs-on: ubuntu-latest
@@ -142,114 +152,35 @@ jobs:
           python -m pip install -e '.[dev]'
       - run: python -m pytest games/croakmancer/tests/test_math.py -rs
 
-  publish:
-    name: Publish the Croakmancer demo to Pages
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_pages
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/main' && needs.demo.outputs.publish == 'true'
     needs: [demo, math]
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
-      name: croakmancer-pages
-      url: https://arrojchino.github.io/croakmancer/
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download the verified play-money build
-        uses: actions/download-artifact@v4
-        with:
-          name: croakmancer-pages
-          path: ${{ runner.temp }}/croakmancer-demo
-      - name: Check out the public Pages repository
-        uses: actions/checkout@v4
-        with:
-          repository: arrojchino/arrojchino.github.io
-          ref: main
-          token: ${{ secrets.CROAKMANCER_PAGES_TOKEN }}
-          path: pages
-      - name: Commit the update to the public demo directory
-        working-directory: pages
+      - name: Publish the site
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the published source revision
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          artifact="$RUNNER_TEMP/croakmancer-demo"
-          jq -e --arg commit "$GITHUB_SHA" '.commit == $commit and .variant == "open-bonus"' "$artifact/deployment.json"
-          mkdir -p croakmancer
-          rsync -a --delete "$artifact/" croakmancer/
-          git add -A -- croakmancer/
-          if git diff --cached --quiet; then
-            exit 0
-          fi
-          git -c user.name='github-actions[bot]' \
-            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Publish Croakmancer demo from ${GITHUB_SHA:0:12}"
-          git push origin HEAD:main
-      - name: Confirm that Pages serves this source commit
-        timeout-minutes: 7
-        run: |
-          for attempt in {1..20}; do
-            if curl --fail --silent --max-time 8 \
-              "https://arrojchino.github.io/croakmancer/deployment.json?run=$GITHUB_RUN_ID-$attempt" |
+          site="${PAGE_URL%/}/"
+          for attempt in {1..16}; do
+            if curl --fail --silent --location --max-time 8 \
+              "${site}deployment.json?revision=$GITHUB_SHA-$attempt" |
               jq -e --arg commit "$GITHUB_SHA" '.commit == $commit and .variant == "open-bonus"' >/dev/null; then
-              echo "GitHub Pages is serving Croakmancer from $GITHUB_SHA."
+              curl --fail --silent --show-error --location --max-time 20 "$site" >/dev/null
+              printf 'Serving %s at %s\n' "$GITHUB_SHA" "$site"
               exit 0
             fi
-            sleep 10
+            sleep 5
           done
-          echo "::error::The demo commit is not live. Check https://github.com/arrojchino/arrojchino.github.io/actions/workflows/pages.yml"
-          exit 1
-
-  publish_public:
-    name: Update the public Croakmancer demo
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_public
-    needs: [demo, math]
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    environment:
-      name: public-demo
-      url: https://hyphaemind.github.io/croakmancer-demo/
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: croakmancer-pages
-          path: ${{ runner.temp }}/public-demo
-      - uses: actions/checkout@v4
-        with:
-          repository: hyphaemind/croakmancer-demo
-          ref: main
-          token: ${{ secrets.PUBLIC_DEMO_TOKEN }}
-          path: public
-      - name: Publish the verified build and README
-        working-directory: public
-        run: |
-          site="$RUNNER_TEMP/public-demo"
-          test -s "$site/index.html"
-          jq -e --arg commit "$GITHUB_SHA" '.commit == $commit and .variant == "open-bonus"' "$site/deployment.json"
-          mkdir -p docs
-          rsync -a --delete "$site/" docs/
-          touch docs/.nojekyll
-          cat > README.md <<'README'
-          # Croakmancer
-
-          A gothic fantasy slot demo set in Croakus’s royal spell library. Cast spells and chain cascades using fictional credits.
-
-          **[Play on GitHub Pages](https://hyphaemind.github.io/croakmancer-demo/)**
-
-          The demo replays recorded rounds, including Hex Hour on the full 6×7 board. [Build revision](docs/deployment.json)
-          README
-          git add -A -- README.md docs/
-          if git diff --cached --quiet; then
-            exit 0
-          fi
-          revision=$(printf '%.12s' "$GITHUB_SHA")
-          git -c user.name='github-actions[bot]' \
-            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Publish Croakmancer demo from $revision"
-          git push origin HEAD:main
-      - name: Verify the GitHub Pages revision
-        run: |
-          for attempt in {1..25}; do
-            if curl --fail --silent --max-time 8 \
-              "https://hyphaemind.github.io/croakmancer-demo/deployment.json?run=$GITHUB_RUN_ID-$attempt" |
-              jq -e --arg commit "$GITHUB_SHA" '.commit == $commit and .variant == "open-bonus"' >/dev/null; then
-              curl --fail --silent --show-error "https://hyphaemind.github.io/croakmancer-demo/" >/dev/null
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::The expected source revision is not live. Check hyphaemind/croakmancer-demo Pages."
+          echo "::error::The GitHub Pages site did not serve the expected build revision."
           exit 1

@@ -4,24 +4,9 @@
 
 ## Build and publish in GitHub Actions
 
-Open [Croakmancer CI](https://github.com/hyphaemind/croakmancer/actions/workflows/ci.yml) and choose
-**Run workflow** on `main`. Leave **publish_pages** off to run the checks and store the 6×7
-play-money build in the `croakmancer-pages` artifact. That artifact is also produced by
-successful CI runs on pushes and pull requests.
+[Croakmancer CI](https://github.com/hyphaemind/croakmancer/actions/workflows/ci.yml) builds the 6×7 play-money demo on pull requests and on `main`. Successful runs keep the static build in the `croakmancer-pages` artifact.
 
-For a public update, an owner of [the Pages repository](https://github.com/arrojchino/arrojchino.github.io)
-must authorize a fine-grained token for that repository with **Contents: Read and write**.
-Save it as `CROAKMANCER_PAGES_TOKEN` in the
-[`croakmancer-pages` environment](https://github.com/hyphaemind/croakmancer/settings/environments)
-in the source repository. Then run Croakmancer CI on `main` with **publish_pages** on.
-
-After the frontend and math tests pass, Actions commits the artifact to `croakmancer/` in the
-public repository. The [Pages workflow](https://github.com/arrojchino/arrojchino.github.io/actions/workflows/pages.yml)
-deploys that commit. Croakmancer CI checks the deployed
-[`deployment.json`](https://arrojchino.github.io/croakmancer/deployment.json) for the source SHA.
-If the public deploy fails at startup, the owner of the Pages repository can investigate that run
-and rerun the Pages workflow after fixing it.
-
+Select **GitHub Actions** as the source in the [repository’s Pages settings](https://github.com/hyphaemind/croakmancer/settings/pages). Once enabled, successful `main` runs deploy the validated artifact and check the source revision in the published `deployment.json`. Use **Run workflow** on `main` to publish again on demand.
 
 ## Build variants
 
