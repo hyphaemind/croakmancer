@@ -2,7 +2,7 @@
 
 Cast spells, chain cascading matches, and meet the frog king in his royal library.
 
-**[Try the demo](https://hyphaemind.github.io/croakmancer/)** · [Build and publish in GitHub Actions](demo/README.md#build-and-publish-in-github-actions)
+[Build and publish in GitHub Actions](demo/README.md#build-and-publish-in-github-actions)
 
 The browser demo replays recorded rounds with fictional credits. The GitHub Actions Pages artifact opens Hex Hour on the full 6×7 board. The canonical fixtures retain stage progression.
 
