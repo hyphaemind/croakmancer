@@ -1,6 +1,6 @@
 # Build and test the Croakmancer demo
 
-[Project overview](../README.md)
+[Project overview](../README.md) · [Try the demo](https://hyphaemind.github.io/croakmancer/)
 
 ## Build and publish in GitHub Actions
 
