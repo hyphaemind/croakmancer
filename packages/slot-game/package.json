@@ -19,7 +19,7 @@
     "svelte": "5.20.5"
   },
   "dependencies": {
-    "pixi.js": "8.8.1",
+    "pixi.js": "8.23.0",
     "studio-slot-animation": "workspace:*",
     "studio-slot-audio": "workspace:*",
     "studio-slot-core": "workspace:*",
