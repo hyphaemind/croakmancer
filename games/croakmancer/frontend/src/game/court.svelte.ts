@@ -65,7 +65,6 @@ export class CourtState {
 	totalPulse = $state(0);
 	hoardPulse = $state(0);
 	spinsPop = $state<{ text: string; key: number } | null>(null);
-	hoardPop = $state<{ text: string; key: number } | null>(null);
 	litPip = $state(-1);
 	// Spell presentation.
 	wheel = $state<WheelState>({ mode: 'hidden', angle: 0, pointer: 0, flare: 0, segment: null, lit: false });
@@ -75,8 +74,8 @@ export class CourtState {
 	card = $state<{ spell: Spell; good: boolean; from?: string; to?: string; key: number } | null>(null);
 	// Explanations.
 	callout = $state<{ text: string; tone: 'gold' | 'grey' | 'green'; key: number } | null>(null);
-	equation = $state<{ parts: string[]; result: string; shown: number; key: number } | null>(null);
-	banner = $state<{ stage: number; key: number } | null>(null);
+	equation = $state.raw<{ base: string; terms: string[]; multiplier: number; hoard: boolean; result: string; shown: number } | null>(null);
+	banner = $state.raw<{ stage: number; key: number; rewards: string[]; p: number; still: boolean } | null>(null);
 	flights = $state<Flight[]>([]);
 	takeover = $state.raw<HexbookView | null>(null);
 	takeoverAction: (() => void) | undefined;
@@ -97,7 +96,7 @@ export class CourtState {
 		this.transfer = null;
 		this.creditAt = null;
 		this.includesBase = false;
-		this.hoardPop = this.spinsPop = null;
+		this.spinsPop = null;
 		this.chainDepth = 0;
 		this.matches = [];
 		this.card = null;

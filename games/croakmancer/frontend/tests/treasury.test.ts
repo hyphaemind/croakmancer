@@ -66,3 +66,38 @@ it('keeps empty and instant payouts silent', async () => {
 	expect(sounds).toEqual([]);
 	expect(clock.pending).toBe(0);
 });
+
+it('keeps each plate, Hoard term, recorded factor and result distinct in 15098', async () => {
+	const { ctx, state, clock, abort, sounds } = setup();
+	ctx.money = amount => (amount / 1_000_000).toFixed(2);
+	const crown = { reel: 5, row: 7, plate: 5 } as const;
+	const played = handlers.toadMultiply!({
+		type: 'toadMultiply', index: 69, crown, baseWin: 50, multiplier: 42,
+		toads: [{ reel: 2, row: 6, plate: 2 }, { reel: 4, row: 5, plate: 25 }, crown],
+		plates: 32, hoard: 10, win: 2100,
+	}, { ...ctx, i18n: { t: () => '10 Hoard' } } as unknown as PresenterContext);
+	expect(state.equation).toMatchObject({
+		terms: ['2', '25', '5', '10 Hoard'], base: '0.50', multiplier: 42, result: '21.00', shown: 0,
+	});
+	clock.advance(270);
+	await Promise.resolve();
+	abort.abort();
+	await played;
+	expect(state.equation).toBeNull();
+	expect(state.flights).toEqual([]);
+	expect(sounds).not.toContain('plate_land');
+	expect(clock.pending).toBe(0);
+});
+
+it('flushes a transfer on clock skip without a late sound or a pending credit', async () => {
+	const { ctx, state, clock, sounds } = setup();
+	const playing = hoardPayout(payout, ctx);
+	clock.advance(350);
+	clock.instant = true;
+	clock.advance(20);
+	await playing;
+	expect(state.transfer).toBeNull();
+	expect(state.creditAt).toBeNull();
+	expect(clock.pending).toBe(0);
+	expect(sounds).toEqual(['vault_key']);
+});

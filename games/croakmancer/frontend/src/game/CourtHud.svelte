@@ -216,17 +216,21 @@
 			{/key}
 		{/if}
 
-		<!-- Toad multiplication: WIN $4.20 x (2 + 3) = $21.00 -->
 		{#if court.equation}
-			<div class="equation" use:anchor={'equation'} style:left={`${board.x + board.width / 2}px`} style:top={`${board.y + board.height * 0.2}px`}>
-				<span class="base">{court.equation.parts[0]}</span>
-				<span class="op" class:hidden={court.equation.shown < 2}>× (</span>
-				{#each court.equation.parts.slice(1) as part, i (i)}
-					{#if i > 0}<span class="op" class:hidden={court.equation.shown < i + 2}>+</span>{/if}
-					<span class="term" class:hidden={court.equation.shown < i + 2} use:anchor={`term-${i + 1}`}>{part}</span>
-				{/each}
-				<span class="op" class:hidden={court.equation.shown < 2}>)</span>
-				<span class="result" class:hidden={court.equation.shown <= court.equation.parts.length}>= {court.equation.result}</span>
+			{@const eq = court.equation}
+			{@const complete = eq.shown === eq.terms.length}
+			<div class="equation" use:anchor={'equation'} style:left={`${board.x + board.width / 2}px`} style:top={`${board.y + board.height * .24}px`}>
+				<div class="terms">
+					{#each eq.terms as part, i (i)}
+						{#if i > 0}<span class:hidden={eq.shown <= i}>+</span>{/if}
+						<span class="term" class:reserve={eq.hoard && i === eq.terms.length - 1} class:hidden={eq.shown <= i} use:anchor={`term-${i}`}>{part}</span>
+					{/each}
+				</div>
+				<div class="formula">
+					<span>{eq.base}</span>
+					<span class:hidden={!complete}>× {eq.multiplier}</span>
+					<span class="result" class:hidden={!complete}>= {eq.result}</span>
+				</div>
 			</div>
 		{/if}
 
@@ -246,8 +250,7 @@
 							{#key court.hoardPulse}<span class="bump"><Reliquary /></span>{/key}
 						</span>
 						<h2>{t('royalHoard')}</h2>
-						<div class="hoard-value">{#key court.hoardPulse}<strong class="bump">+{court.hoard}</strong>{/key}
-							{#if court.hoardPop}{#key court.hoardPop.key}<em class="pop">{court.hoardPop.text}</em>{/key}{/if}</div>
+						<div class="hoard-value">{#key court.hoardPulse}<strong class="bump">+{court.hoard}</strong>{/key}</div>
 						<small class="state">{court.hoardActive ? t('hoardActive') : t('hoardInactive', { stage: M.backfire.hoardActiveFrom })}</small>
 					</section>
 					<section class="candles panel" aria-live="polite">
@@ -260,7 +263,7 @@
 									<div class="pips">
 										{#each Array.from({ length: to - from }) as _, k (k)}
 											{@const i = from + k}
-											<div class="pip" use:anchor={`pip-${i}`}>
+											<div class="pip" class:lit={i < court.charge} use:anchor={`pip-${i}`}>
 												<img src={asset(`ui/M1_pip_${i < court.charge ? 'charged' : 'empty'}_large.png`)} alt="" />
 												{#if i < court.charge}{#key court.litPip === i ? court.charge : -1}<img class="pip-glow" class:fresh={court.litPip === i} src={asset('ui/M1_pip_charged_glow_large.png')} alt="" />{/key}{/if}
 											</div>
@@ -283,21 +286,22 @@
 		<!-- Deliberate flights: plates to the equation, flames to candles, spin win into the total -->
 		{#each court.flights as f (f.id)}
 			{#each f.trail as p, i (i)}
-				<div class="flight trail {f.kind}" style:left={`${p.x}px`} style:top={`${p.y}px`} style:opacity={(i + 1) / (f.trail.length + 2) * 0.5}
-					style:transform={`translate(-50%, -50%) scale(${f.scale * (0.6 + i * 0.05)})`}>{f.kind === 'flame' ? '' : f.text}</div>
+				<div class="flight trail" class:spark={f.kind === 'spark'} style:left={`${p.x}px`} style:top={`${p.y}px`} style:opacity={(i + 1) / (f.trail.length + 2) * 0.5}
+					style:transform={`translate(-50%, -50%) scale(${f.scale * (0.6 + i * 0.05)})`}></div>
 			{/each}
 			<div class="flight {f.kind}" style:left={`${f.x}px`} style:top={`${f.y}px`} style:transform={`translate(-50%, -50%) scale(${f.scale})`}>{f.kind === 'flame' ? '' : f.text}</div>
 		{/each}
 
-		<!-- Stage up: full-width banner with the reward -->
 		{#if court.banner}
-			{#key court.banner.key}
-				<div class="stage-banner">
-					<small>{t('backfireCandles')} · {candlesFor(court.banner.stage)}</small>
-					<h2>{t('stageBanner', { stage: court.banner.stage, name: t(`stageName${court.banner.stage}`) })}</h2>
-					<div class="chips">{#each stageRewards(court.banner.stage, t) as line (line)}<span>{line}</span>{/each}</div>
-				</div>
-			{/key}
+			{@const change = court.banner}
+			{@const visible = Math.min(1, change.p * 9, (1 - change.p) * 9)}
+			<div class="stage-banner" data-stage={change.stage}
+				style:width={portrait ? '100%' : `${board.dock.x + board.dock.width}px`} style:opacity={visible}
+				style:top={`${board.y + board.height / 2}px`} style:--lift={change.still ? 0 : 1 - visible}>
+				<small>{t('backfireCandles')} · {candlesFor(change.stage)}</small>
+				<h2>{t('stageBanner', { stage: change.stage, name: t(`stageName${change.stage}`) })}</h2>
+				<div class="chips">{#each change.rewards as line (line)}<span>{line}</span>{/each}</div>
+			</div>
 		{/if}
 
 
@@ -427,12 +431,21 @@
 	.callout.grey { background: linear-gradient(#2c2a30f0, #19181cf0); border: 2px solid #8b8790; color: #ece6dc; }
 	.callout.green { background: linear-gradient(#173f33f0, #0c231cf0); border: 2px solid #79d69a; color: #d9ffe3; }
 
-	.equation { position: absolute; z-index: 7; transform: translate(-50%, -50%); display: flex; align-items: baseline; gap: .35em; padding: 12px 24px; border-radius: 10px; white-space: nowrap;
-		background: linear-gradient(#2e220ef2, #160f07f2); border: 2px solid #f1c86a; box-shadow: 0 0 30px #ffcf6a55, 0 10px 26px #000c; font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700;
-		font-size: clamp(16px, 1.7vw, 34px); color: var(--gold); animation: card-in .3s var(--ease-pop) both; }
-	.equation .term { color: #fff3cf; min-width: 1ch; display: inline-block; }
-	.equation .term:not(.hidden) { animation: bump .32s var(--ease-pop); }
-	.equation .result { color: #9dffb4; }
+	.equation {
+		position: absolute; z-index: 7; transform: translate(-50%, -50%); display: grid; gap: .4em;
+		padding: .52em .9em; border-radius: .65em .18em; min-width: min(82vw, 12em); max-width: min(90vw, 95%);
+		background: linear-gradient(#352231, #120e19); border: 1px solid #efc675;
+		box-shadow: inset 0 0 0 3px #201514, inset 0 0 0 4px #876034, 0 9px 22px #050306b0;
+		font: 750 clamp(16px, 2.75vmin, 32px)/1.25 var(--ui-font-body); font-variant-numeric: tabular-nums;
+		color: var(--gold); animation: card-in .24s var(--ease-pop) both;
+	}
+	.equation > div { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: .18em .36em; }
+	.equation span { white-space: nowrap; }
+	.terms { padding-bottom: .4em; border-bottom: 1px solid #c7904855; font-size: .9em; }
+	.equation .term { color: #fff1c4; background: linear-gradient(#71471f, #462313); border: 1px solid #c89153; padding: .08em .38em; border-radius: .25em; }
+	.equation .reserve { color: #aef5cc; background: #113e34; border-color: #63bb95; }
+	.equation .term:not(.hidden) { animation: bump .25s var(--ease-pop); }
+	.equation .result { color: #fff7e3; }
 	.equation .result:not(.hidden) { animation: bump .4s var(--ease-pop); }
 	.hidden { visibility: hidden; }
 
@@ -483,17 +496,25 @@
 	.flight.plate { padding: 2px 10px; border-radius: 5px; background: linear-gradient(#9a6a35, #5e3b19); border: 2px solid #f1c86a; color: #fff1c4; font-size: clamp(16px, 1.5vw, 30px); box-shadow: 0 0 16px #ffcf6a99; }
 	.flight.hoard { padding: 2px 10px; border-radius: 5px; background: #173f33; border: 2px solid #9dffb4; color: #d9ffe3; font-size: clamp(16px, 1.5vw, 30px); box-shadow: 0 0 16px #79d69a99; }
 	.flight.flame { width: 22px; height: 30px; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 70%, #fff6c8, #ffc24a 40%, #ff7a1a 70%, transparent 72%); box-shadow: 0 0 18px #ffb347; }
-	.flight.trail { z-index: 7; box-shadow: none; }
+	.flight.trail { z-index: 7; width: 7px; height: 7px; border-radius: 50%; background: #ffda81; box-shadow: 0 0 6px #f5b941; }
 
-	.stage-banner { position: absolute; z-index: 9; left: 0; right: 0; top: 38%; transform: translateY(-50%); padding: 2.2vh 4vw 2.6vh; text-align: center;
-		background: linear-gradient(90deg, transparent, #1b1208f2 12%, #2c1f0bf7 50%, #1b1208f2 88%, transparent); border-block: 2px solid #f1c86a; box-shadow: 0 0 40px #ffcf6a44;
-		animation: banner-in 2.8s cubic-bezier(.2, .9, .3, 1) both; }
-	.stage-banner small { letter-spacing: .3em; text-transform: uppercase; color: #d8c391; font-size: clamp(11px, 1vw, 18px); }
-	.stage-banner h2 { font: 900 clamp(32px, 5vw, 88px)/.94 var(--ui-font-marquee); text-transform: uppercase; text-shadow: 0 3px #744022, 0 7px 14px #050306; }
-	.stage-banner .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-	.stage-banner .chips span { padding: 4px 14px; border-radius: 999px; border: 1px solid #9dffb4; background: #12301fcc; color: #d9ffe3; font-size: clamp(12px, 1.2vw, 22px); }
-
-	.scrim { position: absolute; inset: 0; z-index: 9; background: #07050bb0; animation: fade-in .3s ease both; }
+	.stage-banner {
+		--aura: #0b6149; --foil: #99ffcf; --depth: #10352b;
+		position: absolute; z-index: 9; left: 0; box-sizing: border-box; text-align: center;
+		transform: translateY(calc(-50% + var(--lift) * 12px));
+		padding: clamp(12px, 2.4vh, 36px) 2vw;
+		background: radial-gradient(ellipse at 50% 0, var(--aura), transparent 65%),
+			linear-gradient(90deg, #100f17a6, var(--depth) 29%, #100f17 70%, #100f1799);
+		border-block: 3px double #d8b970; box-shadow: inset 0 1px 0 #291518, 0 10px 30px #08050ea8;
+	}
+	.stage-banner[data-stage="2"] { --aura: #6a3d8b; --foil: #ffce79; --depth: #311b3c; }
+	.stage-banner[data-stage="3"] { --aura: #9d263c; --foil: #ffda84; --depth: #43111e; }
+	.stage-banner small { font: 700 clamp(10px, 1.35vmin, 18px)/1.2 var(--ui-font-body); letter-spacing: .19em; text-transform: uppercase; color: var(--foil); }
+	.stage-banner h2 { margin: .12em 0 .2em; font: 900 clamp(24px, min(7.5vw, 8vh), 88px)/1 var(--ui-font-marquee); color: #fff1c9; text-transform: uppercase; text-shadow: 0 3px #744022, 0 6px 12px #050306; }
+	.stage-banner .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: .5em; font: 650 clamp(12px, 2vmin, 22px)/1.25 var(--ui-font-body); }
+	.stage-banner .chips span { padding: .28em .55em; border-radius: .44em .1em; border: 1px solid var(--foil); background: #150e19c9; color: var(--foil); }
+	.pip.lit { background: radial-gradient(ellipse at 50% 42%, #51ec9d38, transparent 66%); }
+	.pip.lit img:first-child { filter: drop-shadow(0 2px 1px #090610) brightness(1.12); }
 
 	/* Portrait aligns the meters and counters to the stable board frame. */
 	.portrait .logo { left: 50%; transform: translateX(-50%); width: 85%; height: auto; top: 3%; }
@@ -535,7 +556,7 @@
 		.portrait .spell-tag.under { padding-block: 0; }
 	}
 	.portrait .spell-card { width: 92vw; }
-	.portrait .equation { font-size: 15px; padding: 8px 12px; width: max-content; max-width: calc(100vw - 18px); flex-wrap: wrap; justify-content: center; }
+	.portrait .equation { font-size: clamp(15px, 4.4vw, 23px); padding: 9px 12px; width: max-content; }
 	.portrait .callout { font-size: 14px; }
 	.portrait.compact:not(.bonus) .logo { left: auto; right: 4%; transform: none; width: 69%; max-height: 10%; }
 	.portrait.compact .counters { padding: 4px 6px; }
@@ -584,13 +605,11 @@
 	@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 	@keyframes pop-up { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1.15); } 70% { opacity: 1; transform: translateY(-6px) scale(1); } 100% { opacity: 0; transform: translateY(-16px); } }
 	@keyframes pip-light { 0% { opacity: 0; transform: scale(2.2); } 45% { opacity: 1; transform: scale(1.2); } 100% { transform: scale(1); } }
-	@keyframes banner-in { 0% { opacity: 0; transform: translateY(-50%) scaleY(.2); } 12% { opacity: 1; transform: translateY(-50%) scaleY(1.06); } 18% { transform: translateY(-50%) scaleY(1); } 88% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50%); } }
 	@media (prefers-reduced-motion: reduce) {
 		.group.active { animation: none; }
 		.wheel { transition: opacity .2s; }
 		.spell-card, .callout, .equation, .stage-banner, .bump, .pop, .pip-glow.fresh, .equation .term, .equation .result { animation: none !important; }
 		.equation, .callout { transform: translate(-50%, -50%); }
-		.stage-banner { transform: translateY(-50%); }
 	}
 	.legend { pointer-events: none; position: absolute; display: flex; align-items: center; justify-content: center; translate: 0 -50%; container-type: size; }
 	.inscription {
