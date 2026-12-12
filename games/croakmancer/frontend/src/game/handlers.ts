@@ -434,11 +434,14 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 	s.clearingMatch = showClear;
 	try {
 		await playTumble(e, ctx, () => { s.matchCells = []; }, {
-			clear: (reduced ? 75 : ctx.turbo ? 55 : 102) * speed,
+			clear: (reduced ? 75 : ctx.turbo ? 48 : 95) * speed,
 			fall: 75 * speed,
 			dissolve: reduced,
 			signal: ctx.presentationSignal,
-			refill: (drops) => ctx.instant ? Promise.resolve() : refill(ctx, drops, showClear ? s.chainDepth : 0),
+			refill: async (drops) => {
+				resetTints(ctx);
+				if (!ctx.instant) await refill(ctx, drops, showClear ? s.chainDepth : 0);
+			},
 		});
 	} finally {
 		s.clearingMatch = false;
@@ -504,19 +507,20 @@ async function snapSettle(ctx: PresenterContext, target: number, ms: number) {
 async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	if (ctx.instant || !e.wins.length) return;
 	const board = ctx.reels.visibleSymbols();
-	const positions = e.wins.flatMap(w => w.positions).filter(({ reel, row }) =>
-		Number.isInteger(row) && row > 0 && row <= (board[reel]?.length ?? 0));
+	const groups = e.wins.map(({ symbol, positions }) => ({
+		symbol, positions: positions.filter(({ reel, row }) =>
+			Number.isInteger(row) && row > 0 && row <= (board[reel]?.length ?? 0)),
+	})).filter(group => group.positions.length);
+	const positions = groups.flatMap(group => group.positions);
 	if (!positions.length) return;
 	const reduced = reducedMotion();
 	const s = court(ctx);
 	s.matchCells = positions;
-	if (positions.length) {
-		const rows = s.rows || ctx.config.game.board.rows[0];
-		const center = positions.reduce((sum, cell) => sum + cell.row, 0) / positions.length;
-		s.act('match', (center - .5) * 2 / rows - 1);
-	}
+	const rows = s.rows || ctx.config.game.board.rows[0];
+	const center = positions.reduce((sum, cell) => sum + cell.row, 0) / positions.length;
+	s.act('match', (center - .5) * 2 / rows - 1);
 	s.chainDepth++;
-	s.matches = e.wins.map(({ symbol, positions }) => ({ symbol, count: positions.length }));
+	s.matches = groups.map(({ symbol, positions }) => ({ symbol, count: positions.length }));
 	try {
 		const rate = ctx.sound.rate;
 		try {
@@ -531,7 +535,7 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 		// A single fleck of light passes the focus from the board to the running total.
 		// No amount is inferred here. Only the subsequent book events change the ledger.
 		const target = s.anchor(inBonus(ctx) ? 'spin-win' : 'payout');
-		if (positions.length && target && !reduced && !reducedMotion() && !ctx.turbo && !ctx.presentationSignal?.aborted) {
+		if (target && !reduced && !reducedMotion() && !ctx.turbo) {
 			const origin = ctx.reels.toGlobal(ctx.reels.cellCenter(positions[Math.floor(positions.length / 2)]));
 			void fly(ctx, 'spark', '', origin, target, 245 * ctx.clock.speed);
 		}
@@ -551,7 +555,8 @@ async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: 
 	const fade = reduced ? 150 : 90;
 	const reading = reduced ? 350 : ctx.turbo ? 230 : 450;
 	try {
-		await tween(ctx.clock, { progress: 0 }, { progress: 1 }, { duration: fade * clockScale, signal: ctx.presentationSignal, ease: cubicOut, onUpdate: (p) => {
+		await tween(ctx.clock, {}, {}, { duration: reading * clockScale, signal: ctx.presentationSignal, onUpdate: (progress) => {
+			const p = cubicOut(Math.min(1, progress * reading / fade));
 			const shade = Math.round(255 * (1 - .55 * p));
 			const still = reduced || reducedMotion();
 			for (const { view, scale } of views) {
@@ -559,7 +564,6 @@ async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: 
 				else view.art.tint = shade * 0x010101;
 			}
 		} });
-		await wait(ctx.clock, (reading - fade) * clockScale, ctx.presentationSignal);
 	} finally {
 		for (const { view, tint, scale } of views) {
 			view.art.tint = tint;

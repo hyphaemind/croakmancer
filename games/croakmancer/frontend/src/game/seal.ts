@@ -8,7 +8,7 @@ const unit = (x: number) => Math.min(1, Math.max(0, x));
 const linear = (x: number) => x;
 
 export function fallTime(cells: number, turbo: boolean) {
-	return Math.min(228, 53 + 76 * Math.sqrt(cells)) * (turbo ? .49 : 1);
+	return Math.min(202, 49 + 68 * Math.sqrt(cells)) * (turbo ? .49 : 1);
 }
 
 export function dropHeight(time: number, travel: number, distance: number, settle: number, lip: number) {
@@ -100,12 +100,15 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 				const marks = [];
 				for (const { start, cells, reel } of lanes) {
 					const time = ms - start;
-					const exit = unit(time / (fall * .38));
+					// Keep the trailing strip one board below the incoming edge, even on a slow frame.
+					const leading = unit(time / fall);
+					const offset = h * rows * leading * (.38 + .62 * leading);
+					const exit = unit(leading / .82);
 					for (const { view, out, home, id, delay } of cells) {
-						out.y = home + h * .86 * exit * exit;
-						out.alpha = id ? 1 - exit ** 1.5 : 0;
+						out.y = home + offset;
+						out.alpha = id ? 1 - exit ** 2 : 0;
 						view.y = home - dropHeight(time - delay, fall, h * rows, settle, lip);
-						view.alpha = unit((time - delay) / (fall * .42));
+						view.alpha = unit((time - delay) / (fall * .24));
 					}
 					const age = (time - fall) / (settle + (rows - 1) * step);
 					if (age >= 0 && age < 1) marks.push({ reel, row: rows, age });
@@ -128,12 +131,12 @@ export async function refill(ctx: PresenterContext, drops: RefillDrop[], depth: 
 	const court = courtOf(ctx.view);
 	const h = ctx.config.cell.height;
 	const { turbo } = ctx;
-	const settle = turbo ? 32 : 61;
+	const settle = turbo ? 28 : 52;
 	const lip = Math.min(.03 * h, 2 / Math.max(.01, ctx.stage.boardRoot.scale.y));
 	const falls = drops.map(({ reel, view, row, from }) => {
 		const cells = row - from;
 		const travel = fallTime(cells, turbo);
-		const delay = from > 0 ? 0 : (13 - from * 5) * (turbo ? .5 : 1);
+		const delay = from > 0 ? 0 : (10 - from * 4) * (turbo ? .5 : 1);
 		return { reel, view, row, from, travel, delay, distance: h * cells, contact: travel + delay };
 	});
 	const last = Math.max(...falls.map(item => item.contact));

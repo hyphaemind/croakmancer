@@ -43,3 +43,24 @@ it.each([false, true])('lands a surviving sign before a new entrant with only on
 	expect(clock.pending).toBe(0);
 	expect(ctx.sound.rate).toBe(1);
 });
+
+it('cancels an in-flight refill without playing a deferred landing', async () => {
+	const sounds: string[] = [];
+	const clock = createManualClock();
+	const stop = new AbortController();
+	const ctx = {
+		clock, view: {}, presentationSignal: stop.signal, config: { cell: { height: 100 } },
+		stage: { boardRoot: { scale: { y: 1 } } },
+		sound: { rate: 1, play: (cue: string) => sounds.push(cue) },
+	} as unknown as PresenterContext;
+	const play = refill(ctx, [
+		{ reel: 0, from: 1, row: 3, view: { y: 0, alpha: 1 } },
+	] as unknown as Parameters<typeof refill>[1], 2);
+	clock.advance(40);
+	expect(clock.pending).toBeGreaterThan(0);
+	stop.abort();
+	await play;
+	expect(clock.pending).toBe(0);
+	clock.advance(1000);
+	expect(sounds).toEqual([]);
+});
