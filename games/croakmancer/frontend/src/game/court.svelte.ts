@@ -6,6 +6,7 @@
 import type { Position } from 'studio-slot-core';
 import type { PresentationState } from 'studio-slot-game';
 import type { HexbookView } from './hexbook';
+import type { Beat } from './croakus-motion';
 
 export type Spell = 'fireball' | 'transmute' | 'toadStorm' | 'dud';
 export type Segment = 'fireball' | 'swirl' | 'toad' | 'smoke';
@@ -70,13 +71,18 @@ export class CourtState {
 	takeover = $state.raw<HexbookView | null>(null);
 	takeoverAction: (() => void) | undefined;
 	scoredHexHourStart: number | undefined;
-	croakus = $state<{ pose: 'idle' | 'point' | 'sneeze' | 'cheer'; key: number }>({ pose: 'idle', key: 0 });
+	croakus = $state.raw<{ pose: Beat | 'idle'; key: number; target?: number }>({ pose: 'idle', key: 0 });
+
+	act(pose: Beat, target = 0) {
+		this.croakus = { pose, target, key: this.key() };
+	}
 	/** Screen anchors registered by the HUD (not reactive). */
 	anchors: Record<string, HTMLElement | undefined> = {};
 	private next = 1;
 	key() { return this.next++; }
 
 	resetBonus() {
+		this.act('rest');
 		Object.assign(this, { stage: 0, maxStage: 0, charge: 0, chargeLimit: 9, hoard: 0, hoardActive: false, spinWin: 0, bonusTotal: 0, litPip: -1 });
 		this.chainDepth = 0;
 		this.matches = [];
