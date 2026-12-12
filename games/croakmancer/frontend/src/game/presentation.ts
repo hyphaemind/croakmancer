@@ -2,7 +2,7 @@
  * Croakmancer Pixi presentation: board aperture, board resizing, Hex Toads (toad + multiplier sign as one
  * container), spell effect flipbooks and the celebration plate. Values shown come from book events only.
  */
-import { arcFlight, ignition, transmuteContact } from './arcana';
+import { arcFlight, cinderImpact, ignition, transmuteContact } from './arcana';
 import { Assets, Container, Graphics, NineSliceSprite, Rectangle, Sprite, Text, Texture, UPDATE_PRIORITY } from 'pixi.js';
 import { backOut, cubicBezier, quadIn, tween, wait } from 'studio-slot-animation';
 import type { Position } from 'studio-slot-core';
@@ -243,7 +243,8 @@ export function resetTints(ctx: PresenterContext) {
 	for (const reel of ctx.reels.reels) for (const v of reel.views) { v.art.tint = 0xffffff; }
 }
 
-const quiet = (ctx: PresenterContext) => ctx.instant || ctx.clock.instant || ctx.presentationSignal?.aborted || reducedMotion();
+const skipped = (ctx: PresenterContext) => ctx.instant || ctx.clock.instant || ctx.presentationSignal?.aborted;
+const quiet = (ctx: PresenterContext) => skipped(ctx) || reducedMotion();
 
 function sigil(parent: Container, x: number, y: number, radius: number, tint: number) {
 	const seal = new Graphics();
@@ -280,7 +281,8 @@ async function magic(ctx: PresenterContext, layer: Container, duration: number, 
 export async function fireballs(ctx: PresenterContext, positions: Position[]) {
 	const fx = fxOf(ctx);
 	const cells = positions.filter(p => inBoard(ctx, p));
-	if (!fx || !cells.length || quiet(ctx)) return;
+	if (!fx || !cells.length || skipped(ctx)) return;
+	if (reducedMotion()) { ctx.sound.play('spell_fire'); return; }
 	const book = await flipbook('X1_fireball');
 	if (!book || quiet(ctx)) return;
 	courtOf(ctx.view).act('fireball');
@@ -291,11 +293,19 @@ export async function fireballs(ctx: PresenterContext, positions: Position[]) {
 	const heart = frame(layer, book, 1.32 * w);
 	heart.position.copyFrom(origin);
 	heart.rotation = Math.PI / 2;
+	const embers = new Container();
 	const bolts = cells.map((p, i) => {
 		const to = cellCenter(ctx, p);
 		const bolt = frame(layer, book, w * (cells.length > 12 ? 1.15 : 1.55));
-		return { to, bolt, art: ctx.reels.view(p)?.art, launch: ignition(i, cells.length), hit: false };
+		const sparks = embers.addChild(new Graphics());
+		sparks.visible = false;
+		sparks.position.copyFrom(to);
+		sparks.rotation = i * 2.4;
+		sparks.star(0, 0, 6, w * .47, w * .075).fill(0xffad40);
+		sparks.star(0, 0, 4, w * .31, w * .1).fill(0xfff7c5);
+		return { to, bolt, sparks, scale: bolt.scale.x, art: ctx.reels.view(p)?.art, launch: ignition(i, cells.length), hit: false };
 	});
+	layer.addChild(embers);
 	let lastHit = -1000;
 	ctx.sound.play('cinder_draw');
 	await magic(ctx, layer, bolts[bolts.length - 1].launch + 740, ms => {
@@ -311,11 +321,17 @@ export async function fireballs(ctx: PresenterContext, positions: Position[]) {
 			const p = k * (.48 + .52 * k);
 			const lift = w * .31;
 			const at = arcFlight(origin, b.to, p, lift);
-			b.bolt.visible = age < 685;
+			const impact = cinderImpact(age - 420);
+			b.bolt.visible = impact.length > 0;
+			const scale = b.scale * (.38 + .62 * p);
+			b.bolt.scale.set(scale * impact.length, scale);
 			b.bolt.position.copyFrom(at);
 			b.bolt.rotation = Math.atan2(b.to.y - origin.y - 4 * lift * (1 - 2 * p), b.to.x - origin.x);
 			b.bolt.texture = book.frames[age < 420 ? 8 + Math.floor(k * 13) : Math.min(35, 22 + Math.floor((age - 420) / 19))];
 			if (age < 420) continue;
+			b.sparks.visible = impact.light > 0;
+			b.sparks.scale.set(.3 + impact.radius);
+			b.sparks.alpha = impact.light;
 			if (!b.hit) {
 				b.hit = true;
 				if (ms - lastHit >= (ctx.turbo ? 325 : 180)) {
@@ -334,7 +350,11 @@ export async function fireballs(ctx: PresenterContext, positions: Position[]) {
 export async function transmuteWave(ctx: PresenterContext, positions: Position[], replace: (p: Position) => void) {
 	const fx = fxOf(ctx);
 	const cells = positions.filter(p => inBoard(ctx, p));
-	if (!fx || quiet(ctx)) { cells.forEach(replace); return; }
+	if (!fx || quiet(ctx)) {
+		cells.forEach(replace);
+		if (fx && !skipped(ctx)) ctx.sound.play('spell_transmute');
+		return;
+	}
 	const book = await flipbook('X2_transmute_wave');
 	if (quiet(ctx)) { cells.forEach(replace); return; }
 	courtOf(ctx.view).act('transmute');
@@ -344,7 +364,7 @@ export async function transmuteWave(ctx: PresenterContext, positions: Position[]
 	const wave = book && frame(layer, book, h * .94);
 	const targets = cells.map(pos => {
 		const { x, y } = cellCenter(ctx, pos);
-		const ring = sigil(layer, x, y, size * .44, 0xd9abff);
+		const ring = sigil(layer, x, y, size * .377, 0xd9abff);
 		ring.visible = false;
 		return { pos, ring, contact: transmuteContact(pos.reel, ctx.config.game.board.reels), changed: false };
 	});
@@ -383,7 +403,7 @@ export async function transmuteWave(ctx: PresenterContext, positions: Position[]
 
 export async function dudPuff(ctx: PresenterContext) {
 	const fx = fxOf(ctx);
-	if (!fx || ctx.instant || ctx.clock.instant || ctx.presentationSignal?.aborted) return;
+	if (!fx || skipped(ctx)) return;
 	if (reducedMotion()) { ctx.sound.play('spell_dud'); return; }
 	const book = await flipbook('X3_smoke_ring');
 	if (quiet(ctx)) return;

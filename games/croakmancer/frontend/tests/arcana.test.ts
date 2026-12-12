@@ -1,5 +1,5 @@
 import { performanceOf } from '../src/game/croakus-motion';
-import { arcFlight, ignition, transmuteContact } from '../src/game/arcana';
+import { arcFlight, cinderImpact, ignition, sneezeTrail, transmuteContact } from '../src/game/arcana';
 import { expect, it } from 'vitest';
 import { wheelStep, wheelLanding, wheelIcons } from '../src/game/spell-wheel';
 import authoredSpin from '../../assets/runtime/assets/ui/W1/spin.json';
@@ -41,4 +41,22 @@ it('bounds a 42-cell volley and a six-column wave without delaying distant cells
 	expect(ignition(0, 1)).toBe(times[0]);
 	expect(transmuteContact(0, 6)).toBeLessThan(transmuteContact(5, 6));
 	expect(transmuteContact(5, 6)).toBeLessThan(950);
+});
+
+it('sends the last fleck of royal breath to the seal without leaving a trail on the board', () => {
+	const mouth = { x: 44, y: 104 }, seal = { x: 190, y: 184 };
+	expect(sneezeTrail(mouth, seal, 0)[0]).toMatchObject({ ...mouth, alpha: 0 });
+	const [lead, tail] = sneezeTrail(mouth, seal, .48);
+	expect(lead.x).toBeGreaterThan(tail.x);
+	expect(lead.alpha).toBeGreaterThan(.8);
+	for (const fleck of sneezeTrail(mouth, seal, 1)) expect(fleck).toMatchObject({ ...seal, alpha: 0 });
+});
+
+it('snuffs the projectile into a spreading ember at contact instead of parking the flame on the symbol', () => {
+	expect(cinderImpact(-1)).toEqual({ length: 1, radius: 0, light: 0 });
+	expect(cinderImpact(45).length).toBeLessThan(.6);
+	expect(cinderImpact(45).light).toBeGreaterThan(.65);
+	expect(cinderImpact(155).radius).toBeGreaterThan(cinderImpact(45).radius);
+	expect(cinderImpact(285).length).toBe(0);
+	expect(cinderImpact(320).light).toBe(0);
 });

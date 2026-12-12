@@ -170,6 +170,32 @@ async function spellEffect(ctx: PresenterContext, e: SpellCastEvent) {
 	} else if (e.spell === 'dud' && !ctx.instant) await dudPuff(ctx);
 }
 
+async function royalSneeze(ctx: PresenterContext, e: SpellCastEvent) {
+	const s = court(ctx);
+	const signal = ctx.presentationSignal;
+	if (ctx.instant || ctx.clock.instant || signal?.aborted) return;
+	s.act('sneeze');
+	const key = s.key();
+	s.callout = { text: t(ctx, 'royalSneeze', { spell: t(ctx, `spell_${e.spell}`) }), tone: 'gold', key };
+	try {
+		if (!reducedMotion()) await wait(ctx.clock, ctx.turbo ? 700 : 615, signal);
+		if (ctx.clock.instant || signal?.aborted) return;
+		ctx.sound.play('croak_royal');
+		if (reducedMotion()) await wait(ctx.clock, 680, signal);
+		else {
+			s.breath = { fire: e.spell === 'fireball', phase: 0 };
+			await tween(ctx.clock, {}, {}, { duration: 475, signal, onUpdate: phase => {
+				if (s.breath && s.callout?.key === key) s.breath.phase = phase;
+			} });
+		}
+	} finally {
+		if (s.callout?.key === key) {
+			s.callout = null;
+			s.breath = null;
+		}
+	}
+}
+
 export async function spellCast(e: SpellCastEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	const signal = ctx.presentationSignal;
@@ -179,17 +205,8 @@ export async function spellCast(e: SpellCastEvent, ctx: PresenterContext) {
 		void flipbook(atlas[e.spell]);
 	}
 	try {
-		if (e.source === 'royalSneeze') {
-			if (!skip()) {
-				s.act('sneeze');
-				const key = s.key();
-				s.callout = { text: t(ctx, 'royalSneeze', { spell: t(ctx, `spell_${e.spell}`) }), tone: 'gold', key };
-				await wait(ctx.clock, reducedMotion() ? 0 : 565, signal);
-				if (!skip()) ctx.sound.play('croak_royal');
-				await wait(ctx.clock, 505, signal);
-				if (s.callout?.key === key) s.callout = null;
-			}
-		} else await castWheel(ctx, e);
+		if (e.source === 'royalSneeze') await royalSneeze(ctx, e);
+		else await castWheel(ctx, e);
 		await spellEffect(ctx, e);
 	} finally {
 		if (!ctx.instant) s.act('rest');
@@ -200,6 +217,7 @@ export async function toadDrop(e: ToadDropEvent, ctx: PresenterContext) {
 	const toads = toadsOf(ctx);
 	const animated = !ctx.instant && !ctx.clock.instant && !ctx.presentationSignal?.aborted && !reducedMotion();
 	if (animated) court(ctx).act('toadStorm');
+	else if (!ctx.instant && !ctx.clock.instant && !ctx.presentationSignal?.aborted && e.toads.length) ctx.sound.play('toad_land');
 	try {
 		await Promise.all(e.toads.map(async (toad, i) => {
 			if (animated && i) await wait(ctx.clock, i * 155, ctx.presentationSignal);
