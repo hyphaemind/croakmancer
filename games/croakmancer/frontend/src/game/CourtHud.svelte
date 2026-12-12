@@ -4,6 +4,8 @@
 	import { wheelIcons, wheelStage } from './spell-wheel';
 	import { aperture, asset, courtColumns } from './presentation';
 	import { minWinCount, triggerTable, candlesFor, spellEffect, stageRewards, stages, M } from './rules';
+	import Reliquary from './Reliquary.svelte';
+	import TreasuryFlight from './TreasuryFlight.svelte';
 	import Croakus from './Croakus.svelte';
 
 	const { controller: c }: { controller: SlotController } = $props();
@@ -235,11 +237,14 @@
 					<div class="spins"><small>{t('spinsLeft')}</small><strong>{spinsLeft ?? '-'}</strong>
 						{#if court.spinsPop}{#key court.spinsPop.key}<em class="pop">{court.spinsPop.text}</em>{/key}{/if}</div>
 					<div class="win-row" use:anchor={'spin-win'}><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
-					<div class="win-row total"><small>{t('bonusTotal')}</small>{#key court.totalPulse}<strong class="bump">{c.money(court.bonusTotal)}</strong>{/key}</div>
+					<div class="win-row total" class:contact={(court.transfer?.p ?? 0) >= .91}><small>{t(court.includesBase ? 'roundTotal' : 'bonusTotal')}</small><span use:anchor={'total'}>{#key court.totalPulse}<strong class="bump">{c.money(court.bonusTotal)}</strong>{/key}</span></div>
 				</section>
 
 				<div class="meters">
 					<section class="hoard panel" class:inactive={!court.hoardActive} use:anchor={'hoard'} aria-live="polite">
+						<span class="vault" use:anchor={'vault'} class:lit={!!court.transfer || !!court.equation && court.hoardActive}>
+							{#key court.hoardPulse}<span class="bump"><Reliquary /></span>{/key}
+						</span>
 						<h2>{t('royalHoard')}</h2>
 						<div class="hoard-value">{#key court.hoardPulse}<strong class="bump">+{court.hoard}</strong>{/key}
 							{#if court.hoardPop}{#key court.hoardPop.key}<em class="pop">{court.hoardPop.text}</em>{/key}{/if}</div>
@@ -269,6 +274,10 @@
 					</section>
 				</div>
 			</div>
+		{/if}
+
+		{#if court.transfer}
+			<TreasuryFlight {court} transfer={court.transfer} label={t('royalHoard')} value={`+${c.money(court.transfer.amount)}`} />
 		{/if}
 
 		<!-- Deliberate flights: plates to the equation, flames to candles, spin win into the total -->
@@ -436,12 +445,18 @@
 	.counters small { color: var(--court-label); font: 600 clamp(10px, .83vw, 12px)/1.2 var(--ui-font-body); letter-spacing: .08em; text-transform: uppercase; }
 	.counters strong { min-width: 0; color: var(--paper); font: 700 clamp(15px, 1.55vw, 24px)/1.15 var(--ui-font-body); overflow-wrap: anywhere; }
 	.counters .spins strong { color: #f0d2ff; font-size: clamp(16px, 2vw, 36px); }
+	.win-row.total > span { display: grid; min-width: 0; }
 	.win-row.total strong { color: #a4efb8; }
 	.meters { display: grid; gap: var(--hud-gap); }
 	.hoard, .candles { text-align: left; align-items: stretch; }
 	.hoard h2, .candles h2 { font-size: clamp(12px, 1.25vw, 24px); line-height: 1.22; }
-	.hoard { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; }
-	.hoard-value { position: relative; grid-column: 2; grid-row: 1 / 3; }
+	.hoard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 7px; align-items: center; }
+	.vault { grid-row: 1 / 3; width: clamp(22px, 3.2vw, 62px); aspect-ratio: 1; }
+	.vault span { display: block; width: 100%; height: 100%; }
+	.hoard.inactive .vault { filter: sepia(.85) brightness(.72); }
+	.hoard .vault.lit { filter: drop-shadow(0 0 7px #ffb036cd); }
+	.total.contact strong { text-shadow: 0 0 10px #ffb241; color: #ffe9ad; }
+	.hoard-value { position: relative; grid-column: 3; grid-row: 1 / 3; }
 	.hoard-value strong { display: inline-block; font: 750 clamp(21px, 2.65vw, 48px)/1 var(--ui-font-body); color: var(--court-hoard); font-variant-numeric: tabular-nums; }
 	.hoard .state { justify-self: start; font: 600 clamp(10px, .85vw, 13px)/1.2 var(--ui-font-body); color: var(--court-label); }
 	.hoard.inactive .hoard-value strong { color: #d0c6bc; }
@@ -487,7 +502,7 @@
 	.portrait .counters {
 		position: absolute;
 		right: calc(100% - var(--frame-x) - var(--frame-w));
-		top: max(52px, calc(var(--envelope-top) - 86px));
+		top: max(48px, calc(var(--envelope-top) - 98px));
 		width: var(--portrait-counters);
 		grid-template-columns: minmax(0, 1fr);
 		padding: 6px 8px;
@@ -497,9 +512,11 @@
 	.portrait .counters small { font-size: 10px; letter-spacing: .02em; }
 	.portrait .counters strong { font-size: clamp(11px, 3.1vw, 15px); }
 	.portrait .counters .spins strong { font-size: clamp(14px, 4vw, 19px); }
-	.portrait .meters { position: absolute; top: calc(var(--frame-bottom) + 6px); left: var(--frame-x); width: var(--frame-w); grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); gap: 5px; }
+	.portrait .meters { position: absolute; top: calc(var(--frame-bottom) + 6px); left: 50%; transform: translateX(-50%); width: max(var(--frame-w), min(348px, 100vw - 12px)); grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); gap: 5px; }
 	.portrait .meters .panel { padding: 4px 5px 3px; }
-	.portrait .hoard { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+	.portrait .hoard { grid-template-columns: auto minmax(0, 1fr); gap: 2px 6px; }
+	.portrait .hoard :is(h2, .state) { grid-column: 1 / -1; }
+	.portrait .vault { grid-row: 2; width: 23px; }
 	.portrait .hoard-value { grid-column: auto; grid-row: auto; }
 	.portrait .hoard h2, .portrait .candles h2 { font-size: 11px; }
 	.portrait .groups { gap: 3px; margin-top: 3px; }
@@ -512,6 +529,11 @@
 	.portrait .pips { height: 20px; }
 	.portrait .next-reward { margin-top: 3px; }
 
+	@media (max-height: 740px) {
+		.portrait.bonus .logo { max-height: 5.2%; top: 1%; }
+		.portrait.bonus .counters { gap: 1px; padding: 3px 6px; }
+		.portrait .spell-tag.under { padding-block: 0; }
+	}
 	.portrait .spell-card { width: 92vw; }
 	.portrait .equation { font-size: 15px; padding: 8px 12px; width: max-content; max-width: calc(100vw - 18px); flex-wrap: wrap; justify-content: center; }
 	.portrait .callout { font-size: 14px; }

@@ -12,6 +12,12 @@ export type Spell = 'fireball' | 'transmute' | 'toadStorm' | 'dud';
 export type Segment = 'fireball' | 'swirl' | 'toad' | 'smoke';
 export const SEGMENT: Record<Spell, Segment> = { fireball: 'fireball', transmute: 'swirl', toadStorm: 'toad', dud: 'smoke' };
 
+export interface Transfer {
+	amount: number;
+	p: number;
+	still: boolean;
+}
+
 export interface Flight {
 	id: number;
 	kind: 'plate' | 'flame' | 'hoard' | 'spark';
@@ -52,6 +58,9 @@ export class CourtState {
 	// Win counters (API units, values from setWin / updateTumbleWin / toadMultiply / setTotalWin).
 	spinWin = $state(0);
 	bonusTotal = $state(0);
+	includesBase = $state(false);
+	transfer = $state.raw<Transfer | null>(null);
+	creditAt: number | null = null;
 	spinWinPulse = $state(0);
 	totalPulse = $state(0);
 	hoardPulse = $state(0);
@@ -85,6 +94,10 @@ export class CourtState {
 	resetBonus() {
 		this.act('rest');
 		Object.assign(this, { stage: 0, maxStage: 0, charge: 0, chargeLimit: 9, hoard: 0, hoardActive: false, spinWin: 0, bonusTotal: 0, litPip: -1 });
+		this.transfer = null;
+		this.creditAt = null;
+		this.includesBase = false;
+		this.hoardPop = this.spinsPop = null;
 		this.chainDepth = 0;
 		this.matches = [];
 		this.card = null;

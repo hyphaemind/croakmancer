@@ -65,6 +65,7 @@ export const en: Record<string, string> = {
 	spinsLeft: 'Spins left',
 	spinWin: 'Spin win',
 	bonusTotal: 'Bonus total',
+	roundTotal: 'Round total',
 	hoardCaption: 'Banked toad signs. From stage {stage}, added to every winning toad multiplier.',
 	hoardInactive: 'Starts adding at stage {stage}',
 	hoardActive: 'Boosts toad multipliers',

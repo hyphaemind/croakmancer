@@ -349,7 +349,7 @@ function playStageMusic(ctx: PresenterContext, stage: number, fadeMs = 480) {
 
 function setHexHourState(e: HexHourStartEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	Object.assign(s, { stage: e.stage, maxStage: e.stage, charge: e.charges, hoard: e.hoard, hoardActive: e.hoardActive, spinWin: 0, bonusTotal: 0 });
+	Object.assign(s, { stage: e.stage, maxStage: e.stage, charge: e.charges, hoard: e.hoard, hoardActive: e.hoardActive, spinWin: 0, bonusTotal: ctx.view.win, includesBase: ctx.view.win > 0, creditAt: null });
 	s.wheel = { ...s.wheel, mode: 'slot', lit: false, flare: 0, segment: null };
 	return s;
 }
@@ -639,11 +639,13 @@ async function setTotalWin(e: SetTotalWinEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	const target = toAmount(ctx, e.amount);
 	showRoundGain(ctx, target);
-	if (!ctx.instant && target !== s.bonusTotal && s.spinWin > 0) {
-		ctx.sound.play('counter_tick');
+	const fromVault = e.index === s.creditAt;
+	s.creditAt = null;
+	if (!ctx.instant && !ctx.presentationSignal?.aborted && target !== s.bonusTotal && (s.spinWin > 0 || fromVault)) {
+		if (!fromVault) ctx.sound.play('counter_tick');
 		s.totalPulse++;
 	}
-	await roll(ctx, s, 'bonusTotal', target, 450);
+	await roll(ctx, s, 'bonusTotal', target, fromVault ? 260 : 450);
 	ctx.view.win = target;
 }
 
@@ -706,7 +708,9 @@ async function freeSpinTrigger(e: FreeSpinTriggerEvent, ctx: PresenterContext) {
 /** Show the settled book total, then close the court before resetting under the seal. */
 async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	const amount = toAmount(ctx, e.amount);
+	// freeSpinEnd excludes the triggering spin. Never add the transfer to either book value.
+	const bonus = toAmount(ctx, e.amount);
+	const amount = s.includesBase ? s.bonusTotal : bonus;
 	async function restoreHall() {
 		toadsOf(ctx)?.clear();
 		ctx.view.freeSpins = null;
@@ -727,9 +731,10 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 	if (earned) await celebrateRoundWin(ctx, amount);
 	await playHexbook(ctx, {
 		variant, sources: [], reduced: reducedMotion(), title: t(ctx, 'summaryTitle'),
-		label: t(ctx, earned ? 'summaryTotal' : 'bonusTotal'), spins: ctx.money(amount), rule: '',
+		label: t(ctx, s.includesBase ? 'roundTotal' : 'bonusTotal'), spins: ctx.money(amount), rule: '',
 		skipLabel: t(ctx, 'hexbookSkip'), continueLabel: t(ctx, 'hexbookReturn'),
 		exit: { earned, stats: [
+			...(s.includesBase ? [[t(ctx, 'bonusTotal'), ctx.money(bonus)] as [string, string]] : []),
 			[t(ctx, 'summarySpins'), String(ctx.view.freeSpins?.current ?? 0)],
 			[t(ctx, 'summaryStage'), s.maxStage ? t(ctx, `stageName${s.maxStage}`) : t(ctx, 'summaryNoStage')],
 			[t(ctx, 'summaryHoard'), `+${s.hoard}`],
@@ -743,7 +748,7 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 	});
 }
 
-// ------------------------------------------------------------------------------- math 0.4.0 handler stubs
+// ---------------------------------------------------------------------------------------- Royal Treasury
 /**
  * The crowned toad already has a sign from toadDrop. A new reveal clears that layer, so the held event
  * restores the same toad and its book-provided plate without replaying its landing.
@@ -754,9 +759,35 @@ export async function crownToad(e: CrownToadEvent, ctx: PresenterContext) {
 	await pause(ctx, e.phase === 'crowned' ? 450 : 0);
 }
 
-/** Stub: Royal Hoard cash-out at the end of Hex Hour (amount from the book); the next setTotalWin updates totals. */
+/** One seal, one book amount. The next setTotalWin alone can move the running total. */
 export async function hoardPayout(e: HoardPayoutEvent, ctx: PresenterContext) {
-	if (e.amount > 0) await pause(ctx, 600);
+	const s = court(ctx);
+	const signal = ctx.presentationSignal;
+	const skip = () => ctx.instant || ctx.clock.instant || signal?.aborted;
+	s.creditAt = null;
+	if (!inBonus(ctx) || e.amount <= 0 || skip()) return;
+	const amount = toAmount(ctx, e.amount);
+	let still = reducedMotion();
+	let delivered = false;
+	s.act('hoard');
+	ctx.sound.play('vault_key');
+	s.transfer = { amount, p: 0, still };
+	try {
+		// Preserve a readable hold in Turbo. Clock skip and cancellation both flush the tween.
+		const duration = (still ? 680 : ctx.turbo ? 930 : 1320) * ctx.clock.speed;
+		await tween(ctx.clock, {}, {}, { duration, signal, onUpdate: (p) => {
+			if (skip()) return;
+			still ||= reducedMotion();
+			s.transfer = { amount, p, still };
+			if (p >= .93 && !delivered) {
+				delivered = true;
+				ctx.sound.play('vault_contact');
+			}
+		} });
+		if (!skip() && delivered) s.creditAt = e.index + 1;
+	} finally {
+		s.transfer = null;
+	}
 }
 
 type Handler = (event: GameBookEvent, ctx: PresenterContext) => Promise<void> | void;
