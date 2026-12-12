@@ -206,6 +206,7 @@ export function performanceOf() {
 	}
 
 	return {
+		get acting() { return beat !== null; },
 		cue(b: Beat, target = 0) {
 			beatT = 0;
 			beat = b === 'rest' ? null : b === 'match' ? matchKeys(clamp(target, -1, 1)) : BEATS[b];

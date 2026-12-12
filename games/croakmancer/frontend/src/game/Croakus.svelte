@@ -56,6 +56,12 @@
 		let last = 0, id = 0, key = -1;
 		const draw = (now: number) => {
 			const cue = court.croakus;
+			// Keep all expression keys at display rate. Sample the much slower idle
+			// breathing at 30 Hz, accumulating actual elapsed time between paints.
+			if (key === cue.key && !actor.acting && now - last < 32) {
+				id = requestAnimationFrame(draw);
+				return;
+			}
 			if (key !== cue.key) {
 				actor.cue(cue.pose === 'idle' ? 'rest' : cue.pose, cue.target);
 				key = cue.key;

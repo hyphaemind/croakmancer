@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createManualClock } from 'studio-slot-animation';
 import type { PresenterContext } from 'studio-slot-game';
-import { fallTime, dropHeight, refill } from '../src/game/seal';
+import { fallTime, dropHeight, refill, stripTravel } from '../src/game/seal';
 
 it('accelerates into a single contact, then damps to the exact baseline', () => {
 	const height = (ms: number) => dropHeight(ms, 360, 500, 100, 3);
@@ -63,4 +63,17 @@ it('cancels an in-flight refill without playing a deferred landing', async () =>
 	expect(clock.pending).toBe(0);
 	clock.advance(1000);
 	expect(sounds).toEqual([]);
+});
+
+it('moves both strips together and eases into the stop without reversing', () => {
+	let previous = 0;
+	for (let frame = 0; frame <= 120; frame++) {
+		const p = frame / 120;
+		const offset = stripTravel(p);
+		expect(offset).toBeGreaterThanOrEqual(previous);
+		expect(offset * 7 + dropHeight(frame, 120, 7, 35, 0)).toBeCloseTo(7);
+		previous = offset;
+	}
+	expect(stripTravel(1)).toBe(1);
+	expect(stripTravel(1) - stripTravel(.9)).toBeLessThan(stripTravel(.7) - stripTravel(.6));
 });

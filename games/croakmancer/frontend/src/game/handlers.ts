@@ -8,6 +8,8 @@
 import { cubicOut, tween, wait } from 'studio-slot-animation';
 import type { FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
 import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
+import { arcFlight } from './arcana';
+import { lift } from './match-light';
 import { stamp, refill } from './seal';
 import { matchRate } from './court-score';
 import { hexbookTease } from './anticipation';
@@ -54,31 +56,47 @@ async function say(ctx: PresenterContext, text: string, tone: 'gold' | 'grey' | 
 	if (s.callout?.key === key) s.callout = null;
 }
 
-/** A deliberate DOM flight (plate, flame, win, hoard) between two screen points, with a short trail. */
-async function fly(ctx: PresenterContext, kind: Flight['kind'], text: string, from: { x: number; y: number } | null, target: { x: number; y: number } | string | null, ms = 620) {
+type Point = { x: number; y: number };
+
+/** Re-measure after layout changes, never as a side effect of animating the token itself. */
+function destination(ctx: PresenterContext, name: string) {
 	const s = court(ctx);
-	const to = typeof target === 'string' ? s.anchor(target) : target;
-	if (interrupted(ctx) || !from || !to || reducedMotion()) return;
-	const flight: Flight = { id: s.key(), kind, text, x: from.x, y: from.y, scale: 1, opacity: 1, trail: [] };
-	s.flights = [...s.flights, flight];
-	const lift = Math.min(160, Math.hypot(to.x - from.x, to.y - from.y) * 0.35);
-	const box = { p: 0 };
-	await tween(ctx.clock, box, { p: 1 }, { duration: ms, ease: cubicOut, signal: ctx.presentationSignal, onUpdate: () => {
-		if (reducedMotion() || interrupted(ctx)) {
-			s.flights = s.flights.filter(f => f.id !== flight.id);
-			return;
+	let layout = ctx.stage.layout;
+	let end = s.anchor(name);
+	return () => {
+		if (!end || layout !== ctx.stage.layout) {
+			layout = ctx.stage.layout;
+			end = s.anchor(name);
 		}
-		const p = box.p, q = 1 - p;
-		const end = typeof target === 'string' ? s.anchor(target) ?? to : to;
-		const cx = (from.x + end.x) / 2, cy = Math.max(20, Math.min(from.y, end.y) - lift);
-		const x = q * q * from.x + 2 * q * p * cx + p * p * end.x;
-		const y = q * q * from.y + 2 * q * p * cy + p * p * end.y;
-		const i = s.flights.findIndex((f) => f.id === flight.id);
-		if (i < 0) return;
-		const prev = s.flights[i];
-		s.flights[i] = { ...prev, x, y, scale: 1 + Math.sin(p * Math.PI) * 0.25 - p * 0.2, trail: [...prev.trail, { x: prev.x, y: prev.y }].slice(-7) };
-	} });
-	s.flights = s.flights.filter((f) => f.id !== flight.id);
+		return end;
+	};
+}
+
+/** A single painted shape follows a shallow arc. Its position is independent of frame rate. */
+async function fly(ctx: PresenterContext, kind: Flight['kind'], text: string, from: Point | null, target: string, ms = 620) {
+	if (interrupted(ctx) || !from || reducedMotion()) return;
+	const s = court(ctx);
+	const endpoint = destination(ctx, target);
+	const to = endpoint();
+	if (!to) return;
+	const id = s.key();
+	const flight = { id, kind, text, ...from, scale: .82, opacity: 0 };
+	const remove = () => { s.flights = s.flights.filter(f => f.id !== id); };
+	s.flights = [...s.flights, flight];
+	try {
+		await tween(ctx.clock, {}, {}, { duration: ms, signal: ctx.presentationSignal, onUpdate: progress => {
+			if (interrupted(ctx) || reducedMotion()) return remove();
+			const end = endpoint() ?? to;
+			const arc = Math.min(115, Math.min(from.y, end.y) * .56, Math.hypot(end.x - from.x, end.y - from.y) * .26);
+			const p = progress * progress * (3 - 2 * progress);
+			const point = arcFlight(from, end, p, arc);
+			const scale = .82 + Math.sin(p * Math.PI) * .28 - p * .11;
+			const opacity = Math.min(1, progress * 8, (1 - progress) * 7);
+			s.flights = s.flights.map(f => f.id === id ? { ...f, ...point, scale, opacity } : f);
+		} });
+	} finally {
+		remove();
+	}
 }
 
 /** Roll a HUD counter (API units) on the presenter clock. */
@@ -304,13 +322,14 @@ export async function toadToPond(e: ToadToPondEvent, ctx: PresenterContext) {
 		try {
 			if (quiet()) return;
 			ctx.sound.play('toad_hop');
+			const vault = destination(ctx, 'vault');
 			const start = { x: body.x, y: body.y };
 			const scale = body.scale.x;
 			await tween(ctx.clock, body.scale, { x: scale * 1.1, y: scale * .86 }, { duration: 110, signal });
 			if (quiet()) return;
 			await tween(ctx.clock, {}, {}, { duration: 650, signal, onUpdate: p => {
 				if (quiet()) { if (!body.destroyed) body.visible = false; return; }
-				const end = s.anchor('vault');
+				const end = vault();
 				if (!end) return;
 				const arc = Math.sin(Math.PI * p);
 				const lift = Math.min(start.y * .75, 85 + Math.abs(end.x - start.x) * .18);
@@ -415,7 +434,6 @@ export async function hexHourStart(e: HexHourStartEvent, ctx: PresenterContext) 
 
 async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	s.clearingMatch = false;
 	s.matchCells = [];
 	const previous = ctx.reels.visibleSymbols();
 	s.chainDepth = 0;
@@ -504,10 +522,16 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 	const speed = ctx.clock.speed;
 	const s = court(ctx);
 	const showClear = !ctx.instant && s.matchCells.length > 0;
-	s.clearingMatch = showClear;
+	const clear = (reduced ? 75 : ctx.turbo ? 58 : 114) * speed;
+	const release = showClear ? tween(ctx.clock, {}, {}, {
+		duration: clear, signal: ctx.presentationSignal, onUpdate: p => {
+			s.matchStill ||= reducedMotion();
+			s.matchRelease = p * .5;
+		},
+	}) : undefined;
 	try {
-		await playTumble(e, ctx, () => { s.matchCells = []; }, {
-			clear: (reduced ? 75 : ctx.turbo ? 48 : 95) * speed,
+		await Promise.all([release, playTumble(e, ctx, undefined, {
+			clear,
 			fall: 75 * speed,
 			dissolve: reduced,
 			signal: ctx.presentationSignal,
@@ -515,9 +539,8 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 				resetTints(ctx);
 				if (!ctx.instant) await refill(ctx, drops, showClear ? s.chainDepth : 0);
 			},
-		});
+		})]);
 	} finally {
-		s.clearingMatch = false;
 		s.matchCells = [];
 	}
 	resetTints(ctx);
@@ -588,6 +611,8 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	if (!positions.length) return;
 	const reduced = reducedMotion();
 	const s = court(ctx);
+	s.matchStill = reduced;
+	s.matchRead = s.matchRelease = 0;
 	s.matchCells = positions;
 	const rows = s.rows || ctx.config.game.board.rows[0];
 	const center = positions.reduce((sum, cell) => sum + cell.row, 0) / positions.length;
@@ -607,41 +632,35 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 		if (ctx.presentationSignal?.aborted) return;
 		// A single fleck of light passes the focus from the board to the running total.
 		// No amount is inferred here. Only the subsequent book events change the ledger.
-		const target = s.anchor(inBonus(ctx) ? 'spin-win' : 'payout');
-		if (target && !reduced && !reducedMotion() && !ctx.turbo) {
+		const target = inBonus(ctx) ? 'spin-win' : 'payout';
+		if (!reduced && !reducedMotion() && !ctx.turbo) {
 			const origin = ctx.reels.toGlobal(ctx.reels.cellCenter(positions[Math.floor(positions.length / 2)]));
 			void fly(ctx, 'spark', '', origin, target, 245 * ctx.clock.speed);
 		}
 	} finally {
 		const next = [...(ctx.upcoming?.() ?? [])].find(n => n.type !== 'updateTumbleWin' && n.type !== 'setTumbleWin');
-		if (ctx.presentationSignal?.aborted || next?.type !== 'tumbleBoard') s.matchCells = [];
+		if (interrupted(ctx) || next?.type !== 'tumbleBoard') s.matchCells = [];
 	}
 }
 
 async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: boolean) {
-	const winners = new Set(positions.map((pos) => ctx.reels.view(pos)));
-	const views = ctx.reels.visibleSymbols().flatMap((column, reel) => column.flatMap((_, row) => {
-		const view = ctx.reels.view({ reel, row: row + 1 });
-		return view ? [{ view, tint: view.art.tint, scale: view.art.scale.x }] : [];
-	}));
-	const clockScale = ctx.clock.speed;
-	const fade = reduced ? 150 : 90;
+	const s = court(ctx);
+	const winners = positions.flatMap(pos => {
+		const view = ctx.reels.view(pos);
+		return view ? [{ art: view.art, x: view.art.scale.x, y: view.art.scale.y }] : [];
+	});
 	const reading = reduced ? 350 : ctx.turbo ? 230 : 450;
 	try {
-		await tween(ctx.clock, {}, {}, { duration: reading * clockScale, signal: ctx.presentationSignal, onUpdate: (progress) => {
-			const p = cubicOut(Math.min(1, progress * reading / fade));
-			const shade = Math.round(255 * (1 - .55 * p));
-			const still = reduced || reducedMotion();
-			for (const { view, scale } of views) {
-				if (winners.has(view)) view.art.scale.set(scale * (1 + (still ? 0 : .06 * p)));
-				else view.art.tint = shade * 0x010101;
-			}
-		} });
+		await tween(ctx.clock, {}, {}, {
+			duration: reading * ctx.clock.speed, signal: ctx.presentationSignal, onUpdate: p => {
+				s.matchStill ||= reducedMotion();
+				s.matchRead = p;
+				const scale = s.matchStill ? 1 : 1 + .065 * lift(p);
+				for (const { art, x, y } of winners) art.scale.set(x * scale, y * scale);
+			},
+		});
 	} finally {
-		for (const { view, tint, scale } of views) {
-			view.art.tint = tint;
-			view.art.scale.set(scale);
-		}
+		for (const { art, x, y } of winners) art.scale.set(x, y);
 	}
 }
 

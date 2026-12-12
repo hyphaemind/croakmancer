@@ -26,8 +26,6 @@ export interface Flight {
 	y: number;
 	scale: number;
 	opacity: number;
-	/** Trail points (older first) for deliberate flights. */
-	trail: { x: number; y: number }[];
 }
 
 export interface WheelState {
@@ -49,7 +47,9 @@ export class CourtState {
 	hoard = $state(0);
 	hoardActive = $state(false);
 	rows = $state(0);
-	clearingMatch = $state(false);
+	matchRead = $state(0);
+	matchRelease = $state(0);
+	matchStill = $state(false);
 	matchCells = $state.raw<Position[]>([]);
 	seal = $state.raw<{ sweep: number; marks: (Position & { age: number })[] } | null>(null);
 	chainDepth = $state(0);
@@ -76,7 +76,7 @@ export class CourtState {
 	callout = $state<{ text: string; tone: 'gold' | 'grey' | 'green'; key: number } | null>(null);
 	equation = $state.raw<{ base: string; terms: string[]; multiplier: number; hoard: boolean; result: string; shown: number } | null>(null);
 	banner = $state.raw<{ stage: number; key: number; rewards: string[]; p: number; still: boolean } | null>(null);
-	flights = $state<Flight[]>([]);
+	flights = $state.raw<Flight[]>([]);
 	takeover = $state.raw<HexbookView | null>(null);
 	takeoverAction: (() => void) | undefined;
 	scoredHexHourStart: number | undefined;
@@ -97,6 +97,7 @@ export class CourtState {
 		this.creditAt = null;
 		this.includesBase = false;
 		this.spinsPop = null;
+		this.matchCells = [];
 		this.chainDepth = 0;
 		this.matches = [];
 		this.card = null;
