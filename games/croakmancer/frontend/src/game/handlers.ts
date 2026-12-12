@@ -756,7 +756,7 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 export async function crownToad(e: CrownToadEvent, ctx: PresenterContext) {
 	replaceCell(ctx, e.position, 'T');
 	if (e.phase === 'held') toadsOf(ctx)?.hold({ ...e.position, plate: e.plate });
-	await pause(ctx, e.phase === 'crowned' ? 450 : 0);
+	await toadsOf(ctx)?.crown(e.position, e.phase === 'crowned');
 }
 
 /** One seal, one book amount. The next setTotalWin alone can move the running total. */

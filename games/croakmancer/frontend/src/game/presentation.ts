@@ -447,7 +447,25 @@ export interface ToadEntry {
 	/** Toad art + its multiplier sign: one container, so every move carries the sign. Null once it left. */
 	body: Container | null;
 	sign: Text | null;
+	crown?: Graphics;
 	landing: boolean;
+}
+
+/** The pin fits the gutter left of the widest multiplier, outside the text's bounds. */
+function crownPin() {
+	const pin = new Graphics({ label: 'Crown Toad · jade clasp' });
+	pin.poly([-11, -9, -5, -5, 0, -13, 5, -5, 11, -9, 8, 6, 0, 12, -8, 6]).fill(0x23140c);
+	pin.poly([-9.5, -6, -4, -2, 0, -10, 4, -2, 9.5, -6, 6.5, 5, 0, 10, -6.5, 5]).fill(0xffdb67);
+	pin.poly([-9.5, -6, -4, -2, -6.5, 5]).fill(0xfff7c2);
+	pin.poly([0, -10, 4, -2, 0, 1]).fill(0xb97423);
+	pin.poly([9.5, -6, 6.5, 5, 3, 4]).fill(0xb86c1a);
+	pin.poly([-7, 2, 7, 2, 6.5, 5, 0, 10, -6.5, 5]).fill(0xa55c1b);
+	pin.poly([-7, 1, 7, 1, 6.5, 3, -6.5, 3]).fill(0xfff8bf);
+	pin.poly([0, -4, 5, 2, 0, 9, -5, 2]).fill(0xffdd76);
+	pin.poly([0, -2.5, 4, 2, 0, 7, -4, 2]).fill(0x075344);
+	pin.poly([0, -2.5, 4, 2, 0, 4, -4, 2]).fill(0x1cdb96);
+	pin.poly([0, -2.5, 0, 1, -4, 2]).fill(0xbbffdf);
+	return pin;
 }
 
 /**
@@ -502,6 +520,48 @@ export class ToadLayer {
 		if (this.at(toad)) return;
 		this.place(toad, false);
 		this.follow();
+	}
+
+	async crown(position: Position, animate: boolean) {
+		const entry = this.at(position);
+		if (!entry?.body || !entry.sign || entry.crown) return;
+		const ctx = this.ctx;
+		const pin = entry.body.addChild(crownPin());
+		entry.crown = pin;
+		const unit = ctx.config.cell.width / 128;
+		const y = entry.sign.y;
+		pin.position.set(-51.5 * unit, y);
+		pin.scale.set(unit);
+		if (!animate || quiet(ctx)) return;
+		const gleam = pin.addChild(new Graphics());
+		gleam.star(0, 0, 4, 6, 1.4).fill(0xfffde0);
+		gleam.alpha = pin.alpha = 0;
+		let seated = false;
+		const seat = () => {
+			seated = true;
+			pin.alpha = 1;
+			pin.y = y;
+			pin.scale.set(unit);
+			gleam.alpha = 0;
+		};
+		try {
+			await tween(ctx.clock, {}, {}, { duration: 450, signal: ctx.presentationSignal, onUpdate: p => {
+				if (pin.destroyed || seated) return;
+				if (quiet(ctx)) return seat();
+				const fall = Math.min(1, p / .48);
+				const shine = Math.max(0, (p - .48) / .52);
+				pin.alpha = Math.min(1, fall * 3);
+				pin.y = y - unit * 9 * (1 - fall * fall);
+				pin.scale.set(unit * (.7 + .3 * fall));
+				gleam.position.set(9 * shine - 4.5, 3 - 6 * shine);
+				gleam.alpha = Math.sin(Math.PI * shine);
+			} });
+		} finally {
+			if (!pin.destroyed) {
+				seat();
+				gleam.destroy();
+			}
+		}
 	}
 
 	async drop(toad: Position & { plate: number }, index: number) {
