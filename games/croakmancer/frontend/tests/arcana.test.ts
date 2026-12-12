@@ -1,0 +1,44 @@
+import { performanceOf } from '../src/game/croakus-motion';
+import { arcFlight, ignition, transmuteContact } from '../src/game/arcana';
+import { expect, it } from 'vitest';
+import { wheelStep, wheelLanding, wheelIcons } from '../src/game/spell-wheel';
+import authoredSpin from '../../assets/runtime/assets/ui/W1/spin.json';
+
+it('ticks at the spoke, not the segment centre, even after a dropped frame', () => {
+	expect(wheelStep(44.99)).toBe(0);
+	expect(wheelStep(45)).toBe(1);
+	expect(wheelStep(90)).toBe(1);
+	expect(wheelStep(135)).toBe(2);
+	for (const { segment, x, y } of wheelIcons) {
+		const degrees = wheelLanding(segment, authoredSpin);
+		const bearing = Math.atan2(x - 224, 224 - y) * 180 / Math.PI;
+		expect((degrees + bearing + 360) % 360).toBeCloseTo(45);
+		expect(wheelStep(degrees + 1440 + 12)).toBe(wheelStep(degrees + 1440));
+	}
+});
+
+it('lets a dud sputter, then blinks late and returns to a steady gaze', () => {
+	const king = performanceOf();
+	king.cue('dud');
+	const poses = Array.from({ length: 110 }, () => ({ ...king.advance(1000 / 60, false, false) }));
+	expect(Math.max(...poses.slice(0, 20).map(p => p.magic))).toBeGreaterThan(.65);
+	expect(poses.slice(42, 63).some(p => p.left > .88 && p.right > .75)).toBe(true);
+	expect(poses[100].magic).toBeLessThan(.01);
+	expect(poses[100].jaw).toBeLessThan(.1);
+});
+
+it('launches from the seal, arches off the straight path and lands at the recorded centre', () => {
+	const start = { x: 300, y: 28 }, end = { x: 550, y: 650 };
+	expect(arcFlight(start, end, 0, 90)).toEqual(start);
+	expect(arcFlight(start, end, .5, 90)).toEqual({ x: 425, y: 249 });
+	expect(arcFlight(start, end, 1, 90)).toEqual(end);
+});
+
+it('bounds a 42-cell volley and a six-column wave without delaying distant cells indefinitely', () => {
+	const times = Array.from({ length: 42 }, (_, i) => ignition(i, 42));
+	expect(times[0]).toBeGreaterThanOrEqual(180);
+	expect(Math.max(...times) + 420 + 320).toBeLessThanOrEqual(1800);
+	expect(ignition(0, 1)).toBe(times[0]);
+	expect(transmuteContact(0, 6)).toBeLessThan(transmuteContact(5, 6));
+	expect(transmuteContact(5, 6)).toBeLessThan(950);
+});

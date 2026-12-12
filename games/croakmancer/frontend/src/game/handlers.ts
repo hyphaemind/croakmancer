@@ -26,7 +26,7 @@ import type {
 	ToadMultiplyEvent,
 	ToadToPondEvent,
 } from './events';
-import { asset, deflateBooks, dudPuff, fireballs, growPresentationBoard, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
+import { asset, deflateBooks, dudPuff, fireballs, flipbook, growPresentationBoard, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
 import { M } from './rules';
 import { sampleWheelPose, wheelLanding, wheelStep, type SpinTiming } from './spell-wheel';
 
@@ -172,26 +172,43 @@ async function spellEffect(ctx: PresenterContext, e: SpellCastEvent) {
 
 export async function spellCast(e: SpellCastEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	if (e.source === 'royalSneeze') {
-		if (!ctx.instant) {
-			s.croakus = { pose: 'sneeze', key: s.key() };
-			ctx.sound.play('croak_royal');
-			await say(ctx, t(ctx, 'royalSneeze', { spell: t(ctx, `spell_${e.spell}`) }), 'gold', 1300);
-			s.croakus = { pose: 'idle', key: s.key() };
-		}
-	} else await castWheel(ctx, e);
-	await spellEffect(ctx, e);
+	const signal = ctx.presentationSignal;
+	const skip = () => ctx.instant || ctx.clock.instant || signal?.aborted;
+	if (!skip() && !reducedMotion()) {
+		const atlas = { fireball: 'X1_fireball', transmute: 'X2_transmute_wave', dud: 'X3_smoke_ring', toadStorm: 'X5_splash' };
+		void flipbook(atlas[e.spell]);
+	}
+	try {
+		if (e.source === 'royalSneeze') {
+			if (!skip()) {
+				s.act('sneeze');
+				const key = s.key();
+				s.callout = { text: t(ctx, 'royalSneeze', { spell: t(ctx, `spell_${e.spell}`) }), tone: 'gold', key };
+				await wait(ctx.clock, reducedMotion() ? 0 : 565, signal);
+				if (!skip()) ctx.sound.play('croak_royal');
+				await wait(ctx.clock, 505, signal);
+				if (s.callout?.key === key) s.callout = null;
+			}
+		} else await castWheel(ctx, e);
+		await spellEffect(ctx, e);
+	} finally {
+		if (!ctx.instant) s.act('rest');
+	}
 }
 
-// ------------------------------------------------------------------------------------------- Hex Toads
 export async function toadDrop(e: ToadDropEvent, ctx: PresenterContext) {
 	const toads = toadsOf(ctx);
-	await Promise.all(e.toads.map(async (toad, i) => {
-		await pause(ctx, i * 170);
-		replaceCell(ctx, toad, 'T');
-		await toads?.drop(toad);
-	}));
-	await pause(ctx, 250);
+	const animated = !ctx.instant && !ctx.clock.instant && !ctx.presentationSignal?.aborted && !reducedMotion();
+	if (animated) court(ctx).act('toadStorm');
+	try {
+		await Promise.all(e.toads.map(async (toad, i) => {
+			if (animated && i) await wait(ctx.clock, i * 155, ctx.presentationSignal);
+			replaceCell(ctx, toad, 'T');
+			await toads?.drop(toad, i);
+		}));
+	} finally {
+		if (animated) court(ctx).act('rest');
+	}
 }
 
 export async function toadMultiply(e: ToadMultiplyEvent, ctx: PresenterContext) {
