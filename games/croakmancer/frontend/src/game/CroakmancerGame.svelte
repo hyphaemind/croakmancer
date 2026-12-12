@@ -19,6 +19,7 @@
 	import { courtImage } from './court-art';
 	import CourtHud from './CourtHud.svelte';
 	import CourtDock from './CourtDock.svelte';
+	import CourtMenu from './CourtMenu.svelte';
 	import BonusMenu from './BonusMenu.svelte';
 	import IntroOverlay from './IntroOverlay.svelte';
 	import HexbookTakeover from './HexbookTakeover.svelte';
@@ -109,8 +110,20 @@
 		if (!c.replay && court.takeover?.exit && court.takeover.phase === 'intro') focusAfterBonus = true;
 		court.takeoverAction?.();
 	}
+	function openMenu() {
+		if (c.ui.autoplayRemaining > 0) c.stopAutoplay();
+		dialog = 'settings';
+	}
+	// Moving between sheets is a short tactile cue. Closing a sheet to cast has its own sound.
+	let lastSheet = '';
+	$effect(() => {
+		const active = dialog ?? (help ? 'library' : '');
+		if (active && active !== lastSheet && lastSheet !== '' && c.sound) c.sound.play('page_turn');
+		lastSheet = active || 'court';
+	});
 	async function closeHelp() {
 		help = false;
+		c.sound.play('page_turn');
 		await tick();
 		controls?.querySelector<HTMLElement>(helpReturn ?? '.spin')?.focus({ preventScroll: true });
 		helpReturn = undefined;
@@ -147,7 +160,9 @@
 			c.toast(t('bonusUnavailable'));
 			return;
 		}
-		void c.spin(ante ? 'ante' : 'base');
+		const mode = ante ? 'ante' : 'base';
+		if (c.canBet && (session?.balance?.amount ?? 0) >= c.totalCost(mode)) c.sound.play('cast_rune');
+		void c.spin(mode);
 	}
 	function offered(mode: BuyMode | 'ante') {
 		return Boolean(session?.config && c.config.game.betModes[mode] && isBonusOffered(mode, session.config.gameModes, Boolean(jur?.disabledBuyFeature)));
@@ -272,7 +287,7 @@
 				payout={c.money(payoutAmount)} {payoutHighlighted} feature={offeredModes.length > 0 && scene === 'base'}
 				petition={petitionAvailable && scene === 'base'} onpetition={() => (dialog = 'petition')}
 				blocked={session.status === 'error'} onspin={onSpin}
-				onamount={() => (dialog = 'bet')} oninfo={() => (dialog = 'info')} onbonus={() => (dialog = 'feature')}
+				onamount={() => (dialog = 'bet')} onmenu={openMenu} onbonus={() => (dialog = 'feature')}
 				onauto={() => (c.ui.autoplayRemaining > 0 ? c.stopAutoplay() : (dialog = 'autoplay'))} />
 		{:else}
 		<ControlBar
@@ -309,7 +324,7 @@
 			onbetdown={() => c.stepBet(-1)}
 			onbetopen={() => (dialog = 'bet')}
 			oninfo={() => (dialog = 'info')}
-			onmenu={() => (dialog = 'settings')}
+			onmenu={openMenu}
 			onsound={() => c.toggleSound()}
 			onturbo={() => c.toggleTurbo()}
 			onautoplay={() => (c.ui.autoplayRemaining > 0 ? c.stopAutoplay() : (dialog = 'autoplay'))}
@@ -351,21 +366,11 @@
 				</button>
 			{/snippet}
 		</Dialog>
-		{#if !__STUDIO_DEMO__}
 		<Dialog title={t('settingsTitle')} open={dialog === 'settings'} onclose={() => (dialog = null)} closeLabel={t('close')}>
-			<button class="row link" onclick={openHelp}>{t('howToPlay')}</button>
-			{#if petitionAvailable && scene === 'base'}
-				<button class="row link" type="button" disabled={busy || c.ui.autoplayRemaining > 0} onclick={() => (dialog = 'petition')}>
-					{t('anteCard')}{#if ante}<span>{t('anteActive')}</span>{/if}
-				</button>
-			{/if}
-			<label class="row"><span>{c.ui.muted ? t('soundOff') : t('soundOn')}</span><input type="checkbox" checked={!c.ui.muted} onchange={() => c.toggleSound()} /></label>
-			{#if !jur?.disabledTurbo}<label class="row"><span>{t('turbo')}</span><input type="checkbox" checked={c.ui.turbo} onchange={() => c.toggleTurbo()} /></label>{/if}
-			{#if !jur?.disabledFullscreen}<button class="row link" onclick={fullscreen}>{t('fullscreen')}</button>{/if}
-			<label class="row"><span>{t('musicVolume')}</span><input type="range" min="0" max="1" step="0.05" value={c.sound?.settings.musicVolume ?? 0.6} oninput={(e) => c.sound.setVolume('music', Number((e.target as HTMLInputElement).value))} /></label>
-			<label class="row"><span>{t('effectsVolume')}</span><input type="range" min="0" max="1" step="0.05" value={c.sound?.settings.sfxVolume ?? 0.9} oninput={(e) => c.sound.setVolume('sfx', Number((e.target as HTMLInputElement).value))} /></label>
+			<CourtMenu {controller} onhelp={openHelp} oninfo={() => (dialog = 'info')} onfullscreen={fullscreen}
+				onpetition={petitionAvailable && scene === 'base' ? () => (dialog = 'petition') : undefined}
+				{ante} locked={busy || c.ui.autoplayRemaining > 0} />
 		</Dialog>
-		{/if}
 		<MessageDialog open={session.status === 'error' && session.error?.kind === 'settle_failed'} title={t('error_settle_failed')} message={t(__STUDIO_DEMO__ ? 'demoSettleError' : 'settleErrorMessage')} actionLabel={t('retry')} onaction={() => c.retrySettle()} />
 	{/if}
 
@@ -407,8 +412,8 @@
 		--court-cavity: #100f17;
 		--court-panel: #191724;
 		--court-panel-border: #5c492699;
-		--court-label: #a79f93;
-		--court-cta: linear-gradient(160deg, #e6b94e, #c48e29);
+		--court-label: #c4bba9;
+		--court-cta: linear-gradient(#fff1a9, #ffcc55 46%, #e19b2f 52%, #fac653);
 		--court-win: #27c481;
 		--court-hoard: #ffca7a;
 		--court-spell: #7c4ce0;
@@ -492,22 +497,14 @@
 	.loading-art { position: absolute; inset: 0; z-index: 100; }
 	.loading-art :global(.loading) { background: linear-gradient(#0b091352, #0c0915a0), var(--emission) center/cover, var(--plate) center/cover; background-blend-mode: normal, screen, normal; }
 	.loading-art :global(.loading img) { width: min(720px, 86vw); }
-	.row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 16px;
-		padding: 8px 0;
+	.shell :global(.dialog) { background: radial-gradient(ellipse at 50% 0%, #302239, #15131e 75%); border-color: #b7935d; box-shadow: inset 0 0 0 3px #0e0b14, inset 0 0 0 4px #68472880, 0 16px 54px #000a; }
+	.shell :global(.dialog header) { border-bottom: 1px solid #e8bc6840; }
+	.shell :global(.dialog header h2) { color: #ffe19b; font: 900 clamp(21px, 4vw, 30px)/1 var(--ui-font-marquee); letter-spacing: .03em; }
+	.shell :global(.dialog .close) { width: 40px; height: 40px; color: #ffe4a4; flex-shrink: 0; }
+	@media (prefers-reduced-motion: no-preference) {
+		.shell :global(.dialog[open]) { animation: open-sheet 180ms ease-out; }
 	}
-	.link {
-		width: 100%;
-		background: none;
-		border: 0;
-		color: inherit;
-		font: inherit;
-		text-align: left;
-		cursor: pointer;
-	}
+	@keyframes open-sheet { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 	.dev {
 		position: absolute;
 		top: 8px;

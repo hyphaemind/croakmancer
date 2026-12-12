@@ -2,12 +2,13 @@
 	import type { SlotController } from 'studio-slot-game';
 	import { courtOf, SEGMENT } from './court.svelte';
 	import { aperture, asset, courtColumns } from './presentation';
-	import { candlesFor, spellEffect, stageRewards, stages, M } from './rules';
+	import { minWinCount, triggerTable, candlesFor, spellEffect, stageRewards, stages, M } from './rules';
 	import Croakus from './Croakus.svelte';
 
 	const { controller: c }: { controller: SlotController } = $props();
 	const court = courtOf(c.view);
 	const t = (key: string, v?: Record<string, string | number>) => c.i18n?.t(key, v) ?? key;
+	const trigger = triggerTable()[0];
 	const columns = c.config.game.board.reels;
 	const rows = $derived(court.rows || c.config.game.board.rows[0]);
 	const layout = $derived(c.ui.layout);
@@ -67,7 +68,17 @@
 				<span class:alternate={(Math.floor(index / columns) + index % columns) % 2 === 1}></span>
 			{/each}
 		</div>
-		<div class="frame"></div>
+		<div class="frame">
+			{#each [0,1,2,3] as corner}
+				<svg class="filigree" viewBox="0 0 48 48" style:--corner={corner}>
+					<path fill="#311b18" stroke="#d99d53" d="M2 42V2H42L31 9H17L9 17V31Z" />
+					<path fill="#ffd37b" d="M6 36V6H36L22 8H11L8 11V22Z" />
+					<path fill="#8b552e" stroke="#ffe193" d="M1 10L10 1L19 10L10 19Z"/>
+					<path fill="currentColor" d="M4 10L10 4L16 10L10 16Z"/>
+					<path fill="white" opacity=".7" d="M4 10L10 4V10Z"/>
+				</svg>
+			{/each}
+		</div>
 	</div>
 
 	<Croakus {court} {portrait} {supporting} width={layout.width} height={layout.height} bar={layout.height - board.dock.top} {board} top={croakusTop}
@@ -79,11 +90,32 @@
 		style:--frame-w={`${board.dock.width}px`} style:--envelope-top={`${board.envelopeTop}px`}
 		style:--portrait-counters={`${portraitCounterWidth}px`}>
 		<img class="logo" src={asset('branding/royal-wordmark.webp')} alt={c.config.game.title} />
+		{#if !bonus && !court.takeover && (portrait || board.envelopeTop >= 46)}
+			<div class="legend" style:left={`${board.dock.x}px`} style:width={`${board.dock.width}px`}
+				style:top={`${portrait ? board.dock.top - 47 : board.envelopeTop / 2}px`}
+				style:height={`${portrait ? 52 : Math.min(62, board.envelopeTop - 10)}px`}>
+				{#if court.matches.length && !c.ui.reelsMoving}
+					{#key court.matches}
+						<div class="inscription sequence">
+							<strong>{t('cascadeCount', { count: court.chainDepth })}</strong>
+							{#each court.matches as group}
+								<span><img src={symbolArt(group.symbol)} alt={symbolName(group.symbol)} />{group.count}</span>
+							{/each}
+						</div>
+					{/key}
+				{:else}
+					<div class="inscription">
+						<strong>{t('matchHint', { count: minWinCount })}</strong>
+						{#if trigger}<span><img src={symbolArt('S')} alt={symbolName('S')} />{t('triggerHint', { count: trigger.books })}</span>{/if}
+					</div>
+				{/if}
+			</div>
+		{/if}
 		{#if court.matchCells.length}
 			<div class="match-cells" class:clearing={court.clearingMatch} aria-hidden="true"
 				style:left={`${board.x}px`} style:top={`${board.y}px`} style:--tile={`${board.cell}px`}>
-				{#each court.matchCells as pos}
-					<i style:--col={pos.reel} style:--slot={pos.row - 1}></i>
+				{#each court.matchCells as pos, index}
+					<i style:--beat={index % 5} style:--col={pos.reel} style:--slot={pos.row - 1}></i>
 				{/each}
 			</div>
 		{/if}
@@ -164,7 +196,7 @@
 				<section class="counters panel" aria-live="polite">
 					<div class="spins"><small>{t('spinsLeft')}</small><strong>{spinsLeft ?? '-'}</strong>
 						{#if court.spinsPop}{#key court.spinsPop.key}<em class="pop">{court.spinsPop.text}</em>{/key}{/if}</div>
-					<div class="win-row"><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
+					<div class="win-row" use:anchor={'spin-win'}><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
 					<div class="win-row total"><small>{t('bonusTotal')}</small>{#key court.totalPulse}<strong class="bump">{c.money(court.bonusTotal)}</strong>{/key}</div>
 				</section>
 
@@ -464,4 +496,37 @@
 		.equation, .callout { transform: translate(-50%, -50%); }
 		.stage-banner { transform: translateY(-50%); }
 	}
+	.legend { pointer-events: none; position: absolute; display: flex; align-items: center; justify-content: center; translate: 0 -50%; container-type: size; }
+	.inscription {
+		position: relative; display: flex; justify-content: center; align-items: center; gap: 2cqw; height: 84%;
+		width: min(100%, 30em); box-sizing: border-box; color: #f1ccff;
+		background: linear-gradient(90deg, transparent, #221329ea 18%, #14101ef0 50%, #221329ea 82%, transparent);
+		border-block: 1px solid; border-image: linear-gradient(90deg, transparent, #bb8041, #ffea99, #bb8041, transparent) 1;
+		font: 900 min(4.6cqw, 40cqh, 26px)/1 var(--ui-font-marquee); text-transform: uppercase; letter-spacing: .02em;
+	}
+	.inscription strong { color: #ffdf8e; font: inherit; }
+	.inscription span { display: flex; align-items: center; gap: .32em; height: 100%; }
+	.inscription img { height: 82%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 4px #e8c5ff5c); }
+	.sequence { color: #ffe9b2; background: linear-gradient(90deg,transparent,#103a31ec 23%,#102823fa 50%,#103a31ec 77%,transparent); }
+	.sequence strong { color: #9afad3; font-size: 1.1em; }
+	.filigree { position: absolute; width: clamp(20px, calc(var(--rail) * 5.2), 48px); height: auto; color: #32ebb8; filter: drop-shadow(0 2px 2px #150c0d); }
+	.filigree:nth-child(1), .filigree:nth-child(4) { left: calc(-1 * var(--rail) - 3px); }
+	.filigree:nth-child(1), .filigree:nth-child(2) { top: calc(-1 * var(--rail) - 3px); }
+	.filigree:nth-child(2), .filigree:nth-child(3) { right: calc(-1 * var(--rail) - 3px); }
+	.filigree:nth-child(3), .filigree:nth-child(4) { bottom: calc(-1 * var(--rail) - 3px); }
+	.filigree { rotate: calc(var(--corner) * 90deg); }
+	.enchanted .filigree { color: #cf91ff; }
+	.match-cells:not(.clearing) i { border: 2px solid #8efcd1; background: radial-gradient(transparent 46%,#1fc98733 82%); box-shadow: inset 0 0 12px #14ee9b88, 0 0 7px #26c19870; }
+	.match-cells:not(.clearing) i::before {
+		content: ''; position: absolute; inset: 2px; border-radius: 3px;
+		background: linear-gradient(117deg, transparent 36%, #fffbea7d 50%, transparent 64%) 100% 50% / 350% 100% no-repeat;
+	}
+	.flight.spark { width: 10px; height: 10px; border-radius: 100%; box-shadow: 0 0 5px #fff9d6, 0 0 12px #43ffc5; background: #fff9db; }
+	.flight.spark.trail { width: 6px; height: 6px; background: #5bffbf; }
+	@media (prefers-reduced-motion: no-preference) {
+		.match-cells:not(.clearing) i::before { animation: catch-light .25s ease-out calc(12ms * var(--beat)) both; }
+		.sequence { animation: inscribe .21s ease-out both; }
+	}
+	@keyframes catch-light { to { background-position: 0% 50%; } }
+	@keyframes inscribe { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 </style>

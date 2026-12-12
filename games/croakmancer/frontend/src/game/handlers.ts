@@ -8,6 +8,7 @@
 import { cubicBezier, cubicOut, tween, wait } from 'studio-slot-animation';
 import type { FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
 import { STANDARD_HANDLERS, reveal as playReveal, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
+import { matchRate } from './court-score';
 import { hexbookTease } from './anticipation';
 import { courtOf, reducedMotion, SEGMENT, type CourtState, type Flight } from './court.svelte';
 import { hexbookEntry, playHexbook } from './hexbook';
@@ -107,7 +108,7 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 			let step = 0;
 			await tween(ctx.clock, s.wheel, { angle: a0 + 360 + delta }, { duration: 590, ease: cubicOut, onUpdate: () => {
 				const next = Math.floor((s.wheel.angle - a0) / 90);
-				if (next > step) ctx.sound.play('wheel_tick');
+				if (next > step) ctx.sound.play('seal_pin');
 				step = next;
 			} });
 		}
@@ -335,6 +336,8 @@ async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	s.clearingMatch = false;
 	s.matchCells = [];
 	s.matchedInReveal = false;
+	s.chainDepth = 0;
+	s.matches = [];
 	if (!ctx.instant && !inBonus(ctx)) {
 		for (const event of ctx.upcoming?.() ?? []) {
 			if (event.type === 'freeSpinTrigger') { warmRoyalSeal(); break; }
@@ -420,7 +423,7 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 	const reduced = reducedMotion();
 	const speed = ctx.clock.speed;
 	const s = court(ctx);
-	const showClear = !ctx.instant && !inBonus(ctx) && s.matchedInReveal;
+	const showClear = !ctx.instant && s.matchedInReveal;
 	if (showClear) {
 		s.matchCells = e.explodingSymbols;
 		s.clearingMatch = true;
@@ -502,9 +505,25 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	s.matchCells = positions;
 	s.matchedInReveal = true;
+	s.chainDepth++;
+	s.matches = e.wins.map(({ symbol, positions }) => ({ symbol, count: positions.length }));
 	try {
-		ctx.sound.play('counter_tick');
+		const rate = ctx.sound.rate;
+		try {
+			// Neutral feedback for the match. The book's settled total alone owns win music.
+			ctx.sound.rate = matchRate(s.chainDepth);
+			ctx.sound.play('match_glass');
+		} finally {
+			ctx.sound.rate = rate;
+		}
 		await holdMatch(ctx, positions, reduced);
+		// A single fleck of light passes the focus from the board to the running total.
+		// No amount is inferred here. Only the subsequent book events change the ledger.
+		const target = s.anchor(inBonus(ctx) ? 'spin-win' : 'payout');
+		if (positions.length && target && !reduced && !ctx.turbo && !ctx.presentationSignal?.aborted) {
+			const origin = ctx.reels.toGlobal(ctx.reels.cellCenter(positions[Math.floor(positions.length / 2)]));
+			void fly(ctx, 'spark', '', origin, target, 330 * ctx.clock.speed);
+		}
 	} finally {
 		s.matchCells = [];
 	}

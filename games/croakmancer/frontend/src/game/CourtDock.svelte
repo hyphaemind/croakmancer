@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Icon, ValueDisplay } from 'studio-slot-ui';
+	import { ValueDisplay } from 'studio-slot-ui';
+	import Icon from './CourtIcon.svelte';
 	import type { SlotController } from 'studio-slot-game';
 	import { courtOf } from './court.svelte';
 	import { aperture, asset } from './presentation';
@@ -7,11 +8,15 @@
 	type Props = {
 		controller: SlotController; castAmount: string; payout: string; running: boolean; payoutHighlighted: boolean;
 		ante: boolean; feature: boolean; petition: boolean; blocked: boolean;
-		onspin: () => void; onamount: () => void; oninfo: () => void; onbonus: () => void; onauto: () => void; onpetition: () => void;
+		onspin: () => void; onamount: () => void; onmenu: () => void; onbonus: () => void; onauto: () => void; onpetition: () => void;
 	};
-	const { controller: c, castAmount, payout, running, payoutHighlighted, ante, feature, petition, blocked, onspin, onamount, oninfo, onbonus, onauto, onpetition }: Props = $props();
+	const { controller: c, castAmount, payout, running, payoutHighlighted, ante, feature, petition, blocked, onspin, onamount, onmenu, onbonus, onauto, onpetition }: Props = $props();
 	const t = (key: string, vars?: Record<string, string | number>) => c.i18n.t(key, vars);
 	const court = courtOf(c.view);
+	function payoutAnchor(node: HTMLElement) {
+		court.anchors.payout = node;
+		return { destroy() { if (court.anchors.payout === node) delete court.anchors.payout; } };
+	}
 	const boardConfig = c.config.game.board;
 	const dock = $derived(c.ui.layout ? aperture(c.ui.layout, boardConfig.reels, court.rows || boardConfig.rows[0], c.view.scene === 'free').dock : null);
 	const jur = $derived(c.session?.jurisdiction);
@@ -26,12 +31,16 @@
 </script>
 
 {#if dock}
-	<div class="bar dock" class:stacked={dock.stacked} class:narrow={dock.width < 275} class:in-bonus={c.view.scene === 'free'} role="group" aria-label={t('castControls')}
+	<div class="bar dock" class:stacked={dock.stacked} class:narrow={dock.width < 275} class:tight={dock.width < (dock.stacked ? 335 : 720)} class:in-bonus={c.view.scene === 'free'} role="group" aria-label={t('castControls')}
 		style:left={`${dock.x}px`} style:top={`${dock.top}px`} style:width={`${dock.width}px`} style:height={`${dock.height}px`}>
 		<div class="ledger">
-			<button type="button" class="tool info" aria-label={t('info')} title={t('info')} aria-haspopup="dialog" onclick={oninfo}><Icon name="menu" /></button>
+			<button type="button" class="tool info" aria-label={t('menu')} title={t('menu')} aria-haspopup="dialog" onclick={onmenu}><Icon name="menu" /></button>
 			<div class="credits"><ValueDisplay label={t('fictionalBalance')} value={c.session?.balance ? c.money(c.session.balance.amount) : '-'} align="left" /></div>
-			<div class="payout" class:highlighted={payoutHighlighted}><ValueDisplay label={t(running ? 'payoutRunning' : 'payoutLast')} value={payout} align="left" /></div>
+			<div class="payout" use:payoutAnchor class:highlighted={payoutHighlighted}><ValueDisplay label={t(running ? 'payoutRunning' : 'payoutLast')} value={payout} align="left" /></div>
+			<button class="tool audio" type="button" aria-label={t('sound')} title={t(c.ui.muted ? 'soundOff' : 'soundOn')} aria-pressed={!c.ui.muted}
+				onclick={() => { c.toggleSound(); if (!c.ui.muted) c.sound.play('page_turn'); }}>
+				<Icon name={c.ui.muted ? 'mute' : 'sound'} />
+			</button>
 		</div>
 		<div class="station">
 			<div class="wager">
@@ -56,7 +65,7 @@
 			{#if (!jur?.disabledAutoplay && !ante) || !jur?.disabledTurbo}
 				<div class="shortcuts">
 					{#if !jur?.disabledAutoplay && !ante}
-						<button class="tool auto" type="button" aria-label={autoLabel} title={autoLabel} aria-pressed={auto} disabled={blocked || (running && !auto)} onclick={onauto}><Icon name="auto" /><span class="auto-pip" aria-hidden="true"></span></button>
+						<button class="tool auto" type="button" aria-label={autoLabel} title={autoLabel} aria-pressed={auto} disabled={blocked || (running && !auto)} onclick={onauto}><Icon name="auto" /></button>
 					{/if}
 					{#if !jur?.disabledTurbo}<button class="tool turbo" type="button" aria-label={t('turbo')} title={t('turbo')} aria-pressed={c.ui.turbo} disabled={blocked} onclick={() => c.toggleTurbo()}><Icon name="turbo" /></button>{/if}
 				</div>
@@ -131,7 +140,6 @@
 	.tool.info { width: 40px; height: 42px; }
 	.tool.info :global(svg) { width: 48%; height: 48%; }
 	.tool[aria-pressed='true'] { background: #5a4028; color: #fff0bb; border-color: #c8a25f; }
-	.auto-pip { position: absolute; width: 0; height: 0; margin-inline-end: 1px; border-left: 4px solid currentColor; border-block: 2px solid transparent; }
 	.feature, .cast { position: relative; display: grid; place-items: center; box-sizing: border-box; height: var(--command); border-radius: 5px; font-weight: 800; }
 	.feature {
 		grid-auto-flow: column;
@@ -196,4 +204,21 @@
 	.narrow .cast { min-width: 46px; }
 	@media (hover: hover) { .tool:enabled:hover, .bet-value:enabled:hover { background: #73563765; } .feature:enabled:hover, .cast:enabled:hover { filter: brightness(1.13); } }
 	@media (prefers-reduced-motion: reduce) { .cast { transition: none; } .cast:enabled:active { transform: none; } .payout.highlighted :global(.amount) { animation: none; } }
+	.dock { border-color: #cc9f56; background: linear-gradient(175deg, #302739, #171521 58%, #211c2b); box-shadow: inset 0 0 0 2px #100d13, inset 0 0 0 3px #87583563, 0 5px 12px #070504b3; }
+	.dock .audio { width: 36px; height: 38px; flex: none; color: #ccbca6; }
+	.dock .audio[aria-pressed='true'] { background: #18352e; border-color: #428168; color: #94f1c2; }
+	.stacked .audio { height: 34px; }
+	.tight .audio { display: none; }
+	.tool.info { flex: none; background: linear-gradient(#46344a,#221e29); border-color: #95704b; }
+	.tool.info :global(svg) { width: 58%; height: 58%; }
+	.feature { background: linear-gradient(#904ab2, #532d70 60%, #391c4b); border-color: #e5aeff; box-shadow: inset 0 1px #ffc4ff7d, inset 0 -3px #24093677; }
+	.cast, .feature { overflow: hidden; }
+	.cast:not(.bonus-spin) { border-color: #ffdf8c; box-shadow: inset 0 -3px #9f570b88, inset 0 0 0 2px #9a651575, 0 0 14px #ffb52e33; }
+	.casting-mark { letter-spacing: .04em; }
+	@media (prefers-reduced-motion: no-preference) {
+		.casting-mark { animation: breathing .65s ease-in-out infinite alternate; }
+		.cast.spinning::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, #fff9c687, transparent 75%); animation: cast-light .32s ease-out both; pointer-events: none; }
+	}
+	@keyframes breathing { to { opacity: .45; } }
+	@keyframes cast-light { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 </style>

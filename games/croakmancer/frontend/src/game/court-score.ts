@@ -1,0 +1,54 @@
+/**
+ * Original, short mono samples in D for the public mix. Synthesize once, then let the same
+ * Howler bus as the recorded foley own decoding, volume, mute, playback rate and lifetime.
+ */
+type Voice = readonly [hz: number, strength: number, decay: number, delay?: number, bend?: number];
+
+function cue(duration: number, volume: number, voices: readonly Voice[]) {
+	const rate = 24000;
+	const length = Math.round(duration * rate);
+	const bytes = new Uint8Array(44 + length * 2);
+	const view = new DataView(bytes.buffer);
+	const tag = (at: number, word: string) => {
+		for (let i = 0; i < word.length; i++) bytes[at + i] = word.charCodeAt(i);
+	};
+	tag(0, 'RIFF');
+	view.setUint32(4, bytes.length - 8, true);
+	tag(8, 'WAVEfmt ');
+	view.setUint32(16, 16, true);
+	view.setUint16(20, 1, true);
+	view.setUint16(22, 1, true);
+	view.setUint32(24, rate, true);
+	view.setUint32(28, rate * 2, true);
+	view.setUint16(32, 2, true);
+	view.setUint16(34, 16, true);
+	tag(36, 'data');
+	view.setUint32(40, length * 2, true);
+	for (let i = 0; i < length; i++) {
+		let sample = 0;
+		for (const [hz, strength, decay, delay = 0, bend = 0] of voices) {
+			const time = i / rate - delay;
+			if (time <= 0) continue;
+			const envelope = (1 - Math.exp(-time * 520)) * Math.exp(-time * decay);
+			sample += strength * envelope * Math.sin(2 * Math.PI * hz * time + bend * (1 - Math.exp(-time * 47)));
+		}
+		const tail = Math.min(1, (length - 1 - i) / (rate * .018));
+		view.setInt16(44 + 2 * i, Math.round(31000 * Math.tanh(sample) * tail), true);
+	}
+	let data = '';
+	for (let i = 0; i < bytes.length; i += 4096) data += String.fromCharCode(...bytes.subarray(i, i + 4096));
+	return { channel: 'sfx' as const, volume, src: ['data:audio/wav;base64,' + btoa(data)] };
+}
+
+// The short wood strike stays neutral. The glass response follows an actual match.
+export const courtScore = {
+	page_turn: cue(.16, .26, [[392,.48,33], [1577,.24,55], [587.33,.32,29,.035]]),
+	cast_rune: cue(.29, .36, [[146.83,.54,14,0,14], [293.66,.34,16], [880,.17,19,.036], [1318.51,.1,19,.061]]),
+	match_glass: cue(.34, .29, [[587.33,.55,13], [1180,.18,17], [1769,.11,25], [880,.24,15,.043]]),
+	seal_pin: cue(.095, .25, [[440,.5,42,0,5], [1318.51,.24,50], [2349,.14,70]]),
+};
+
+const steps = [0, 3, 5, 7, 10, 12];
+export function matchRate(depth: number) {
+	return 2 ** (steps[Math.min(steps.length - 1, Math.max(0, Math.floor(depth) - 1))] / 12);
+}

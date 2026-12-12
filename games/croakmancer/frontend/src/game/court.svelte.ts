@@ -13,7 +13,7 @@ export const SEGMENT: Record<Spell, Segment> = { fireball: 'fireball', transmute
 
 export interface Flight {
 	id: number;
-	kind: 'plate' | 'flame' | 'hoard';
+	kind: 'plate' | 'flame' | 'hoard' | 'spark';
 	text: string;
 	x: number;
 	y: number;
@@ -45,6 +45,8 @@ export class CourtState {
 	clearingMatch = $state(false);
 	matchCells = $state.raw<Position[]>([]);
 	matchedInReveal = false;
+	chainDepth = $state(0);
+	matches = $state.raw<{ symbol: string; count: number }[]>([]);
 	opening = $state(0);
 	// Win counters (API units, values from setWin / updateTumbleWin / toadMultiply / setTotalWin).
 	spinWin = $state(0);
@@ -76,6 +78,8 @@ export class CourtState {
 
 	resetBonus() {
 		Object.assign(this, { stage: 0, maxStage: 0, charge: 0, chargeLimit: 9, hoard: 0, hoardActive: false, spinWin: 0, bonusTotal: 0, litPip: -1 });
+		this.chainDepth = 0;
+		this.matches = [];
 		this.card = null;
 		this.callout = null;
 		this.equation = null;

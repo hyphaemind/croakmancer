@@ -4,6 +4,7 @@
  * missing art renders as development placeholders that `studio package` refuses to ship.
  */
 import type { SlotGameConfig } from 'studio-slot-game';
+import { courtScore } from './court-score';
 import { GAME } from '../generated/game';
 import { messages, social } from '../i18n';
 import { guards } from './events';
@@ -89,8 +90,8 @@ export const config: SlotGameConfig = {
 	filler: ['L3', 'H4', 'L1', 'H2', 'L5', 'H5', 'H3', 'L4', 'L2', 'H1', 'S'],
 	sounds: {
 		// Procedural library: always shipped, and the fallback for every vendor cue below.
-		button: sfx('sfx_court_clack', .32), spin_start: sfx('sfx_court_sweep', .52),
-		reel_stop: sfx('sfx_court_clack', .52), reel_stop_scatter: sfx('sfx_hexbook_drop', .64),
+		button: sfx('sfx_court_clack', .26), spin_start: sfx('sfx_court_sweep', .39),
+		reel_stop: sfx('sfx_court_clack', .35), reel_stop_scatter: sfx('sfx_hexbook_drop', .64),
 		wheel_tick: sfx('sfx_tumble_tick', .24), wheel_stop: sfx('sfx_court_clack', .58),
 		spell_good: sfx('sfx_court_chime', .42), spell_dud: sfx('sfx_court_fizzle', .54),
 		spell_fire: sfx('sfx_court_impact', .60), spell_transmute: sfx('sfx_court_chime', .56),
@@ -118,6 +119,7 @@ export const config: SlotGameConfig = {
 		music_bigwin_epic: music('mus_bigwin_stage2', .52), music_bigwin_croakmancer: music('mus_bigwin_stage3', .56),
 		music_bigwin_max: music('mus_bigwin_stage3', .6),
 		bigwin_landing: sfx('sting_bigwin_resolve', .7),
+		...courtScore,
 		...vendorSounds,
 	},
 	// Geometric tiers against the total bet (cosmetic only: they never affect awards). durationMs is each
