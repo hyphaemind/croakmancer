@@ -10,7 +10,14 @@ export type SpinTiming = {
 	beats: { overshoot?: number };
 };
 
-// The needle points into the upper-right quadrant of the painted wheel.
+export function wheelStage(width: number, height: number) {
+	const reserve = height < 250 ? 114 : height < 480 ? 136 : 144;
+	const space = Math.max(52, height - reserve);
+	const size = Math.min(width * .62, height * .62, space - 6);
+	const y = Math.min((height - size) / 2, space - size);
+	return { size, y };
+}
+
 export const wheelStep = (angle: number) => Math.floor((angle + 45) / 90);
 
 const landingAngles: Record<Segment, number> = { fireball: 0, swirl: 270, toad: 180, smoke: 90 };

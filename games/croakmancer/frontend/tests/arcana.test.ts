@@ -1,8 +1,18 @@
 import { performanceOf } from '../src/game/croakus-motion';
 import { arcFlight, cinderImpact, ignition, sneezeTrail, transmuteContact } from '../src/game/arcana';
 import { expect, it } from 'vitest';
-import { wheelStep, wheelLanding, wheelIcons } from '../src/game/spell-wheel';
+import { wheelStep, wheelLanding, wheelIcons, wheelStage } from '../src/game/spell-wheel';
 import authoredSpin from '../../assets/runtime/assets/ui/W1/spin.json';
+
+it.each([
+	[180, 210, 114], [232, 271, 136], [361, 421, 136], [576, 672, 144],
+])('keeps the full wheel above the result on a %d by %d aperture', (width, height, clearance) => {
+	const wheel = wheelStage(width, height);
+	expect(wheel.y).toBeGreaterThanOrEqual(0);
+	expect(wheel.y + wheel.size).toBeLessThanOrEqual(height - clearance);
+	expect(wheel.size).toBeGreaterThanOrEqual(86);
+	expect(wheel.size).toBeLessThan(width);
+});
 
 it('ticks at the spoke, not the segment centre, even after a dropped frame', () => {
 	expect(wheelStep(44.99)).toBe(0);

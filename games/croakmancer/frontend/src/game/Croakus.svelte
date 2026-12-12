@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { sneezeTrail } from './arcana';
+	import { wheelStage } from './spell-wheel';
 	import { performanceOf } from './croakus-motion';
 	import { paint } from './croakus-paint';
 	import Astrolabe from './Astrolabe.svelte';
@@ -40,9 +41,10 @@
 			: { x: board.x, y: board.y + board.height / 2 },
 		court.breath.phase,
 	) : []);
+	const wheel = $derived(wheelStage(board.width, board.height));
 	const beam = $derived(pose === 'point' ? {
 		x1: place.left + place.w * .513, y1: height - place.bottom - place.h * .405,
-		x2: board.x + board.width / 2, y2: board.y + board.height / 2,
+		x2: board.x + board.width / 2, y2: board.y + wheel.y + wheel.size / 2,
 	} : null);
 
 	function animate(canvas: HTMLCanvasElement) {

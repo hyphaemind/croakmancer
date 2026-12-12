@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { SlotController } from 'studio-slot-game';
 	import { courtOf, SEGMENT } from './court.svelte';
-	import { wheelIcons } from './spell-wheel';
+	import { wheelIcons, wheelStage } from './spell-wheel';
 	import { aperture, asset, courtColumns } from './presentation';
 	import { minWinCount, triggerTable, candlesFor, spellEffect, stageRewards, stages, M } from './rules';
 	import Croakus from './Croakus.svelte';
@@ -41,8 +41,8 @@
 	const wheelBox = $derived.by(() => {
 		if (!board || !layout) return null;
 		if (court.wheel.mode === 'big') {
-			const size = Math.min(board.width, board.height) * 0.62;
-			return { x: board.x + (board.width - size) / 2, y: board.y + (board.height - size) / 2, size };
+			const { size, y } = wheelStage(board.width, board.height);
+			return { x: board.x + (board.width - size) / 2, y: board.y + y, size };
 		}
 		const size = Math.max(28, Math.min(layout.height * .073, layout.width * (portrait ? .16 : .06)));
 		if (portrait) {
@@ -539,7 +539,10 @@
 	@media (max-height: 560px) and (orientation: landscape) {
 		.spell-card { padding: 8px; }
 		.card-row { gap: 6px; }
-		.card-row > img { width: 28px; }
+		.card-row > img, .morph img { display: none; }
+		.spell-card .tag { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+		.spell-card { text-align: center; }
+		.card-row > div { width: 100%; }
 		.spell-card h3 { font-size: 18px; }
 		.spell-card p { font: 500 12px/1.25 var(--ui-font-body); }
 		.meters .panel, .counters { padding: 5px 6px; }
