@@ -2,10 +2,11 @@
 	import { fade } from 'svelte/transition';
 	import { asset } from './presentation';
 	import { courtImage, type CourtScene } from './court-art';
-	type Atlas = { texture: string; glowTexture?: string; frameSize: [number, number]; columns: number; fps: number; frameCount: number; blendMode: string };
+	type Atlas = { texture: string; frameSize: [number, number]; columns: number; fps: number; frameCount: number };
 	type Props = { portrait: boolean; scene: CourtScene; coveredEntry?: boolean };
 	const { portrait, scene, coveredEntry = false }: Props = $props();
-	let canvas: HTMLCanvasElement;
+	// The eleven lights have fixed paths. Their positions are independent of the book.
+	const lights = [[6,47],[13,38],[21,55],[29,28],[10,76],[84,61],[93,50],[77,30],[88,23],[70,35],[94,73]];
 	const group = $derived(scene === 'base' ? 'base' : 'free');
 	const motion = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 	// Start warming the current orientation when the seal starts, not on base-game startup.
@@ -21,97 +22,52 @@
 			void img.decode().catch(() => {});
 		}
 	});
-	type Sheet = { def: Atlas; texture: HTMLImageElement; glow?: HTMLImageElement };
-	let manifest: Promise<Record<string, Atlas>> | undefined;
-	const sheets = new Map<string, Promise<Sheet>>();
-	function image(name: string) {
-		const img = new Image();
-		img.src = asset(`ambient/${name}`);
-		return img.decode().then(() => img);
-	}
-	function atlas(id: string) {
-		const cached = sheets.get(id);
-		if (cached) return cached;
-		manifest ??= fetch(asset('ambient/ambient.json')).then((r) => r.json() as Promise<Record<string, Atlas>>).catch((error) => {
-			manifest = undefined;
-			throw error;
-		});
-		const pending = manifest.then(async (data) => {
-			const def = data[id];
-			const [texture, glow] = await Promise.all([image(def.texture), def.glowTexture ? image(def.glowTexture) : undefined]);
-			return { def, texture, glow };
-		}).catch((error) => {
-			sheets.delete(id);
-			throw error;
-		});
-		sheets.set(id, pending);
-		return pending;
-	}
-	// The library uses a CSS light. Only Hex Hour and Toadpocalypse have particle sheets.
-	$effect(() => {
-		const current = scene;
-		if (current === 'base') return;
-		let resume: (() => void) | undefined;
-		let raf = 0, cancelled = false, last = -1;
-		const ctx = canvas.getContext('2d');
-		if (!ctx) return;
-		const ids = current === 'free' ? ['AMB5', 'AMB2'] : ['AMB5'];
-		void Promise.all(ids.map(async (id) => [id, await atlas(id)] as const)).then((entries) => {
-			const sheets = Object.fromEntries(entries);
-			function paint(now: number) {
-				if (!ctx || cancelled) return;
-				const reduced = motion?.matches;
-				const frame = reduced ? 0 : Math.floor(now / (1000 / 24));
-				// Preserve detail on phones while capping the two ambient layers to a 1080p budget.
-				const width = canvas.clientWidth, height = canvas.clientHeight;
-				const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2073600 / Math.max(1, width * height)));
-				const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
-				const resized = canvas.width !== w || canvas.height !== h;
-				if (resized) { canvas.width = w; canvas.height = h; }
-				if (resized || last !== frame) {
+	// Fog is authored at 384 × 96. Only upload changed atlas frames, at native
+	// resolution, and let the compositor move the strip behind the board.
+	function fog(node: HTMLCanvasElement) {
+		const c = node.getContext('2d');
+		if (!c) return;
+		let frameId = 0, disposed = false;
+		const sheet = new Image();
+		async function load() {
+			const response = await fetch(asset('ambient/ambient.json'));
+			const { AMB5: def } = await response.json() as { AMB5: Atlas };
+			if (disposed) return;
+			sheet.src = asset(`ambient/${def.texture}`);
+			await sheet.decode();
+			if (disposed) return;
+			const [w, h] = def.frameSize;
+			node.width = w;
+			node.height = h;
+			let last = -1;
+			function draw(now: number) {
+				if (disposed || !c) return;
+				const frame = Math.floor(now * def.fps / 1000) % def.frameCount;
+				if (frame !== last) {
 					last = frame;
-					ctx.clearRect(0, 0, w, h);
-					ctx.imageSmoothingQuality = 'high';
-					const draw = (id: string, x: number, y: number, width: number, height: number, shift = 0, alpha = 1) => {
-						const { def, texture, glow } = sheets[id];
-						const index = (Math.floor(frame * def.fps / 24) + shift) % def.frameCount;
-						const [fw, fh] = def.frameSize, sx = index % def.columns * fw, sy = Math.floor(index / def.columns) * fh;
-						ctx.globalAlpha = alpha;
-						ctx.globalCompositeOperation = def.blendMode === 'add' ? 'lighter' : 'source-over';
-						ctx.drawImage(texture, sx, sy, fw, fh, x, y, width, height);
-						if (glow) {
-							ctx.globalCompositeOperation = 'lighter';
-							ctx.globalAlpha = alpha * .55;
-							ctx.drawImage(glow, sx, sy, fw, fh, x, y, width, height);
-						}
-					};
-					const drift = reduced ? 0 : Math.sin(frame * .013);
-					draw('AMB5', w * (-.035 + .03 * drift), h * .68, w * 1.07, h * .25, 0, .42);
-					if (current === 'free') draw('AMB2', 0, 0, w, h, 0, .50);
+					c.clearRect(0, 0, w, h);
+					c.drawImage(sheet, frame % def.columns * w, Math.floor(frame / def.columns) * h, w, h, 0, 0, w, h);
 				}
-				if (!reduced) raf = requestAnimationFrame(paint);
+				frameId = requestAnimationFrame(draw);
 			}
-			if (!cancelled) {
-				resume = () => {
-					cancelAnimationFrame(raf);
-					last = -1;
-					raf = requestAnimationFrame(paint);
-				};
-				resume();
-				motion?.addEventListener('change', resume);
-				window.addEventListener('resize', resume);
-			}
-		}).catch((error) => { if (!cancelled) console.warn('Croakmancer ambient could not load', error); });
-		return () => {
-			cancelled = true;
-			cancelAnimationFrame(raf);
-			if (resume) {
-				motion?.removeEventListener('change', resume);
-				window.removeEventListener('resize', resume);
-			}
-			ctx.clearRect(0, 0, canvas.width, canvas.height);
-		};
-	});
+			tick = draw;
+			sync();
+		}
+		let tick: FrameRequestCallback | undefined;
+		function sync() {
+			cancelAnimationFrame(frameId);
+			if (!document.hidden && !motion?.matches && tick) frameId = requestAnimationFrame(tick);
+		}
+		document.addEventListener('visibilitychange', sync);
+		motion?.addEventListener('change', sync);
+		void load().catch(error => { if (!disposed) console.warn('Court mist unavailable', error); });
+		return { destroy() {
+			disposed = true;
+			cancelAnimationFrame(frameId);
+			document.removeEventListener('visibilitychange', sync);
+			motion?.removeEventListener('change', sync);
+		} };
+	}
 </script>
 
 <div class="court" class:covered-entry={coveredEntry} aria-hidden="true" data-scene={scene}>
@@ -123,7 +79,13 @@
 			{/if}
 		</div>
 	{/key}
-	<canvas class="ambient" bind:this={canvas}></canvas>
+	{#if group === 'free'}<canvas class="ambient" use:fog></canvas>{/if}
+	<div class="motes">
+		{#each lights as point, i}
+			<i style:left={`${point[0]}%`} style:top={`${point[1]}%`} style:--drift={`${i % 2 ? -1 : 1}`}
+				style:animation-delay={`-${i * 1.71}s`} style:animation-duration={`${6.3 + (i % 4) * 1.6}s`}></i>
+		{/each}
+	</div>
 </div>
 
 <style>
@@ -148,8 +110,28 @@
 		.omen { transition: none; }
 		.court[data-scene='base']::before { animation: none; }
 	}
-	.ambient { z-index: 2; }
-	.court[data-scene='base'] .ambient { display: none; }
+	.ambient { z-index: 2; inset: 68% auto auto -4%; width: 108%; height: 25%; opacity: .42; }
+	.motes { position: absolute; inset: 0; z-index: 2; color: #ffcc69; }
+	.motes i {
+		position: absolute; width: clamp(2px, .3vmin, 4px); aspect-ratio: 1;
+		background: #fffbd9; border-radius: 55% 0; box-shadow: 0 0 3px 1px currentColor, 0 0 10px 3px currentColor;
+		opacity: 0;
+	}
+	.motes i:nth-child(3n) { width: 2px; box-shadow: 0 0 6px 2px currentColor; }
+	[data-scene='free'] .motes { color: #a6ffeb; }
+	[data-scene='storm'] .motes { color: #ff763c; }
+	@media (prefers-reduced-motion: no-preference) {
+		.ambient { animation: drift 14s ease-in-out infinite alternate; }
+		.motes i { animation: float 8s ease-in-out infinite; }
+	}
+	@keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+	@keyframes float {
+		0% { transform: translate(0, 4vh) rotate(-20deg); opacity: 0; }
+		28% { opacity: .5; }
+		48% { transform: translate(calc(var(--drift) * 2.6vw), -3vh) rotate(50deg); opacity: .24; }
+		67% { opacity: .57; }
+		91%, 100% { transform: translate(calc(var(--drift) * -1vw), -13vh) rotate(145deg); opacity: 0; }
+	}
 	.court[data-scene='storm']::after { background: radial-gradient(ellipse at 21% 34%, #ea64561a, transparent 51%), linear-gradient(90deg, transparent 54%, #130e1c80); }
 	.court[data-scene='free'] .plate { filter: saturate(1.15); }
 </style>

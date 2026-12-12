@@ -468,6 +468,26 @@ function crownPin() {
 	return pin;
 }
 
+/** An open laurel behind the crowned toad, legible even when the clasp is only eight pixels wide. */
+function laurel() {
+	const leaf = new Graphics({ label: 'Crown Toad · laurel' });
+	leaf.circle(0, 12, 45).fill({ color: 0x34774e, alpha: .26 });
+	leaf.circle(0, 12, 39).fill({ color: 0x69eda6, alpha: .11 });
+	for (const side of [-1, 1]) {
+		leaf.moveTo(0, 58).quadraticCurveTo(57 * side, 50, 50 * side, -8)
+			.stroke({ color: 0x512615, width: 5 });
+		leaf.moveTo(0, 58).quadraticCurveTo(57 * side, 50, 50 * side, -8)
+			.stroke({ color: 0xffce6b, width: 2 });
+		for (const [x, y, u, v] of [[49, 11, 60, -7], [43, 28, 60, 13], [33, 41, 55, 34], [18, 52, 39, 50]]) {
+			leaf.poly([x * side, y, (x + 1) * side, y - 8, u * side, v, (x + 10) * side, y - 1]).fill(0xb77529);
+			leaf.poly([x * side, y, (x + 1) * side, y - 8, u * side, v]).fill(0xffe695);
+		}
+	}
+	leaf.poly([-9, 56, 0, 50, 9, 56, 0, 63]).fill(0xffdc72);
+	leaf.poly([-5, 56, 0, 53, 5, 56, 0, 60]).fill(0x4cf2be);
+	return leaf;
+}
+
 /**
  * Hex Toads follow their reel cell. Toads keep their order inside a column under gravity, so the k-th toad of
  * a reel (top to bottom) is the k-th T symbol of that column; the reel's own T art is hidden while a toad
@@ -529,6 +549,8 @@ export class ToadLayer {
 		const pin = entry.body.addChild(crownPin());
 		entry.crown = pin;
 		const unit = ctx.config.cell.width / 128;
+		const wreath = entry.body.addChildAt(laurel(), 0);
+		wreath.scale.set(unit);
 		const y = entry.sign.y;
 		pin.position.set(-51.5 * unit, y);
 		pin.scale.set(unit);
@@ -536,10 +558,12 @@ export class ToadLayer {
 		const gleam = pin.addChild(new Graphics());
 		gleam.star(0, 0, 4, 6, 1.4).fill(0xfffde0);
 		gleam.alpha = pin.alpha = 0;
+		wreath.alpha = 0;
 		let seated = false;
 		const seat = () => {
 			seated = true;
-			pin.alpha = 1;
+			pin.alpha = wreath.alpha = 1;
+			wreath.scale.set(unit);
 			pin.y = y;
 			pin.scale.set(unit);
 			gleam.alpha = 0;
@@ -550,6 +574,9 @@ export class ToadLayer {
 				if (quiet(ctx)) return seat();
 				const fall = Math.min(1, p / .48);
 				const shine = Math.max(0, (p - .48) / .52);
+				const unfurl = 1 - (1 - Math.max(0, p - .12) / .88) ** 3;
+				wreath.scale.set(unit * (.52 + .48 * unfurl), unit);
+				wreath.alpha = unfurl;
 				pin.alpha = Math.min(1, fall * 3);
 				pin.y = y - unit * 9 * (1 - fall * fall);
 				pin.scale.set(unit * (.7 + .3 * fall));
