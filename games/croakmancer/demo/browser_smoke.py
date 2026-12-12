@@ -15,6 +15,46 @@ class Static(SimpleHTTPRequestHandler):
         pass
 
 
+def observe_cast(page):
+    page.evaluate("""() => {
+        const court = window.__studio;
+        const sound = court.sound;
+        const play = sound.play.bind(sound);
+        window.cues = [];
+        sound.play = (name, ...args) => {
+            window.cues.push([name, court.session.status]);
+            return play(name, ...args);
+        };
+        window.survivors = [];
+        const reels = court.ctx.reels;
+        const tumble = reels.tumble.bind(reels);
+        reels.tumble = async (gone, ...args) => {
+            const cells = reels.visibleSymbols().flatMap((column, reel) => column.map((_, i) => {
+                const row = i + 1;
+                const holes = gone.filter(p => p.reel === reel);
+                if (holes.some(p => p.row === row)) return null;
+                const next = row + holes.filter(p => p.row > row).length;
+                return { view: reels.view({ reel, row }), reel, next };
+            })).filter(Boolean);
+            await tumble(gone, ...args);
+            window.survivors.push(cells.every(c => reels.view({ reel: c.reel, row: c.next }) === c.view));
+        };
+    }""")
+
+
+def check_refill(page, dock):
+    assert page.evaluate('window.survivors.every(Boolean)'), "Surviving symbols were replaced during the refill"
+    assert page.evaluate("window.cues.some(([cue, status]) => cue === 'cast_rune' && status === 'playing')")
+    assert page.evaluate("window.cues.filter(([cue]) => cue === 'match_glass').length === 1")
+    page.evaluate("window.cues.length = 0")
+    dock.locator('.cast').click()
+    page.wait_for_function("window.__studio.canBet && window.__studio.session.balance.amount === 999000000")
+    cues = page.evaluate("window.cues.map(([cue]) => cue)")
+    assert cues.count('seal_wood') in (1, 2) and 'match_glass' not in cues, cues
+    assert 'win_small' not in cues and 'win_nice' not in cues
+    assert page.evaluate("window.survivors.length === 1")
+
+
 def check(browser, url, width, height, reduced=False):
     page = browser.new_page(
         viewport={"width": width, "height": height},
@@ -115,12 +155,16 @@ def check(browser, url, width, height, reduced=False):
         if height < 500:
             dock.locator('.turbo').click()
             assert dock.locator('.turbo').get_attribute('aria-pressed') == 'true'
+        if width == 1440:
+            observe_cast(page)
         dock.locator(".cast").click()
         page.wait_for_function("""() => window.__studio.session.status === 'ready' &&
             document.querySelector('.round-announcement').textContent.trim().length > 0""")
         shot("settled")
         beats = page.evaluate('window.beats')
         assert 'cast' in beats and 'match' in beats and 'cheer' not in beats, beats
+        if width == 1440:
+            check_refill(page, dock)
         if height < 500:
             assert not errors, errors
             print(f'Smoke {width}x{height}: landscape Turbo, cast and neutral match')
