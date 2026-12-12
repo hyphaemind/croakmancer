@@ -17,6 +17,14 @@ export function wheelLanding(segment: Segment, timing: SpinTiming | null) {
 	return timing?.allTargetsRotationModulo360[segment] ?? landingAngles[segment];
 }
 
+/** Native 2x artboard. Keep the independently painted seals upright inside their rotating fields. */
+export const wheelIcons = [
+	{ segment: 'fireball', x: 305, y: 143 },
+	{ segment: 'swirl', x: 305, y: 305 },
+	{ segment: 'toad', x: 143, y: 305 },
+	{ segment: 'smoke', x: 143, y: 143 },
+] as const;
+
 /** Sample between authored frames so the artwork can move on every rendered frame. */
 export function sampleWheelPose(poses: WheelPose[], time: number): WheelPose {
 	const index = Math.floor(time);

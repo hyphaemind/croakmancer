@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { SlotController } from 'studio-slot-game';
 	import { courtOf, SEGMENT } from './court.svelte';
+	import { wheelIcons } from './spell-wheel';
 	import { aperture, asset, courtColumns } from './presentation';
 	import { minWinCount, triggerTable, candlesFor, spellEffect, stageRewards, stages, M } from './rules';
 	import Croakus from './Croakus.svelte';
@@ -130,7 +131,12 @@
 				style:--art-size={`${WHEEL_ART_SIZE}px`} style:--wheel-travel={c.ui.turbo ? '180ms' : '380ms'}
 				style:transform={`translate(${wheelBox.x}px, ${wheelBox.y}px) scale(${wheelBox.size / WHEEL_ART_SIZE})`}>
 				<div class="rotor" style:transform={`rotate(${court.wheel.angle}deg)`}>
-					<img src={asset('ui/W1/segment_disc_2x.png')} alt="" />
+					<div class="enamel"></div>
+					{#each wheelIcons as icon (icon.segment)}
+						<img class="wheel-icon" src={asset(`ui/W1/icon_${icon.segment}_2x.png`)} alt=""
+							style:left={`${icon.x - 56}px`} style:top={`${icon.y - 56}px`}
+							style:transform={`rotate(${-court.wheel.angle}deg)`} />
+					{/each}
 					{#if court.wheel.segment}
 						<img class="flare" src={asset(`ui/W1/flare_${court.wheel.segment}_glow_2x.png`)} alt=""
 							style:opacity={court.wheel.lit ? (court.wheel.mode === 'big' ? 0.5 : 0.28) : court.wheel.flare * 0.45} />
@@ -325,6 +331,12 @@
 	}
 	@keyframes radiance { 0% { opacity: 0; rotate: -28deg; } 25% { opacity: .8; } 85% { opacity: .72; } 100% { opacity: 1; rotate: 16deg; } }
 	.wheel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+	.enamel {
+		position: absolute; inset: 0;
+		background: radial-gradient(closest-side, #170c1a 18%, #ffffff16 52%, #10081090 75%),
+			conic-gradient(#6e321b 0deg 90deg, #492076 90deg 180deg, #0c4a39 180deg 270deg, #413451 270deg);
+	}
+	.wheel .wheel-icon { width: 112px; height: 112px; inset: auto; filter: drop-shadow(0 4px 4px #0c0716a6); }
 	.rotor { position: absolute; inset: 0; isolation: isolate; clip-path: circle(39%); }
 	/* The spokes belong to the rotating disc. Feather the cuts underneath the fixed bezel and hub. */
 	.spokes { mask-image: radial-gradient(circle closest-side, transparent 28%, #000 32%); }
@@ -467,10 +479,15 @@
 	.portrait.compact .spell-tag small { display: none; }
 	.portrait.compact .spell-tag strong { font-size: 10px; }
 
-	@container (max-width: 248px) {
-		.bonus:not(.portrait) .counters { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+	@container (max-width: 420px) {
+		.bonus:not(.portrait) .counters { grid-template-columns: minmax(0, 1fr); gap: clamp(2px, .65dvh, 8px); }
 		.bonus:not(.portrait) .counters :is(.spins, .win-row) { padding: 0; border: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px; }
-		.bonus:not(.portrait) .counters strong { font-size: 14px; }
+		.bonus:not(.portrait) .counters strong { font-size: clamp(13px, min(7.5cqw, 3dvh), 24px); white-space: nowrap; }
+		.bonus:not(.portrait) .counters .spins strong { font-size: clamp(16px, min(9cqw, 3.6dvh), 30px); }
+		.bonus:not(.portrait) .counters .total { border-top: 1px solid #f0cca438; padding-top: .5dvh; }
+		.bonus:not(.portrait) .panel { background: linear-gradient(120deg, #302338, #17141ff5 75%); border-color: #ad86569c; box-shadow: inset 0 0 0 2px #1a101c, 0 6px 20px #0b061341; }
+	}
+	@container (max-width: 248px) {
 		.bonus:not(.portrait) .hoard { gap: 3px 5px; }
 	}
 	@media (max-height: 560px) and (orientation: landscape) {

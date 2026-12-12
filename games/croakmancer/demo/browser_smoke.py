@@ -80,8 +80,23 @@ def check(browser, url, width, height, reduced=False):
         page.wait_for_function("""() => window.__studio.session.status === 'ready' &&
             document.querySelector('.round-announcement').textContent.trim().length > 0""")
         shot("settled")
+        # This static demo plays a recorded bonus. Never run this against a wallet.
+        dock.locator(".feature").click()
+        page.locator('.bonus-card[data-mode="toadpocalypse"] .primary').click()
+        panel = page.locator(".bonus-rail .counters")
+        panel.wait_for(timeout=60000)
+        page.wait_for_function("""() => {
+            const icons = [...document.querySelectorAll('.rotor .wheel-icon')];
+            return icons.length === 4 && icons.every(i => i.complete && i.naturalWidth > 0);
+        }""")
+        assert panel.locator("strong").evaluate_all("""nodes => nodes.length === 3 &&
+            nodes.every(el => el.scrollWidth <= el.clientWidth + 1 &&
+                el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1)
+        """), "A bonus value is clipped or split across lines"
+        page.locator(".takeover[open]").wait_for(state="hidden", timeout=30000)
+        shot("hex-hour")
         assert not errors, errors
-        print(f"Smoke {width}x{height} reduced={reduced}: intro, dock, mixer, audio decode, 4 cards, recorded cast settled")
+        print(f"Smoke {width}x{height} reduced={reduced}: intro, dock, mixer, audio decode, 4 cards, recorded cast settled, bonus values and 4 seals")
     except Exception:
         print("Browser errors", errors)
         shot("failure")

@@ -179,6 +179,8 @@ export const en: Record<string, string> = {
 	roundNoMatch: 'No winning symbols this round.',
 	roundBonusSpins: 'Hex Hour triggered with {count} spins.',
 	introCascadeExample: 'Example: match, clear, refill',
+	hexTipCrown: 'The biggest toad in the opening storm becomes the Crown Toad. It boosts every winning spin.',
+	hexTipMaxStage: 'You start at the final stage with the Royal Hoard active.',
 	hexTipSpells: 'Each spin starts with a spell.',
 	hexTipCandles: 'A spin without a win lights a candle. Candles unlock stages.',
 	hexTipHoard: 'Toad signs from spins without a win go into the Royal Hoard. From stage {stage}, it boosts winning multipliers.',

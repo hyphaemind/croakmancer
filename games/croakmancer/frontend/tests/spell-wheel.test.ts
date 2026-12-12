@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import authoredSpin from '../../assets/runtime/assets/ui/W1/spin.json';
 import type { Segment } from '../src/game/court.svelte';
-import { sampleWheelPose, wheelLanding } from '../src/game/spell-wheel';
+import { sampleWheelPose, wheelIcons, wheelLanding } from '../src/game/spell-wheel';
 
 describe('spell wheel', () => {
 	it('lands under the pointer for every spell when the motion asset is unavailable', () => {
@@ -11,6 +11,13 @@ describe('spell wheel', () => {
 			const landing = wheelLanding(segment, null);
 			expect((degrees + landing + 360) % 360).toBeCloseTo(45);
 			expect(landing).toBe(wheelLanding(segment, authoredSpin));
+		}
+	});
+
+	it('keeps the four upright emblems on the authored 2x centers', () => {
+		expect(wheelIcons.map(item => item.segment)).toEqual(authoredSpin.segments);
+		for (const { segment, x, y } of wheelIcons) {
+			expect([x, y]).toEqual(authoredSpin.iconCentersPxAt1x[segment].map(c => c * 2));
 		}
 	});
 

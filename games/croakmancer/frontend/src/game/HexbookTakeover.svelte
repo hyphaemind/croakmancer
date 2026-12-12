@@ -62,8 +62,13 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 				{#if frame.rule}<p class="rule">{frame.rule}</p>{/if}
 					<ul class="tips">
 						<li>{t('hexTipSpells')}</li>
-						<li>{t('hexTipCandles')}</li>
-						<li>{t('hexTipHoard', { stage: M.backfire.hoardActiveFrom })}</li>
+						{#if frame.variant === 'toadpocalypse'}
+							<li>{t('hexTipCrown')}</li>
+							<li>{t('hexTipMaxStage')}</li>
+						{:else}
+							<li>{t('hexTipCandles')}</li>
+							<li>{t('hexTipHoard', { stage: M.backfire.hoardActiveFrom })}</li>
+						{/if}
 					</ul>
 				{/if}
 				<button type="button" class="action proceed" bind:this={action} onclick={onaction}>{frame.continueLabel}</button>
@@ -96,6 +101,10 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 	.spins { color: #fdf5d9; font: 900 clamp(1.55rem, 6vw, 2.75rem)/1 var(--ui-font-marquee); margin: .44rem 0; text-transform: uppercase; }
 	.rule { color: var(--paper); font: 500 clamp(.82rem, 3.8vw, 1rem)/1.35 system-ui; margin: 0; }
 	.tips { margin: 8px auto 0; padding-inline-start: 18px; max-width: 42ch; color: #ede1e8; text-align: start; font: 500 13px/1.35 system-ui, sans-serif; }
+	.tips li { font: 550 13px/1.45 var(--ui-font-body); letter-spacing: 0; text-transform: none; padding-block: 2px; }
+	.tips li::marker { color: var(--seal-ink); }
+	.plate:not(.closing) { background: radial-gradient(ellipse at top, color-mix(in srgb, var(--seal-ink) 20%, #1b1425), #15131f 70%); }
+	.plate:not(.closing) .proceed { background: var(--court-cta); color: #281904; border-color: #ffde91; }
 	.closing h2 { font-size: clamp(1.65rem, 7vw, 3.4rem); }
 	.closing .spins { font-variant-numeric: tabular-nums; font-size: clamp(2.25rem, 13vw, 5.2rem); overflow-wrap: anywhere; }
 	.closing.earned .spins { color: #ffe2a0; text-shadow: 0 2px #a56022, 0 0 20px #bf7e5566; }
