@@ -43,6 +43,8 @@ export interface SlotGameConfig<TEvent extends BaseBookEvent = BaseBookEvent> {
 	layout?: (input: LayoutInput) => Layout;
 	/** Optionally suppress the speculative spin while the round loads for reduced motion. */
 	reduceMotion?: () => boolean;
+	/** The title stages the outgoing board only after accepting a reveal. */
+	deferSpinUntilReveal?: boolean;
 	game: GameDefinition;
 	assets: SlotAssets;
 	symbolStyles: Record<string, SymbolStyle>;

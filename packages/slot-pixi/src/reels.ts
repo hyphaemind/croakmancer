@@ -37,7 +37,21 @@ export interface ReelLanding {
 	dissolve?: number;
 }
 
-export interface TumbleMotion { clear: number; fall: number; dissolve?: boolean }
+export interface RefillDrop {
+	view: SymbolView;
+	reel: number;
+	row: number;
+	from: number;
+}
+
+export interface TumbleMotion {
+	clear: number;
+	fall: number;
+	dissolve?: boolean;
+	signal?: AbortSignal;
+	/** Opt into continuous symbol views and one synchronized, title-directed fall. */
+	refill?: (drops: RefillDrop[]) => Promise<void>;
+}
 
 /**
  * Pure Math SDK tumble of one column (`column` = rows+2 entries incl. padding, `gone` = removed rows 1..rows,
@@ -218,6 +232,17 @@ export class ReelSet extends Container {
 		this.slam = null;
 	}
 
+	/** Commit the authoritative board, exposing the same stop control to bespoke transitions. */
+	async landBoard(board: BoardSymbol[][], present: (signal: AbortSignal) => Promise<void>) {
+		this.setBoard(board);
+		const stop = this.slam = new AbortController();
+		try {
+			if (!this.clock.instant) await present(stop.signal);
+		} finally {
+			if (this.slam === stop) this.slam = null;
+		}
+	}
+
 	private normaliseColumn(col: BoardSymbol[]): string[] {
 		const names = col.map((s) => s.name);
 		if (this.opts.padding) return names;
@@ -342,20 +367,37 @@ export class ReelSet extends Container {
 				if (!v) return;
 				const duration = motion?.clear ?? 220;
 				await Promise.all([
-					tween(this.clock, v, { alpha: 0 }, { duration }),
-					motion?.dissolve ? undefined : tween(this.clock, v.art.scale, { x: v.art.scale.x * 0.6, y: v.art.scale.y * 0.6 }, { duration }),
+					tween(this.clock, v, { alpha: 0 }, { duration, signal: motion?.signal }),
+					motion?.dissolve ? undefined : tween(this.clock, v.art.scale, { x: v.art.scale.x * 0.6, y: v.art.scale.y * 0.6 }, { duration, signal: motion?.signal }),
 				]);
 			}),
 		);
 		onRefill?.();
 		const h = this.opts.cellHeight;
 		const jobs: Promise<unknown>[] = [];
+		const drops: RefillDrop[] = [];
 		this.columns.forEach((column, r) => {
 			const gone = new Set(exploding.filter((p) => p.reel === r).map((p) => p.row + pad));
 			if (!gone.size) return;
 			const { next, from } = tumbleColumn(column, gone, (newSymbols[r] ?? []).map((s) => s.name), this.opts.padding, rows);
 			this.columns[r] = next;
 			const reel = this.reels[r];
+			if (motion?.refill && this.opts.padding) {
+				// Recycle removed views for the new strip. The old top pad is the last entrant.
+				const released = [...gone].map(row => reel.views[row]);
+				const kept = reel.views.slice(0, rows + 1).filter((_, i) => !gone.has(i));
+				reel.views.splice(0, rows + 1, ...released, ...kept);
+				released.forEach((v, i) => {
+					v.setSymbol(next[i]);
+					v.reset();
+					v.y = (i - released.length - 1) * h;
+				});
+				reel.views[0].y = -h;
+				from.forEach((start, i) => {
+					if (start !== i + 1) drops.push({ view: reel.views[i + 1], reel: r, row: i + 1, from: start });
+				});
+				return;
+			}
 			reel.layoutStatic(next);
 			for (let row = 1; row <= rows; row++) {
 				const v = reel.view(row);
@@ -372,6 +414,15 @@ export class ReelSet extends Container {
 				}
 			}
 		});
+		if (drops.length && motion?.refill) {
+			try { await motion.refill(drops); }
+			finally {
+				for (const { view, row } of drops) {
+					view.y = (row - 1) * h;
+					view.alpha = 1;
+				}
+			}
+		}
 		await Promise.all(jobs);
 	}
 
