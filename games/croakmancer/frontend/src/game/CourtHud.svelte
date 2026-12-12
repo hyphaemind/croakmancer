@@ -83,7 +83,7 @@
 	</div>
 
 	<Croakus {court} {portrait} {supporting} width={layout.width} height={layout.height} bar={layout.height - board.dock.top} {board} top={croakusTop}
-		envelopeTop={bonus ? board.envelopeTop : undefined} />
+		turbo={c.ui.turbo} envelopeTop={bonus ? board.envelopeTop : undefined} />
 
 	<div class="court-hud" class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
 		style:--board-x={`${board.x}px`}

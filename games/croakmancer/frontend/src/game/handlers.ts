@@ -216,6 +216,7 @@ export async function toadMultiply(e: ToadMultiplyEvent, ctx: PresenterContext) 
 	await wait(ctx.clock, e.toads.length * 140 + 600);
 	if (e.hoard > 0) {
 		await fly(ctx, 'hoard', `+${e.hoard}`, s.anchor('hoard'), s.anchor(`term-${terms.length}`) ?? s.anchor('equation'), 560);
+		s.act('hoard');
 		s.hoardPulse++;
 	}
 	if (s.equation) s.equation = { ...s.equation, shown: parts.length + 1 };
@@ -263,6 +264,7 @@ export async function toadToPond(e: ToadToPondEvent, ctx: PresenterContext) {
 	}));
 	s.hoard = e.hoard;
 	s.hoardPop = { text: `+${e.added}`, key: s.key() };
+	s.act('hoard');
 	ctx.sound.play('hoard_add');
 	await callout;
 }
@@ -276,6 +278,7 @@ export async function meterCharge(e: MeterChargeEvent, ctx: PresenterContext) {
 	await fly(ctx, 'flame', '', s.anchor('callout') ?? s.anchor('board'), s.anchor(`pip-${e.charges - 1}`), 640);
 	s.charge = e.charges;
 	s.litPip = e.charges - 1;
+	s.act('candle');
 	ctx.sound.play('candle_light');
 	await callout;
 }
@@ -288,6 +291,7 @@ export async function stageUp(e: StageUpEvent, ctx: PresenterContext) {
 		return;
 	}
 	s.banner = { stage: e.stage, key: s.key() };
+	s.act('stage');
 	ctx.sound.play('stage_up');
 	playStageMusic(ctx, e.stage);
 	await wait(ctx.clock, 500);
@@ -315,6 +319,7 @@ export async function hexHourStart(e: HexHourStartEvent, ctx: PresenterContext) 
 	const s = setHexHourState(e, ctx);
 	const alreadyScored = s.scoredHexHourStart === e.index;
 	s.scoredHexHourStart = undefined;
+	if (!ctx.instant) s.act('hex');
 	if (alreadyScored) return;
 	if (!ctx.instant) {
 		// The intro fanfare stacks over the first layer, which swells in under it.
@@ -339,6 +344,7 @@ async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	s.chainDepth = 0;
 	s.matches = [];
 	if (!ctx.instant && !inBonus(ctx)) {
+		s.act('cast');
 		for (const event of ctx.upcoming?.() ?? []) {
 			if (event.type === 'freeSpinTrigger') { warmRoyalSeal(); break; }
 		}
@@ -504,6 +510,11 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	if (!reduced && !inBonus(ctx) && roundMultiple(ctx) >= NICE_WIN) void cellSparkle(ctx, positions);
 	const s = court(ctx);
 	s.matchCells = positions;
+	if (positions.length) {
+		const rows = s.rows || ctx.config.game.board.rows[0];
+		const center = positions.reduce((sum, cell) => sum + cell.row, 0) / positions.length;
+		s.act('match', (center - .5) * 2 / rows - 1);
+	}
 	s.matchedInReveal = true;
 	s.chainDepth++;
 	s.matches = e.wins.map(({ symbol, positions }) => ({ symbol, count: positions.length }));

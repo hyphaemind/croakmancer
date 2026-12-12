@@ -3168,3 +3168,17 @@ assets:
     status: "final"
     title_specific: true
     sha256: "66462b7b89521ea2bcd0410042ed471e7df644332cf3e4715fae178cb502cc1b"
+  - file: "assets/runtime/assets/ui/croakus_rig.webp"
+    type: "spritesheet"
+    resolution: "680x608"
+    use: "Throne character: underpaint, face, chin, crown, clasp and mantle"
+    source: "ai-generated"
+    generator: "hyphaemind/croakmancer:art/prompts.md + assets/src/throne.py; export art/_raw/v3b/throne_1.png"
+    author: "Hyphaemind / Croakmancer"
+    license: "Meshy paid plan, see LEGAL_REVIEW.md"
+    commercial_use: true
+    evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
+    optimization: "atlas"
+    status: "placeholder"
+    title_specific: true
+    sha256: "a83510ccdf847b91df29514eea2ab9ca6fe8906a84c1c38d698ede737f627d51"
