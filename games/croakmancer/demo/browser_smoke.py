@@ -45,6 +45,31 @@ def check(browser, url, width, height, reduced=False):
         dock = page.locator(".dock")
         dock.wait_for()
         assert page.locator(".canvas canvas").count() == 1
+        king = page.locator('.croakus')
+        plate = king.locator('img')
+        plate.evaluate('img => img.decode()')
+        assert plate.evaluate('img => img.naturalWidth === 500')
+        if reduced:
+            assert king.locator('canvas:visible').count() == 0
+        else:
+            rig = king.locator('canvas')
+            rig.wait_for()
+            pixels = """canvas => {
+                const data = canvas.getContext('2d').getImageData(104, 115, 176, 99).data;
+                return data.reduce((h, n) => Math.imul(h ^ n, 16777619), 1);
+            }"""
+            before = rig.evaluate(pixels)
+            page.wait_for_timeout(440)
+            assert rig.evaluate(pixels) != before, 'The face must animate independently of the chair'
+            page.emulate_media(reduced_motion='reduce')
+            rig.wait_for(state='hidden')
+            page.emulate_media(reduced_motion='no-preference')
+            rig.wait_for()
+        king.evaluate("""el => {
+            window.beats = [];
+            new MutationObserver(() => window.beats.push(el.dataset.pose))
+                .observe(el, {attributes: true, attributeFilter: ['data-pose']});
+        }""")
         bounds = dock.bounding_box()
         assert bounds and bounds["y"] + bounds["height"] <= height + 1
         assert dock.evaluate("""bar => [...bar.querySelectorAll('button')].every(button => {
@@ -76,10 +101,19 @@ def check(browser, url, width, height, reduced=False):
         page.wait_for_function("""() => ['page_turn','cast_rune','match_glass'].every(
             cue => window.__studio.sound.loaded.has(cue))""")
         # Read the public demo's test controller only. Play through the real buttons.
+        if height < 500:
+            dock.locator('.turbo').click()
+            assert dock.locator('.turbo').get_attribute('aria-pressed') == 'true'
         dock.locator(".cast").click()
         page.wait_for_function("""() => window.__studio.session.status === 'ready' &&
             document.querySelector('.round-announcement').textContent.trim().length > 0""")
         shot("settled")
+        beats = page.evaluate('window.beats')
+        assert 'cast' in beats and 'match' in beats and 'cheer' not in beats, beats
+        if height < 500:
+            assert not errors, errors
+            print(f'Smoke {width}x{height}: landscape Turbo, cast and neutral match')
+            return
         # This static demo plays a recorded bonus. Never run this against a wallet.
         dock.locator(".feature").click()
         page.locator('.bonus-card[data-mode="toadpocalypse"] .primary').click()
@@ -99,6 +133,9 @@ def check(browser, url, width, height, reduced=False):
                 el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1)
         """), "A bonus value is clipped or split across lines"
         shot("hex-hour")
+        page.wait_for_function("window.beats.includes('point')", timeout=35000)
+        assert page.evaluate("window.beats.includes('hex')")
+        shot('spell')
         assert not errors, errors
         print(f"Smoke {width}x{height} reduced={reduced}: intro, dock, mixer, audio decode, 4 cards, recorded cast settled, bonus values and 4 seals")
     except Exception:
@@ -118,6 +155,7 @@ if __name__ == "__main__":
             for flags, viewport in [
                 (["--enable-unsafe-swiftshader"], (1440, 900, False)),
                 (["--disable-webgl", "--disable-webgpu"], (390, 844, True)),
+                (["--disable-webgl", "--disable-webgpu"], (844, 390, False)),
             ]:
                 browser = api.chromium.launch(channel="chrome", args=flags)
                 try:
