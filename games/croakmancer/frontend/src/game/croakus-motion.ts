@@ -1,4 +1,4 @@
-export type Beat = 'cast' | 'match' | 'sneeze' | 'point' | 'cheer' | 'hex' | 'stage' | 'candle' | 'hoard' | 'rest';
+export type Beat = 'cast' | 'match' | 'sneeze' | 'fireball' | 'transmute' | 'toadStorm' | 'dud' | 'point' | 'cheer' | 'hex' | 'stage' | 'candle' | 'hoard' | 'rest';
 export const still = { breath: 0, left: 0, right: 0, lookX: 0, lookY: 0, x: 0, y: 0, tilt: 0, crown: 0, jaw: 0, grip: 0, magic: 0 };
 
 type Pose = typeof still;
@@ -30,6 +30,39 @@ const BEATS: Record<Exclude<Beat, 'rest' | 'match'>, Key[]> = {
 		[0.63, { breath: -1, y: 9, x: 9, tilt: 6, lookX: 0.6, lookY: 0.85, left: 0.95, right: 0.95, jaw: 1, grip: 1 }],
 		[0.78, { breath: -0.45, y: 3.5, x: 3.5, tilt: 2.2, left: 0.3, right: 0.3, jaw: 0.25, grip: 0.4 }],
 		[0.96, {}],
+	],
+	fireball: [
+		[0, {}],
+		[.19, { x: 8, y: 3, tilt: 4, grip: 1, left: .36, right: .2, lookX: 1, magic: 1 }],
+		[.32, { x: -8, y: -9, tilt: -5, jaw: .85, crown: 4, lookX: 1, magic: .8 }],
+		[.5, { x: -4, y: -4, jaw: .4, crown: -4, lookX: 1, lookY: -.3 }],
+		[.83, { x: 6, y: 3, grip: .4, lookX: 1, lookY: .55, left: .3 }],
+		[1.18, {}],
+	],
+	transmute: [
+		[0, {}],
+		[.22, { x: 6, tilt: 4, right: .5, lookX: .35, grip: .5, magic: .7 }],
+		[.55, { x: 8, y: -4, tilt: 5, right: .25, lookX: .7, grip: .7, magic: 1 }],
+		[.9, { x: 8, y: -7, tilt: -3, crown: 2, jaw: .26, lookX: 1, magic: .32 }],
+		[1.14, {}],
+	],
+	toadStorm: [
+		[0, {}],
+		[.18, { y: 3, grip: .75, left: .4, lookX: 1, lookY: -.85, magic: .8 }],
+		[.39, { x: -6, y: -11, tilt: -5, jaw: 1, lookX: .8, lookY: -.6, crown: 4 }],
+		[.65, { x: 8, y: 8, tilt: 5, jaw: .4, lookX: 1, lookY: .87, crown: -4 }],
+		[.8, { x: 6, y: 2, tilt: 2, lookX: 1, lookY: .5, crown: 2 }],
+		[1.07, {}],
+	],
+	dud: [
+		[0, {}],
+		[.22, { x: 8, tilt: 5, y: -6, lookX: 1, grip: 1, magic: 1, jaw: .38 }],
+		[.35, { x: 4, y: 6, tilt: 3, lookX: 1, lookY: .45, crown: -4, jaw: .55 }],
+		[.69, { x: 4, y: 6, tilt: 3, lookX: 1, lookY: .45, jaw: .52 }],
+		[.79, { x: 4, y: 6, tilt: 3, left: 1, right: .63, jaw: .24 }],
+		[.86, { x: 3, y: 5, tilt: 3, left: 1, right: 1 }],
+		[1.02, { lookX: -.7, y: -7, tilt: -4, right: .32, grip: .68 }],
+		[1.32, {}],
 	],
 	point: [
 		[0, {}],

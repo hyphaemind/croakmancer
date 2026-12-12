@@ -61,6 +61,7 @@ export class CourtState {
 	// Spell presentation.
 	wheel = $state<WheelState>({ mode: 'hidden', angle: 0, pointer: 0, flare: 0, segment: null, lit: false });
 	lastSpell = $state<Spell | null>(null);
+	breath = $state<{ fire: boolean; phase: number } | null>(null);
 	wheelStage: number | null = null;
 	card = $state<{ spell: Spell; good: boolean; from?: string; to?: string; key: number } | null>(null);
 	// Explanations.
@@ -88,6 +89,7 @@ export class CourtState {
 		this.matches = [];
 		this.card = null;
 		this.callout = null;
+		this.breath = null;
 		this.equation = null;
 		this.banner = null;
 		this.flights = [];

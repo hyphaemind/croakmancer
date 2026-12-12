@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { SlotController } from 'studio-slot-game';
 	import { courtOf, SEGMENT } from './court.svelte';
-	import { wheelIcons } from './spell-wheel';
+	import { wheelIcons, wheelStage } from './spell-wheel';
 	import { aperture, asset, courtColumns } from './presentation';
 	import { minWinCount, triggerTable, candlesFor, spellEffect, stageRewards, stages, M } from './rules';
 	import Croakus from './Croakus.svelte';
@@ -41,8 +41,8 @@
 	const wheelBox = $derived.by(() => {
 		if (!board || !layout) return null;
 		if (court.wheel.mode === 'big') {
-			const size = Math.min(board.width, board.height) * 0.62;
-			return { x: board.x + (board.width - size) / 2, y: board.y + (board.height - size) / 2, size };
+			const { size, y } = wheelStage(board.width, board.height);
+			return { x: board.x + (board.width - size) / 2, y: board.y + y, size };
 		}
 		const size = Math.max(28, Math.min(layout.height * .073, layout.width * (portrait ? .16 : .06)));
 		if (portrait) {
@@ -139,15 +139,15 @@
 		<!-- Spell Wheel: hidden in the base game; still and dim until a spellCast; spins once per cast. -->
 		{#if wheelBox && bonus}
 			<div class="wheel" class:shown={bonus && court.wheel.mode !== 'hidden'} class:big={court.wheel.mode === 'big'} class:lit={court.wheel.lit}
-				role="img" aria-label={t('hexWheel')} use:anchor={'wheel'}
+				role="img" aria-label={court.wheel.lit && court.lastSpell ? `${t('hexWheel')}: ${t(`spell_${court.lastSpell}`)}` : t('hexWheel')} use:anchor={'wheel'}
 				style:--art-size={`${WHEEL_ART_SIZE}px`} style:--wheel-travel={c.ui.turbo ? '180ms' : '380ms'}
 				style:transform={`translate(${wheelBox.x}px, ${wheelBox.y}px) scale(${wheelBox.size / WHEEL_ART_SIZE})`}>
 				<div class="rotor" style:transform={`rotate(${court.wheel.angle}deg)`}>
 					<div class="enamel"></div>
 					{#each wheelIcons as icon (icon.segment)}
-						<img class="wheel-icon" src={asset(`ui/W1/icon_${icon.segment}_2x.png`)} alt=""
+						<img class="wheel-icon" class:chosen={court.wheel.segment === icon.segment} src={asset(`ui/W1/icon_${icon.segment}_2x.png`)} alt=""
 							style:left={`${icon.x - 56}px`} style:top={`${icon.y - 56}px`}
-							style:transform={`rotate(${-court.wheel.angle}deg)`} />
+							style:transform={`rotate(${-court.wheel.angle}deg) ${icon.segment === 'fireball' ? 'translate(4px, -5px) scale(.84)' : icon.segment === 'smoke' ? 'translateX(-1.5px) scale(.94)' : ''}`} />
 					{/each}
 					{#if court.wheel.segment}
 						<img class="flare" src={asset(`ui/W1/flare_${court.wheel.segment}_glow_2x.png`)} alt=""
@@ -157,7 +157,27 @@
 				</div>
 				<img class="rim" src={rimArt} alt="" />
 				<img class="hub" src={rimArt} alt="" />
-				<img class="pointer" src={asset('ui/W1/pointer_2x.png')} alt="" style:transform={`rotate(${court.wheel.pointer}deg)`} />
+				<svg class="pointer" viewBox="0 0 448 448" aria-hidden="true">
+					<defs>
+						<linearGradient id="w1-brass">
+							<stop stop-color="#7a3819"/><stop offset=".29" stop-color="#ffd970"/><stop offset=".47" stop-color="#fff3b1"/><stop offset=".54" stop-color="#db8833"/><stop offset=".85" stop-color="#ffe895"/><stop offset="1" stop-color="#9b5026"/>
+						</linearGradient>
+						<radialGradient id="w1-jade" cx=".32" cy=".24" r=".76">
+							<stop stop-color="#effff5"/><stop offset=".23" stop-color="#69ffda"/><stop offset=".6" stop-color="#058960"/><stop offset="1" stop-color="#073c30"/>
+						</radialGradient>
+					</defs>
+					<g transform="rotate(45 224 224)">
+						<path d="M175 39 Q201 18 207 5 L224 13 241 5 Q247 18 273 39 Q244 37 224 48 Q204 37 175 39Z" fill="url(#w1-brass)" stroke="#42191a" stroke-width="3"/>
+						<path d="M189 34 208 17 224 29 240 17 259 34 224 39Z" fill="#491830" stroke="#965a20" stroke-width="2"/>
+						<g transform={`rotate(${court.wheel.pointer} 224 25)`}>
+							<path d="M224 70 Q214 47 201 36 L224 14 247 36 Q234 47 224 70Z" fill="url(#w1-brass)" stroke="#301015" stroke-width="4" stroke-linejoin="round"/>
+							<path d="M224 62 211 37 224 32Z" fill="#fff4ae"/><path d="M224 62 237 37 224 32Z" fill="#9a5119"/>
+						</g>
+						<circle cx="224" cy="25" r="19" fill="url(#w1-brass)" stroke="#38141b" stroke-width="3"/>
+						<circle cx="224" cy="25" r="12" fill="url(#w1-jade)" stroke="#482410" stroke-width="3"/>
+						<path d="M216 25 224 16 232 25 224 34Z" fill="none" stroke="#e2ffcb" stroke-opacity=".66" stroke-width="1.5"/>
+					</g>
+				</svg>
 			</div>
 			{#if bonus && court.wheel.mode === 'slot' && court.wheel.lit && court.lastSpell}
 				<div class="spell-tag" class:under={portrait} style:left={portrait ? undefined : `${wheelBox.x + wheelBox.size + 8}px`}
@@ -354,7 +374,7 @@
 	.enamel {
 		position: absolute; inset: 0;
 		background: radial-gradient(closest-side, #170c1a 18%, #ffffff16 52%, #10081090 75%),
-			conic-gradient(#6e321b 0deg 90deg, #492076 90deg 180deg, #0c4a39 180deg 270deg, #413451 270deg);
+			conic-gradient(#952e19 0deg 90deg, #5421a2 90deg 180deg, #006750 180deg 270deg, #3d395d 270deg);
 	}
 	.wheel .wheel-icon { width: 112px; height: 112px; inset: auto; filter: drop-shadow(0 4px 4px #0c0716a6); }
 	.rotor { position: absolute; inset: 0; isolation: isolate; clip-path: circle(39%); }
@@ -362,7 +382,13 @@
 	.spokes { mask-image: radial-gradient(circle closest-side, transparent 28%, #000 32%); }
 	.rim { mask-image: radial-gradient(circle closest-side, transparent 73%, #000 78%); }
 	.hub { mask-image: radial-gradient(circle closest-side, #000 29%, transparent 34%); }
-	.pointer { transform-origin: 222px 25px; }
+	.pointer { position: absolute; inset: 0; width: 100%; filter: drop-shadow(-2px 4px 2px #18091be6); }
+	.lit .pointer { filter: drop-shadow(-2px 4px 2px #18091be6) drop-shadow(0 0 5px #fff2a688); }
+	.enamel::after { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 1deg, #ffdc9324 0 1deg, transparent 1.2deg 4deg);
+		mask-image: radial-gradient(circle closest-side, transparent 30%, black 33%, transparent 44% 64%, black 70%, transparent 76%); }
+	.rotor::after { content: ''; position: absolute; inset: 13%; border-radius: 50%; border: 2px solid #ffdb8891; box-shadow: inset 0 0 14px #230719bf; }
+	.wheel.lit .rotor .wheel-icon:not(.chosen) { opacity: .64; }
+	.wheel.lit .wheel-icon.chosen { filter: drop-shadow(0 3px 3px #130b1c) drop-shadow(0 0 8px #ffebac8c); }
 	.flare { mix-blend-mode: screen; }
 	.spell-tag { position: absolute; transform: translateY(-50%); display: flex; align-items: baseline; gap: .6em; white-space: nowrap; padding: 4px 9px; border-radius: 4px; background: linear-gradient(#1d2a26f0, #0f1714f0); border: 1px solid #a7854a; box-shadow: 0 3px 8px #0009; }
 	.spell-tag.under { right: calc(100% - var(--frame-x) - var(--frame-w)); top: calc(var(--envelope-top) - 3px); transform: translateY(-100%); flex-direction: row; align-items: baseline; gap: 6px; padding: 1px 8px 2px; }
@@ -513,9 +539,12 @@
 	@media (max-height: 560px) and (orientation: landscape) {
 		.spell-card { padding: 8px; }
 		.card-row { gap: 6px; }
-		.card-row > img { width: 28px; }
+		.card-row > img, .morph img { display: none; }
+		.spell-card .tag { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+		.spell-card { text-align: center; }
+		.card-row > div { width: 100%; }
 		.spell-card h3 { font-size: 18px; }
-		.spell-card p { font: 500 11px/1.2 system-ui, sans-serif; }
+		.spell-card p { font: 500 12px/1.25 var(--ui-font-body); }
 		.meters .panel, .counters { padding: 5px 6px; }
 		.pips { height: 18px; }
 		.counters small { letter-spacing: 0; }

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { sneezeTrail } from './arcana';
+	import { wheelStage } from './spell-wheel';
 	import { performanceOf } from './croakus-motion';
 	import { paint } from './croakus-paint';
 	import Astrolabe from './Astrolabe.svelte';
@@ -32,9 +34,17 @@
 	});
 
 	const pose = $derived(court.croakus.pose);
+	const flecks = $derived(court.breath ? sneezeTrail(
+		{ x: place.left + place.w * .536, y: height - place.bottom - place.h * .535 },
+		court.breath.fire
+			? { x: board.x + board.width / 2, y: board.y + board.width * .058 }
+			: { x: board.x, y: board.y + board.height / 2 },
+		court.breath.phase,
+	) : []);
+	const wheel = $derived(wheelStage(board.width, board.height));
 	const beam = $derived(pose === 'point' ? {
 		x1: place.left + place.w * .513, y1: height - place.bottom - place.h * .405,
-		x2: board.x + board.width / 2, y2: board.y + board.height / 2,
+		x2: board.x + board.width / 2, y2: board.y + wheel.y + wheel.size / 2,
 	} : null);
 
 	function animate(canvas: HTMLCanvasElement) {
@@ -97,6 +107,17 @@
 		{#if pose === 'cheer'}<div class="cheer-glow"></div>{/if}
 	</div>
 </div>
+{#if court.breath}
+	<svg class="exhale" class:fire={court.breath.fire} aria-hidden="true" width={width} height={height}>
+		{#each flecks as fleck, i}
+			<g transform={`translate(${fleck.x} ${fleck.y}) scale(${Math.max(.52, Math.min(1, board.width / 610)) * (1 - i * .14)})`} opacity={fleck.alpha}>
+				<circle r="11" fill="currentColor" opacity=".26" />
+				<path d="M0 -16 Q1 -2 11 0 Q1 2 0 16 Q-1 2 -11 0 Q-1 -2 0 -16" fill="#fff6cf" />
+				<circle cx="5" cy="-8" r="2" fill="white" />
+			</g>
+		{/each}
+	</svg>
+{/if}
 {#if beam}
 	<svg class="beam" class:turbo aria-hidden="true" width={width} height={height}>
 		<defs><linearGradient id="beam-g" x1={beam.x1} y1={beam.y1} x2={beam.x2} y2={beam.y2} gradientUnits="userSpaceOnUse">
@@ -119,11 +140,14 @@
 	.cheer-glow { position: absolute; inset: -6%; mix-blend-mode: screen; -webkit-mask: var(--art) bottom / contain no-repeat; mask: var(--art) bottom / contain no-repeat;
 		background: radial-gradient(closest-side, #ffe9ad, #ffb45c66 55%, transparent); animation: cheer-glow .66s ease-out both; }
 	.puff { position: absolute; left: 39%; top: 38%; width: 28%; aspect-ratio: 1; border-radius: 50%;
-		background: radial-gradient(closest-side, #fff6dc80, #e9dcff40 60%, transparent); animation: puff .52s ease-out .55s both; }
+		background: radial-gradient(closest-side, #fff6dc80, #e9dcff40 60%, transparent); animation: puff .45s ease-out .615s both; }
+	.exhale { position: fixed; inset: 0; z-index: 3; pointer-events: none; color: #cb94ff; }
+	.exhale.fire { color: #ff9333; }
+	.exhale g { filter: drop-shadow(0 0 6px currentColor); }
 	.beam { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: visible; }
 	.beam path { fill: none; stroke: url(#beam-g); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 6px #ffd98a);
 		stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: draw .45s ease-out forwards, fadeout .5s ease-in 1.1s forwards; }
-	.turbo .puff { animation-duration: .26s; animation-delay: .28s; }
+	.turbo .puff { animation-duration: .2s; animation-delay: .318s; }
 	.turbo .cheer-glow { animation-duration: .33s; }
 	.beam.turbo path { animation-duration: .23s, .25s; animation-delay: 0s, .55s; }
 	.portrait .shadow { bottom: -4%; }
@@ -132,7 +156,7 @@
 	@keyframes draw { to { stroke-dashoffset: 0; } }
 	@keyframes fadeout { to { opacity: 0; } }
 	@media (prefers-reduced-motion: reduce) {
-		.puff, .cheer-glow { display: none; }
+		.puff, .exhale, .cheer-glow { display: none; }
 		.beam path { animation: none; stroke-dashoffset: 0; }
 		.croakus .nimbus { transition: none; }
 	}

@@ -18,10 +18,10 @@
 		startup: ['music_base', 'page_turn', 'cast_rune', 'seal_wood', 'seal_ivory', 'match_glass', 'button', 'spin_start', 'reel_stop', 'reel_stop_scatter', 'hexbook_drop', 'counter_tick', 'round_result', 'win_small', 'win_medium', 'win_nice', 'cell_sparkle', 'anticipation', 'tease_miss'],
 		round(events: readonly BaseBookEvent[]) {
 			const entry = events.find((event) => event.type === 'hexHourStart');
-			if (!entry) return [];
+			if (!entry) return events.some(e => e.type === 'spellCast') ? ['croak_royal', 'spell_transmute', 'spell_fire', 'prism_turn', 'cinder_draw', 'cinder_crack'] : [];
 			const theme = 'stage' in entry && typeof entry.stage === 'number' && entry.stage > 0 ? `music_stage${entry.stage}` : 'music_free';
 			return ['hexhour_intro', 'seal_drive', 'seal_contact', 'seal_release', theme, 'freespins_intro', 'seal_pin', 'wheel_tick', 'wheel_stop', 'spell_good', 'spell_dud',
-				'toad_land', 'toad_hop', 'plate_fly', 'plate_land', 'multiply_hit', 'hoard_add', 'candle_light', 'stage_up', 'spell_fire', 'spell_transmute'];
+				'toad_land', 'toad_hop', 'plate_fly', 'plate_land', 'multiply_hit', 'hoard_add', 'candle_light', 'stage_up', 'spell_fire', 'spell_transmute', 'prism_turn', 'cinder_draw', 'cinder_crack'];
 		},
 	};
 
