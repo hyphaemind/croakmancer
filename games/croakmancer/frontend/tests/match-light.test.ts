@@ -1,0 +1,51 @@
+import { expect, it } from 'vitest';
+import { createManualClock } from 'studio-slot-animation';
+import type { PresenterContext } from 'studio-slot-game';
+import { courtOf } from '../src/game/court.svelte';
+import { engraving, focusStrength, lift } from '../src/game/match-light';
+import { handlers } from '../src/game/handlers';
+
+it('holds the veil through the count, seating the symbol before the refill', () => {
+	expect(lift(0)).toBe(0);
+	expect(lift(.25)).toBeCloseTo(1);
+	expect(lift(1)).toBe(0);
+	expect(focusStrength(1, 0)).toBe(1);
+	expect(focusStrength(.75, 0)).toBe(1);
+	expect(focusStrength(1, .5)).toBeLessThan(.1);
+	expect(focusStrength(1, 1)).toBe(0);
+});
+
+it('assigns a stable glint to each address, independent of the book traversal order', () => {
+	const first = [{ reel: 5, row: 7 }, { reel: 0, row: 1 }];
+	const marks = engraving(first);
+	expect(marks).toEqual(engraving([...first].reverse()).reverse());
+	expect(marks[0].delay + 1 / 1.42).toBeLessThan(1);
+	expect(first[0]).toEqual({ reel: 5, row: 7 });
+});
+
+it.each([false, true])('leaves no stretched art or light after abort, turbo=%s', async turbo => {
+	const clock = createManualClock();
+	clock.speed = turbo ? 2.2 : 1;
+	const abort = new AbortController();
+	const scale = { x: 2, y: 3, set(x: number, y: number) { this.x = x; this.y = y; } };
+	const context = {
+		clock, view: {}, turbo, presentationSignal: abort.signal,
+		config: { game: { board: { rows: [5] } } },
+		sound: { rate: 1, play: () => {} },
+		reels: { visibleSymbols: () => [['L4']], view: () => ({ art: { scale } }) },
+		upcoming: () => [{ type: 'tumbleBoard' }],
+	} as unknown as PresenterContext;
+	const court = courtOf(context.view);
+	const play = handlers.winInfo!({
+		index: 1, type: 'winInfo', totalWin: 100,
+		wins: [{ symbol: 'L4', positions: [{ reel: 0, row: 1 }], win: 100, kind: 1 }],
+	}, context);
+	clock.advance(88);
+	expect(scale.x).toBeGreaterThan(2);
+	expect(court.matchCells).toHaveLength(1);
+	abort.abort();
+	await play;
+	expect([scale.x, scale.y]).toEqual([2, 3]);
+	expect(court.matchCells).toEqual([]);
+	expect(clock.pending).toBe(0);
+});

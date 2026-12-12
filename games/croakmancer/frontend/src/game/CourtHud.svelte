@@ -4,6 +4,7 @@
 	import { wheelIcons, wheelStage } from './spell-wheel';
 	import { aperture, asset, courtColumns } from './presentation';
 	import { minWinCount, triggerTable, candlesFor, spellEffect, stageRewards, stages, M } from './rules';
+	import MatchLight from './MatchLight.svelte';
 	import Reliquary from './Reliquary.svelte';
 	import TreasuryFlight from './TreasuryFlight.svelte';
 	import Croakus from './Croakus.svelte';
@@ -126,14 +127,7 @@
 				{/each}
 			</div>
 		{/if}
-		{#if court.matchCells.length}
-			<div class="match-cells" class:clearing={court.clearingMatch} aria-hidden="true"
-				style:left={`${board.x}px`} style:top={`${board.y}px`} style:--tile={`${board.cell}px`}>
-				{#each court.matchCells as pos, index}
-					<i style:--beat={index % 5} style:--col={pos.reel} style:--slot={pos.row - 1}></i>
-				{/each}
-			</div>
-		{/if}
+		<MatchLight {court} {board} />
 
 		<!-- Board dim while the wheel is cast over it -->
 		<div class="dim" class:on={court.wheel.mode === 'big'} style:left={`${board.x}px`} style:top={`${board.y}px`} style:width={`${board.width}px`} style:height={`${board.height}px`} use:anchor={'board'}></div>
@@ -285,11 +279,8 @@
 
 		<!-- Deliberate flights: plates to the equation, flames to candles, spin win into the total -->
 		{#each court.flights as f (f.id)}
-			{#each f.trail as p, i (i)}
-				<div class="flight trail" class:spark={f.kind === 'spark'} style:left={`${p.x}px`} style:top={`${p.y}px`} style:opacity={(i + 1) / (f.trail.length + 2) * 0.5}
-					style:transform={`translate(-50%, -50%) scale(${f.scale * (0.6 + i * 0.05)})`}></div>
-			{/each}
-			<div class="flight {f.kind}" style:left={`${f.x}px`} style:top={`${f.y}px`} style:transform={`translate(-50%, -50%) scale(${f.scale})`}>{f.kind === 'flame' ? '' : f.text}</div>
+			<div class="flight {f.kind}" style:opacity={f.opacity}
+				style:transform={`translate3d(${f.x}px, ${f.y}px, 0) translate(-50%, -50%) scale(${f.scale})`}>{f.text}</div>
 		{/each}
 
 		{#if court.banner}
@@ -316,13 +307,6 @@
 	.seal i { margin-top: -4px; }
 	.seal i::before { content: ''; position: absolute; inset: calc(var(--unit) * -.27) 0 0; background: radial-gradient(ellipse at bottom, #ffb54483, transparent 70%); }
 	@media (prefers-reduced-motion: reduce) { .seal { display: none; } }
-
-	.match-cells { position: absolute; z-index: 7; pointer-events: none; }
-	.match-cells i { position: absolute; box-sizing: border-box; width: calc(var(--tile) - 4px); height: calc(var(--tile) - 4px); left: calc(var(--col) * var(--tile) + 2px); top: calc(var(--slot) * var(--tile) + 2px); border: 2px solid var(--court-win); border-radius: 5px; box-shadow: inset 0 0 9px #62f0b252, 0 0 5px #141b21; animation: court-mark .22s cubic-bezier(.2,.8,.2,1) both; }
-	.match-cells.clearing i { border-color: #ffda88; animation: court-clear .11s ease-in both; }
-	@keyframes court-mark { from { opacity: .6; scale: .91; } to { opacity: 1; scale: 1; } }
-	@keyframes court-clear { from { opacity: 1; scale: 1; } to { opacity: .22; scale: .71; } }
-	@media (prefers-reduced-motion: reduce) { .match-cells i, .match-cells.clearing i { animation: none; } }
 
 	.spread .logo { left: var(--court-edge); width: var(--support-width); top: 7%; }
 	.bonus .panel h2 { color: var(--amethyst); }
@@ -492,11 +476,10 @@
 		animation: pop-up 1.8s ease-out both; }
 	.bump { animation: bump .32s var(--ease-pop); }
 
-	.flight { position: absolute; z-index: 8; pointer-events: none; font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700; white-space: nowrap; }
+	.flight { position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700; white-space: nowrap; }
 	.flight.plate { padding: 2px 10px; border-radius: 5px; background: linear-gradient(#9a6a35, #5e3b19); border: 2px solid #f1c86a; color: #fff1c4; font-size: clamp(16px, 1.5vw, 30px); box-shadow: 0 0 16px #ffcf6a99; }
 	.flight.hoard { padding: 2px 10px; border-radius: 5px; background: #173f33; border: 2px solid #9dffb4; color: #d9ffe3; font-size: clamp(16px, 1.5vw, 30px); box-shadow: 0 0 16px #79d69a99; }
 	.flight.flame { width: 22px; height: 30px; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 70%, #fff6c8, #ffc24a 40%, #ff7a1a 70%, transparent 72%); box-shadow: 0 0 18px #ffb347; }
-	.flight.trail { z-index: 7; width: 7px; height: 7px; border-radius: 50%; background: #ffda81; box-shadow: 0 0 6px #f5b941; }
 
 	.stage-banner {
 		--aura: #0b6149; --foil: #99ffcf; --depth: #10352b;
@@ -631,17 +614,10 @@
 	.filigree:nth-child(3), .filigree:nth-child(4) { bottom: calc(-1 * var(--rail) - 3px); }
 	.filigree { rotate: calc(var(--corner) * 90deg); }
 	.enchanted .filigree { color: #cf91ff; }
-	.match-cells:not(.clearing) i { border: 2px solid #8efcd1; background: radial-gradient(transparent 46%,#1fc98733 82%); box-shadow: inset 0 0 12px #14ee9b88, 0 0 7px #26c19870; }
-	.match-cells:not(.clearing) i::before {
-		content: ''; position: absolute; inset: 2px; border-radius: 3px;
-		background: linear-gradient(117deg, transparent 36%, #fffbea7d 50%, transparent 64%) 100% 50% / 350% 100% no-repeat;
-	}
-	.flight.spark { width: 10px; height: 10px; border-radius: 100%; box-shadow: 0 0 5px #fff9d6, 0 0 12px #43ffc5; background: #fff9db; }
-	.flight.spark.trail { width: 6px; height: 6px; background: #5bffbf; }
+	.flight.spark { width: 16px; height: 22px; background: #ffe7a2;
+		clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 	@media (prefers-reduced-motion: no-preference) {
-		.match-cells:not(.clearing) i::before { animation: catch-light .25s ease-out calc(12ms * var(--beat)) both; }
 		.sequence { animation: inscribe .21s ease-out both; }
 	}
-	@keyframes catch-light { to { background-position: 0% 50%; } }
 	@keyframes inscribe { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 </style>

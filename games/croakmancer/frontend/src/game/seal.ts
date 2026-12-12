@@ -11,10 +11,15 @@ export function fallTime(cells: number, turbo: boolean) {
 	return Math.min(202, 49 + 68 * Math.sqrt(cells)) * (turbo ? .49 : 1);
 }
 
+/** Both strips share a cubic path. Ease into the drop and brake just before the wooden stop. */
+export function stripTravel(t: number) {
+	return t * (.125 + t * (1.875 - t));
+}
+
 export function dropHeight(time: number, travel: number, distance: number, settle: number, lip: number) {
 	const t = unit(time / travel);
 	const tail = unit((time - travel) / settle);
-	return distance * (1 - t * (.38 + .62 * t)) - lip * t ** 5 * (1 - tail) ** 3;
+	return distance * (1 - stripTravel(t)) - lip * t ** 5 * (1 - tail) ** 3;
 }
 
 function wood(ctx: PresenterContext, depth: number, echo = false) {
@@ -28,7 +33,7 @@ function wood(ctx: PresenterContext, depth: number, echo = false) {
 }
 
 /** All timings are wall milliseconds. One tween drives the views, rim and impact sounds together. */
-async function track(ctx: PresenterContext, duration: number, draw: (ms: number) => void, stop?: AbortSignal) {
+async function track(ctx: PresenterContext, duration: number, draw: (ms: number) => void, stop?: AbortSignal, dissolve = false) {
 	const s = courtOf(ctx.view);
 	const cut = new AbortController();
 	const cancel = () => cut.abort();
@@ -42,7 +47,7 @@ async function track(ctx: PresenterContext, duration: number, draw: (ms: number)
 			duration: duration * ctx.clock.speed, ease: linear, signal: cut.signal,
 			onUpdate: p => {
 				if (cut.signal.aborted || ctx.clock.instant) return;
-				if (reducedMotion()) { cancel(); return; }
+				if (!dissolve && reducedMotion()) { cancel(); return; }
 				draw(p * duration);
 			},
 		});
@@ -62,7 +67,7 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 	const fall = (turbo ? 157 : 364) + (rows - 5) * (turbo ? 5 : 12);
 	const settle = turbo ? 52 : 100;
 	const lip = Math.min(.04 * h, 3 / Math.max(.01, ctx.stage.boardRoot.scale.y));
-	const step = turbo ? 4 : 10;
+	const step = turbo ? 3 : 7;
 	const starts = reels.reels.map((_, i) => i * stagger + (turbo ? 0 : (event.anticipation?.[i] || 0) * 55));
 	const last = Math.max(...starts);
 	const duration = dissolve ? 150 : fall + last + (rows - 1) * step + settle;
@@ -87,13 +92,14 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 		let beats = 0;
 		try {
 			if (dissolve) {
-				await tween(ctx.clock, {}, {}, { duration: duration * ctx.clock.speed, signal: ctx.presentationSignal, onUpdate: p => {
+				await track(ctx, duration, ms => {
+					const p = ms / duration;
 					for (const { cells } of lanes) for (const { view, out, id } of cells) {
 						out.alpha = id ? 1 - p : 0;
 						view.alpha = p;
 					}
-				} });
-				if (!ctx.presentationSignal?.aborted) wood(ctx, 0);
+				}, stop, true);
+				if (!stop.aborted && !ctx.presentationSignal?.aborted && !ctx.clock.instant) wood(ctx, 0);
 				return;
 			}
 			await track(ctx, duration, ms => {
@@ -102,11 +108,12 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 					const time = ms - start;
 					// Keep the trailing strip one board below the incoming edge, even on a slow frame.
 					const leading = unit(time / fall);
-					const offset = h * rows * leading * (.38 + .62 * leading);
-					const exit = unit(leading / .82);
+					const offset = h * rows * stripTravel(leading);
+					// A departing strip remains legible until the mask crops its last cell.
+					const opacity = 1 - .48 * leading ** 2;
 					for (const { view, out, home, id, delay } of cells) {
 						out.y = home + offset;
-						out.alpha = id ? 1 - exit ** 2 : 0;
+						out.alpha = id ? opacity : 0;
 						view.y = home - dropHeight(time - delay, fall, h * rows, settle, lip);
 						view.alpha = unit((time - delay) / (fall * .24));
 					}
@@ -142,7 +149,9 @@ export async function refill(ctx: PresenterContext, drops: RefillDrop[], depth: 
 	const last = Math.max(...falls.map(item => item.contact));
 	const first = Math.min(...falls.map(item => item.contact));
 	if (reducedMotion()) {
+		court.matchStill = true;
 		await tween(ctx.clock, {}, {}, { duration: 75 * ctx.clock.speed, signal: ctx.presentationSignal, onUpdate: p => {
+			if (court.matchCells.length) court.matchRelease = .5 + .5 * p;
 			for (const { view, row } of drops) {
 				view.y = (row - 1) * h;
 				view.alpha = p;
@@ -153,6 +162,7 @@ export async function refill(ctx: PresenterContext, drops: RefillDrop[], depth: 
 	let sounded = false;
 	for (const { view, from } of falls) if (from <= 0) view.alpha = 0;
 	await track(ctx, last + settle, ms => {
+		if (court.matchCells.length) court.matchRelease = .5 + .5 * unit(ms / (last + settle));
 		const marks = [];
 		for (const { reel, row, view, from, travel, distance, delay, contact } of falls) {
 			view.y = (row - 1) * h - dropHeight(ms - delay, travel, distance, settle, lip);
