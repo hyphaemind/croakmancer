@@ -83,6 +83,11 @@ def check(browser, url, width, height, reduced=False):
         # This static demo plays a recorded bonus. Never run this against a wallet.
         dock.locator(".feature").click()
         page.locator('.bonus-card[data-mode="toadpocalypse"] .primary').click()
+        # Advance the visible entry prompt ourselves. The animation clock runs much
+        # slower than wall time on software rendering and some tours wait for input.
+        takeover = page.locator('.takeover[open][data-hexbook="toadpocalypse"]')
+        takeover.locator(".proceed").click(timeout=60000)
+        takeover.wait_for(state="hidden", timeout=30000)
         panel = page.locator(".bonus-rail .counters")
         panel.wait_for(timeout=60000)
         page.wait_for_function("""() => {
@@ -93,7 +98,6 @@ def check(browser, url, width, height, reduced=False):
             nodes.every(el => el.scrollWidth <= el.clientWidth + 1 &&
                 el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1)
         """), "A bonus value is clipped or split across lines"
-        page.locator(".takeover[open]").wait_for(state="hidden", timeout=30000)
         shot("hex-hour")
         assert not errors, errors
         print(f"Smoke {width}x{height} reduced={reduced}: intro, dock, mixer, audio decode, 4 cards, recorded cast settled, bonus values and 4 seals")
