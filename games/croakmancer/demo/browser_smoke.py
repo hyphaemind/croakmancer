@@ -77,6 +77,17 @@ def check(browser, url, width, height, reduced=False):
             return !r.width || (r.left >= b.left - 1 && r.right <= b.right + 1 &&
                 r.top >= b.top - 1 && r.bottom <= b.bottom + 1);
         })"""), "A control overflows the dock"
+
+        def check_values():
+            assert dock.locator('.label, .amount').evaluate_all("""nodes => nodes.length >= 6 && nodes.every(el => {
+                const text = document.createRange();
+                text.selectNodeContents(el);
+                const box = el.getBoundingClientRect();
+                const ink = text.getBoundingClientRect();
+                return ink.left >= box.left - 1 && ink.right <= box.right + 1;
+            })"""), 'A dock label overlaps a control or an amount is truncated'
+
+        check_values()
         shot("board")
         dock.locator(".info").click()
         menu = page.locator("dialog[open] .settings")
@@ -135,7 +146,13 @@ def check(browser, url, width, height, reduced=False):
         shot("hex-hour")
         page.wait_for_function("window.beats.includes('point')", timeout=35000)
         assert page.evaluate("window.beats.includes('hex')")
+        check_values()
         shot('spell')
+        if width == 390:
+            page.set_viewport_size({'width': 844, 'height': 390})
+            page.wait_for_function("document.querySelector('.dock').getBoundingClientRect().bottom <= innerHeight")
+            check_values()
+            shot('rotated-bonus')
         assert not errors, errors
         print(f"Smoke {width}x{height} reduced={reduced}: intro, dock, mixer, audio decode, 4 cards, recorded cast settled, bonus values and 4 seals")
     except Exception:

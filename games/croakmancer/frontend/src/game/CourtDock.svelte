@@ -18,7 +18,15 @@
 		return { destroy() { if (court.anchors.payout === node) delete court.anchors.payout; } };
 	}
 	const boardConfig = c.config.game.board;
-	const dock = $derived(c.ui.layout ? aperture(c.ui.layout, boardConfig.reels, court.rows || boardConfig.rows[0], c.view.scene === 'free').dock : null);
+	const dock = $derived.by(() => {
+		const layout = c.ui.layout;
+		if (!layout) return null;
+		const frame = aperture(layout, boardConfig.reels, court.rows || boardConfig.rows[0], c.view.scene === 'free').dock;
+		if (!frame.stacked) return frame;
+		const width = Math.max(frame.width, Math.min(424, layout.width - 12));
+		const x = Math.max(6, Math.min(layout.width - width - 6, frame.x + (frame.width - width) / 2));
+		return { ...frame, x, width };
+	});
 	const jur = $derived(c.session?.jurisdiction);
 	const auto = $derived(c.ui.autoplayRemaining > 0);
 	const canSet = $derived(!blocked && !running && !auto);
@@ -101,6 +109,7 @@
 		--trim: #9f7949;
 		--rule: #7758389e;
 		--command: min(59px, 100%);
+		container-type: inline-size;
 		position: absolute;
 		box-sizing: border-box;
 		display: grid;
@@ -121,11 +130,15 @@
 	.in-bonus:not(.stacked) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
 	.in-bonus .steps { display: none; }
 	.ledger, .station { display: flex; min-width: 0; gap: 7px; align-items: center; }
-	.ledger { border-inline-end: 1px solid var(--rule); padding-inline-end: 8px; }
+	.ledger { border-inline-end: 1px solid var(--rule); padding-inline-end: 5px; gap: 5px; }
 	.credits, .payout { min-width: 0; flex: 1 1 0; }
 	.payout { border-inline-start: 1px solid var(--rule); padding-inline-start: 9px; }
 	.dock :global(.label) { font: 600 clamp(10px, .8vw, 12px)/1.2 var(--ui-font-body); letter-spacing: .08em; color: var(--court-label); }
 	.dock :global(.amount) { font: 700 clamp(15px, 1.35vw, 22px)/1.12 var(--ui-font-body); font-variant-numeric: tabular-nums; color: var(--paper); }
+	.dock:not(.stacked) .ledger :global(.amount) { font-size: clamp(15px, 2.1cqi, 22px); }
+	.dock:not(.stacked) .credits { flex-grow: 1.1; }
+	.dock:not(.stacked) .ledger :global(.label) { letter-spacing: .035em; font-size: clamp(10px, 1.35cqi, 12px); }
+	.dock .bet-value :global(.label) { white-space: normal; line-height: 1.05; letter-spacing: .035em; }
 	.payout.highlighted { border-inline-start-color: #62f0b26b; }
 	.payout.highlighted :global(.amount) { color: var(--jade); animation: pay-flash 400ms ease-out; }
 	@keyframes pay-flash { from { text-shadow: 0 0 12px #62f0b2b3; } to { text-shadow: none; } }
@@ -194,7 +207,13 @@
 	.stacked .tool.info { width: 36px; height: 33px; }
 	.stacked .shortcuts { padding-inline: 2px; }
 	.stacked .feature { gap: 3px; padding-inline: 6px; }
-	.stacked .cast { flex-basis: clamp(59px, 19vw, 84px); }
+	.stacked .cast { flex-basis: clamp(59px, 19cqi, 84px); }
+	.stacked .bet-value { padding-inline: 2px; }
+	@container (width < 360px) {
+		.stacked .feature img, .stacked .petition-toggle span { display: none; }
+		.stacked .petition-toggle { flex-basis: 32px; }
+		.stacked .feature { padding-inline: 4px; }
+	}
 	.stacked :global(.label) { font-size: 10px; }
 	.stacked :global(.amount) { font-size: clamp(.88rem, 3.8vw, 1.08rem); }
 	.in-bonus.narrow .payout { flex: 1 1 0; }
