@@ -11,6 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from PIL import Image
+from throne import throne_atlas
 # YAML scalar quoting uses JSON syntax (a YAML 1.2 subset).
 
 GAME = Path(__file__).resolve().parents[2]
@@ -81,20 +82,26 @@ def clean_cutout(image):
     return image.crop(box)
 
 
-TRANSFORMS = {'ui/croakus_stand.webp': clean_cutout}
+THRONE = 'ui/croakus_rig.webp'
+TRANSFORMS = {'ui/croakus_stand.webp': clean_cutout, THRONE: throne_atlas}
 ROYAL_COURT = {f'{scene}-{orientation}': use for scene, use in (
     ('base', 'Flooded archive'), ('sanctuary', 'Hex Hour sanctuary'), ('omen', 'Toadpocalypse sanctuary grade'),
 ) for orientation in ('wide', 'tall')}
 # New exports not yet approved by the owner ship as `placeholder` (blocks a release package until approved).
 FEATURE_BUTTON = 'branding/feature-button.webp'
-PENDING = {f'backgrounds/royal-court/{name}{suffix}.webp' for name in ROYAL_COURT for suffix in ('', '-hd')} | {FEATURE_BUTTON}
+PENDING = {f'backgrounds/royal-court/{name}{suffix}.webp' for name in ROYAL_COURT for suffix in ('', '-hd')} | {FEATURE_BUTTON, THRONE}
 
 
-def inventory(repo: Path):
+def inventory(repo: Path, throne_only: bool = False):
     plan = []
 
     def add(src, out, kind, use, recipe='art/prompts.md', origin='ai-generated', duration=None, limits=None):
         plan.append((src, out, kind, use, recipe, origin, duration, limits))
+
+    add('art/_raw/v3b/throne_1.png', THRONE, 'spritesheet', 'Throne character: underpaint, face, chin, crown, clasp and mantle',
+        'art/prompts.md + assets/src/throne.py')
+    if throne_only:
+        return plan
 
     backgrounds = ['BG1' + s for s in 'abcde'] + ['BG2' + s for s in 'abcde'] + ['BG2-red']
     art_bg = 'art/backgrounds/build_backgrounds.py + art/prompts.md'
@@ -280,13 +287,13 @@ vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8')+`\\nbuildGate('a',${N
 process.stdout.write(svg+'\\n');"""
 
 
-def stage(repo: Path, check: bool, court_hd_only: bool = False, seal_foley_only: bool = False) -> None:
-    plan = inventory(repo)
+def stage(repo: Path, check: bool, court_hd_only: bool = False, seal_foley_only: bool = False, throne_only: bool = False) -> None:
+    plan = inventory(repo, throne_only)
     if court_hd_only:
         plan = [item for item in plan if item[1].startswith('backgrounds/royal-court/') and item[1].endswith('-hd.webp')]
     if seal_foley_only:
         plan = [item for item in plan if Path(item[1]).stem.startswith('sfx_seal_') and Path(item[1]).stem.endswith('_el')]
-    partial = court_hd_only or seal_foley_only
+    partial = court_hd_only or seal_foley_only or throne_only
     missing = sorted({src for src, *_ in plan if not (repo / src).is_file()})
     if missing:
         raise SystemExit('Missing art sources: ' + ', '.join(missing))
@@ -351,7 +358,17 @@ def stage(repo: Path, check: bool, court_hd_only: bool = False, seal_foley_only:
         for i, (key, value) in enumerate(entry.items()):
             block.append(f'{"  - " if i == 0 else "    "}{key}: {json.dumps(value)}')
         blocks[entry['file']] = '\n'.join(block) + '\n'
-    expected = (head + ''.join(blocks[name] for name in sorted(blocks))).encode('utf-8')
+    order = blocks if throne_only else sorted(blocks)
+    expected = (head + ''.join(blocks[name] for name in order)).encode('utf-8')
+    if throne_only:
+        if check:
+            if manifest.read_text(encoding='utf-8') != expected.decode() or (RUNTIME / THRONE).read_bytes() != payloads[RUNTIME / THRONE]:
+                raise SystemExit('Croakus atlas or manifest differs from the throne master')
+        else:
+            (RUNTIME / THRONE).write_bytes(payloads[RUNTIME / THRONE])
+            manifest.write_bytes(expected)
+        print(f'{"Verified" if check else "Staged"} {THRONE}')
+        return
     if partial:
         development_file = GAME / 'assets/src/dev_audio.json'
         dev_audio = set(json.loads(development_file.read_bytes()))
@@ -366,7 +383,8 @@ def stage(repo: Path, check: bool, court_hd_only: bool = False, seal_foley_only:
             manifest.write_bytes(expected)
             if seal_foley_only:
                 development_file.write_bytes(development_names)
-        print(f'{"Verified" if check else "Staged"} {len(payloads)} {"Royal Seal private audio exports" if seal_foley_only else "Royal Court HD plates"}')
+        group = 'Royal Seal private audio exports' if seal_foley_only else 'Royal Court HD plates'
+        print(f'{"Verified" if check else "Staged"} {len(payloads)} {group}')
         return
 
     dev_audio = sorted(Path(e['file']).stem for e in entries if e['type'] in ('sfx', 'music') and not e['commercial_use'])
@@ -395,10 +413,11 @@ def stage(repo: Path, check: bool, court_hd_only: bool = False, seal_foley_only:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=Path(os.getenv('CROAKMANCER_ART_REPO', 'C:/Users/Garza/hyphaemind/toadally-miscast')))
+    parser.add_argument('--source', type=Path, default=Path(os.getenv('CROAKMANCER_ART_REPO', GAME.parents[1])))
     parser.add_argument('--check', action='store_true', help='Verify emitted bytes and complete manifest without writing')
     group = parser.add_mutually_exclusive_group()
+    group.add_argument('--throne-only', action='store_true', help='Stage or verify only the Croakus animation atlas')
     group.add_argument('--court-hd-only', action='store_true', help='Stage or verify only the high-resolution court plates')
     group.add_argument('--seal-foley-only', action='store_true', help='Stage or verify only the private Royal Seal foley')
     args = parser.parse_args()
-    stage(args.source.resolve(), args.check, args.court_hd_only, args.seal_foley_only)
+    stage(args.source.resolve(), args.check, args.court_hd_only, args.seal_foley_only, args.throne_only)
