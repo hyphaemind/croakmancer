@@ -188,7 +188,7 @@
 	}
 	.cast.spinning { filter: saturate(.72); }
 	.cast:disabled { filter: saturate(.5) brightness(.82); }
-	.cast:enabled:active { transform: translateY(1px); filter: brightness(.88); }
+	.cast:enabled:active { transform: translateY(2px); filter: brightness(.86); box-shadow: inset 0 4px 8px #6b340dba; }
 	.cast.bonus-spin { background: linear-gradient(#53416d, #332041); color: #ffedff; border-color: #d0a1fa; box-shadow: inset 0 1px #d0a1fa6b; }
 	.core { display: flex; justify-content: center; align-items: center; gap: 4px; font: inherit; font-variant-numeric: tabular-nums; }
 	.core :global(svg) { width: 1em; height: 1em; }
@@ -237,8 +237,10 @@
 	.casting-mark { letter-spacing: .04em; }
 	@media (prefers-reduced-motion: no-preference) {
 		.casting-mark { animation: breathing .65s ease-in-out infinite alternate; }
+		.cast.spinning:not(.bonus-spin) { animation: stamp-press .19s ease-out both; }
 		.cast.spinning::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, #fff9c687, transparent 75%); animation: cast-light .32s ease-out both; pointer-events: none; }
 	}
 	@keyframes breathing { to { opacity: .45; } }
+	@keyframes stamp-press { 0%, 30% { transform: translateY(2px); box-shadow: inset 0 3px 8px #6b340dba; } }
 	@keyframes cast-light { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 </style>

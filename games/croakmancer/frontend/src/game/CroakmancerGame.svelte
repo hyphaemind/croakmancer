@@ -64,7 +64,7 @@
 	const runningPayout = $derived(scene === 'base' ? c.view.win : court.bonusTotal);
 	const payoutAmount = $derived(busy && session?.status !== 'betting' ? runningPayout : result?.payout ?? 0);
 	const payoutHighlighted = $derived(busy
-		? scene === 'base' && session?.status === 'playing' && payoutAmount > 0
+		? scene === 'base' && session?.status === 'playing' && payoutAmount > (c.view.roundBet ?? Infinity)
 		: (result?.net ?? 0) > 0);
 	const offeredModes = $derived(buyModes.filter(offered));
 	const petitionAvailable = $derived(ante || offered('ante'));
@@ -161,7 +161,6 @@
 			return;
 		}
 		const mode = ante ? 'ante' : 'base';
-		if (c.canBet && (session?.balance?.amount ?? 0) >= c.totalCost(mode)) c.sound.play('cast_rune');
 		void c.spin(mode);
 	}
 	function offered(mode: BuyMode | 'ante') {

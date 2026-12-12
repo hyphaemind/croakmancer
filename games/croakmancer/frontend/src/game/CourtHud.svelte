@@ -112,6 +112,18 @@
 				{/if}
 			</div>
 		{/if}
+		{#if court.seal}
+			<div class="seal" aria-hidden="true" style:left={`${board.x}px`} style:top={`${board.y}px`}
+				style:width={`${board.width}px`} style:--unit={`${board.cell}px`}>
+				{#if court.seal.sweep < 1}
+					<b style:left={`${court.seal.sweep * 100}%`} style:opacity={Math.sin(Math.PI * court.seal.sweep)}></b>
+				{/if}
+				{#each court.seal.marks as mark}
+					<i style:left={`${mark.reel * board.cell}px`} style:top={`${mark.row * board.cell}px`}
+						style:opacity={1 - mark.age} style:transform={`scaleX(${.65 + mark.age * .35})`}></i>
+				{/each}
+			</div>
+		{/if}
 		{#if court.matchCells.length}
 			<div class="match-cells" class:clearing={court.clearingMatch} aria-hidden="true"
 				style:left={`${board.x}px`} style:top={`${board.y}px`} style:--tile={`${board.cell}px`}>
@@ -264,9 +276,17 @@
 {/if}
 
 <style>
+	.seal { position: absolute; z-index: 7; pointer-events: none; }
+	.seal b, .seal i { position: absolute; width: var(--unit); height: 3px; background: linear-gradient(90deg, transparent, #ffbf56 30%, #fff6cc, #ffbf56 70%, transparent); }
+	.seal b { top: -5px; margin-left: calc(var(--unit) * -.5); filter: drop-shadow(0 0 4px #ffc462); }
+	.seal b::after { content: ''; position: absolute; left: 50%; width: 11px; height: 11px; top: -5px; transform: rotate(45deg); background: #fff6d1; border: 1px solid #c9863d; box-shadow: 0 0 10px #ffcd61; }
+	.seal i { margin-top: -4px; }
+	.seal i::before { content: ''; position: absolute; inset: calc(var(--unit) * -.27) 0 0; background: radial-gradient(ellipse at bottom, #ffb54483, transparent 70%); }
+	@media (prefers-reduced-motion: reduce) { .seal { display: none; } }
+
 	.match-cells { position: absolute; z-index: 7; pointer-events: none; }
 	.match-cells i { position: absolute; box-sizing: border-box; width: calc(var(--tile) - 4px); height: calc(var(--tile) - 4px); left: calc(var(--col) * var(--tile) + 2px); top: calc(var(--slot) * var(--tile) + 2px); border: 2px solid var(--court-win); border-radius: 5px; box-shadow: inset 0 0 9px #62f0b252, 0 0 5px #141b21; animation: court-mark .22s cubic-bezier(.2,.8,.2,1) both; }
-	.match-cells.clearing i { border-style: dashed; animation: court-clear .22s ease-in both; }
+	.match-cells.clearing i { border-color: #ffda88; animation: court-clear .11s ease-in both; }
 	@keyframes court-mark { from { opacity: .6; scale: .91; } to { opacity: 1; scale: 1; } }
 	@keyframes court-clear { from { opacity: 1; scale: 1; } to { opacity: .22; scale: .71; } }
 	@media (prefers-reduced-motion: reduce) { .match-cells i, .match-cells.clearing i { animation: none; } }

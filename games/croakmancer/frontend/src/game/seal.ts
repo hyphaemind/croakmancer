@@ -1,0 +1,163 @@
+import { tween } from 'studio-slot-animation';
+import type { RevealEvent } from 'studio-slot-core';
+import type { PresenterContext } from 'studio-slot-game';
+import type { RefillDrop } from 'studio-slot-pixi';
+import { courtOf, reducedMotion } from './court.svelte';
+
+const unit = (x: number) => Math.min(1, Math.max(0, x));
+const linear = (x: number) => x;
+
+export function fallTime(cells: number, turbo: boolean) {
+	return Math.min(228, 53 + 76 * Math.sqrt(cells)) * (turbo ? .49 : 1);
+}
+
+export function dropHeight(time: number, travel: number, distance: number, settle: number, lip: number) {
+	const t = unit(time / travel);
+	const tail = unit((time - travel) / settle);
+	return distance * (1 - t * (.38 + .62 * t)) - lip * t ** 5 * (1 - tail) ** 3;
+}
+
+function wood(ctx: PresenterContext, depth: number, echo = false) {
+	const rate = ctx.sound.rate;
+	try {
+		ctx.sound.rate = (echo ? .88 : 1) * (1 + Math.min(4, depth) * .055);
+		ctx.sound.play(depth ? 'seal_ivory' : 'seal_wood');
+	} finally {
+		ctx.sound.rate = rate;
+	}
+}
+
+/** All timings are wall milliseconds. One tween drives the views, rim and impact sounds together. */
+async function track(ctx: PresenterContext, duration: number, draw: (ms: number) => void, stop?: AbortSignal) {
+	const s = courtOf(ctx.view);
+	const cut = new AbortController();
+	const cancel = () => cut.abort();
+	const signals = [ctx.presentationSignal, stop].filter((v): v is AbortSignal => !!v);
+	for (const signal of signals) {
+		if (signal.aborted) cancel();
+		else signal.addEventListener('abort', cancel, { once: true });
+	}
+	try {
+		await tween(ctx.clock, {}, {}, {
+			duration: duration * ctx.clock.speed, ease: linear, signal: cut.signal,
+			onUpdate: p => {
+				if (cut.signal.aborted || ctx.clock.instant) return;
+				if (reducedMotion()) { cancel(); return; }
+				draw(p * duration);
+			},
+		});
+	} finally {
+		for (const signal of signals) signal.removeEventListener('abort', cancel);
+		s.seal = null;
+	}
+}
+
+export async function stamp(ctx: PresenterContext, event: RevealEvent, previous: string[][]) {
+	const { reels, turbo } = ctx;
+	const court = courtOf(ctx.view);
+	const rows = event.board[0].length - 2;
+	const h = ctx.config.cell.height;
+	const dissolve = reducedMotion();
+	const stagger = turbo ? 12 : 29;
+	const fall = (turbo ? 157 : 364) + (rows - 5) * (turbo ? 5 : 12);
+	const settle = turbo ? 52 : 100;
+	const lip = Math.min(.04 * h, 3 / Math.max(.01, ctx.stage.boardRoot.scale.y));
+	const step = turbo ? 4 : 10;
+	const starts = reels.reels.map((_, i) => i * stagger + (turbo ? 0 : (event.anticipation?.[i] || 0) * 55));
+	const last = Math.max(...starts);
+	const duration = dissolve ? 150 : fall + last + (rows - 1) * step + settle;
+	reels.clearHighlight();
+	await reels.landBoard(event.board, async stop => {
+		// Borrow the hidden half of each strip. Only the previous and delivered symbols enter the mask.
+		const lanes = reels.reels.map((reel, col) => {
+			const old = previous[col] ?? [];
+			const cells = Array.from({ length: rows }, (_, i) => {
+				const view = reel.views[i + 1];
+				const out = reel.views[rows + 2 + i];
+				const home = view.y, park = out.y;
+				const id = old[i + old.length - rows];
+				if (id) out.setSymbol(id);
+				out.y = home;
+				out.alpha = id ? 1 : 0;
+				view.alpha = 0;
+				return { view, out, home, park, id, delay: (rows - i - 1) * step };
+			});
+			return { cells, reel: col, start: starts[col] };
+		});
+		let beats = 0;
+		try {
+			if (dissolve) {
+				await tween(ctx.clock, {}, {}, { duration: duration * ctx.clock.speed, signal: ctx.presentationSignal, onUpdate: p => {
+					for (const { cells } of lanes) for (const { view, out, id } of cells) {
+						out.alpha = id ? 1 - p : 0;
+						view.alpha = p;
+					}
+				} });
+				if (!ctx.presentationSignal?.aborted) wood(ctx, 0);
+				return;
+			}
+			await track(ctx, duration, ms => {
+				const marks = [];
+				for (const { start, cells, reel } of lanes) {
+					const time = ms - start;
+					const exit = unit(time / (fall * .38));
+					for (const { view, out, home, id, delay } of cells) {
+						out.y = home + h * .86 * exit * exit;
+						out.alpha = id ? 1 - exit ** 1.5 : 0;
+						view.y = home - dropHeight(time - delay, fall, h * rows, settle, lip);
+						view.alpha = unit((time - delay) / (fall * .42));
+					}
+					const age = (time - fall) / (settle + (rows - 1) * step);
+					if (age >= 0 && age < 1) marks.push({ reel, row: rows, age });
+				}
+				court.seal = { sweep: unit(ms / (last + fall * .32)), marks };
+				if (ms >= fall && !beats) { wood(ctx, 0); beats++; }
+				else if (!turbo && beats === 1 && ms >= fall + last && ms < duration) { wood(ctx, 0, true); beats++; }
+			}, stop);
+		} finally {
+			for (const { cells } of lanes) for (const { view, out, home, park } of cells) {
+				view.y = home;
+				out.y = park;
+				out.alpha = view.alpha = 1;
+			}
+		}
+	});
+}
+
+export async function refill(ctx: PresenterContext, drops: RefillDrop[], depth: number) {
+	const court = courtOf(ctx.view);
+	const h = ctx.config.cell.height;
+	const { turbo } = ctx;
+	const settle = turbo ? 32 : 61;
+	const lip = Math.min(.03 * h, 2 / Math.max(.01, ctx.stage.boardRoot.scale.y));
+	const falls = drops.map(({ reel, view, row, from }) => {
+		const cells = row - from;
+		const travel = fallTime(cells, turbo);
+		const delay = from > 0 ? 0 : (13 - from * 5) * (turbo ? .5 : 1);
+		return { reel, view, row, from, travel, delay, distance: h * cells, contact: travel + delay };
+	});
+	const last = Math.max(...falls.map(item => item.contact));
+	const first = Math.min(...falls.map(item => item.contact));
+	if (reducedMotion()) {
+		await tween(ctx.clock, {}, {}, { duration: 75 * ctx.clock.speed, signal: ctx.presentationSignal, onUpdate: p => {
+			for (const { view, row } of drops) {
+				view.y = (row - 1) * h;
+				view.alpha = p;
+			}
+		} });
+		return;
+	}
+	let sounded = false;
+	for (const { view, from } of falls) if (from <= 0) view.alpha = 0;
+	await track(ctx, last + settle, ms => {
+		const marks = [];
+		for (const { reel, row, view, from, travel, distance, delay, contact } of falls) {
+			view.y = (row - 1) * h - dropHeight(ms - delay, travel, distance, settle, lip);
+			if (from <= 0) view.alpha = unit((ms - delay) / (travel * .65));
+			const age = (ms - contact) / settle;
+			if (age >= 0 && age < 1 && from <= 0) marks.push({ reel, row, age });
+		}
+		court.seal = { sweep: 1, marks };
+		if (!sounded && ms >= first) { wood(ctx, depth); sounded = true; }
+	});
+}

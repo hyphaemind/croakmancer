@@ -17,8 +17,10 @@ const SACCADES: [number, number, number][] = [
 const BEATS: Record<Exclude<Beat, 'rest' | 'match'>, Key[]> = {
 	cast: [
 		[0, {}],
-		[0.16, { x: 7, lookX: 0.92, lookY: -0.16, y: 2, tilt: 3.8, left: 0.25, right: 0.18, jaw: 0.08, grip: 0.35, breath: 0.25 }],
-		[0.46, { x: 7.2, lookX: 0.94, lookY: 0.06, y: 2.2, tilt: 4, left: 0.22, right: 0.16, jaw: 0.06, grip: 0.32, breath: 0.2 }],
+		[0.095, { x: 3, lookX: 1, lookY: -0.37, y: -2, tilt: 1.6, grip: 0.28, breath: 0.3 }],
+		[0.22, { x: 8, lookX: 0.96, lookY: -0.22, y: -1, tilt: 4.6, left: 0.25, right: 0.18, jaw: 0.08, grip: 0.42, breath: 0.25 }],
+		[0.41, { x: 7.2, lookX: 0.94, lookY: 0.56, y: 5, tilt: 4, left: 0.31, right: 0.23, jaw: 0.02, grip: 0.65, breath: -0.2, crown: 2.5 }],
+		[0.53, { x: 5, lookX: 0.85, lookY: 0.35, y: 2, tilt: 2, grip: 0.3, crown: -1 }],
 		[0.75, {}],
 	],
 	sneeze: [
