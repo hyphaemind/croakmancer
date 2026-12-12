@@ -42,6 +42,9 @@ function cue(duration: number, volume: number, voices: readonly Voice[]) {
 
 // The short wood strike stays neutral. The glass response follows an actual match.
 export const courtScore = {
+	// A double latch and one damped brass contact. No rising win cadence.
+	vault_key: cue(.24, .37, [[196,.55,36,0,5], [1661,.23,57,.006], [349,.41,25,.083,-3], [1403,.17,37,.087]]),
+	vault_contact: cue(.38, .37, [[146.83,.68,18,0,6], [440,.33,15,.006], [1183,.29,15], [2170,.11,29,.012]]),
 	page_turn: cue(.16, .26, [[392,.48,33], [1577,.24,55], [587.33,.32,29,.035]]),
 	seal_wood: cue(.175, .38, [[112,.8,24,0,7], [222,.42,40], [530,.42,38,.004], [2130,.2,86], [347,.26,39,.014]]),
 	seal_ivory: cue(.14, .31, [[209,.67,32,0,5], [418,.34,44], [1383,.36,47], [2640,.15,78,.008]]),

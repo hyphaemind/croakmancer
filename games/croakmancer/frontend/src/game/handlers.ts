@@ -26,7 +26,7 @@ import type {
 	ToadMultiplyEvent,
 	ToadToPondEvent,
 } from './events';
-import { asset, deflateBooks, dudPuff, fireballs, flipbook, growPresentationBoard, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
+import { asset, deflateBooks, dudPuff, fireballs, flipbook, growPresentationBoard, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
 import { M } from './rules';
 import { sampleWheelPose, wheelLanding, wheelStep, type SpinTiming } from './spell-wheel';
 
@@ -41,33 +41,38 @@ function replaceCell(ctx: PresenterContext, pos: Position, name: string) {
 	if (pos.row >= 1 && pos.row <= rows) ctx.reels.replace(pos, name);
 }
 
+const interrupted = (ctx: PresenterContext) => ctx.instant || ctx.clock.instant || ctx.presentationSignal?.aborted;
+const hold = (ctx: PresenterContext, duration: number) => tween(ctx.clock, {}, {}, { duration, signal: ctx.presentationSignal });
+
 /** Show a short explanation over the board; resolves after it has been readable for `ms`. */
 async function say(ctx: PresenterContext, text: string, tone: 'gold' | 'grey' | 'green', ms: number) {
 	const s = court(ctx);
 	if (ctx.instant) return;
 	const key = s.key();
 	s.callout = { text, tone, key };
-	await wait(ctx.clock, ms);
+	await hold(ctx, ms);
 	if (s.callout?.key === key) s.callout = null;
 }
 
 /** A deliberate DOM flight (plate, flame, win, hoard) between two screen points, with a short trail. */
-async function fly(ctx: PresenterContext, kind: Flight['kind'], text: string, from: { x: number; y: number } | null, to: { x: number; y: number } | null, ms = 620) {
+async function fly(ctx: PresenterContext, kind: Flight['kind'], text: string, from: { x: number; y: number } | null, target: { x: number; y: number } | string | null, ms = 620) {
 	const s = court(ctx);
-	if (ctx.instant || !from || !to || reducedMotion()) return;
+	const to = typeof target === 'string' ? s.anchor(target) : target;
+	if (interrupted(ctx) || !from || !to || reducedMotion()) return;
 	const flight: Flight = { id: s.key(), kind, text, x: from.x, y: from.y, scale: 1, opacity: 1, trail: [] };
 	s.flights = [...s.flights, flight];
 	const lift = Math.min(160, Math.hypot(to.x - from.x, to.y - from.y) * 0.35);
 	const box = { p: 0 };
 	await tween(ctx.clock, box, { p: 1 }, { duration: ms, ease: cubicOut, signal: ctx.presentationSignal, onUpdate: () => {
-		if (reducedMotion() || ctx.presentationSignal?.aborted) {
+		if (reducedMotion() || interrupted(ctx)) {
 			s.flights = s.flights.filter(f => f.id !== flight.id);
 			return;
 		}
 		const p = box.p, q = 1 - p;
-		const cx = (from.x + to.x) / 2, cy = Math.min(from.y, to.y) - lift;
-		const x = q * q * from.x + 2 * q * p * cx + p * p * to.x;
-		const y = q * q * from.y + 2 * q * p * cy + p * p * to.y;
+		const end = typeof target === 'string' ? s.anchor(target) ?? to : to;
+		const cx = (from.x + end.x) / 2, cy = Math.max(20, Math.min(from.y, end.y) - lift);
+		const x = q * q * from.x + 2 * q * p * cx + p * p * end.x;
+		const y = q * q * from.y + 2 * q * p * cy + p * p * end.y;
 		const i = s.flights.findIndex((f) => f.id === flight.id);
 		if (i < 0) return;
 		const prev = s.flights[i];
@@ -78,9 +83,9 @@ async function fly(ctx: PresenterContext, kind: Flight['kind'], text: string, fr
 
 /** Roll a HUD counter (API units) on the presenter clock. */
 async function roll(ctx: PresenterContext, s: CourtState, key: 'spinWin' | 'bonusTotal', target: number, ms = 420) {
-	if (ctx.instant || target === s[key]) { s[key] = target; return; }
+	if (interrupted(ctx) || reducedMotion() || target === s[key]) { s[key] = target; return; }
 	const box = { v: s[key] };
-	await tween(ctx.clock, box, { v: target }, { duration: ms, ease: cubicOut, onUpdate: (p) => { s[key] = p >= 1 ? target : Math.round(box.v / 10_000) * 10_000; } });
+	await tween(ctx.clock, box, { v: target }, { duration: ms, ease: cubicOut, signal: ctx.presentationSignal, onUpdate: (p) => { s[key] = p >= 1 ? target : Math.round(box.v / 10_000) * 10_000; } });
 	s[key] = target;
 }
 
@@ -232,114 +237,148 @@ export async function toadDrop(e: ToadDropEvent, ctx: PresenterContext) {
 export async function toadMultiply(e: ToadMultiplyEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	const toads = toadsOf(ctx);
+	const finish = toAmount(ctx, e.win);
+	if (interrupted(ctx)) { s.spinWin = finish; return; }
 	s.spinWin = toAmount(ctx, e.baseWin);
-	if (ctx.instant) { s.spinWin = toAmount(ctx, e.win); return; }
-	// WIN $4.20 x (2 + 3 [+ 5 Hoard]) = $21.00, revealed term by term as each plate lands in it.
-	const terms = e.toads.map((toad) => `${toad.plate}`);
-	if (e.hoard > 0) terms.push(t(ctx, 'hoardTerm', { hoard: e.hoard }));
-	const parts = [`${t(ctx, 'win')} ${ctx.money(toAmount(ctx, e.baseWin))}`, ...terms];
-	s.equation = { parts, result: ctx.money(toAmount(ctx, e.win)), shown: 1, key: s.key() };
-	await wait(ctx.clock, 380);
-	ctx.sound.play('plate_fly');
-	for (const [i, toad] of e.toads.entries()) {
-		const entry = toads?.at(toad);
-		const from = entry ? signGlobal(entry) : null;
-		void (async () => {
-			await wait(ctx.clock, i * 140);
-			if (entry?.sign) entry.sign.alpha = 0.35;
-			await fly(ctx, 'plate', `x${toad.plate}`, from, s.anchor(`term-${i + 1}`) ?? s.anchor('equation'), 560);
-			if (s.equation) s.equation = { ...s.equation, shown: Math.max(s.equation.shown, i + 2) };
+	const terms = e.toads.map(toad => String(toad.plate));
+	if (e.hoard) terms.push(t(ctx, 'hoardTerm', { hoard: e.hoard }));
+	const equation = {
+		base: ctx.money(s.spinWin), terms, multiplier: e.multiplier, hoard: e.hoard > 0,
+		result: ctx.money(finish), shown: 0,
+	};
+	s.equation = equation;
+	const current = () => s.equation?.terms === terms && !interrupted(ctx);
+	try {
+		await hold(ctx, 260);
+		if (!current()) return;
+		if (!reducedMotion()) ctx.sound.play('plate_fly');
+		await Promise.all(e.toads.map(async (toad, i) => {
+			await hold(ctx, i * 185);
+			if (!current()) return;
+			const entry = toads?.at(toad);
+			const sign = entry?.sign;
+			const alpha = sign?.alpha;
+			try {
+				if (sign && !reducedMotion()) sign.alpha = .44;
+				await fly(ctx, 'plate', `×${toad.plate}`, entry ? signGlobal(entry) : null, `term-${i}`, 460);
+			} finally {
+				if (sign && !sign.destroyed && alpha !== undefined) sign.alpha = alpha;
+			}
+			if (!current()) return;
+			s.equation = { ...equation, shown: Math.max(s.equation?.shown ?? 0, i + 1) };
 			ctx.sound.play('plate_land');
-		})();
+		}));
+		if (!current()) return;
+		if (e.hoard) {
+			s.act('hoard');
+			await fly(ctx, 'hoard', `+${e.hoard}`, s.anchor('vault'), `term-${terms.length - 1}`, 480);
+			if (!current()) return;
+			s.hoardPulse++;
+		}
+		s.equation = { ...equation, shown: terms.length };
+		ctx.sound.play(s.bonusTotal > ctx.bet * ctx.cost ? 'multiply_hit' : 'counter_tick');
+		s.spinWinPulse++;
+		await roll(ctx, s, 'spinWin', finish, 450);
+		if (current()) await hold(ctx, (ctx.turbo ? 570 : 750) * ctx.clock.speed);
+	} finally {
+		if (s.equation?.terms === terms) s.equation = null;
 	}
-	await wait(ctx.clock, e.toads.length * 140 + 600);
-	if (e.hoard > 0) {
-		await fly(ctx, 'hoard', `+${e.hoard}`, s.anchor('hoard'), s.anchor(`term-${terms.length}`) ?? s.anchor('equation'), 560);
-		s.act('hoard');
-		s.hoardPulse++;
-	}
-	if (s.equation) s.equation = { ...s.equation, shown: parts.length + 1 };
-	ctx.sound.play(s.bonusTotal > ctx.bet * ctx.cost ? 'multiply_hit' : 'counter_tick');
-	await wait(ctx.clock, 700);
-	s.spinWinPulse++;
-	await roll(ctx, s, 'spinWin', toAmount(ctx, e.win), 600);
-	await wait(ctx.clock, 500);
-	s.equation = null;
 }
 
 export async function toadToPond(e: ToadToPondEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	const toads = toadsOf(ctx);
-	if (ctx.instant) { s.hoard = e.hoard; return; }
-	const callout = say(ctx, t(ctx, 'toadsToHoard', { added: e.added }), 'green', 1500);
-	await wait(ctx.clock, 350);
-	const target = s.anchor('hoard');
+	if (interrupted(ctx)) { s.hoard = e.hoard; return; }
+	const callout = say(ctx, t(ctx, 'toadsToHoard', { added: e.added }), 'grey', 1480);
+	await hold(ctx, 290);
 	await Promise.all(e.toads.map(async (toad, i) => {
 		const entry = toads?.at(toad);
 		if (!entry || !toads) return;
-		await wait(ctx.clock, i * 150);
+		await hold(ctx, i * 165);
+		if (interrupted(ctx)) return;
 		const body = toads.detach(entry);
 		if (!body) return;
 		entry.body = null;
-		ctx.sound.play('toad_hop');
-		// Crouch, small hop in place, then a big arc into the Royal Hoard panel.
-		const start = { x: body.x, y: body.y };
-		const scale = body.scale.x;
-		await tween(ctx.clock, body.scale, { x: scale * 1.1, y: scale * 0.86 }, { duration: 110 });
-		await tween(ctx.clock, body.scale, { x: scale, y: scale }, { duration: 90 });
-		const end = target ?? { x: start.x, y: start.y - 300 };
-		const box = { p: 0 };
-		const lift = 140 + Math.abs(end.x - start.x) * 0.12;
-		await tween(ctx.clock, box, { p: 1 }, { duration: 620, ease: (x) => x, onUpdate: () => {
-			const p = box.p;
-			body.x = start.x + (end.x - start.x) * p;
-			body.y = start.y + (end.y - start.y) * p - Math.sin(p * Math.PI) * lift;
-			body.scale.set(scale * (1 - p * 0.55));
-			body.rotation = (end.x > start.x ? 1 : -1) * Math.sin(p * Math.PI) * 0.35;
-		} });
-		void playFlipbook(ctx, ctx.stage.effectsLayer, 'X5_splash', end.x, end.y + 10, { size: 150 * scale, alpha: 0.9 });
-		body.destroy({ children: true });
-		s.hoardPulse++;
+		const signal = ctx.presentationSignal;
+		const quiet = () => interrupted(ctx) || reducedMotion() || body.destroyed;
+		try {
+			if (quiet()) return;
+			ctx.sound.play('toad_hop');
+			const start = { x: body.x, y: body.y };
+			const scale = body.scale.x;
+			await tween(ctx.clock, body.scale, { x: scale * 1.1, y: scale * .86 }, { duration: 110, signal });
+			if (quiet()) return;
+			await tween(ctx.clock, {}, {}, { duration: 650, signal, onUpdate: p => {
+				if (quiet()) { if (!body.destroyed) body.visible = false; return; }
+				const end = s.anchor('vault');
+				if (!end) return;
+				const arc = Math.sin(Math.PI * p);
+				const lift = Math.min(start.y * .75, 85 + Math.abs(end.x - start.x) * .18);
+				body.x = start.x + (end.x - start.x) * p;
+				body.y = start.y + (end.y - start.y) * p - arc * lift;
+				body.scale.set(scale * (1 - p ** 2 * .78));
+				body.rotation = Math.sign(end.x - start.x) * arc * .32;
+			} });
+		} finally {
+			if (!body.destroyed) body.destroy({ children: true });
+			if (!interrupted(ctx)) s.hoardPulse++;
+		}
 	}));
-	s.hoard = e.hoard;
-	s.hoardPop = { text: `+${e.added}`, key: s.key() };
-	s.act('hoard');
-	ctx.sound.play('hoard_add');
+	if (!interrupted(ctx)) {
+		s.hoard = e.hoard;
+		s.act('hoard');
+		ctx.sound.play('hoard_add');
+	}
 	await callout;
 }
 
 // ------------------------------------------------------------------------------------------- Candles and stages
 export async function meterCharge(e: MeterChargeEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	if (ctx.instant) { s.charge = e.charges; return; }
-	const callout = say(ctx, t(ctx, 'noWinCandle'), 'grey', 1300);
-	await wait(ctx.clock, 250);
-	await fly(ctx, 'flame', '', s.anchor('callout') ?? s.anchor('board'), s.anchor(`pip-${e.charges - 1}`), 640);
-	s.charge = e.charges;
-	s.litPip = e.charges - 1;
-	s.act('candle');
-	ctx.sound.play('candle_light');
+	if (interrupted(ctx)) { s.charge = e.charges; s.litPip = -1; return; }
+	const callout = say(ctx, t(ctx, 'noWinCandle'), 'grey', 1270);
+	await hold(ctx, 240);
+	await fly(ctx, 'flame', '', s.anchor('callout') ?? s.anchor('board'), `pip-${e.charges - 1}`, 620);
+	if (!interrupted(ctx)) {
+		s.charge = e.charges;
+		s.litPip = e.charges - 1;
+		s.act('candle');
+		ctx.sound.play('candle_light');
+	}
 	await callout;
 }
 
 export async function stageUp(e: StageUpEvent, ctx: PresenterContext) {
 	const s = court(ctx);
+	const previous = s.hoard;
+	const activated = !s.hoardActive && e.hoardActive;
 	Object.assign(s, { stage: e.stage, maxStage: Math.max(s.maxStage, e.stage), hoard: e.hoard, hoardActive: e.hoardActive });
-	if (ctx.instant) {
-		if (ctx.view.freeSpins) ctx.view.freeSpins = { ...ctx.view.freeSpins, total: e.totalFs };
-		return;
-	}
-	s.banner = { stage: e.stage, key: s.key() };
+	// Replace the spin limit once; only describe changes recorded for this transition.
+	if (ctx.view.freeSpins) ctx.view.freeSpins = { ...ctx.view.freeSpins, total: e.totalFs };
+	if (interrupted(ctx)) return;
+	const rewards: string[] = [];
+	if (e.extraSpins) rewards.push(t(ctx, 'rewardSpins', { spins: e.extraSpins }));
+	if (activated) rewards.push(t(ctx, 'rewardHoardActive'));
+	if (e.hoardDoubled) rewards.push(t(ctx, 'hoardChange', { before: previous, after: e.hoard }));
+	if (s.rows && e.rows > s.rows) rewards.push(t(ctx, 'rewardBoard', { reels: ctx.config.game.board.reels, rows: e.rows }));
+	if (e.minToads > 1) rewards.push(t(ctx, 'rewardMinToads', { count: e.minToads }));
+	const key = s.key();
+	let still = reducedMotion();
+	s.banner = { stage: e.stage, key, rewards, p: 0, still };
 	s.act('stage');
+	if (activated || e.hoardDoubled) s.hoardPulse++;
 	ctx.sound.play('stage_up');
 	playStageMusic(ctx, e.stage);
-	await wait(ctx.clock, 500);
-	if (ctx.view.freeSpins) ctx.view.freeSpins = { ...ctx.view.freeSpins, total: e.totalFs };
-	if (e.extraSpins > 0) s.spinsPop = { text: `+${e.extraSpins}`, key: s.key() };
-	if (e.hoardDoubled) s.hoardPop = { text: 'x2', key: s.key() };
-	await wait(ctx.clock, 2300);
-	s.banner = null;
-	await wait(ctx.clock, 250);
+	try {
+		await tween(ctx.clock, {}, {}, { duration: (ctx.turbo ? 1540 : 2450) * ctx.clock.speed,
+			signal: ctx.presentationSignal, onUpdate: p => {
+				if (interrupted(ctx) || s.banner?.key !== key) return;
+				still ||= reducedMotion();
+				s.banner = { ...s.banner, p, still };
+			} });
+	} finally {
+		if (s.banner?.key === key) s.banner = null;
+	}
 }
 
 /** Hex Hour layers share key and tempo: crossfade by stage at the same bar position. */
@@ -349,7 +388,7 @@ function playStageMusic(ctx: PresenterContext, stage: number, fadeMs = 480) {
 
 function setHexHourState(e: HexHourStartEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	Object.assign(s, { stage: e.stage, maxStage: e.stage, charge: e.charges, hoard: e.hoard, hoardActive: e.hoardActive, spinWin: 0, bonusTotal: 0 });
+	Object.assign(s, { stage: e.stage, maxStage: e.stage, charge: e.charges, hoard: e.hoard, hoardActive: e.hoardActive, spinWin: 0, bonusTotal: ctx.view.win, includesBase: ctx.view.win > 0, creditAt: null });
 	s.wheel = { ...s.wheel, mode: 'slot', lit: false, flare: 0, segment: null };
 	return s;
 }
@@ -639,11 +678,13 @@ async function setTotalWin(e: SetTotalWinEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	const target = toAmount(ctx, e.amount);
 	showRoundGain(ctx, target);
-	if (!ctx.instant && target !== s.bonusTotal && s.spinWin > 0) {
-		ctx.sound.play('counter_tick');
+	const fromVault = e.index === s.creditAt;
+	s.creditAt = null;
+	if (!ctx.instant && !ctx.presentationSignal?.aborted && target !== s.bonusTotal && (s.spinWin > 0 || fromVault)) {
+		if (!fromVault) ctx.sound.play('counter_tick');
 		s.totalPulse++;
 	}
-	await roll(ctx, s, 'bonusTotal', target, 450);
+	await roll(ctx, s, 'bonusTotal', target, fromVault ? 260 : 450);
 	ctx.view.win = target;
 }
 
@@ -706,7 +747,9 @@ async function freeSpinTrigger(e: FreeSpinTriggerEvent, ctx: PresenterContext) {
 /** Show the settled book total, then close the court before resetting under the seal. */
 async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	const amount = toAmount(ctx, e.amount);
+	// freeSpinEnd excludes the triggering spin. Never add the transfer to either book value.
+	const bonus = toAmount(ctx, e.amount);
+	const amount = s.includesBase ? s.bonusTotal : bonus;
 	async function restoreHall() {
 		toadsOf(ctx)?.clear();
 		ctx.view.freeSpins = null;
@@ -727,9 +770,10 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 	if (earned) await celebrateRoundWin(ctx, amount);
 	await playHexbook(ctx, {
 		variant, sources: [], reduced: reducedMotion(), title: t(ctx, 'summaryTitle'),
-		label: t(ctx, earned ? 'summaryTotal' : 'bonusTotal'), spins: ctx.money(amount), rule: '',
+		label: t(ctx, s.includesBase ? 'roundTotal' : 'bonusTotal'), spins: ctx.money(amount), rule: '',
 		skipLabel: t(ctx, 'hexbookSkip'), continueLabel: t(ctx, 'hexbookReturn'),
 		exit: { earned, stats: [
+			...(s.includesBase ? [[t(ctx, 'bonusTotal'), ctx.money(bonus)] as [string, string]] : []),
 			[t(ctx, 'summarySpins'), String(ctx.view.freeSpins?.current ?? 0)],
 			[t(ctx, 'summaryStage'), s.maxStage ? t(ctx, `stageName${s.maxStage}`) : t(ctx, 'summaryNoStage')],
 			[t(ctx, 'summaryHoard'), `+${s.hoard}`],
@@ -743,7 +787,7 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 	});
 }
 
-// ------------------------------------------------------------------------------- math 0.4.0 handler stubs
+// ---------------------------------------------------------------------------------------- Royal Treasury
 /**
  * The crowned toad already has a sign from toadDrop. A new reveal clears that layer, so the held event
  * restores the same toad and its book-provided plate without replaying its landing.
@@ -751,12 +795,38 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 export async function crownToad(e: CrownToadEvent, ctx: PresenterContext) {
 	replaceCell(ctx, e.position, 'T');
 	if (e.phase === 'held') toadsOf(ctx)?.hold({ ...e.position, plate: e.plate });
-	await pause(ctx, e.phase === 'crowned' ? 450 : 0);
+	await toadsOf(ctx)?.crown(e.position, e.phase === 'crowned');
 }
 
-/** Stub: Royal Hoard cash-out at the end of Hex Hour (amount from the book); the next setTotalWin updates totals. */
+/** One seal, one book amount. The next setTotalWin alone can move the running total. */
 export async function hoardPayout(e: HoardPayoutEvent, ctx: PresenterContext) {
-	if (e.amount > 0) await pause(ctx, 600);
+	const s = court(ctx);
+	const signal = ctx.presentationSignal;
+	const skip = () => ctx.instant || ctx.clock.instant || signal?.aborted;
+	s.creditAt = null;
+	if (!inBonus(ctx) || e.amount <= 0 || skip()) return;
+	const amount = toAmount(ctx, e.amount);
+	let still = reducedMotion();
+	let delivered = false;
+	s.act('hoard');
+	ctx.sound.play('vault_key');
+	s.transfer = { amount, p: 0, still };
+	try {
+		// Preserve a readable hold in Turbo. Clock skip and cancellation both flush the tween.
+		const duration = (still ? 680 : ctx.turbo ? 930 : 1320) * ctx.clock.speed;
+		await tween(ctx.clock, {}, {}, { duration, signal, onUpdate: (p) => {
+			if (skip()) return;
+			still ||= reducedMotion();
+			s.transfer = { amount, p, still };
+			if (p >= .93 && !delivered) {
+				delivered = true;
+				ctx.sound.play('vault_contact');
+			}
+		} });
+		if (!skip() && delivered) s.creditAt = e.index + 1;
+	} finally {
+		s.transfer = null;
+	}
 }
 
 type Handler = (event: GameBookEvent, ctx: PresenterContext) => Promise<void> | void;

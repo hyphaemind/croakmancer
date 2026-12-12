@@ -12,6 +12,12 @@ export type Spell = 'fireball' | 'transmute' | 'toadStorm' | 'dud';
 export type Segment = 'fireball' | 'swirl' | 'toad' | 'smoke';
 export const SEGMENT: Record<Spell, Segment> = { fireball: 'fireball', transmute: 'swirl', toadStorm: 'toad', dud: 'smoke' };
 
+export interface Transfer {
+	amount: number;
+	p: number;
+	still: boolean;
+}
+
 export interface Flight {
 	id: number;
 	kind: 'plate' | 'flame' | 'hoard' | 'spark';
@@ -52,11 +58,13 @@ export class CourtState {
 	// Win counters (API units, values from setWin / updateTumbleWin / toadMultiply / setTotalWin).
 	spinWin = $state(0);
 	bonusTotal = $state(0);
+	includesBase = $state(false);
+	transfer = $state.raw<Transfer | null>(null);
+	creditAt: number | null = null;
 	spinWinPulse = $state(0);
 	totalPulse = $state(0);
 	hoardPulse = $state(0);
 	spinsPop = $state<{ text: string; key: number } | null>(null);
-	hoardPop = $state<{ text: string; key: number } | null>(null);
 	litPip = $state(-1);
 	// Spell presentation.
 	wheel = $state<WheelState>({ mode: 'hidden', angle: 0, pointer: 0, flare: 0, segment: null, lit: false });
@@ -66,8 +74,8 @@ export class CourtState {
 	card = $state<{ spell: Spell; good: boolean; from?: string; to?: string; key: number } | null>(null);
 	// Explanations.
 	callout = $state<{ text: string; tone: 'gold' | 'grey' | 'green'; key: number } | null>(null);
-	equation = $state<{ parts: string[]; result: string; shown: number; key: number } | null>(null);
-	banner = $state<{ stage: number; key: number } | null>(null);
+	equation = $state.raw<{ base: string; terms: string[]; multiplier: number; hoard: boolean; result: string; shown: number } | null>(null);
+	banner = $state.raw<{ stage: number; key: number; rewards: string[]; p: number; still: boolean } | null>(null);
 	flights = $state<Flight[]>([]);
 	takeover = $state.raw<HexbookView | null>(null);
 	takeoverAction: (() => void) | undefined;
@@ -85,6 +93,10 @@ export class CourtState {
 	resetBonus() {
 		this.act('rest');
 		Object.assign(this, { stage: 0, maxStage: 0, charge: 0, chargeLimit: 9, hoard: 0, hoardActive: false, spinWin: 0, bonusTotal: 0, litPip: -1 });
+		this.transfer = null;
+		this.creditAt = null;
+		this.includesBase = false;
+		this.spinsPop = null;
 		this.chainDepth = 0;
 		this.matches = [];
 		this.card = null;
