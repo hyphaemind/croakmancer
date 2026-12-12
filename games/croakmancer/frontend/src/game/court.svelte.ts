@@ -45,7 +45,7 @@ export class CourtState {
 	rows = $state(0);
 	clearingMatch = $state(false);
 	matchCells = $state.raw<Position[]>([]);
-	matchedInReveal = false;
+	seal = $state.raw<{ sweep: number; marks: (Position & { age: number })[] } | null>(null);
 	chainDepth = $state(0);
 	matches = $state.raw<{ symbol: string; count: number }[]>([]);
 	opening = $state(0);

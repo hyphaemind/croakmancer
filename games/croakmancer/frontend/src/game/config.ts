@@ -68,6 +68,7 @@ export const config: SlotGameConfig = {
 	game: GAME,
 	layout: courtLayout,
 	reduceMotion: reducedMotion,
+	deferSpinUntilReveal: true,
 	assets: {
 		symbols,
 		// Shared stage fallback uses the same plate as the title shell and intro.

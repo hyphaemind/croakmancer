@@ -15,7 +15,7 @@
 	const { lang, copy } = $derived(startupCopy(page.url.searchParams));
 	const starting = $derived(!controller || controller.ui.phase === 'loading');
 	const audio: ControllerOptions['audio'] = {
-		startup: ['music_base', 'page_turn', 'cast_rune', 'match_glass', 'button', 'spin_start', 'reel_stop', 'reel_stop_scatter', 'hexbook_drop', 'counter_tick', 'round_result', 'win_small', 'win_medium', 'win_nice', 'cell_sparkle', 'anticipation', 'tease_miss'],
+		startup: ['music_base', 'page_turn', 'cast_rune', 'seal_wood', 'seal_ivory', 'match_glass', 'button', 'spin_start', 'reel_stop', 'reel_stop_scatter', 'hexbook_drop', 'counter_tick', 'round_result', 'win_small', 'win_medium', 'win_nice', 'cell_sparkle', 'anticipation', 'tease_miss'],
 		round(events: readonly BaseBookEvent[]) {
 			const entry = events.find((event) => event.type === 'hexHourStart');
 			if (!entry) return [];

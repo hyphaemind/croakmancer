@@ -327,7 +327,7 @@ export class SlotController {
 		this.sound.play('button');
 		this.ctx.reels.clearHighlight();
 		this.ui.reelsMoving = true;
-		if (!this.config.reduceMotion?.()) {
+		if (!this.config.deferSpinUntilReveal && !this.config.reduceMotion?.()) {
 			this.ctx.reels.spinAll();
 			this.sound.play('spin_start');
 		}

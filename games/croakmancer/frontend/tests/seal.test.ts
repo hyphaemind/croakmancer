@@ -1,0 +1,66 @@
+import { expect, it } from 'vitest';
+import { createManualClock } from 'studio-slot-animation';
+import type { PresenterContext } from 'studio-slot-game';
+import { fallTime, dropHeight, refill } from '../src/game/seal';
+
+it('accelerates into a single contact, then damps to the exact baseline', () => {
+	const height = (ms: number) => dropHeight(ms, 360, 500, 100, 3);
+	expect(height(-25)).toBe(500);
+	expect(height(0) - height(90)).toBeLessThan(height(270) - height(360));
+	expect(height(360)).toBe(-3);
+	expect(height(410)).toBeCloseTo(-.375);
+	expect(height(460)).toBe(0);
+	expect(fallTime(3, false)).toBeGreaterThan(fallTime(1, false));
+	expect(fallTime(7, false)).toBeLessThanOrEqual(228);
+});
+
+it.each([false, true])('lands a surviving sign before a new entrant with only one impact, turbo=%s', async turbo => {
+	const sounds: string[] = [];
+	const clock = createManualClock();
+	clock.speed = turbo ? 2.2 : 1;
+	const ctx = {
+		clock, turbo, view: {}, config: { cell: { height: 100 } }, stage: { boardRoot: { scale: { y: 1 } } },
+		sound: { rate: 1, play: (cue: string) => sounds.push(cue) },
+	} as unknown as PresenterContext;
+	const survivor = { y: 0, alpha: 1 };
+	const entrant = { y: -100, alpha: 1 };
+	const play = refill(ctx, [
+		{ reel: 1, from: 1, row: 2, view: survivor },
+		{ reel: 1, from: 0, row: 1, view: entrant },
+	] as unknown as Parameters<typeof refill>[1], 3);
+	const ms = fallTime(1, turbo);
+	clock.advance(ms - 1);
+	expect(sounds).toEqual([]);
+	clock.advance(2);
+	expect(survivor.y).toBeGreaterThan(100);
+	expect(entrant.y).toBeLessThan(0);
+	expect(sounds).toEqual(['seal_ivory']);
+	clock.advance(220);
+	await play;
+	expect(survivor.y).toBe(100);
+	expect(entrant.y).toBe(0);
+	expect(sounds).toHaveLength(1);
+	expect(clock.pending).toBe(0);
+	expect(ctx.sound.rate).toBe(1);
+});
+
+it('cancels an in-flight refill without playing a deferred landing', async () => {
+	const sounds: string[] = [];
+	const clock = createManualClock();
+	const stop = new AbortController();
+	const ctx = {
+		clock, view: {}, presentationSignal: stop.signal, config: { cell: { height: 100 } },
+		stage: { boardRoot: { scale: { y: 1 } } },
+		sound: { rate: 1, play: (cue: string) => sounds.push(cue) },
+	} as unknown as PresenterContext;
+	const play = refill(ctx, [
+		{ reel: 0, from: 1, row: 3, view: { y: 0, alpha: 1 } },
+	] as unknown as Parameters<typeof refill>[1], 2);
+	clock.advance(40);
+	expect(clock.pending).toBeGreaterThan(0);
+	stop.abort();
+	await play;
+	expect(clock.pending).toBe(0);
+	clock.advance(1000);
+	expect(sounds).toEqual([]);
+});

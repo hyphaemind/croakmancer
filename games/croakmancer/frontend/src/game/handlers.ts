@@ -5,9 +5,10 @@
  * turbo (the presenter clock runs faster). HUD visuals render CourtState (court.svelte.ts); Pixi board
  * effects live in presentation.ts.
  */
-import { cubicBezier, cubicOut, tween, wait } from 'studio-slot-animation';
+import { cubicOut, tween, wait } from 'studio-slot-animation';
 import type { FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
-import { STANDARD_HANDLERS, reveal as playReveal, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
+import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
+import { stamp, refill } from './seal';
 import { matchRate } from './court-score';
 import { hexbookTease } from './anticipation';
 import { courtOf, reducedMotion, SEGMENT, type CourtState, type Flight } from './court.svelte';
@@ -25,7 +26,7 @@ import type {
 	ToadMultiplyEvent,
 	ToadToPondEvent,
 } from './events';
-import { asset, cellSparkle, deflateBooks, dudPuff, fireballs, growPresentationBoard, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
+import { asset, deflateBooks, dudPuff, fireballs, growPresentationBoard, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
 import { M } from './rules';
 import { sampleWheelPose, wheelLanding, type SpinTiming } from './spell-wheel';
 
@@ -58,7 +59,11 @@ async function fly(ctx: PresenterContext, kind: Flight['kind'], text: string, fr
 	s.flights = [...s.flights, flight];
 	const lift = Math.min(160, Math.hypot(to.x - from.x, to.y - from.y) * 0.35);
 	const box = { p: 0 };
-	await tween(ctx.clock, box, { p: 1 }, { duration: ms, ease: cubicOut, onUpdate: () => {
+	await tween(ctx.clock, box, { p: 1 }, { duration: ms, ease: cubicOut, signal: ctx.presentationSignal, onUpdate: () => {
+		if (reducedMotion() || ctx.presentationSignal?.aborted) {
+			s.flights = s.flights.filter(f => f.id !== flight.id);
+			return;
+		}
 		const p = box.p, q = 1 - p;
 		const cx = (from.x + to.x) / 2, cy = Math.min(from.y, to.y) - lift;
 		const x = q * q * from.x + 2 * q * p * cx + p * p * to.x;
@@ -334,17 +339,17 @@ export async function hexHourStart(e: HexHourStartEvent, ctx: PresenterContext) 
 }
 
 // ------------------------------------------------------------------------------------------- Standard overrides
-const landingEase = cubicBezier(.22, 1, .36, 1);
 
 async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	s.clearingMatch = false;
 	s.matchCells = [];
-	s.matchedInReveal = false;
+	const previous = ctx.reels.visibleSymbols();
 	s.chainDepth = 0;
 	s.matches = [];
 	if (!ctx.instant && !inBonus(ctx)) {
 		s.act('cast');
+		ctx.sound.play('cast_rune');
 		for (const event of ctx.upcoming?.() ?? []) {
 			if (event.type === 'freeSpinTrigger') { warmRoyalSeal(); break; }
 		}
@@ -352,23 +357,19 @@ async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	toadsOf(ctx)?.clear();
 	resetTints(ctx);
 	const column = e.board[0];
-	const expanded = column ? await growPresentationBoard(ctx, column.length - 2) : false;
+	if (column) await growPresentationBoard(ctx, column.length - 2);
 	if (ctx.presentationSignal?.aborted) return;
 	const reduced = reducedMotion();
-	const speed = ctx.clock.speed;
-	// Reels the book holds for anticipation (turbo skips the holds, so it skips the near-miss beat too).
-	teased.set(ctx, !reduced && !ctx.turbo && (e.anticipation ?? []).some((n) => n > 0));
-	await playReveal(e, ctx, {
-		stagger: expanded ? 25 : 30,
-		fall: (ctx.turbo ? 150 : 380) * speed,
-		settle: (ctx.turbo ? 70 : 120) * speed,
-		overshoot: 3 / Math.max(.01, ctx.stage.boardRoot.scale.y),
-		ease: landingEase,
-		dissolve: reduced ? 150 * speed : undefined,
-	});
-	if (ctx.instant) return;
+	teased.set(ctx, !reduced && !ctx.turbo && (e.anticipation ?? []).some(n => n > 0));
+	if (ctx.instant) {
+		ctx.reels.clearHighlight();
+		ctx.reels.setBoard(e.board);
+		return;
+	}
+	await stamp(ctx, e, previous);
+	if (ctx.presentationSignal?.aborted) return;
 	if (inBonus(ctx)) playStageMusic(ctx, court(ctx).stage);
-	if (reduced) return;
+	if (reduced || reducedMotion()) return;
 	const books = hexbookTease(e.board, ctx.upcoming?.());
 	if (!books.length) return nearMiss(ctx);
 	teased.set(ctx, true);
@@ -429,25 +430,25 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 	const reduced = reducedMotion();
 	const speed = ctx.clock.speed;
 	const s = court(ctx);
-	const showClear = !ctx.instant && s.matchedInReveal;
-	if (showClear) {
-		s.matchCells = e.explodingSymbols;
-		s.clearingMatch = true;
-	}
+	const showClear = !ctx.instant && s.matchCells.length > 0;
+	s.clearingMatch = showClear;
 	try {
-		await playTumble(e, ctx, showClear ? () => {
-			s.matchCells = [];
-		} : undefined, {
-			clear: (reduced ? 75 : ctx.turbo ? 60 : 100) * speed,
-			fall: (reduced ? 75 : ctx.turbo ? 120 : 240) * speed,
+		await playTumble(e, ctx, () => { s.matchCells = []; }, {
+			clear: (reduced ? 75 : ctx.turbo ? 48 : 95) * speed,
+			fall: 75 * speed,
 			dissolve: reduced,
+			signal: ctx.presentationSignal,
+			refill: async (drops) => {
+				resetTints(ctx);
+				if (!ctx.instant) await refill(ctx, drops, showClear ? s.chainDepth : 0);
+			},
 		});
 	} finally {
 		s.clearingMatch = false;
 		s.matchCells = [];
 	}
 	resetTints(ctx);
-	if (ctx.instant) return;
+	if (ctx.instant || ctx.presentationSignal?.aborted) return;
 	let count = before - removed;
 	const landed = ctx.reels.visibleSymbols().flatMap((col, reel) => {
 		const incoming = col.slice(0, e.newSymbols[reel]?.length ?? 0);
@@ -505,19 +506,21 @@ async function snapSettle(ctx: PresenterContext, target: number, ms: number) {
 
 async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	if (ctx.instant || !e.wins.length) return;
-	const positions = e.wins.flatMap((w) => w.positions);
+	const board = ctx.reels.visibleSymbols();
+	const groups = e.wins.map(({ symbol, positions }) => ({
+		symbol, positions: positions.filter(({ reel, row }) =>
+			Number.isInteger(row) && row > 0 && row <= (board[reel]?.length ?? 0)),
+	})).filter(group => group.positions.length);
+	const positions = groups.flatMap(group => group.positions);
+	if (!positions.length) return;
 	const reduced = reducedMotion();
-	if (!reduced && !inBonus(ctx) && roundMultiple(ctx) >= NICE_WIN) void cellSparkle(ctx, positions);
 	const s = court(ctx);
 	s.matchCells = positions;
-	if (positions.length) {
-		const rows = s.rows || ctx.config.game.board.rows[0];
-		const center = positions.reduce((sum, cell) => sum + cell.row, 0) / positions.length;
-		s.act('match', (center - .5) * 2 / rows - 1);
-	}
-	s.matchedInReveal = true;
+	const rows = s.rows || ctx.config.game.board.rows[0];
+	const center = positions.reduce((sum, cell) => sum + cell.row, 0) / positions.length;
+	s.act('match', (center - .5) * 2 / rows - 1);
 	s.chainDepth++;
-	s.matches = e.wins.map(({ symbol, positions }) => ({ symbol, count: positions.length }));
+	s.matches = groups.map(({ symbol, positions }) => ({ symbol, count: positions.length }));
 	try {
 		const rate = ctx.sound.rate;
 		try {
@@ -528,15 +531,17 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 			ctx.sound.rate = rate;
 		}
 		await holdMatch(ctx, positions, reduced);
+		if (ctx.presentationSignal?.aborted) return;
 		// A single fleck of light passes the focus from the board to the running total.
 		// No amount is inferred here. Only the subsequent book events change the ledger.
 		const target = s.anchor(inBonus(ctx) ? 'spin-win' : 'payout');
-		if (positions.length && target && !reduced && !ctx.turbo && !ctx.presentationSignal?.aborted) {
+		if (target && !reduced && !reducedMotion() && !ctx.turbo) {
 			const origin = ctx.reels.toGlobal(ctx.reels.cellCenter(positions[Math.floor(positions.length / 2)]));
-			void fly(ctx, 'spark', '', origin, target, 330 * ctx.clock.speed);
+			void fly(ctx, 'spark', '', origin, target, 245 * ctx.clock.speed);
 		}
 	} finally {
-		s.matchCells = [];
+		const next = [...(ctx.upcoming?.() ?? [])].find(n => n.type !== 'updateTumbleWin' && n.type !== 'setTumbleWin');
+		if (ctx.presentationSignal?.aborted || next?.type !== 'tumbleBoard') s.matchCells = [];
 	}
 }
 
@@ -550,14 +555,15 @@ async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: 
 	const fade = reduced ? 150 : 90;
 	const reading = reduced ? 350 : ctx.turbo ? 230 : 450;
 	try {
-		await tween(ctx.clock, { progress: 0 }, { progress: 1 }, { duration: fade * clockScale, ease: cubicOut, onUpdate: (p) => {
+		await tween(ctx.clock, {}, {}, { duration: reading * clockScale, signal: ctx.presentationSignal, onUpdate: (progress) => {
+			const p = cubicOut(Math.min(1, progress * reading / fade));
 			const shade = Math.round(255 * (1 - .55 * p));
+			const still = reduced || reducedMotion();
 			for (const { view, scale } of views) {
-				if (winners.has(view)) view.art.scale.set(scale * (1 + (reduced ? 0 : .06 * p)));
+				if (winners.has(view)) view.art.scale.set(scale * (1 + (still ? 0 : .06 * p)));
 				else view.art.tint = shade * 0x010101;
 			}
 		} });
-		await wait(ctx.clock, (reading - fade) * clockScale);
 	} finally {
 		for (const { view, tint, scale } of views) {
 			view.art.tint = tint;
@@ -571,7 +577,7 @@ async function updateTumbleWin(e: TumbleWinEvent, ctx: PresenterContext) {
 		if (roundMultiple(ctx) < NICE_WIN) return std.updateTumbleWin(e, ctx);
 		// Nice or bigger round: the round result owns the win cue, so the running total only counts.
 		ctx.winCueShown = true;
-		return snapSettle(ctx, toAmount(ctx, e.amount), 420);
+		return snapSettle(ctx, toAmount(ctx, e.amount), 245);
 	}
 	const s = court(ctx);
 	s.spinWinPulse++;
