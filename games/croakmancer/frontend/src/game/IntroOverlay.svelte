@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import Crown from './Crown.svelte';
+	import Astrolabe from './Astrolabe.svelte';
+	import Icon from './CourtIcon.svelte';
 	import { asset } from './presentation';
 	import { GAME } from '../generated/game';
 	import { M, triggerTable } from './rules';
 
-	type Props = { t: (key: string, v?: Record<string, string | number>) => string; title: string; logo: string; library: { src: string; srcset: string; sizes: string }; onclose: () => void };
-	const { t, title, logo, library, onclose }: Props = $props();
+	type Props = { t: (key: string, v?: Record<string, string | number>) => string; title: string; logo: string; muted: boolean; onsound: () => void; onturn: () => void; library: { src: string; srcset: string; sizes: string }; onclose: () => void };
+	const { t, title, logo, library, onclose, muted, onsound, onturn }: Props = $props();
 	const triggers = triggerTable();
 	const example = Array.from({ length: 12 }, (_, i) => [1, 4, 7, 10].includes(i) ? 'S' : ['L4','H2','L3','L2'][i % 4]);
 	const signs = M.hexWheel.plates.slice(0, 3);
@@ -13,6 +16,34 @@
 	const maxWin = `${new Intl.NumberFormat('en-US').format(GAME.betModes.base.maxWin)}×`;
 	const exhibits = ['introHex', 'royalHoard', 'introCapTitle'] as const;
 	let exhibit = $state<(typeof exhibits)[number]>('introHex');
+	function select(next: typeof exhibit) {
+		if (next === exhibit) return;
+		exhibit = next;
+		onturn();
+	}
+	function swipe(node: HTMLElement) {
+		let start: Touch | undefined;
+		function begin(event: TouchEvent) {
+			start = event.touches.length === 1 ? event.touches[0] : undefined;
+		}
+		function end(event: TouchEvent) {
+			const last = event.changedTouches[0];
+			const first = start;
+			start = undefined;
+			if (!first || !last || last.identifier !== first.identifier || event.touches.length) return;
+			const x = last.clientX - first.clientX;
+			const y = last.clientY - first.clientY;
+			if (Math.abs(x) < Math.max(40, 1.5 * Math.abs(y))) return;
+			const next = (exhibits.indexOf(exhibit) + (x < 0 ? 1 : -1) + exhibits.length) % exhibits.length;
+			select(exhibits[next]);
+		}
+		node.addEventListener('touchstart', begin, { passive: true });
+		node.addEventListener('touchend', end, { passive: true });
+		return { destroy() {
+			node.removeEventListener('touchstart', begin);
+			node.removeEventListener('touchend', end);
+		} };
+	}
 	let panel: HTMLDialogElement;
 	onMount(() => {
 		panel.showModal();
@@ -33,11 +64,12 @@
 		<img class="portrait-hero" src={asset('ui/croakus_stand.webp')} alt="" draggable="false" />
 		<div class="exhibits" role="group" aria-label={t('introExhibits')}>
 			{#each exhibits as id (id)}
-				<button type="button" aria-pressed={exhibit === id} aria-controls={`exhibit-${id}`} onclick={() => (exhibit = id)}>{t(id)}</button>
+				<button type="button" aria-pressed={exhibit === id} aria-controls={`exhibit-${id}`} onclick={() => select(id)}>{t(id)}</button>
 			{/each}
 		</div>
-		<div class="cabinets" style:--carving={`url('${asset('ui/F1_reel_frame_9slice.png')}')`}>
+		<div class="cabinets" use:swipe style:--carving={`url('${asset('ui/F1_reel_frame_9slice.png')}')`}>
 			<section id="exhibit-introHex" class="hex-card" class:current={exhibit === 'introHex'}>
+				<Crown />
 				<div class="illustration" aria-hidden="true">
 					<div class="mini-board">
 						{#each example as id, index (index)}<div class:scatter={id === 'S'}><img src={asset(`symbols/${id}.png`)} alt="" draggable="false" /></div>{/each}
@@ -53,21 +85,32 @@
 				</div>
 			</section>
 			<section id="exhibit-royalHoard" class="hoard-card" class:current={exhibit === 'royalHoard'}>
+				<Crown />
 				<div class="illustration" aria-hidden="true">
+					<div class="aureole"><Astrolabe /></div>
 					<div class="toads">{#each signs as value (value)}<span><img src={asset('symbols/T.png')} alt="" draggable="false" /><b>×{value}</b></span>{/each}</div>
 					<span class="hoard-sum">+{sum}</span>
 				</div>
 				<div class="copy">{@render heading(t('royalHoard'))}<p>{t('introHoardShort')}</p></div>
 			</section>
 			<section id="exhibit-introCapTitle" class="cap-card" class:current={exhibit === 'introCapTitle'}>
+				<Crown />
 				<div class="illustration">
+					<div class="aureole"><Astrolabe /></div>
 					<img class="throne" src={asset('ui/croakus_stand.webp')} alt="" draggable="false" />
 					<strong class="max-win">{maxWin}</strong>
 				</div>
 				<div class="copy">{@render heading(t('introCapTitle'))}<p>{t('introCapShort')}</p></div>
 			</section>
 		</div>
-		<footer><form method="dialog"><button class="enter" type="submit">{t('introContinue')}</button></form></footer>
+		<footer>
+			<form method="dialog">
+				<button class="enter" type="submit">{t('introContinue')}</button>
+				<button class="volume" type="button" aria-label={t('sound')} title={t(muted ? 'soundOff' : 'soundOn')} aria-pressed={!muted} onclick={onsound}>
+					<Icon name={muted ? 'mute' : 'sound'} />
+				</button>
+			</form>
+		</footer>
 	</div>
 </dialog>
 
@@ -101,12 +144,6 @@
 		box-shadow: inset 0 0 0 3px #160d12, inset 0 0 0 5px #d3914966, 0 11px 26px #131016b3, 0 0 0 2px #51351f;
 	}
 	section::before { content: ''; position: absolute; inset: 0; border: clamp(8px, .85vw, 15px) solid transparent; border-image: var(--carving) 32 round; pointer-events: none; z-index: 2; }
-	section::after {
-		content: ''; position: absolute; width: clamp(12px, 1.15vw, 20px); aspect-ratio: 1;
-		top: 0; left: 50%; translate: -50% -50%; rotate: 45deg; pointer-events: none; z-index: 3;
-		background: linear-gradient(135deg, var(--ink-light) 25%, var(--ink) 46%, var(--ink-dark) 80%);
-		border: 1px solid #ffe8af; box-shadow: inset 0 0 0 2px #81552185, 0 0 16px var(--ink), 0 2px 8px #000c;
-	}
 	.hex-card { --ink: #eca7ff; --ink-light: #fff0ff; --ink-dark: #9436c7; --light: #933cc3; }
 	.hoard-card { --ink: #b4ff90; --ink-light: #efffc1; --ink-dark: #418538; --light: #38936a; translate: 0 clamp(4px, 1.35dvh, 16px); }
 	.illustration {
@@ -120,7 +157,7 @@
 		background: repeating-conic-gradient(from -7deg at 50% 56%, #fff2bc1c 0deg 6deg, transparent 7deg 18deg);
 		mask-image: radial-gradient(ellipse at 50% 55%, #000, transparent 83%);
 	}
-	.mini-board { width: min(87%, 350px, 39dvh); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; transform: rotate(-4deg); box-shadow: 0 10px 21px #0f061bc9; }
+	.mini-board { width: min(85%, 350px, 35dvh); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; transform: rotate(-4deg); box-shadow: 0 10px 21px #0f061bc9; }
 	.mini-board > div { background: #16191c; border: 1px solid #91724b65; aspect-ratio: 1; }
 	.mini-board > div.scatter { position: relative; background: radial-gradient(#8e53ba, #472956); border-color: #dfa9ff; box-shadow: inset 0 0 9px #e8a2fb80, 0 0 13px #c478f293; }
 	.mini-board img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
@@ -190,14 +227,60 @@
 		.enter { width: 100%; }
 		.hoard-card { translate: none; }
 		section::before { border-width: 6px; }
-		section::after { display: none; }
 		.copy { padding: 11px 5px 12px; }
 		.illustration { height: clamp(115px, 22dvh, 196px); }
 		.mini-board { width: min(82%, 25dvh); }
-		.toads span { width: min(37%, 120px); }
+		.toads span { width: min(35%, 13.7dvh, 117px); }
 		.hoard-sum, .max-win { padding-inline: 7px; }
 		h2 { margin-bottom: 10px; font-size: clamp(2rem, 15cqi, 3.5rem); line-height: .92; }
 		h2 span { display: inline; }
 	}
 	@media (forced-colors: active) { h2 span { color: CanvasText; background: none; } }
+	form { display: flex; align-items: stretch; justify-content: center; gap: 9px; }
+	.volume { flex: none; width: 48px; border: 1px solid #cf9f56; border-radius: 6px; background: linear-gradient(#3b3140, #191521); color: #ffe6aa; display: grid; place-items: center; }
+	.volume[aria-pressed='true'] { background: linear-gradient(#265346, #102724); color: #a5ffda; }
+	.volume :global(svg) { width: 24px; height: 24px; }
+	.enter, .volume { transition: transform .1s ease-out, filter .1s; }
+	.enter:active, .volume:active { transform: translateY(2px); filter: brightness(.86); }
+	.aureole { position: absolute; width: 78%; aspect-ratio: 1; z-index: -1; opacity: .54; --metal: var(--ink-light); --jewel: var(--ink); }
+	.cap-card .aureole { width: 67%; }
+	.illustration { background: radial-gradient(ellipse at 50% 54%, var(--light) 0%, color-mix(in srgb, var(--light) 55%, #1b1326) 55%, #13111e 95%); }
+	.cabinets { touch-action: pan-y pinch-zoom; }
+	.copy { background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--light) 19%, transparent), transparent 72%); }
+	@media (min-height: 546px) and (orientation: landscape) {
+		.composition { gap: clamp(12px, 1.7dvh, 22px); }
+		.cabinets { padding-top: 10px; }
+		section { min-block-size: min(58dvh, 680px); }
+		.illustration { height: min(29dvh, 350px); }
+		h2 { font-size: clamp(2.3rem, min(27cqi, 11.3dvh), 7rem); }
+		.toads span { width: min(36%, 16dvh, 148px); }
+		.toads b { font-size: clamp(13px, 3dvh, 26px); }
+		.copy { padding-block: clamp(8px, 1.25dvh, 18px); }
+	}
+	@media (max-height: 700px) and (orientation: portrait) { .portrait-hero { height: 16dvh; } .enter { min-height: 46px; padding-inline: 6px; } }
+	@media (max-width: 360px) { .enter { font-size: 1rem; padding-inline: 6px; } }
+	@media (prefers-reduced-motion: no-preference) {
+		h1 img { animation: gild .5s ease-out both; }
+		section { animation: reveal-card .42s cubic-bezier(.2,.8,.24,1) both; }
+		.scatter { animation: awaken .48s .55s ease-out both; }
+		.toads span { animation: salute .42s ease-out .64s both; }
+		.toads span:nth-child(2) { animation-delay: .73s; }
+		.toads span:last-child { animation-delay: .82s; }
+		.hoard-sum { animation: stamp .33s 1s both; }
+		.max-win { animation: stamp .33s .84s both; }
+	}
+	@media (prefers-reduced-motion: no-preference) and (orientation: landscape) {
+		.hoard-card { animation-delay: 85ms; }
+		.cap-card { animation-delay: 170ms; }
+	}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.illustration { transition: filter .22s; }
+		section:hover .illustration { filter: saturate(1.15) brightness(1.1); }
+	}
+	@keyframes gild { from { opacity: .4; transform: translateY(-6px); } }
+	@keyframes reveal-card { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+	@keyframes awaken { 40% { scale: 1.08; filter: brightness(1.45); } }
+	@keyframes salute { 38% { translate: 0 -8%; } 75% { translate: 0 1%; } }
+	@keyframes stamp { from { opacity: .3; scale: .78; } 58% { scale: 1.06; } to { opacity: 1; scale: 1; } }
+	@media (prefers-reduced-motion: reduce) { .enter, .volume { transition: none; } .enter:active, .volume:active { transform: none; } }
 </style>

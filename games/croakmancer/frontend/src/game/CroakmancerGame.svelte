@@ -376,7 +376,8 @@
 
 	{#if info}<InfoPanel open={dialog === 'info'} content={info} onclose={() => (dialog = null)} {renderRule} />{/if}
 	{#if help && c.ui.phase === 'ready'}
-		<IntroOverlay {t} onclose={closeHelp} title={c.config.game.title}
+		<IntroOverlay {t} onclose={closeHelp} title={c.config.game.title} muted={c.ui.muted}
+			onsound={() => { c.toggleSound(); if (!c.ui.muted) c.sound.play('page_turn'); }} onturn={() => c.sound.play('page_turn')}
 			logo={`${base}${(c.config.assets.logo ?? 'assets/branding/logo.png').replace(/^\.?\//, '')}`}
 			library={courtImage('base', portrait, asset)} />
 	{/if}

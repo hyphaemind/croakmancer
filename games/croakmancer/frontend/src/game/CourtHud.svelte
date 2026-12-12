@@ -316,6 +316,14 @@
 	.wheel.shown { opacity: 1; visibility: visible; }
 	.wheel.lit, .wheel.big { filter: brightness(1) saturate(1) drop-shadow(0 10px 22px #000c); }
 	.wheel.big { z-index: 6; }
+	.wheel.big::before { content: ''; position: absolute; inset: -9%; border-radius: 50%;
+		background: repeating-conic-gradient(#e9bfff33 0deg 1deg, transparent 2deg 10deg), radial-gradient(closest-side, #9d59edaa 73%, #c05dff42 83%, transparent);
+		mask-image: radial-gradient(closest-side, transparent 56%, #000 77%, transparent);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.wheel.big::before { animation: radiance 2.2s ease-out both; }
+	}
+	@keyframes radiance { 0% { opacity: 0; rotate: -28deg; } 25% { opacity: .8; } 85% { opacity: .72; } 100% { opacity: 1; rotate: 16deg; } }
 	.wheel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 	.rotor { position: absolute; inset: 0; isolation: isolate; clip-path: circle(39%); }
 	/* The spokes belong to the rotating disc. Feather the cuts underneath the fixed bezel and hub. */
@@ -505,7 +513,7 @@
 		font: 900 min(4.6cqw, 40cqh, 26px)/1 var(--ui-font-marquee); text-transform: uppercase; letter-spacing: .02em;
 	}
 	.inscription strong { color: #ffdf8e; font: inherit; }
-	.inscription span { display: flex; align-items: center; gap: .32em; height: 100%; }
+	.inscription span { font: inherit; display: flex; align-items: center; gap: .32em; height: 100%; }
 	.inscription img { height: 82%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 4px #e8c5ff5c); }
 	.sequence { color: #ffe9b2; background: linear-gradient(90deg,transparent,#103a31ec 23%,#102823fa 50%,#103a31ec 77%,transparent); }
 	.sequence strong { color: #9afad3; font-size: 1.1em; }

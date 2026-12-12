@@ -51,6 +51,7 @@
 	$effect(() => {
 		const current = scene;
 		if (current === 'base') return;
+		let resume: (() => void) | undefined;
 		let raf = 0, cancelled = false, last = -1;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
@@ -60,16 +61,20 @@
 			function paint(now: number) {
 				if (!ctx || cancelled) return;
 				const reduced = motion?.matches;
-				const frame = reduced ? 0 : Math.floor(now / (1000 / 12));
-				const w = Math.max(1, Math.round(canvas.clientWidth * .75)), h = Math.max(1, Math.round(canvas.clientHeight * .75));
+				const frame = reduced ? 0 : Math.floor(now / (1000 / 24));
+				// Preserve detail on phones while capping the two ambient layers to a 1080p budget.
+				const width = canvas.clientWidth, height = canvas.clientHeight;
+				const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2073600 / Math.max(1, width * height)));
+				const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
 				const resized = canvas.width !== w || canvas.height !== h;
 				if (resized) { canvas.width = w; canvas.height = h; }
 				if (resized || last !== frame) {
 					last = frame;
 					ctx.clearRect(0, 0, w, h);
+					ctx.imageSmoothingQuality = 'high';
 					const draw = (id: string, x: number, y: number, width: number, height: number, shift = 0, alpha = 1) => {
 						const { def, texture, glow } = sheets[id];
-						const index = (Math.floor(frame * def.fps / 12) + shift) % def.frameCount;
+						const index = (Math.floor(frame * def.fps / 24) + shift) % def.frameCount;
 						const [fw, fh] = def.frameSize, sx = index % def.columns * fw, sy = Math.floor(index / def.columns) * fh;
 						ctx.globalAlpha = alpha;
 						ctx.globalCompositeOperation = def.blendMode === 'add' ? 'lighter' : 'source-over';
@@ -80,14 +85,32 @@
 							ctx.drawImage(glow, sx, sy, fw, fh, x, y, width, height);
 						}
 					};
-					draw('AMB5', 0, h * .68, w, h * .25, 0, .48);
+					const drift = reduced ? 0 : Math.sin(frame * .013);
+					draw('AMB5', w * (-.035 + .03 * drift), h * .68, w * 1.07, h * .25, 0, .42);
 					if (current === 'free') draw('AMB2', 0, 0, w, h, 0, .50);
 				}
-				raf = requestAnimationFrame(paint);
+				if (!reduced) raf = requestAnimationFrame(paint);
 			}
-			if (!cancelled) raf = requestAnimationFrame(paint);
+			if (!cancelled) {
+				resume = () => {
+					cancelAnimationFrame(raf);
+					last = -1;
+					raf = requestAnimationFrame(paint);
+				};
+				resume();
+				motion?.addEventListener('change', resume);
+				window.addEventListener('resize', resume);
+			}
 		}).catch((error) => { if (!cancelled) console.warn('Croakmancer ambient could not load', error); });
-		return () => { cancelled = true; cancelAnimationFrame(raf); ctx.clearRect(0, 0, canvas.width, canvas.height); };
+		return () => {
+			cancelled = true;
+			cancelAnimationFrame(raf);
+			if (resume) {
+				motion?.removeEventListener('change', resume);
+				window.removeEventListener('resize', resume);
+			}
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+		};
 	});
 </script>
 
@@ -107,7 +130,7 @@
 	.court, .group, canvas, .plate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 	.court { isolation: isolate; overflow: hidden; background: #101b1c; }
 	.plate { object-fit: cover; object-position: center top; }
-	.court[data-scene='base'] .plate { filter: brightness(1.19) saturate(1.15); }
+	.court[data-scene='base'] .plate { filter: brightness(1.26) saturate(1.22); }
 	.court[data-scene='base']::before {
 		content: ''; position: absolute; inset: 0; z-index: 1;
 		background: radial-gradient(ellipse at 10% 32%, #ffc06a43, #ffb15c14 25%, transparent 54%),
@@ -127,4 +150,6 @@
 	}
 	.ambient { z-index: 2; }
 	.court[data-scene='base'] .ambient { display: none; }
+	.court[data-scene='storm']::after { background: radial-gradient(ellipse at 21% 34%, #ea64561a, transparent 51%), linear-gradient(90deg, transparent 54%, #130e1c80); }
+	.court[data-scene='free'] .plate { filter: saturate(1.15); }
 </style>

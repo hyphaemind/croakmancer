@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Astrolabe from './Astrolabe.svelte';
 	import { tick } from 'svelte';
 	import type { SlotController } from 'studio-slot-game';
 	import { asset, buyCards, type BuyMode } from './presentation';
@@ -72,6 +73,7 @@
 	onclose={() => { if (open && !panel.open) onclose(); }}>
 	{#if open}
 		<header>
+			<img class="badge" alt="" src={asset('branding/royal-monogram.webp')} />
 			<h2 id="croak-bonus-heading">{selected ? name(selected.mode) : t('bonusMenuTitle')}</h2>
 			{#if !selected}<button type="button" bind:this={safe} onclick={onclose}>{t('close')}</button>{/if}
 		</header>
@@ -94,7 +96,12 @@
 				{/if}
 				<div class="bonus-cards">
 					<article class="bonus-card" data-mode="natural">
-						<div class="art" aria-hidden="true"><img src={asset('symbols/S.png')} alt="" /></div>
+						<div class="art natural" aria-hidden="true">
+							<div class="orbit"><Astrolabe /></div>
+							{#each [-1, 0, 1] as offset}
+								<img class:side={offset !== 0} style:--step={offset} src={asset('symbols/S.png')} alt="" />
+							{/each}
+						</div>
 						<div class="card-copy">
 							<h3>{t('ruleHexHourHeading')}</h3>
 							{#if firstTrigger}<p class="details">{t('bonusNaturalDetail', firstTrigger)}</p>{/if}
@@ -236,4 +243,44 @@
 		.bonus-card .art::after { width: 55px; height: 55px; }
 		.bonus-card .art.backdrop::after { width: 100%; height: 100%; }
 	}
+	dialog { background: radial-gradient(ellipse at 50% 0%, #362244, #15111d 70%); border-color: #c29356; }
+	header { justify-content: start; background: linear-gradient(110deg, #251c2b, #55315b55, #14101c); }
+	header .badge { width: 42px; height: 42px; object-fit: contain; }
+	header button { margin-left: auto; }
+	.bonus-card { border-color: color-mix(in srgb, var(--ink) 42%, #20121e); box-shadow: inset 0 0 0 2px #100c17b3; }
+	.bonus-card:focus-within { border-color: var(--ink); }
+	.bonus-card .chips div { border-color: #f0cfaa33; background: #100e1a99; }
+	.bonus-card .chips dd { color: var(--ink); font: 800 13px/1.25 var(--ui-font-body); font-variant-numeric: tabular-nums; }
+	.bonus-card .chips dt { color: #ded2c8; font: 600 11px/1.2 var(--ui-font-body); }
+	.card-action .price strong { text-transform: none; font: 800 clamp(14px, 1.3vw, 20px)/1.2 var(--ui-font-body); font-variant-numeric: tabular-nums; }
+	.card-action .price span { font: 600 12px/1.3 var(--ui-font-body); }
+	.card-action .primary { min-width: 78px; font-size: 20px; border-radius: 6px; box-shadow: inset 0 -3px #87561e66; }
+	.primary:enabled:active { filter: brightness(.9); }
+	.orbit { position: absolute; width: 165px; aspect-ratio: 1; opacity: .72; --jewel: #d1a8ff; }
+	.natural img { grid-area: 1 / 1; position: relative; z-index: 2; }
+	.natural img.side { z-index: 1; opacity: .78; transform: translateX(calc(var(--step) * 105%)) rotate(calc(var(--step) * 18deg)) scale(.74); }
+	.natural { background: radial-gradient(ellipse at center, #b875ef, #481f6d 47%, #140f21 84%); }
+	[data-mode='bribe'] .art.backdrop img { object-position: 50% 60%; }
+	@media (min-width: 641px) and (min-height: 710px) {
+		.art { height: clamp(88px, 14dvh, 136px); }
+		.natural img { height: 82px; }
+		.card-copy { padding: 10px 14px; }
+	}
+	@media (max-width: 640px) {
+		.natural img.side, .orbit { display: none; }
+		.bonus-card .chips div { flex-direction: column; align-items: center; }
+		.bonus-card .chips dt { font-size: 10px; }
+		.card-action .primary { min-width: 56px; font-size: 17px; }
+		.card-action .price strong { font-size: 13px; }
+		header .badge { width: 28px; height: 28px; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.bonus-card { animation: unfold .25s ease-out both; }
+		.bonus-card:nth-child(2) { animation-delay: 45ms; }
+		.bonus-card:nth-child(3) { animation-delay: 90ms; }
+		.bonus-card:nth-child(4) { animation-delay: 135ms; }
+		.backdrop img { transition: transform .4s cubic-bezier(.22,1,.36,1); }
+		.bonus-card:is(:hover,:focus-within) .backdrop img { transform: scale(1.045); }
+	}
+	@keyframes unfold { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 </style>

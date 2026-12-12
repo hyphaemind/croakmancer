@@ -110,6 +110,18 @@ jobs:
           done
           jq -n --arg commit "$(git rev-parse HEAD)" --arg variant open-bonus \
             '{commit: $commit, variant: $variant}' > "$demo/deployment.json"
+      - name: Exercise the Pages artifact in desktop and mobile Chrome
+        run: |
+          python -m pip install playwright==1.56.0
+          python games/croakmancer/demo/browser_smoke.py
+      - name: Store browser review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: croakmancer-browser-review
+          path: artifacts/croakmancer/browser-review/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Store the Pages build in GitHub Actions
         uses: actions/upload-artifact@v4
         with:

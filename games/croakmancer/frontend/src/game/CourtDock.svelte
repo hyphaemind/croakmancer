@@ -157,6 +157,7 @@
 	.feature img { width: clamp(18px, 2.1vw, 36px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 4px #ce8df985); }
 	.feature span { font: inherit; }
 	.petition-toggle { display: grid; place-items: center; align-content: center; flex: 0 0 46px; height: 44px; padding: 0; color: #f5d8a3; background: #311e26; border: 1px solid #ac8052; border-radius: 4px; font: 800 9px/1.15 var(--ui-font-body); }
+	.petition-toggle span { font: inherit; }
 	.petition-toggle img { object-fit: contain; }
 	.petition-toggle[aria-pressed='true'] { color: #d5ffc7; background: #244235; border-color: #8ed07d; }
 	.cast {

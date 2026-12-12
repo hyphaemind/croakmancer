@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Astrolabe from './Astrolabe.svelte';
 	import { asset } from './presentation';
 	import type { CourtState } from './court.svelte';
 	type Box = { x: number; y: number; width: number; height: number };
@@ -49,10 +50,14 @@
 <div class="croakus" class:portrait bind:this={el} data-pose={pose}
 	style:left={`${place.left}px`} style:bottom={`${place.bottom}px`} style:width={`${place.w}px`} style:height={`${place.h}px`}
 	style:--art={`url('${asset('ui/croakus_stand.webp')}')`}>
+	<div class="nimbus" class:casting={pose === 'point'} class:lit={Boolean(court.matchCells.length)} class:bonus={envelopeTop !== undefined}>
+		<Astrolabe active={pose === 'point'} />
+	</div>
 	<div class="shadow"></div>
 	<div class="figure">
 		<img src={asset('ui/croakus_stand.webp')} alt="" draggable="false" />
 		<div class="light"></div>
+		<div class="crown-star"></div>
 		{#if pose === 'sneeze'}<div class="puff"></div>{/if}
 		{#if pose === 'cheer'}<div class="cheer-glow"></div>{/if}
 	</div>
@@ -71,7 +76,7 @@
 		background: radial-gradient(closest-side, #050304d0, #05030470 55%, transparent); }
 	.figure { position: absolute; inset: 0; transform-origin: 50% 100%; transition: transform .28s ease-out; }
 	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom;
-		filter: brightness(.99) saturate(.95) drop-shadow(0 6px 10px #0009); }
+		filter: brightness(1.08) saturate(1.09) drop-shadow(0 6px 10px #0009); }
 	/* Warm candle light from the hall's left candelabra, clipped to the figure's own alpha. */
 	.light { position: absolute; inset: 0; mix-blend-mode: soft-light; -webkit-mask: var(--art) bottom / contain no-repeat; mask: var(--art) bottom / contain no-repeat;
 		background: linear-gradient(100deg, #ffb45ccc 0%, #ffb45c55 32%, transparent 58%), linear-gradient(0deg, #1a0d0590 0%, transparent 30%); }
@@ -98,4 +103,20 @@
 		.beam path { animation: none; }
 		.beam path { stroke-dashoffset: 0; }
 	}
+	.nimbus {
+		position: absolute; width: 112%; left: -6%; top: -5%; aspect-ratio: 1; opacity: .58;
+		background: radial-gradient(closest-side, #4ff5bc33 36%, #2adaac3d 75%, transparent);
+		transition: opacity .22s ease-out;
+	}
+	.nimbus.bonus { --jewel: #e998ff; background: radial-gradient(closest-side, #9957ef44 40%, #d877fe40 75%, transparent); }
+	.nimbus.lit, .nimbus.casting { opacity: 1; }
+	.crown-star { position: absolute; top: 28%; left: 46%; width: 9%; aspect-ratio: 1; background: #fffbdc; opacity: 0;
+		clip-path: polygon(50% 0, 56% 39%, 86% 18%, 61% 45%, 100% 50%, 61% 56%, 82% 80%, 56% 61%, 50% 100%, 44% 61%, 20% 80%, 39% 55%, 0 50%, 40% 45%, 18% 15%, 45% 39%); }
+	@media (prefers-reduced-motion: no-preference) {
+		.crown-star { animation: glint 8.5s ease-out infinite; }
+		[data-pose='point'] .crown-star { animation: glint 2.5s ease-out both; }
+		.nimbus.casting { animation: summon 1.2s ease-out both; }
+	}
+	@keyframes glint { 0%, 16%, 100% { opacity: 0; transform: scale(.2) rotate(-25deg); } 6% { opacity: 1; transform: scale(1) rotate(15deg); } 15% { opacity: 0; transform: scale(.2) rotate(60deg); } }
+	@keyframes summon { from { transform: scale(.96); } 40% { transform: scale(1.045); } to { transform: none; } }
 </style>

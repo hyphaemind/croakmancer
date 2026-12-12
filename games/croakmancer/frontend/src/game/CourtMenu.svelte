@@ -74,6 +74,7 @@
 	button:active { box-shadow: inset 0 3px 8px #08060b99; }
 	button:disabled { opacity: .55; cursor: default; }
 	.settings :global(svg) { flex: 0 0 22px; width: 22px; height: 22px; color: #ffdb8a; }
+	nav, label span { font: inherit; }
 	label { display: grid; grid-template-columns: 22px 1fr minmax(68px, 40%) 4ch; min-height: 36px; }
 	input { cursor: pointer; width: 100%; height: 32px; min-width: 0; margin: 0; accent-color: #ffca62; }
 	b { margin-left: auto; font: 700 12px var(--ui-font-body); font-variant-numeric: tabular-nums; color: #ffdc98; }
