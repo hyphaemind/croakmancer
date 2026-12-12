@@ -11,6 +11,8 @@ export type SpinTiming = {
 };
 
 // The needle points into the upper-right quadrant of the painted wheel.
+export const wheelStep = (angle: number) => Math.floor((angle + 45) / 90);
+
 const landingAngles: Record<Segment, number> = { fireball: 0, swirl: 270, toad: 180, smoke: 90 };
 
 export function wheelLanding(segment: Segment, timing: SpinTiming | null) {

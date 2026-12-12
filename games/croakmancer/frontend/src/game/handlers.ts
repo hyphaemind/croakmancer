@@ -28,7 +28,7 @@ import type {
 } from './events';
 import { asset, deflateBooks, dudPuff, fireballs, growPresentationBoard, playFlipbook, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
 import { M } from './rules';
-import { sampleWheelPose, wheelLanding, type SpinTiming } from './spell-wheel';
+import { sampleWheelPose, wheelLanding, wheelStep, type SpinTiming } from './spell-wheel';
 
 const std = STANDARD_HANDLERS as unknown as Record<string, (e: unknown, ctx: PresenterContext) => Promise<void> | void>;
 const court = (ctx: PresenterContext) => courtOf(ctx.view);
@@ -93,74 +93,73 @@ const spinTiming = () => (timing ??= fetch(asset('ui/W1/spin.json'))
 async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	const s = court(ctx);
 	const segment = SEGMENT[e.spell];
-	const data = ctx.instant ? null : await spinTiming();
+	const signal = ctx.presentationSignal;
+	const skip = () => ctx.instant || ctx.clock.instant || signal?.aborted;
+	const data = skip() ? null : await spinTiming();
 	const target = wheelLanding(segment, data);
-	const mod = (v: number) => ((v % 360) + 360) % 360;
 	const large = s.wheelStage !== s.stage;
 	s.wheelStage = s.stage;
-	if (ctx.instant || !data) {
+	const start = s.wheel.angle;
+	const delta = ((target - start) % 360 + 360) % 360;
+	const result = { angle: target, pointer: 0, flare: 1, segment, lit: true };
+	if (skip() || !data?.poses.length) {
 		s.lastSpell = e.spell;
-		s.wheel = { mode: 'slot', angle: target, pointer: 0, flare: 1, segment, lit: true };
+		s.wheel = { ...result, mode: 'slot' };
 		return;
 	}
 	const good = e.spell !== 'dud';
-	const reduced = reducedMotion();
-	const a0 = s.wheel.angle;
-	const delta = mod(target - a0);
-	if (!large) {
-		s.wheel = { ...s.wheel, mode: 'slot', lit: false, flare: 0, segment, pointer: 0 };
-		if (!reduced) {
-			let step = 0;
-			await tween(ctx.clock, s.wheel, { angle: a0 + 360 + delta }, { duration: 590, ease: cubicOut, onUpdate: () => {
-				const next = Math.floor((s.wheel.angle - a0) / 90);
-				if (next > step) ctx.sound.play('seal_pin');
-				step = next;
+	const mode = large ? 'big' : 'slot';
+	if (large) s.act('point');
+	s.wheel = { mode, angle: start, lit: false, flare: 0, segment, pointer: 0 };
+	try {
+		if (large && !reducedMotion()) await wait(ctx.clock, 340, signal);
+		if (!skip() && !reducedMotion()) {
+			if (large) ctx.sound.play('spin_start');
+			const duration = large ? 1500 : 545;
+			const last = data.poses.length - 1;
+			const travel = large ? 1440 : 360;
+			let step = wheelStep(start), strike = -1000, heard = -1000;
+			let stopped = false;
+			await tween(ctx.clock, {}, {}, { duration, signal, onUpdate: p => {
+				if (skip() || stopped) return;
+				if (reducedMotion()) {
+					stopped = true;
+					s.wheel.angle = target;
+					s.wheel.pointer = 0;
+					return;
+				}
+				const pose = large ? sampleWheelPose(data.poses, p * last) : null;
+				const turn = pose ? pose.clockwiseDeg : cubicOut(p) * travel;
+				const angle = start + turn + delta * Math.min(1, turn / travel);
+				const next = wheelStep(angle);
+				const now = duration * p;
+				if (next > step) {
+					step = next;
+					strike = now;
+					if (now - heard >= (ctx.turbo ? 125 : 62)) {
+						ctx.sound.play(large ? 'wheel_tick' : 'seal_pin');
+						heard = now;
+					}
+				}
+				const age = now - strike;
+				s.wheel.angle = angle;
+				s.wheel.pointer = -14 * Math.exp(-age / 48) * Math.cos(age / 22);
+				s.wheel.flare = pose?.flare ?? 0;
 			} });
 		}
 		s.lastSpell = e.spell;
-		s.wheel = { mode: 'slot', angle: target, pointer: 0, flare: 1, segment, lit: true };
-		ctx.sound.play(good ? 'spell_good' : 'spell_dud');
-		await wait(ctx.clock, reduced ? 150 : 160);
-		return;
+		s.wheel = { ...result, mode };
+		if (skip()) return;
+		if (large) ctx.sound.play('wheel_stop');
+		if (good) ctx.sound.play('spell_good');
+		if (large) s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
+		await wait(ctx.clock, large ? 620 : 160, signal);
+	} finally {
+		s.card = null;
+		s.wheel = { ...result, mode: 'slot' };
+		if (large) s.act('rest');
 	}
-	s.croakus = { pose: 'point', key: s.key() };
-	s.wheel = { ...s.wheel, mode: 'big', lit: false, flare: 0, segment, pointer: 0 };
-	if (!reduced) {
-		await wait(ctx.clock, 360);
-		ctx.sound.play('spin_start');
-		const poses = data.poses, last = poses.length - 1;
-		const settle = data.beats.overshoot ?? 134;
-		const ticks = new Set(data.tickFrames);
-		let frame = -1;
-		const box = { f: 0 };
-		await tween(ctx.clock, box, { f: last }, { duration: 1480, ease: (x) => x, onUpdate: () => {
-			const playhead = Math.min(last, box.f);
-			const f = Math.floor(playhead);
-			for (let k = frame + 1; k <= f; k++) {
-				if (ticks.has(k)) ctx.sound.play('wheel_tick');
-				if (k === settle) ctx.sound.play('wheel_stop');
-			}
-			frame = f;
-			const pose = sampleWheelPose(poses, playhead);
-			const base = pose.clockwiseDeg;
-			const angle = base <= 1440 ? a0 + base * (1 + delta / 1440) : a0 + 1440 + delta + (base - 1440);
-			// Pointer: authored flick while ticking, then a damped bounce on the landed segment.
-			const after = playhead - settle;
-			const bounce = after >= 0 ? 7 * Math.exp(-after / 7) * Math.sin(after / 2.4) : 0;
-			s.wheel.angle = angle;
-			s.wheel.pointer = pose.pointerClockwiseDeg + bounce;
-			if (f >= settle) s.wheel.flare = Math.max(s.wheel.flare, pose.flare);
-		} });
-	}
-	s.lastSpell = e.spell;
-	s.wheel = { ...s.wheel, angle: target, pointer: 0, lit: true, flare: 1 };
-	ctx.sound.play(good ? 'spell_good' : 'spell_dud');
-	s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
-	await wait(ctx.clock, reduced ? 450 : good ? 450 : 520);
-	s.card = null;
-	s.wheel = { ...s.wheel, mode: 'slot' };
-	s.croakus = { pose: 'idle', key: s.key() };
-	if (!reduced) await wait(ctx.clock, 310);
+	if (large && !skip() && !reducedMotion()) await wait(ctx.clock, 310, signal);
 }
 
 async function spellEffect(ctx: PresenterContext, e: SpellCastEvent) {
