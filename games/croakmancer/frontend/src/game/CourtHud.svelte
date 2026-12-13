@@ -3,6 +3,7 @@
 	import { courtOf, SEGMENT } from './court.svelte';
 	import { wheelIcons, wheelStage } from './spell-wheel';
 	import { aperture, asset, courtColumns } from './presentation';
+	import { clearance, seatDial, throne } from './throne';
 	import { minWinCount, triggerTable, candlesFor, spellEffect, stageRewards, stages, M } from './rules';
 	import MatchLight from './MatchLight.svelte';
 	import Reliquary from './Reliquary.svelte';
@@ -21,9 +22,7 @@
 	const portrait = $derived(layout?.orientation === 'portrait');
 	const spread = $derived(layout && courtColumns(layout));
 	const portraitCounterWidth = $derived(layout && board ? Math.min(board.dock.width, Math.max(150, Math.min(232, layout.width * .5))) : 0);
-	const supporting = $derived(bonus && !portrait && layout && board
-		? Math.max(0, board.dock.x - Math.max(8, layout.width * .025) - 8)
-		: spread?.support);
+
 	const croakusTop = $derived(layout ? layout.height * (portrait
 		? bonus ? layout.compact ? .096 : .083 : layout.compact ? .068 : .085
 		: spread ? .185 : .155) : 0);
@@ -40,13 +39,23 @@
 		return { update(next: string) { court.anchors[next] = node; }, destroy() { if (court.anchors[name] === node) delete court.anchors[name]; } };
 	}
 
-	// Wheel boxes: small "SPELL" slot above the board, or big and centred over the dimmed board.
-	const wheelBox = $derived.by(() => {
+
+	let wordmark = $state<HTMLImageElement>();
+	let titleBottom = $state(0);
+	$effect(() => {
+		if (!wordmark || !layout) return;
+		const logo = wordmark;
+		const scene = bonus;
+		const measure = () => {
+			if (scene === bonus && logo.isConnected) titleBottom = logo.offsetTop + logo.offsetHeight;
+		};
+		const observer = new ResizeObserver(measure);
+		observer.observe(logo);
+		measure();
+		return () => observer.disconnect();
+	});
+	const wheelSlot = $derived.by(() => {
 		if (!board || !layout) return null;
-		if (court.wheel.mode === 'big') {
-			const { size, y } = wheelStage(board.width, board.height);
-			return { x: board.x + (board.width - size) / 2, y: board.y + y, size };
-		}
 		const size = Math.max(28, Math.min(layout.height * .073, layout.width * (portrait ? .16 : .06)));
 		if (portrait) {
 			const space = board.dock.width - portraitCounterWidth;
@@ -58,6 +67,22 @@
 			y: Math.max(8, board.envelopeTop - size - 10),
 			size,
 		};
+	});
+	const wheelBox = $derived.by(() => {
+		if (!board || court.wheel.mode !== 'big') return wheelSlot;
+		const { size, y } = wheelStage(board.width, board.height);
+		return { x: board.x + (board.width - size) / 2, y: board.y + y, size };
+	});
+	const mounting = $derived.by(() => {
+		if (!layout || !board) return null;
+		const { width, height } = layout;
+		const scene = { width, height, portrait, top: croakusTop, support: spread?.support };
+		const seat = throne(board, scene, bonus);
+		const right = portrait ? bonus && wheelSlot ? wheelSlot.x : width : board.dock.x;
+		const floor = portrait ? board.envelopeTop : board.dock.top;
+		const other = portrait ? null : aperture(layout, columns, c.config.game.board.rows[0], !bonus);
+		const limit = other ? clearance(throne(other, scene, !bonus), other.dock.x, false) : Infinity;
+		return { seat, dial: seatDial(seat, height, right, titleBottom || height, floor, portrait, limit) };
 	});
 	const WHEEL_ART_SIZE = 448;
 	const rimArt = asset('ui/W1/rim_spokes_hub_2x.png');
@@ -85,15 +110,17 @@
 		</div>
 	</div>
 
-	<Croakus {court} {portrait} {supporting} width={layout.width} height={layout.height} bar={layout.height - board.dock.top} {board} top={croakusTop}
-		turbo={c.ui.turbo} envelopeTop={bonus ? board.envelopeTop : undefined} />
+	{#if mounting}
+		<Croakus {court} {portrait} {bonus} width={layout.width} height={layout.height} {board}
+			seat={mounting.seat} dial={mounting.dial} turbo={c.ui.turbo} />
+	{/if}
 
 	<div class="court-hud" class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
 		style:--board-x={`${board.x}px`}
 		style:--frame-bottom={`${board.y + board.height + board.rail + board.rim}px`} style:--frame-x={`${board.dock.x}px`}
 		style:--frame-w={`${board.dock.width}px`} style:--envelope-top={`${board.envelopeTop}px`}
 		style:--portrait-counters={`${portraitCounterWidth}px`}>
-		<img class="logo" src={asset('branding/royal-wordmark.webp')} alt={c.config.game.title} />
+		<img bind:this={wordmark} class="logo" src={asset('branding/royal-wordmark.webp')} alt={c.config.game.title} />
 		{#if !bonus && !court.takeover && !court.tribute && (portrait || board.envelopeTop >= 46)}
 			<div class="legend" style:left={`${board.dock.x}px`} style:width={`${board.dock.width}px`}
 				style:top={`${portrait ? board.dock.top - 47 : board.envelopeTop / 2}px`}

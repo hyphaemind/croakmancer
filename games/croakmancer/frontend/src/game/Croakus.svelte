@@ -3,36 +3,16 @@
 	import { spellThread, wheelStage } from './spell-wheel';
 	import { performanceOf } from './croakus-motion';
 	import { paint } from './croakus-paint';
-	import Astrolabe from './Astrolabe.svelte';
+	import ThroneDial from './ThroneDial.svelte';
+	import type { seatDial, throne } from './throne';
+	import type { aperture } from './presentation';
 	import { asset } from './presentation';
 	import type { CourtState } from './court.svelte';
-	type Box = { x: number; y: number; width: number; height: number };
-	type Props = { court: CourtState; turbo: boolean; portrait: boolean; width: number; height: number; bar: number; board: Box; top: number; supporting?: number; envelopeTop?: number };
-	const { court, turbo, portrait, width, height, bar, board, top, supporting, envelopeTop }: Props = $props();
-	const ASPECT = 637 / 500;
-	const place = $derived.by(() => {
-		if (portrait) {
-			const floor = envelopeTop === undefined ? board.y - (board.width / 6) * 0.22 : envelopeTop - 8;
-			const h = Math.max(20, Math.min(floor - top, height * 0.23));
-			const w = h / ASPECT;
-			const left = envelopeTop === undefined ? board.x - 4 : Math.min(board.x - 4, width * .03);
-			return { left: Math.max(4, left), bottom: height - floor, w, h };
-		}
-		if (supporting) {
-			const floor = board.y + board.height - 2;
-			const available = envelopeTop === undefined ? board.height : floor - envelopeTop;
-			const h = Math.max(20, Math.min(available * .96, (supporting - 28) * ASPECT, floor - top));
-			const w = h / ASPECT;
-			return { left: width * .025 + (supporting - w) / 2, bottom: height - floor, w, h };
-		}
-		const left = Math.max(6, height * .014);
-		const right = board.x - board.width / 6 * .14;
-		const floor = height - bar - 3;
-		const h = Math.max(20, Math.min(height * .68, (right - left) * ASPECT, floor - top));
-		const w = h / ASPECT;
-		return { left: right - w, bottom: height - floor, w, h };
-	});
-
+	type Props = {
+		court: CourtState; turbo: boolean; portrait: boolean; bonus: boolean; width: number; height: number;
+		board: ReturnType<typeof aperture>; seat: ReturnType<typeof throne>; dial: ReturnType<typeof seatDial>;
+	};
+	const { court, turbo, portrait, bonus, width, height, board, seat: place, dial }: Props = $props();
 	const pose = $derived(court.croakus.pose);
 	const flecks = $derived(court.breath ? sneezeTrail(
 		{ x: place.left + place.w * .536, y: height - place.bottom - place.h * .535 },
@@ -69,7 +49,7 @@
 			}
 			const dt = last ? Math.min(100, now - last) : 0;
 			last = now;
-			paint(c, atlas, actor.advance(dt, turbo, envelopeTop !== undefined));
+			paint(c, atlas, actor.advance(dt, turbo, bonus));
 			if (canvas.hidden) canvas.hidden = false;
 			id = requestAnimationFrame(draw);
 		};
@@ -101,9 +81,12 @@
 <div class="croakus" class:portrait class:turbo data-pose={pose}
 	style:left={`${place.left}px`} style:bottom={`${place.bottom}px`} style:width={`${place.w}px`} style:height={`${place.h}px`}
 	style:--art={`url('${asset('ui/croakus_stand.webp')}')`}>
-	<div class="nimbus" class:casting={pose === 'point'} class:lit={Boolean(court.matchCells.length)} class:bonus={envelopeTop !== undefined}>
-		<Astrolabe active={pose === 'point'} />
-	</div>
+	{#if dial.size >= 36}
+		<div class="nimbus" class:subdued={Boolean(court.tribute)}
+			style:left={`${dial.left}px`} style:top={`${dial.top}px`} style:width={`${dial.size}px`}>
+			<ThroneDial {court} {turbo} {bonus} />
+		</div>
+	{/if}
 	<div class="shadow"></div>
 	<div class="figure">
 		<img src={asset('ui/croakus_stand.webp')} alt="" draggable="false" />
@@ -178,22 +161,14 @@
 		.thread, .puff, .exhale, .cheer-glow { display: none; }
 		.croakus .nimbus { transition: none; }
 	}
-	.nimbus {
-		position: absolute; width: 112%; left: -6%; top: -5%; aspect-ratio: 1; opacity: .58;
-		background: radial-gradient(closest-side, #4ff5bc33 36%, #2adaac3d 75%, transparent);
-		transition: opacity .22s ease-out;
-	}
-	.nimbus.bonus { --jewel: #e998ff; background: radial-gradient(closest-side, #9957ef44 40%, #d877fe40 75%, transparent); }
-	.nimbus.lit, .nimbus.casting { opacity: 1; }
+	.nimbus { position: absolute; aspect-ratio: 1; opacity: .84; transition: opacity .22s ease-out; }
+	.nimbus.subdued { opacity: .22; }
 	.crown-star { position: absolute; top: 30%; left: 46%; width: 8%; aspect-ratio: 1; background: #fffbdc; opacity: 0;
 		clip-path: polygon(50% 0, 56% 39%, 86% 18%, 61% 45%, 100% 50%, 61% 56%, 82% 80%, 56% 61%, 50% 100%, 44% 61%, 20% 80%, 39% 55%, 0 50%, 40% 45%, 18% 15%, 45% 39%); }
 	@media (prefers-reduced-motion: no-preference) {
 		.crown-star { animation: glint 8.5s ease-out infinite; }
 		[data-pose='point'] .crown-star { animation: glint 2.5s ease-out both; }
 		.turbo[data-pose='point'] .crown-star { animation-duration: 1.3s; }
-		.nimbus.casting { animation: summon 1.2s ease-out both; }
-		.turbo .nimbus.casting { animation-duration: .62s; }
 	}
 	@keyframes glint { 0%, 16%, 100% { opacity: 0; transform: scale(.2) rotate(-25deg); } 6% { opacity: 1; transform: scale(1) rotate(15deg); } 15% { opacity: 0; transform: scale(.2) rotate(60deg); } }
-	@keyframes summon { from { transform: scale(.96); } 40% { transform: scale(1.045); } to { transform: none; } }
 </style>

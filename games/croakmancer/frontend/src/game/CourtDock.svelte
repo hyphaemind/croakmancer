@@ -66,7 +66,7 @@
 			</div>
 			{#if petition}
 				<button class="petition-toggle" type="button" aria-label={t('anteCard')} title={t('anteCard')} aria-pressed={ante} aria-haspopup="dialog" disabled={!canSet} onclick={onpetition}>
-					<img src={asset('symbols/L4.png')} alt="" width="24" height="24" draggable="false" />
+					<img src={asset('symbols/L4.png')} alt="" width="30" height="30" draggable="false" />
 					<span>{t('dockPetition')}</span>
 				</button>
 			{/if}
@@ -153,7 +153,7 @@
 	.tool.info { width: 40px; height: 42px; }
 	.tool.info :global(svg) { width: 48%; height: 48%; }
 	.tool[aria-pressed='true'] { background: #5a4028; color: #fff0bb; border-color: #c8a25f; }
-	.feature, .cast { position: relative; display: grid; place-items: center; box-sizing: border-box; height: var(--command); border-radius: 5px; font-weight: 800; }
+	.feature, .cast, .petition-toggle { position: relative; display: grid; place-items: center; box-sizing: border-box; height: var(--command); border-radius: 5px; font-weight: 800; }
 	.feature {
 		grid-auto-flow: column;
 		gap: 5px;
@@ -169,10 +169,30 @@
 	}
 	.feature img { width: clamp(18px, 2.1vw, 36px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 4px #ce8df985); }
 	.feature span { font: inherit; }
-	.petition-toggle { display: grid; place-items: center; align-content: center; flex: 0 0 46px; height: 44px; padding: 0; color: #f5d8a3; background: #311e26; border: 1px solid #ac8052; border-radius: 4px; font: 800 9px/1.15 var(--ui-font-body); }
-	.petition-toggle span { font: inherit; }
-	.petition-toggle img { object-fit: contain; }
-	.petition-toggle[aria-pressed='true'] { color: #d5ffc7; background: #244235; border-color: #8ed07d; }
+	.petition-toggle {
+		align-content: center;
+		gap: 1px;
+		flex: 0 0 clamp(60px, 7.2cqi, 68px);
+		padding: 2px 3px 3px;
+		color: #f6dfba;
+		border: 1px solid #bf9359;
+		background: linear-gradient(170deg, #422b44, #28192c 58%, #1d1221);
+		box-shadow: inset 0 1px #f3d29b52, inset 0 -3px #12081499, inset 0 0 0 2px #7c582e59;
+		font: 800 clamp(12px, 1.4cqi, 14px)/.95 var(--ui-font-marquee);
+		letter-spacing: .02em;
+		text-transform: uppercase;
+		text-shadow: 0 1px 2px #0f0711cc;
+		transition: filter 90ms ease-out, transform 90ms ease-out;
+	}
+	.petition-toggle span { font: inherit; white-space: nowrap; }
+	.petition-toggle img { width: clamp(28px, 3.1cqi, 31px); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 1px 2px #0c060ec7); }
+	.petition-toggle[aria-pressed='true'] {
+		color: #dcffd0;
+		border-color: #8ed07d;
+		background: linear-gradient(170deg, #2d5945, #1f3c2f 58%, #162b22);
+		box-shadow: inset 0 1px #b8ffbe52, inset 0 -3px #0c1c15a6, inset 0 0 0 2px #4c8c645e;
+	}
+	.petition-toggle:enabled:active { transform: translateY(1px); filter: brightness(.9); box-shadow: inset 0 3px 6px #0f0711b8; }
 	.cast {
 		min-width: 54px;
 		flex: 0 1 clamp(73px, 7vw, 130px);
@@ -209,9 +229,29 @@
 	.stacked .feature { gap: 3px; padding-inline: 6px; }
 	.stacked .cast { flex-basis: clamp(59px, 19cqi, 84px); }
 	.stacked .bet-value { padding-inline: 2px; }
+	.stacked .petition-toggle img { width: 25px; }
+	@container (width < 720px) {
+		.petition-toggle { flex-basis: 52px; padding: 2px 2px 3px; font-size: 12px; }
+		.petition-toggle img { width: 26px; }
+	}
+	@container (width < 660px) {
+		.dock:not(.stacked) .feature img { display: none; }
+		.dock:not(.stacked) .station { gap: 4px; }
+		.dock:not(.stacked) .bet-value { padding-inline: 2px; }
+	}
+	@container (width < 580px) {
+		.dock:not(.stacked) .petition-toggle span { display: none; }
+		.dock:not(.stacked) .petition-toggle { flex-basis: 44px; padding: 2px; }
+		.dock:not(.stacked) .cast { flex-basis: 56px; font-size: 20px; }
+		.dock:not(.stacked) .feature { padding-inline: 4px; font-size: 12px; }
+		.dock:not(.stacked) .ledger { gap: 3px; padding-inline-end: 2px; }
+		.dock:not(.stacked) .payout { padding-inline-start: 4px; }
+		.dock:not(.stacked) .tool.info { width: 32px; }
+		.dock:not(.stacked) .ledger :global(.amount) { font-size: 14px; }
+	}
 	@container (width < 360px) {
-		.stacked .feature img, .stacked .petition-toggle span { display: none; }
-		.stacked .petition-toggle { flex-basis: 32px; }
+		.stacked .feature img { display: none; }
+		.stacked .petition-toggle { flex-basis: 49px; padding: 2px; font-size: 11px; }
 		.stacked .feature { padding-inline: 4px; }
 	}
 	.stacked :global(.label) { font-size: 10px; }
@@ -222,8 +262,8 @@
 	.narrow .feature img { display: none; }
 	.narrow .bet-value { padding-inline: 2px; }
 	.narrow .cast { min-width: 46px; }
-	@media (hover: hover) { .tool:enabled:hover, .bet-value:enabled:hover { background: #73563765; } .feature:enabled:hover, .cast:enabled:hover { filter: brightness(1.13); } }
-	@media (prefers-reduced-motion: reduce) { .cast { transition: none; } .cast:enabled:active { transform: none; } .payout.highlighted :global(.amount) { animation: none; } }
+	@media (hover: hover) { .tool:enabled:hover, .bet-value:enabled:hover { background: #73563765; } .feature:enabled:hover, .cast:enabled:hover, .petition-toggle:enabled:hover { filter: brightness(1.13); } }
+	@media (prefers-reduced-motion: reduce) { .cast, .petition-toggle { transition: none; } .cast:enabled:active, .petition-toggle:enabled:active { transform: none; } .payout.highlighted :global(.amount) { animation: none; } }
 	.dock { border-color: #cc9f56; background: linear-gradient(175deg, #302739, #171521 58%, #211c2b); box-shadow: inset 0 0 0 2px #100d13, inset 0 0 0 3px #87583563, 0 5px 12px #070504b3; }
 	.dock .audio { width: 36px; height: 38px; flex: none; color: #ccbca6; }
 	.dock .audio[aria-pressed='true'] { background: #18352e; border-color: #428168; color: #94f1c2; }
@@ -232,7 +272,7 @@
 	.tool.info { flex: none; background: linear-gradient(#46344a,#221e29); border-color: #95704b; }
 	.tool.info :global(svg) { width: 58%; height: 58%; }
 	.feature { background: linear-gradient(#904ab2, #532d70 60%, #391c4b); border-color: #e5aeff; box-shadow: inset 0 1px #ffc4ff7d, inset 0 -3px #24093677; }
-	.cast, .feature { overflow: hidden; }
+	.cast, .feature, .petition-toggle { overflow: hidden; }
 	.cast:not(.bonus-spin) { border-color: #ffdf8c; box-shadow: inset 0 -3px #9f570b88, inset 0 0 0 2px #9a651575, 0 0 14px #ffb52e33; }
 	.casting-mark { letter-spacing: .04em; }
 	@media (prefers-reduced-motion: no-preference) {
