@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import authoredSpin from '../../assets/runtime/assets/ui/W1/spin.json';
 import type { SpinTiming } from '../src/game/spell-wheel';
 import type { Segment } from '../src/game/court.svelte';
-import { wheelTurn, sampleWheelPose, wheelIcons, wheelLanding } from '../src/game/spell-wheel';
+import { spellThread, wheelTurn, sampleWheelPose, wheelIcons, wheelLanding } from '../src/game/spell-wheel';
 
 describe('spell wheel', () => {
 	it('lands under the pointer for every spell when the motion asset is unavailable', () => {
@@ -47,6 +47,25 @@ describe('the live wheel', () => {
 					if (large) expect(turn(1)).toBeLessThan(turbo ? 720 : 1080);
 				}
 			}
+		}
+	});
+});
+
+describe('the sceptre thread', () => {
+	const start = { x: 188, y: 504 };
+	it.each([{ x: 575, y: 390 }, { x: 98, y: 710 }])('meets the moving dial at %o on the spin cue', jewel => {
+		const sample = (ms: number) => spellThread(start, jewel, ms);
+		expect(sample(0).opacity).toEqual(0);
+		expect(sample(45).to).toEqual(start);
+		expect(sample(340).to).toEqual(jewel);
+		expect(sample(340).flare).toEqual(1);
+		expect(sample(520).opacity).toEqual(0);
+		expect(sample(560).flare).toEqual(0);
+		for (let ms = 0; ms < 570; ms += 8) {
+			const frame = sample(ms);
+			expect(frame.path).not.toMatch(/NaN|Infinity/);
+			const offsets = [frame.to, ...frame.dust].map(p => (p.x - start.x) / (jewel.x - start.x));
+			expect(offsets).toEqual([...offsets].sort((a, b) => b - a));
 		}
 	});
 });
