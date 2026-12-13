@@ -1,3 +1,4 @@
+import { Graphics } from 'pixi.js';
 import { tween } from 'studio-slot-animation';
 import type { RevealEvent } from 'studio-slot-core';
 import type { PresenterContext } from 'studio-slot-game';
@@ -57,6 +58,25 @@ async function track(ctx: PresenterContext, duration: number, draw: (ms: number)
 	}
 }
 
+/** Put the gold leaf on the masked reel itself. A DOM overlay can run a frame
+ * ahead of Pixi when the browser is busy decoding art or resizing the stage. */
+function tracer(width: number, bonus: boolean) {
+	const leaf = new Graphics({ label: 'Moving gilt edge', eventMode: 'none' });
+	leaf.scale.set(width / 120);
+	leaf.alpha = 0;
+	const gold = bonus ? 0xeab2ff : 0xffc065;
+	for (const radius of [11, 7, 4]) {
+		leaf.ellipse(60, 0, 28 + radius * 2, radius).fill({ color: gold, alpha: .085 });
+	}
+	leaf.moveTo(2, -7).quadraticCurveTo(22, -1, 47, -1).lineTo(60, 2).lineTo(73, -1)
+		.quadraticCurveTo(98, -1, 118, -7).quadraticCurveTo(97, 1, 74, 1).lineTo(60, 5)
+		.lineTo(46, 1).quadraticCurveTo(23, 1, 2, -7).fill(gold);
+	leaf.poly([36, -5, 60, -1, 84, -5, 60, 4]).fill(0xffeabb);
+	leaf.poly([52, 0, 60, -8, 68, 0, 60, 8]).fill(0x633219).stroke({ width: 1, color: 0xffeba0 });
+	leaf.poly([55, 0, 60, -5, 65, 0, 60, 5]).fill(0xfff9d4);
+	return leaf;
+}
+
 export async function stamp(ctx: PresenterContext, event: RevealEvent, previous: string[][]) {
 	const { reels, turbo } = ctx;
 	const court = courtOf(ctx.view);
@@ -87,7 +107,8 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 				view.alpha = 0;
 				return { view, out, home, park, id, delay: (rows - i - 1) * step };
 			});
-			return { cells, reel: col, start: starts[col] };
+			const leaf = dissolve ? null : reel.addChild(tracer(ctx.config.cell.width, ctx.view.scene === 'free'));
+			return { cells, leaf, reel: col, start: starts[col] };
 		});
 		let beats = 0;
 		try {
@@ -104,11 +125,17 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 			}
 			await track(ctx, duration, ms => {
 				const marks = [];
-				for (const { start, cells, reel } of lanes) {
+				for (const { start, cells, reel, leaf } of lanes) {
 					const time = ms - start;
 					// Keep the trailing strip one board below the incoming edge, even on a slow frame.
 					const leading = unit(time / fall);
-					const offset = h * rows * stripTravel(leading);
+					// The bottom of the incoming strip and the top of the outgoing one
+					// share this boundary. The gilding can never overtake a symbol.
+					const offset = rows * h - dropHeight(time, fall, rows * h, settle, lip);
+					if (leaf) {
+						leaf.y = offset;
+						leaf.alpha = unit(Math.min(offset, rows * h - offset) / (h * .5)) * (turbo ? .58 : .9);
+					}
 					// A departing strip remains legible until the mask crops its last cell.
 					const opacity = 1 - .48 * leading ** 2;
 					for (const { view, out, home, id, delay } of cells) {
@@ -125,6 +152,7 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 				else if (!turbo && beats === 1 && ms >= fall + last && ms < duration) { wood(ctx, 0, true); beats++; }
 			}, stop);
 		} finally {
+			for (const { leaf } of lanes) leaf?.destroy();
 			for (const { cells } of lanes) for (const { view, out, home, park } of cells) {
 				view.y = home;
 				out.y = park;
