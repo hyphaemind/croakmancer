@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { seatDial } from '../src/game/throne';
+import { aperture, courtLayout } from '../src/game/presentation';
+import { seatDial, splitHeader, throne } from '../src/game/throne';
 
 it.each([
 	[1440, 900, 50, 167.63, 486.55, 619.86, 571.56, 138.66],
@@ -32,4 +33,41 @@ it('fits above a portrait aperture and beside the reserved spell slot', () => {
 	expect(10 + seat.left + seat.size).toBeLessThan(90);
 	expect(83 + seat.top).toBeGreaterThan(73);
 	expect(83 + seat.top + seat.size).toBeLessThan(170);
+});
+
+it.each([
+	[320, 568, 80, 100],
+	[360, 640, 115, 115],
+	[768, 1024, 160, 190],
+])('keeps a full portrait beside the title at %d × %d', (width, height, baseMin, bonusMin) => {
+	const layout = courtLayout({ width, height });
+	for (const bonus of [false, true]) {
+		const board = aperture(layout, 6, bonus ? 7 : 5, bonus);
+		const counters = Math.min(board.dock.width, 232, width / 2);
+		const header = splitHeader(board, width, counters, height * .073)!;
+		const seat = throne(board, { width, height, portrait: true, top: 0, header }, bonus);
+		const dial = seatDial(seat, height, bonus ? header.slot.x : width, 0, board.envelopeTop, true, header.lane / 2);
+		const crown = height - seat.bottom - seat.h;
+		expect(seat.h).toBeGreaterThanOrEqual(bonus ? bonusMin : baseMin);
+		expect(seat.h / seat.w).toBeCloseTo(637 / 500);
+		expect(crown).toBeGreaterThanOrEqual(5);
+		expect(seat.left + seat.w).toBeLessThan(header.titleX);
+		expect(dial.size).toBeGreaterThanOrEqual(seat.w);
+		expect(seat.left + dial.left).toBeGreaterThanOrEqual(4);
+		expect(seat.left + dial.left + dial.size).toBeLessThan(header.titleX);
+		expect(crown + dial.top).toBeGreaterThanOrEqual(3.99);
+		expect(crown + dial.top + dial.size).toBeLessThanOrEqual(board.envelopeTop - 4.99);
+		if (bonus) {
+			expect(header.slot.x).toBeGreaterThanOrEqual(header.titleX);
+			expect(header.slot.x + header.slot.size).toBeLessThan(width - header.meterInset - counters);
+		}
+	}
+});
+
+it.each([[375, 812], [390, 844], [430, 932]])('retains the stacked title at %d × %d', (width, height) => {
+	const layout = courtLayout({ width, height });
+	for (const bonus of [false, true]) {
+		const board = aperture(layout, 6, bonus ? 7 : 5, bonus);
+		expect(splitHeader(board, width, width / 2, height * .073)).toBeNull();
+	}
 });

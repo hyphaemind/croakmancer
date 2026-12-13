@@ -3,7 +3,7 @@
 	import { courtOf, SEGMENT } from './court.svelte';
 	import { wheelIcons, wheelStage } from './spell-wheel';
 	import { aperture, asset, courtColumns } from './presentation';
-	import { clearance, seatDial, throne } from './throne';
+	import { clearance, seatDial, splitHeader, throne } from './throne';
 	import { minWinCount, triggerTable, candlesFor, spellEffect, stageRewards, stages, M } from './rules';
 	import MatchLight from './MatchLight.svelte';
 	import Reliquary from './Reliquary.svelte';
@@ -42,6 +42,7 @@
 
 	let wordmark = $state<HTMLImageElement>();
 	let titleBottom = $state(0);
+	let counterHeight = $state(0);
 	$effect(() => {
 		if (!wordmark || !layout) return;
 		const logo = wordmark;
@@ -54,9 +55,13 @@
 		measure();
 		return () => observer.disconnect();
 	});
+	const wheelSize = $derived(layout ? Math.max(28, Math.min(layout.height * .073, layout.width * (portrait ? .16 : .06))) : 0);
+	const header = $derived(portrait && board && layout ? splitHeader(board, layout.width, portraitCounterWidth, wheelSize) : null);
+
 	const wheelSlot = $derived.by(() => {
 		if (!board || !layout) return null;
-		const size = Math.max(28, Math.min(layout.height * .073, layout.width * (portrait ? .16 : .06)));
+		if (header) return header.slot;
+		const size = wheelSize;
 		if (portrait) {
 			const space = board.dock.width - portraitCounterWidth;
 			const slot = Math.min(size, Math.max(22, space - 8));
@@ -76,13 +81,15 @@
 	const mounting = $derived.by(() => {
 		if (!layout || !board) return null;
 		const { width, height } = layout;
-		const scene = { width, height, portrait, top: croakusTop, support: spread?.support };
+		const top = portrait && !header ? Math.max(croakusTop, titleBottom + 4) : croakusTop;
+		const scene = { width, height, portrait, top, support: spread?.support, header };
 		const seat = throne(board, scene, bonus);
 		const right = portrait ? bonus && wheelSlot ? wheelSlot.x : width : board.dock.x;
 		const floor = portrait ? board.envelopeTop : board.dock.top;
 		const other = portrait ? null : aperture(layout, columns, c.config.game.board.rows[0], !bonus);
-		const limit = other ? clearance(throne(other, scene, !bonus), other.dock.x, false) : Infinity;
-		return { seat, dial: seatDial(seat, height, right, titleBottom || height, floor, portrait, limit) };
+		const limit = other ? clearance(throne(other, scene, !bonus), other.dock.x, false) : header ? header.lane / 2 : Infinity;
+		const title = header ? 0 : titleBottom || height;
+		return { seat, dial: seatDial(seat, height, right, title, floor, portrait, limit) };
 	});
 	const WHEEL_ART_SIZE = 448;
 	const rimArt = asset('ui/W1/rim_spokes_hub_2x.png');
@@ -115,12 +122,28 @@
 			seat={mounting.seat} dial={mounting.dial} turbo={c.ui.turbo} />
 	{/if}
 
-	<div class="court-hud" class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
+	<div class="court-hud" class:split={!!header} class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
+		style:--title-x={header ? `${header.titleX}px` : undefined} style:--edge={header ? `${header.edge}px` : undefined}
+		style:--counter-height={header && counterHeight ? `${counterHeight}px` : undefined}
+		style:--meter-inset={header ? `${header.meterInset}px` : undefined}
 		style:--board-x={`${board.x}px`}
 		style:--frame-bottom={`${board.y + board.height + board.rail + board.rim}px`} style:--frame-x={`${board.dock.x}px`}
 		style:--frame-w={`${board.dock.width}px`} style:--envelope-top={`${board.envelopeTop}px`}
 		style:--portrait-counters={`${portraitCounterWidth}px`}>
 		<img bind:this={wordmark} class="logo" src={asset('branding/royal-wordmark.webp')} alt={c.config.game.title} />
+		{#if header && !bonus}
+			<svg class="finial" viewBox="0 0 260 20" aria-hidden="true" fill="none">
+				{#each [1, -1] as side}
+					<g transform={`translate(130 10) scale(${side} 1)`}>
+						<path fill="#c09051" d="M12 0 49-1.4 126 0 49 1.4Z"/>
+						<path stroke="#f3d28a" d="M6 0Q15 -8 23 -4T37 -2 M8 0Q19 8 23 3Q24 1 20 2"/>
+						<path fill="#ffecad" d="M42 0 47 -2.6 52 0 47 2.6Z"/>
+					</g>
+				{/each}
+				<path fill="#225d44" stroke="#eabe75" stroke-width="1.6" d="M130 2 137 10 130 18 123 10Z"/>
+				<path fill="#99ffcd" d="M130 4 130 10 125 10Z"/>
+			</svg>
+		{/if}
 		{#if !bonus && !court.takeover && !court.tribute && (portrait || board.envelopeTop >= 46)}
 			<div class="legend" style:left={`${board.dock.x}px`} style:width={`${board.dock.width}px`}
 				style:top={`${portrait ? board.dock.top - 47 : board.envelopeTop / 2}px`}
@@ -273,7 +296,7 @@
 		{#if bonus}
 			<div class="bonus-rail">
 				<!-- Hex Hour counters: spins left, this spin's win, the bonus total -->
-				<section class="counters panel" aria-live="polite">
+				<section class="counters panel" bind:offsetHeight={counterHeight} aria-live="polite">
 					<div class="spins"><small>{t('spinsLeft')}</small><strong>{spinsLeft ?? '-'}</strong>
 						{#if court.spinsPop}{#key court.spinsPop.key}<em class="pop">{court.spinsPop.text}</em>{/key}{/if}</div>
 					<div class="win-row" use:anchor={'spin-win'}><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
@@ -571,7 +594,7 @@
 	.pip.lit img:first-child { filter: drop-shadow(0 2px 1px #090610) brightness(1.12); }
 
 	/* Portrait aligns the meters and counters to the stable board frame. */
-	.portrait .logo { left: 50%; transform: translateX(-50%); width: 85%; height: auto; top: 3%; }
+	.portrait .logo { left: 50%; transform: translateX(-50%); width: 85%; height: auto; top: clamp(1%, calc(var(--envelope-top) - 23% - 12.5vw - 15px), 3%); }
 	.portrait.bonus .logo { top: 2%; max-height: 7%; }
 	.portrait .bonus-rail { display: contents; }
 	.portrait .counters {
@@ -612,7 +635,21 @@
 	.portrait .spell-card { width: 92vw; }
 	.portrait .equation { font-size: clamp(15px, 4.4vw, 23px); padding: 9px 12px; width: max-content; }
 	.portrait .callout { font-size: 14px; }
-	.portrait.compact:not(.bonus) .logo { left: auto; right: 4%; transform: none; width: 69%; max-height: 10%; }
+	.portrait.split .logo, .finial {
+		position: absolute; left: var(--title-x); width: calc(100% - var(--title-x) - var(--edge));
+		top: calc(var(--envelope-top) * .42); transform: translateY(-50%); max-height: calc(var(--envelope-top) * .65);
+	}
+	.finial { top: calc(var(--envelope-top) * .78); max-height: calc(var(--envelope-top) * .17); filter: drop-shadow(0 2px 2px #130a08); }
+	.portrait.split.bonus { --tag-space: 26px; }
+	.portrait.split.bonus .logo {
+		top: 4px; transform: none; max-height: none;
+		height: max(16px, calc(var(--envelope-top) - var(--counter-height, 74px) - var(--tag-space) - 9px));
+	}
+	.portrait.split.bonus .counters { right: var(--meter-inset); top: auto; bottom: calc(100% - var(--envelope-top) + var(--tag-space)); }
+	.portrait.split .spell-tag.under { right: var(--meter-inset); }
+	@media (max-height: 740px) {
+		.portrait.split.bonus { --tag-space: 22px; }
+	}
 	.portrait.compact .counters { padding: 4px 6px; }
 	.portrait.compact .meters .panel { padding: 4px; }
 	.portrait.compact .meters h2 { font-size: 10px; }

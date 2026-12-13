@@ -3,10 +3,33 @@ import type { aperture } from './presentation';
 const ASPECT = 637 / 500;
 
 type Board = ReturnType<typeof aperture>;
-type Scene = { width: number; height: number; portrait: boolean; top: number; support?: number };
 
-export function throne(board: Board, { width, height, portrait, top, support }: Scene, bonus: boolean) {
+// Short portrait headers put the wordmark beside the throne. Reserve the full
+// circle even when the wheel leaves its slot for a spell.
+export function splitHeader(board: Board, width: number, counterWidth: number, wheelSize: number) {
+	const room = board.envelopeTop;
+	if (room >= width * .41) return null;
+	const edge = Math.max(6, width * .02);
+	const lane = Math.min(width * .30, room - 10);
+	const titleX = edge + lane + 6;
+	const space = width - edge - titleX - counterWidth;
+	const size = Math.min(wheelSize, Math.max(22, space - 10));
+	const meterInset = Math.max(edge, Math.min(board.dock.x, edge + (space - size - 8) / 2));
+	return {
+		edge, lane, titleX, meterInset,
+		slot: { size, x: width - meterInset - counterWidth - size - 8, y: room - 26 - size },
+	};
+}
+
+type Scene = { width: number; height: number; portrait: boolean; top: number; support?: number; header?: ReturnType<typeof splitHeader> };
+
+export function throne(board: Board, { width, height, portrait, top, support, header }: Scene, bonus: boolean) {
 	const supporting = bonus ? Math.max(0, board.dock.x - Math.max(8, width * .025) - 8) : support;
+	if (header) {
+		const h = Math.max(20, Math.min(board.envelopeTop - 12, header.lane * 1.17));
+		const w = h / ASPECT;
+		return { left: header.edge + (header.lane - w) / 2, bottom: height - board.envelopeTop + 6, w, h };
+	}
 	if (portrait) {
 		const floor = !bonus ? board.y - (board.width / 6) * 0.22 : board.envelopeTop - 8;
 		const h = Math.max(20, Math.min(floor - top, height * 0.23));
