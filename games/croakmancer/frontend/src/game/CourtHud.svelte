@@ -116,14 +116,14 @@
 			</div>
 		{/if}
 		{#if court.seal}
-			<div class="seal" aria-hidden="true" style:left={`${board.x}px`} style:top={`${board.y}px`}
+			<div class="seal" class:refill={court.matchCells.length > 0} aria-hidden="true" style:left={`${board.x}px`} style:top={`${board.y}px`}
 				style:width={`${board.width}px`} style:--unit={`${board.cell}px`}>
 				{#if court.seal.sweep < 1}
 					<b style:left={`${court.seal.sweep * 100}%`} style:opacity={Math.sin(Math.PI * court.seal.sweep)}></b>
 				{/if}
 				{#each court.seal.marks as mark}
 					<i style:left={`${mark.reel * board.cell}px`} style:top={`${mark.row * board.cell}px`}
-						style:opacity={1 - mark.age} style:transform={`scaleX(${.65 + mark.age * .35})`}></i>
+						style:opacity={1 - mark.age} style:transform={`scaleX(${.48 + mark.age * .52})`}></i>
 				{/each}
 			</div>
 		{/if}
@@ -306,6 +306,17 @@
 	.seal b::after { content: ''; position: absolute; left: 50%; width: 11px; height: 11px; top: -5px; transform: rotate(45deg); background: #fff6d1; border: 1px solid #c9863d; box-shadow: 0 0 10px #ffcd61; }
 	.seal i { margin-top: -4px; }
 	.seal i::before { content: ''; position: absolute; inset: calc(var(--unit) * -.27) 0 0; background: radial-gradient(ellipse at bottom, #ffb54483, transparent 70%); }
+	.seal.refill i {
+		height: 2px;
+		background: linear-gradient(90deg, transparent, #84f8c7 35%, #fffce5, #84f8c7 65%, transparent);
+	}
+	.seal.refill i::before {
+		background: radial-gradient(ellipse at bottom, #39eaa174, transparent 68%);
+	}
+	.seal.refill i::after {
+		content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+		transform: translate(-50%, -50%) rotate(45deg); background: #fff2ac;
+	}
 	@media (prefers-reduced-motion: reduce) { .seal { display: none; } }
 
 	.spread .logo { left: var(--court-edge); width: var(--support-width); top: 7%; }

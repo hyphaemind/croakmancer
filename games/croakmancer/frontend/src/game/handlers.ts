@@ -9,7 +9,7 @@ import { cubicOut, tween, wait } from 'studio-slot-animation';
 import type { FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
 import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
 import { arcFlight } from './arcana';
-import { lift } from './match-light';
+import { lift, matchDelay, matchPhase } from './match-light';
 import { stamp, refill } from './seal';
 import { matchRate } from './court-score';
 import { hexbookTease } from './anticipation';
@@ -647,7 +647,7 @@ async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: 
 	const s = court(ctx);
 	const winners = positions.flatMap(pos => {
 		const view = ctx.reels.view(pos);
-		return view ? [{ art: view.art, x: view.art.scale.x, y: view.art.scale.y }] : [];
+		return view ? [{ art: view.art, x: view.art.scale.x, y: view.art.scale.y, delay: matchDelay(pos) }] : [];
 	});
 	const reading = reduced ? 350 : ctx.turbo ? 230 : 450;
 	try {
@@ -655,8 +655,10 @@ async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: 
 			duration: reading * ctx.clock.speed, signal: ctx.presentationSignal, onUpdate: p => {
 				s.matchStill ||= reducedMotion();
 				s.matchRead = p;
-				const scale = s.matchStill ? 1 : 1 + .065 * lift(p);
-				for (const { art, x, y } of winners) art.scale.set(x * scale, y * scale);
+				for (const { art, x, y, delay } of winners) {
+					const scale = s.matchStill ? 1 : 1 + .066 * lift(matchPhase(p, delay));
+					art.scale.set(x * scale, y * scale);
+				}
 			},
 		});
 	} finally {

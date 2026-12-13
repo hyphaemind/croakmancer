@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { createManualClock } from 'studio-slot-animation';
 import type { PresenterContext } from 'studio-slot-game';
+import { courtOf } from '../src/game/court.svelte';
 import { fallTime, dropHeight, refill, stripTravel } from '../src/game/seal';
 
 it('accelerates into a single contact, then damps to the exact baseline', () => {
@@ -76,4 +77,25 @@ it('moves both strips together and eases into the stop without reversing', () =>
 	}
 	expect(stripTravel(1)).toBe(1);
 	expect(stripTravel(1) - stripTravel(.9)).toBeLessThan(stripTravel(.7) - stripTravel(.6));
+});
+
+it('lights only the actual foot of each drop, even when it is a surviving symbol', async () => {
+	const clock = createManualClock();
+	const ctx = {
+		clock, view: {}, config: { cell: { height: 100 } }, stage: { boardRoot: { scale: { y: 1 } } },
+		sound: { rate: 1, play: () => {} },
+	} as unknown as PresenterContext;
+	const drops = [5, 1].flatMap(reel => [1, 2, 3].map(row => ({
+		reel, row, from: row - 1, view: { y: (row - 2) * 100, alpha: 1 },
+	})));
+	const court = courtOf(ctx.view);
+	const play = refill(ctx, drops as unknown as Parameters<typeof refill>[1], 1);
+	clock.advance(fallTime(1, false) + 1);
+	expect(court.seal?.marks.map(m => [m.reel, m.row])).toEqual([[1, 3]]);
+	clock.advance(40);
+	expect(court.seal?.marks.map(m => [m.reel, m.row])).toEqual([[5, 3], [1, 3]]);
+	clock.advance(200);
+	await play;
+	expect(court.seal).toBeNull();
+	for (const { row, view } of drops) expect(view.y).toBe((row - 1) * 100);
 });
