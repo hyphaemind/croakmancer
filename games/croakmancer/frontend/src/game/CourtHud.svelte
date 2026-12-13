@@ -135,22 +135,37 @@
 		<!-- Spell Wheel: hidden in the base game; still and dim until a spellCast; spins once per cast. -->
 		{#if wheelBox && bonus}
 			<div class="wheel" class:shown={bonus && court.wheel.mode !== 'hidden'} class:big={court.wheel.mode === 'big'} class:lit={court.wheel.lit}
+				data-spell={court.wheel.lit ? court.wheel.segment : undefined}
 				role="img" aria-label={court.wheel.lit && court.lastSpell ? `${t('hexWheel')}: ${t(`spell_${court.lastSpell}`)}` : t('hexWheel')} use:anchor={'wheel'}
 				style:--art-size={`${WHEEL_ART_SIZE}px`} style:--wheel-travel={c.ui.turbo ? '180ms' : '380ms'}
 				style:transform={`translate(${wheelBox.x}px, ${wheelBox.y}px) scale(${wheelBox.size / WHEEL_ART_SIZE})`}>
+				<svg class="rosette" viewBox="-224 -224 448 448" fill="none" aria-hidden="true">
+					<circle r="228" fill="#201226" stroke="#9a632b" stroke-width="4" />
+					<circle r="225" stroke="#ffe1a3" stroke-width="2" />
+					<circle r="219" stroke="var(--glass)" stroke-dasharray="1 9.918" stroke-width="6" />
+					{#each Array(16) as _, i}
+						<g transform={`rotate(${i * 22.5})`} stroke="#d3a355" stroke-width="1.5">
+							<path d="M-43 -222 Q-14 -229 0 -251 Q14 -229 43 -222 Q0 -233 -43 -222Z" fill="#321d32"/>
+							<path d="M-22 -229 Q-8 -235 0 -246 Q8 -235 22 -229" stroke="#fff0b3" />
+							<path d="M0 -245 L7 -235 0 -226 -7 -235Z" fill="var(--glass)" />
+							<path d="M0 -244V-235H-6Z" fill="#fff7df" stroke="none" />
+						</g>
+					{/each}
+				</svg>
 				<div class="rotor" style:transform={`rotate(${court.wheel.angle}deg)`}>
 					<div class="enamel"></div>
+					{#if court.wheel.segment}
+						<img class="flare" src={asset(`ui/W1/flare_${court.wheel.segment}_glow_2x.png`)} alt=""
+							style:opacity={court.wheel.lit ? .75 : 0} />
+					{/if}
 					{#each wheelIcons as icon (icon.segment)}
 						<img class="wheel-icon" class:chosen={court.wheel.segment === icon.segment} src={asset(`ui/W1/icon_${icon.segment}_2x.png`)} alt=""
 							style:left={`${icon.x - 56}px`} style:top={`${icon.y - 56}px`}
 							style:transform={`rotate(${-court.wheel.angle}deg) ${icon.segment === 'fireball' ? 'translate(4px, -5px) scale(.84)' : icon.segment === 'smoke' ? 'translateX(-1.5px) scale(.94)' : ''}`} />
 					{/each}
-					{#if court.wheel.segment}
-						<img class="flare" src={asset(`ui/W1/flare_${court.wheel.segment}_glow_2x.png`)} alt=""
-							style:opacity={court.wheel.lit ? (court.wheel.mode === 'big' ? 0.5 : 0.28) : court.wheel.flare * 0.45} />
-					{/if}
 					<img class="spokes" src={rimArt} alt="" />
 				</div>
+				<div class="seat"></div>
 				<img class="rim" src={rimArt} alt="" />
 				<img class="hub" src={rimArt} alt="" />
 				<svg class="pointer" viewBox="0 0 448 448" aria-hidden="true">
@@ -365,19 +380,37 @@
 	.dim { position: absolute; background: radial-gradient(closest-side, #07040cd8, #07040cb0); opacity: 0; transition: opacity .35s ease; }
 	.dim.on { opacity: 1; }
 	.wheel { position: absolute; top: 0; left: 0; width: var(--art-size); height: var(--art-size); transform-origin: 0 0;
-		opacity: 0; visibility: hidden; filter: brightness(.62) saturate(.55) drop-shadow(0 8px 12px #000a);
-		transition: transform var(--wheel-travel) cubic-bezier(.22, .75, .23, 1), opacity .2s, filter .2s; }
-	.wheel.shown { opacity: 1; visibility: visible; }
-	.wheel.lit, .wheel.big { filter: brightness(1) saturate(1) drop-shadow(0 10px 22px #000c); }
+		opacity: 0; visibility: hidden; --glass: #c6a0ff;
+		border-radius: 50%; box-shadow: 0 11px 25px #0b0816bd;
+		transition: transform var(--wheel-travel) cubic-bezier(.22, .75, .23, 1), opacity .2s; }
+	.wheel.shown { opacity: .75; visibility: visible; }
+	.wheel.lit, .wheel.big, .wheel:has(.chosen) { opacity: 1; }
+	.wheel[data-spell=toad] { --glass: #7dffbf; }
+	.wheel[data-spell=fireball] { --glass: #ffae49; }
+	.wheel[data-spell=swirl] { --glass: #e6baff; }
+	.wheel[data-spell=smoke] { --glass: #a4a6b5; }
 	.wheel.big { z-index: 6; }
-	.wheel.big::before { content: ''; position: absolute; inset: -9%; border-radius: 50%;
-		background: repeating-conic-gradient(#e9bfff33 0deg 1deg, transparent 2deg 10deg), radial-gradient(closest-side, #9d59edaa 73%, #c05dff42 83%, transparent);
-		mask-image: radial-gradient(closest-side, transparent 56%, #000 77%, transparent);
+	.wheel.big::before { content: ''; position: absolute; inset: -15%; border-radius: 50%;
+		background: radial-gradient(closest-side, var(--glass) 62%, transparent);
+		opacity: .52;
+	}
+	.rosette { position: absolute; inset: 0; width: 100%; overflow: visible; opacity: 0; }
+	/* The painted face lands at one fixed, upper-right brass socket for all four spells. */
+	.seat {
+		position: absolute; inset: 0; border-radius: 50%; opacity: 0;
+		background: conic-gradient(transparent 1deg, var(--glass) 44deg, transparent 89deg);
+		mask-image: radial-gradient(circle closest-side, transparent 31%, #000 32% 33%, transparent 34% 69%, #000 72% 76%, transparent 77%);
+	}
+	.lit .seat { opacity: .95; }
+	@media (min-width: 1180px) and (min-height: 680px) and (orientation: landscape) {
+		.big .rosette { opacity: 1; }
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.wheel.big::before { animation: radiance 2.2s ease-out both; }
+		.rosette { transition: opacity .13s, transform var(--wheel-travel) ease-out; transform: scale(.8); }
+		.big .rosette { transform: scale(1); }
+		.lit:not([data-spell=smoke]) .seat { animation: seat-light .22s ease-out both; }
 	}
-	@keyframes radiance { 0% { opacity: 0; rotate: -28deg; } 25% { opacity: .8; } 85% { opacity: .72; } 100% { opacity: 1; rotate: 16deg; } }
+	@keyframes seat-light { from { opacity: .35; rotate: -6deg; } to { opacity: 1; rotate: 0deg; } }
 	.wheel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 	.enamel {
 		position: absolute; inset: 0;
@@ -395,8 +428,8 @@
 	.enamel::after { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 1deg, #ffdc9324 0 1deg, transparent 1.2deg 4deg);
 		mask-image: radial-gradient(circle closest-side, transparent 30%, black 33%, transparent 44% 64%, black 70%, transparent 76%); }
 	.rotor::after { content: ''; position: absolute; inset: 13%; border-radius: 50%; border: 2px solid #ffdb8891; box-shadow: inset 0 0 14px #230719bf; }
-	.wheel.lit .rotor .wheel-icon:not(.chosen) { opacity: .64; }
-	.wheel.lit .wheel-icon.chosen { filter: drop-shadow(0 3px 3px #130b1c) drop-shadow(0 0 8px #ffebac8c); }
+	.wheel.lit .rotor .wheel-icon:not(.chosen) { opacity: .54; }
+	.wheel.lit .wheel-icon.chosen { filter: drop-shadow(0 3px 3px #130b1c) drop-shadow(0 0 7px var(--glass)); }
 	.flare { mix-blend-mode: screen; }
 	.spell-tag { position: absolute; transform: translateY(-50%); display: flex; align-items: baseline; gap: .6em; white-space: nowrap; padding: 4px 9px; border-radius: 4px; background: linear-gradient(#1d2a26f0, #0f1714f0); border: 1px solid #a7854a; box-shadow: 0 3px 8px #0009; }
 	.spell-tag.under { right: calc(100% - var(--frame-x) - var(--frame-w)); top: calc(var(--envelope-top) - 3px); transform: translateY(-100%); flex-direction: row; align-items: baseline; gap: 6px; padding: 1px 8px 2px; }

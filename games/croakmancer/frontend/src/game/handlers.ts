@@ -30,7 +30,7 @@ import type {
 } from './events';
 import { asset, deflateBooks, dudPuff, fireballs, flipbook, growPresentationBoard, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
 import { M } from './rules';
-import { sampleWheelPose, wheelLanding, wheelStep, type SpinTiming } from './spell-wheel';
+import { wheelTurn, wheelLanding, wheelStep, type SpinTiming } from './spell-wheel';
 
 const std = STANDARD_HANDLERS as unknown as Record<string, (e: unknown, ctx: PresenterContext) => Promise<void> | void>;
 const court = (ctx: PresenterContext) => courtOf(ctx.view);
@@ -124,7 +124,7 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	s.wheelStage = s.stage;
 	const start = s.wheel.angle;
 	const delta = ((target - start) % 360 + 360) % 360;
-	const result = { angle: target, pointer: 0, flare: 1, segment, lit: true };
+	const result = { angle: target, pointer: 0, segment, lit: true };
 	if (skip() || !data?.poses.length) {
 		s.lastSpell = e.spell;
 		s.wheel = { ...result, mode: 'slot' };
@@ -133,14 +133,13 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	const good = e.spell !== 'dud';
 	const mode = large ? 'big' : 'slot';
 	if (large) s.act('point');
-	s.wheel = { mode, angle: start, lit: false, flare: 0, segment, pointer: 0 };
+	s.wheel = { mode, angle: start, lit: false, segment, pointer: 0 };
 	try {
 		if (large && !reducedMotion()) await wait(ctx.clock, 340, signal);
 		if (!skip() && !reducedMotion()) {
 			if (large) ctx.sound.play('spin_start');
 			const duration = large ? 1500 : 545;
-			const last = data.poses.length - 1;
-			const travel = large ? 1440 : 360;
+			const turn = wheelTurn(data, delta, large, ctx.turbo);
 			let step = wheelStep(start), strike = -1000, heard = -1000;
 			let stopped = false;
 			await tween(ctx.clock, {}, {}, { duration, signal, onUpdate: p => {
@@ -151,9 +150,7 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 					s.wheel.pointer = 0;
 					return;
 				}
-				const pose = large ? sampleWheelPose(data.poses, p * last) : null;
-				const turn = pose ? pose.clockwiseDeg : cubicOut(p) * travel;
-				const angle = start + turn + delta * Math.min(1, turn / travel);
+				const angle = start + turn(p);
 				const next = wheelStep(angle);
 				const now = duration * p;
 				if (next > step) {
@@ -167,7 +164,6 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 				const age = now - strike;
 				s.wheel.angle = angle;
 				s.wheel.pointer = -14 * Math.exp(-age / 48) * Math.cos(age / 22);
-				s.wheel.flare = pose?.flare ?? 0;
 			} });
 		}
 		s.lastSpell = e.spell;
@@ -408,7 +404,7 @@ function playStageMusic(ctx: PresenterContext, stage: number, fadeMs = 480) {
 function setHexHourState(e: HexHourStartEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	Object.assign(s, { stage: e.stage, maxStage: e.stage, charge: e.charges, hoard: e.hoard, hoardActive: e.hoardActive, spinWin: 0, bonusTotal: ctx.view.win, includesBase: ctx.view.win > 0, creditAt: null });
-	s.wheel = { ...s.wheel, mode: 'slot', lit: false, flare: 0, segment: null };
+	s.wheel = { ...s.wheel, mode: 'slot', lit: false, segment: null };
 	return s;
 }
 

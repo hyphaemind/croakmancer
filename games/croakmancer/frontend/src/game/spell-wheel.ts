@@ -7,7 +7,7 @@ export type SpinTiming = {
 	poses: WheelPose[];
 	allTargetsRotationModulo360: Record<Segment, number>;
 	tickFrames: number[];
-	beats: { overshoot?: number };
+	beats: { overshoot?: number; settle?: number };
 };
 
 export function wheelStage(width: number, height: number) {
@@ -45,4 +45,19 @@ export function sampleWheelPose(poses: WheelPose[], time: number): WheelPose {
 		pointerClockwiseDeg: from.pointerClockwiseDeg + (to.pointerClockwiseDeg - from.pointerClockwiseDeg) * mix,
 		flare: from.flare + (to.flare - from.flare) * mix,
 	};
+}
+
+/** Spend the spin on movement. The authored clip includes a long still tail for its baked flare.
+ * The live HUD already has a separate hold with the spell card and stop cue. */
+export function wheelTurn(timing: SpinTiming, delta: number, large: boolean, turbo: boolean) {
+	const last = timing.poses.length - 1;
+	const stop = Math.min(last, timing.beats.settle ?? last);
+	const degrees = timing.poses[stop].clockwiseDeg;
+	const travel = (large && !turbo ? 720 : 360) + delta;
+	if (large && degrees > 0) {
+		return (p: number) => sampleWheelPose(timing.poses, p * stop).clockwiseDeg / degrees * travel;
+	}
+	// A short sweep for the ribbon. Ease off both endpoints to avoid a first-frame jump.
+	const sweep = delta === 270 ? delta : 360 + delta;
+	return (p: number) => sweep * p * p * (3 - 2 * p);
 }
