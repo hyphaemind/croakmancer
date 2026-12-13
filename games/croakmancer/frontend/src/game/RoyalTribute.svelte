@@ -65,7 +65,7 @@
 	.tribute {
 		position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none;
 		--jewel: #76ffce; --shade: #134438; --metal: #ffcf77; --beat: 460ms;
-		background: radial-gradient(ellipse closest-side, #08160f22 40%, #09071122 80%, #09061085 144%);
+		background: #09061038;
 	}
 	.turbo { --beat: 245ms; }
 	[data-tier=mega] { --jewel: #9eeaff; --shade: #14345a; --metal: #e2f6ff; }
@@ -76,8 +76,8 @@
 		position: absolute; left: 50%; top: 50%; translate: -50% -50%;
 		width: min(94vw, 116dvh, 1050px); aspect-ratio: 100 / 58; container-type: inline-size;
 	}
-	.stars { position: absolute; width: 73%; left: 13.5%; top: -8cqi; opacity: .42; will-change: transform; }
-	.medal { position: absolute; inset: 0; z-index: 1; will-change: transform; }
+	.stars { position: absolute; width: 73%; left: 13.5%; top: -8cqi; opacity: .42; }
+	.medal { position: absolute; inset: 0; z-index: 1; }
 	.crest { position: absolute; left: 21%; top: 0; width: 58%; aspect-ratio: 1024/371; }
 	.crest img { width: 100%; height: 100%; }
 	.king {
@@ -96,7 +96,6 @@
 		letter-spacing: .021em; -webkit-text-stroke: .09cqi #fff4c6;
 		background: linear-gradient(#fff8e0 22%, var(--metal) 53%, #c98536 54%, #ffe486 80%);
 		background-clip: text; -webkit-text-fill-color: transparent;
-		filter: drop-shadow(0 .32cqi #85451f);
 	}
 	.plaque b { z-index: 1; translate: 0 -.58cqi; }
 	.plaque b.long { font-size: 9.5cqi; }
@@ -108,7 +107,7 @@
 	.purse { position: absolute; width: 76%; top: 32.5cqi; left: 12%; aspect-ratio: 760 / 243; }
 	.engraving { width: 100%; height: 100%; display: block; }
 	strong {
-		position: absolute; top: 40%; left: 50%; translate: -50% -50%; width: max-content; filter: none; line-height: 1.18;
+		position: absolute; top: 40%; left: 50%; translate: -50% -50%; width: max-content; line-height: 1.18;
 		font-variant-numeric: tabular-nums; letter-spacing: 0; -webkit-text-stroke: .1cqi #fff8dc;
 		background-image: linear-gradient(#fffef6 35%, #fff6c3 68%, var(--metal) 90%);
 	}
@@ -116,16 +115,18 @@
 	.glint {
 		opacity: 0; position: absolute; z-index: 2; left: calc(50% + var(--side) * 37cqi);
 		top: 25.6cqi; width: 8cqi; aspect-ratio: 1; translate: -50% -50%;
-		background: radial-gradient(closest-side, var(--jewel), transparent); mix-blend-mode: screen;
+		background: radial-gradient(closest-side, var(--jewel), transparent);
 	}
 	.glint::before { content: ''; display: block; height: 100%; background: #fff; clip-path: polygon(50% 0,55% 44%,90% 50%,55% 55%,50% 100%,45% 55%,10% 50%,45% 44%); }
+	/* Let the compositor release each effect once the medal is at rest. The
+	   rules above describe its final pose, including opacity after the glints. */
 	@media (prefers-reduced-motion: no-preference) {
-		.tribute:not(.still) .medal { animation: strike var(--beat) cubic-bezier(.2,.8,.24,1) both; }
-		.tribute:not(.still) .stars { animation: unfurl calc(var(--beat) * 1.5) ease-out both; }
-		.tribute:not(.still) .polish::before { animation: sweep calc(var(--beat) * 1.5) var(--beat) ease-out both; }
-		.tribute:not(.still) .purse { animation: reveal var(--beat) ease-out both; }
-		.tribute.landed:not(.still) .glint { animation: gleam var(--beat) ease-out both; }
-		.tribute.landed:not(.still) strong { animation: resolve var(--beat) ease-out both; }
+		.tribute:not(.still) .medal { animation: strike var(--beat) cubic-bezier(.2,.8,.24,1) backwards; }
+		.tribute:not(.still) .stars { animation: unfurl calc(var(--beat) * 1.5) ease-out backwards; }
+		.tribute:not(.still) .polish::before { animation: sweep calc(var(--beat) * 1.5) var(--beat) ease-out backwards; }
+		.tribute:not(.still) .purse { animation: reveal var(--beat) ease-out backwards; }
+		.tribute.landed:not(.still) .glint { animation: gleam var(--beat) ease-out backwards; }
+		.tribute.landed:not(.still) strong { animation: resolve var(--beat) ease-out backwards; }
 	}
 	@keyframes strike { from { transform: scale(.84) translateY(-8%); opacity: 0; } 48% { transform: scale(1.045); opacity: 1; } to { transform: none; } }
 	@keyframes unfurl { from { transform: scale(.66) rotate(-16deg); opacity: 0; } }
