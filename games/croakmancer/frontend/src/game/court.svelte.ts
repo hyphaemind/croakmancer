@@ -81,7 +81,7 @@ export class CourtState {
 	lastSpell = $state<Spell | null>(null);
 	breath = $state<{ fire: boolean; phase: number } | null>(null);
 	wheelStage: number | null = null;
-	threadMs = 0;
+	threadMs = $state(0);
 	card = $state<{ spell: Spell; good: boolean; from?: string; to?: string; key: number } | null>(null);
 	// Explanations.
 	callout = $state<{ text: string; tone: 'gold' | 'grey' | 'green'; key: number } | null>(null);

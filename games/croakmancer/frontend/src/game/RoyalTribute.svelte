@@ -13,7 +13,7 @@
 <div class="tribute" class:turbo class:still={prize.still} class:landed={prize.landed} data-tier={prize.id}
 	aria-hidden="true" style:opacity={prize.alpha}>
 	<div class="stage">
-		<div class="stars"><Astrolabe /></div>
+		<div class="stars"><Astrolabe fixed /></div>
 		{#key prize.id}
 			<div class="medal">
 				<div class="crest">
@@ -76,8 +76,8 @@
 		position: absolute; left: 50%; top: 50%; translate: -50% -50%;
 		width: min(94vw, 116dvh, 1050px); aspect-ratio: 100 / 58; container-type: inline-size;
 	}
-	.stars { position: absolute; width: 73%; left: 13.5%; top: -8cqi; opacity: .42; }
-	.medal { position: absolute; inset: 0; z-index: 1; }
+	.stars { position: absolute; width: 73%; left: 13.5%; top: -8cqi; opacity: .42; will-change: transform; }
+	.medal { position: absolute; inset: 0; z-index: 1; will-change: transform; }
 	.crest { position: absolute; left: 21%; top: 0; width: 58%; aspect-ratio: 1024/371; }
 	.crest img { width: 100%; height: 100%; }
 	.king {
@@ -89,7 +89,6 @@
 		position: absolute; top: 15cqi; left: 5%; width: 90%; height: 21.5cqi; box-sizing: border-box;
 		display: grid; place-items: center; border: solid transparent; border-width: 4.7cqi 9.4cqi 4.2cqi;
 		border-image-slice: 56 112 50 112 fill;
-		filter: drop-shadow(0 .6cqi .46cqi #110811b0);
 	}
 	.plaque::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #09111655, transparent); }
 	.plaque b, strong {
@@ -97,7 +96,7 @@
 		letter-spacing: .021em; -webkit-text-stroke: .09cqi #fff4c6;
 		background: linear-gradient(#fff8e0 22%, var(--metal) 53%, #c98536 54%, #ffe486 80%);
 		background-clip: text; -webkit-text-fill-color: transparent;
-		filter: drop-shadow(0 .32cqi #85451f) drop-shadow(0 .38cqi .15cqi #140916);
+		filter: drop-shadow(0 .32cqi #85451f);
 	}
 	.plaque b { z-index: 1; translate: 0 -.58cqi; }
 	.plaque b.long { font-size: 9.5cqi; }
@@ -109,7 +108,7 @@
 	.purse { position: absolute; width: 76%; top: 32.5cqi; left: 12%; aspect-ratio: 760 / 243; }
 	.engraving { width: 100%; height: 100%; display: block; }
 	strong {
-		position: absolute; top: 40%; left: 50%; translate: -50% -50%; width: max-content; line-height: 1.18;
+		position: absolute; top: 40%; left: 50%; translate: -50% -50%; width: max-content; filter: none; line-height: 1.18;
 		font-variant-numeric: tabular-nums; letter-spacing: 0; -webkit-text-stroke: .1cqi #fff8dc;
 		background-image: linear-gradient(#fffef6 35%, #fff6c3 68%, var(--metal) 90%);
 	}
