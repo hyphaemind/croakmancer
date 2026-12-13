@@ -582,6 +582,156 @@
 	}
 
 	@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+	/* Desktop candle arcade. Keep room for the longest reward as the stage changes. */
+	@media (min-width: 1180px) and (min-height: 680px) and (orientation: landscape) {
+		.bonus:not(.portrait) .bonus-rail {
+			--brass: #ab8146;
+			--leaf: #ffe1a0;
+			--space: clamp(12px, 4.4cqi, 19px);
+			--fine: clamp(12px, 4.45cqi, 16px);
+			--line: linear-gradient(90deg, transparent, #bc995f88 25%, #f2d69ca8 50%, #bc995f88 75%, transparent);
+		}
+		.bonus:not(.portrait) .bonus-rail .panel {
+			padding: var(--space);
+			background:
+				linear-gradient(116deg,#f0bf683d,transparent 9% 86%,#eebb5a19) border-box,
+				linear-gradient(150deg,#352437fa,#1c1424fa 60%,#150d19fb);
+			border: 1px solid var(--brass);
+			box-shadow: inset 0 0 0 3px #150e1a, inset 0 0 0 4px #ad804230, 0 8px 18px #08041266;
+			border-radius: 8px 2px;
+		}
+		.bonus:not(.portrait) .bonus-rail .counters small {
+			font-size: clamp(12px,4.1cqi,15px);
+			color: #ddc9af;
+		}
+		.bonus:not(.portrait) .bonus-rail .panel h2 {
+			font-size: clamp(17px, 6.5cqi, 25px);
+			color: #f5dbff;
+			letter-spacing: .015em;
+		}
+		.bonus:not(.portrait) .bonus-rail .hoard .state {
+			font-size: clamp(12px,4.3cqi,16px);
+			color: #e2d6cb;
+		}
+		.bonus:not(.portrait) .bonus-rail .hoard .vault {width: 15cqi}
+		.bonus:not(.portrait) .bonus-rail .hoard .hoard-value strong {font-size: clamp(28px,10cqi,42px)}
+		.bonus:not(.portrait) .bonus-rail .candles {
+			background:
+				radial-gradient(ellipse 98% 62% at 50% -12%,#69476792,transparent),
+				linear-gradient(#25162bfd,#150f1bfa);
+		}
+		.bonus:not(.portrait) .candles.panel h2 {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: .55em;
+			color: var(--leaf);
+			font-size: clamp(17px,6.45cqi,25px);
+		}
+		.bonus:not(.portrait) .candles.panel h2::before,
+		.bonus:not(.portrait) .candles.panel h2::after {
+			content: ''; flex: 1; height: 9px;
+			background: linear-gradient(90deg,transparent,#b08a50) left center/86% 1px no-repeat,
+				radial-gradient(circle,#fae5b2 18%,#ad7934 25% 50%,transparent 55%) right center/8px 8px no-repeat;
+		}
+		.bonus:not(.portrait) .candles.panel h2::after {transform: scaleX(-1)}
+		.bonus:not(.portrait) .candles .groups {
+			gap: 2.2cqi;
+			margin-block: 3.8cqi;
+		}
+		.bonus:not(.portrait) .candles .groups .group {
+			position: relative;
+			isolation: isolate;
+			border: 1px solid #94754d99;
+			border-radius: 50% 50% 4px 4px / 38% 38% 4px 4px;
+			padding: 4.6cqi 1.2cqi 2.5cqi;
+			background: linear-gradient(180deg,#2b2035,#130f19 80%);
+			box-shadow: inset 0 0 0 3px #140d18, inset 0 0 0 4px #83694647;
+			animation: none;
+		}
+		.bonus:not(.portrait) .candles .groups .group::before {
+			content: ''; position: absolute; z-index: -1; inset: 3px;
+			border-radius: inherit;
+			background: radial-gradient(ellipse at center, #58edbf44 0%, #1bb99725 48%, transparent 82%);
+			opacity: 0;
+		}
+		.bonus:not(.portrait) .candles .groups .group::after {
+			content: ''; position: absolute; top: -4px; width: 6px; height: 6px;
+			background: #765739; border: 1px solid #c19759;
+			transform: rotate(45deg); box-shadow: 1px 1px 0 1px #160e1e;
+		}
+		.bonus:not(.portrait) .candles .groups .group.active {
+			border-color: #edbc68;
+			background: linear-gradient(#2d392e,#102821 66%,#16171b);
+			box-shadow: inset 0 0 0 3px #14100e, inset 0 0 0 4px #ffca6080;
+		}
+		.bonus:not(.portrait) .candles .group.active::before {opacity: .85}
+		.bonus:not(.portrait) .candles .group.active::after {
+			background: #d5fff2; border-color: #ffdd90; box-shadow: 0 0 8px #ffe69799;
+		}
+		.bonus:not(.portrait) .candles .group .pips {
+			height: clamp(32px,12.5cqi,51px);
+			align-items: center;
+			opacity: .78;
+		}
+		.bonus:not(.portrait) .candles .group .pips .pip {height: 95%}
+		.bonus:not(.portrait) .candles .group .pips .pip:nth-child(2) {transform: translateY(-1.45cqi)}
+		.bonus:not(.portrait) .candles .group .pips .pip::after {
+			content: ''; position: absolute; left: 50%; top: 35%;
+			width: 100%; aspect-ratio: 1; transform: translate(-50%,-50%);
+			background: radial-gradient(closest-side,#fdfed7,#b5ffcf75 24%,#64eeae26 64%, transparent);
+			pointer-events: none; opacity: 0;
+		}
+		.bonus:not(.portrait) .candles .group.reached .pips {opacity: .52}
+		.bonus:not(.portrait) .candles .group.active .pips,
+		.bonus:not(.portrait) .candles .group:not(.reached):has(.lit) .pips {opacity: 1}
+		.bonus:not(.portrait) .candles .group b {
+			color: #e0d1bc; font-size: clamp(12px,4.5cqi,17px); line-height: 1.3; margin-top: 0;
+		}
+		.bonus:not(.portrait) .candles .group.active b {color: #ffdf9c}
+		.bonus:not(.portrait) .candles .next-reward {
+			margin: 0; padding-top: 2.5cqi; text-align: center;
+			font: 550 var(--fine)/1.36 var(--ui-font-body); color: #ffefda;
+			text-wrap: balance; box-sizing: content-box;
+			background: var(--line) top center / 100% 1px no-repeat;
+			min-height: 2.72em;
+		}
+		.bonus:not(.portrait) .candles .next-reward b { display: block; color: var(--leaf); line-height: 1.36; }
+
+		.bonus:not(.portrait) .candles .group b span {margin-left: .18em}
+		@container (max-width: 285px) {
+			.bonus:not(.portrait) .bonus-rail .panel {--space: 9px}
+			.bonus:not(.portrait) .bonus-rail .panel h2 {font-size: clamp(13px, 6.35cqi, 16px)}
+			.bonus:not(.portrait) .candles.panel h2::before,
+			.bonus:not(.portrait) .candles.panel h2::after {display: none}
+			.bonus:not(.portrait) .candles .group b {font-size: clamp(10px, 4.6cqi,12px)}
+			.bonus:not(.portrait) .candles .next-reward {min-height:4.08em}
+			.bonus:not(.portrait) .bonus-rail .hoard .state {grid-column:1/-1; grid-row:2}
+			.bonus:not(.portrait) .bonus-rail .hoard :is(.vault,.hoard-value) {grid-row:1}
+			.bonus:not(.portrait) .bonus-rail .hoard .hoard-value strong {font-size:22px}
+			.bonus:not(.portrait) .bonus-rail .hoard .vault {width:12cqi}
+		}
+		@media (max-height: 790px) {
+			.bonus:not(.portrait) .bonus-rail .panel {padding-block: 10px}
+			.bonus:not(.portrait) .candles .groups {margin-block:10px}
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			.bonus:not(.portrait) .candles .pip-glow.fresh { animation: none; }
+			.bonus:not(.portrait) .candles .pip:has(.fresh)::after {animation: candle-wick 530ms ease-out both}
+			.bonus:not(.portrait) .candles .groups .group.active:has(.fresh)::before {animation: candle-arch 600ms ease-out both}
+		}
+	}
+	@keyframes candle-wick {
+		from {opacity:0; transform: translate(-50%,-50%) scale(.12)}
+		27% {opacity:.96}
+		to {opacity:0; transform: translate(-50%,-50%) scale(1)}
+	}
+	@keyframes candle-arch {
+		from {opacity:.18}
+		40% {opacity:1}
+		to {opacity:.85}
+	}
+
 	@keyframes card-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.82); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 	@keyframes spell-card-in { from { opacity: 0; transform: translate(-50%, 6px) scale(.94); } to { opacity: 1; transform: translateX(-50%); } }
 	@keyframes callout-in { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.85); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
