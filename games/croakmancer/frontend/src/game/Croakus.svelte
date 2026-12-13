@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { sneezeTrail } from './arcana';
-	import { wheelStage } from './spell-wheel';
+	import { spellThread, wheelStage } from './spell-wheel';
 	import { performanceOf } from './croakus-motion';
 	import { paint } from './croakus-paint';
 	import Astrolabe from './Astrolabe.svelte';
@@ -42,10 +42,11 @@
 		court.breath.phase,
 	) : []);
 	const wheel = $derived(wheelStage(board.width, board.height));
-	const beam = $derived(pose === 'point' ? {
-		x1: place.left + place.w * .513, y1: height - place.bottom - place.h * .405,
-		x2: board.x + board.width / 2, y2: board.y + wheel.y + wheel.size / 2,
-	} : null);
+	const beam = $derived(pose === 'point' && court.threadMs > 0 ? spellThread(
+		{ x: place.left + place.w * .513, y: height - place.bottom - place.h * .406 },
+		{ x: board.x + board.width / 2 - wheel.size * .5, y: board.y + wheel.y + wheel.size / 2 },
+		court.threadMs,
+	) : null);
 
 	function animate(canvas: HTMLCanvasElement) {
 		const c = canvas.getContext('2d');
@@ -125,10 +126,27 @@
 	</svg>
 {/if}
 {#if beam}
-	<svg class="beam" class:turbo aria-hidden="true" width={width} height={height}>
-		<defs><linearGradient id="beam-g" x1={beam.x1} y1={beam.y1} x2={beam.x2} y2={beam.y2} gradientUnits="userSpaceOnUse">
-			<stop offset="0" stop-color="#ffe7a6" stop-opacity="0.95" /><stop offset="1" stop-color="#c58cff" stop-opacity="0.85" /></linearGradient></defs>
-		<path d={`M${beam.x1},${beam.y1} Q${(beam.x1 + beam.x2) / 2},${Math.min(beam.y1, beam.y2) - 90} ${beam.x2},${beam.y2}`} />
+	<svg class="thread" aria-hidden="true" width={width} height={height} fill="none">
+		<defs>
+			<radialGradient id="thread-bloom">
+				<stop stop-color="#fffcd7"/><stop offset=".22" stop-color="#ffdb93" stop-opacity=".83"/>
+				<stop offset=".58" stop-color="#db83ff" stop-opacity=".41"/><stop offset="1" stop-color="#9644fa" stop-opacity="0"/>
+			</radialGradient>
+		</defs>
+		<g opacity={beam.opacity} stroke-linecap="round">
+			<path d={beam.path} stroke="#915ae9" opacity=".25" stroke-width="10" />
+			<path d={beam.path} stroke="#fac5ff" opacity=".62" stroke-width="4" />
+			<path d={beam.path} stroke="#fffad9" stroke-width="1.8" />
+			{#each beam.dust as mote, i}
+				<path transform={`translate(${mote.x} ${mote.y + (i % 2 ? 7 : -6)}) scale(${1 - i * .21})`}
+					d="M0 -8Q1 -1 5 0Q1 1 0 8Q-1 1 -5 0Q-1 -1 0 -8" fill="#ffe6a7"/>
+			{/each}
+		</g>
+		<g transform={`translate(${beam.to.x} ${beam.to.y}) scale(${(portrait ? .65 : 1) * (1 + beam.flare * .85)})`}
+			opacity={Math.max(beam.flare, beam.opacity)}>
+			<circle r="27" fill="url(#thread-bloom)"/>
+			<path d="M-24 0Q-1 -1 0 -17Q1 -1 24 0Q1 1 0 17Q-1 1 -24 0" fill="#fffce8"/>
+		</g>
 	</svg>
 {/if}
 
@@ -150,20 +168,14 @@
 	.exhale { position: fixed; inset: 0; z-index: 3; pointer-events: none; color: #cb94ff; }
 	.exhale.fire { color: #ff9333; }
 	.exhale g { filter: drop-shadow(0 0 6px currentColor); }
-	.beam { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: visible; }
-	.beam path { fill: none; stroke: url(#beam-g); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 6px #ffd98a);
-		stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: draw .45s ease-out forwards, fadeout .5s ease-in 1.1s forwards; }
+	.thread { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 	.turbo .puff { animation-duration: .2s; animation-delay: .318s; }
 	.turbo .cheer-glow { animation-duration: .33s; }
-	.beam.turbo path { animation-duration: .23s, .25s; animation-delay: 0s, .55s; }
 	.portrait .shadow { bottom: -4%; }
 	@keyframes puff { from { transform: scale(.24); opacity: 0; } 23% { opacity: .72; } to { transform: translate(48%, -12%) scale(1.16); opacity: 0; } }
 	@keyframes cheer-glow { 0% { opacity: 0; } 30% { opacity: .63; } 100% { opacity: 0; } }
-	@keyframes draw { to { stroke-dashoffset: 0; } }
-	@keyframes fadeout { to { opacity: 0; } }
 	@media (prefers-reduced-motion: reduce) {
-		.puff, .exhale, .cheer-glow { display: none; }
-		.beam path { animation: none; stroke-dashoffset: 0; }
+		.thread, .puff, .exhale, .cheer-glow { display: none; }
 		.croakus .nimbus { transition: none; }
 	}
 	.nimbus {
@@ -178,7 +190,9 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.crown-star { animation: glint 8.5s ease-out infinite; }
 		[data-pose='point'] .crown-star { animation: glint 2.5s ease-out both; }
+		.turbo[data-pose='point'] .crown-star { animation-duration: 1.3s; }
 		.nimbus.casting { animation: summon 1.2s ease-out both; }
+		.turbo .nimbus.casting { animation-duration: .62s; }
 	}
 	@keyframes glint { 0%, 16%, 100% { opacity: 0; transform: scale(.2) rotate(-25deg); } 6% { opacity: 1; transform: scale(1) rotate(15deg); } 15% { opacity: 0; transform: scale(.2) rotate(60deg); } }
 	@keyframes summon { from { transform: scale(.96); } 40% { transform: scale(1.045); } to { transform: none; } }

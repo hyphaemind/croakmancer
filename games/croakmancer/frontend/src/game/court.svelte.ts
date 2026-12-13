@@ -12,6 +12,16 @@ export type Spell = 'fireball' | 'transmute' | 'toadStorm' | 'dud';
 export type Segment = 'fireball' | 'swirl' | 'toad' | 'smoke';
 export const SEGMENT: Record<Spell, Segment> = { fireball: 'fireball', transmute: 'swirl', toadStorm: 'toad', dud: 'smoke' };
 
+/** Read-only projection of the shared celebration. The presenter still owns the total and skip. */
+export interface Tribute {
+	id: string;
+	title: string;
+	amount: string;
+	alpha: number;
+	landed: boolean;
+	still: boolean;
+}
+
 export interface Transfer {
 	amount: number;
 	p: number;
@@ -58,6 +68,7 @@ export class CourtState {
 	spinWin = $state(0);
 	bonusTotal = $state(0);
 	includesBase = $state(false);
+	tribute = $state<Tribute | null>(null);
 	transfer = $state.raw<Transfer | null>(null);
 	creditAt: number | null = null;
 	spinWinPulse = $state(0);
@@ -70,6 +81,7 @@ export class CourtState {
 	lastSpell = $state<Spell | null>(null);
 	breath = $state<{ fire: boolean; phase: number } | null>(null);
 	wheelStage: number | null = null;
+	threadMs = $state(0);
 	card = $state<{ spell: Spell; good: boolean; from?: string; to?: string; key: number } | null>(null);
 	// Explanations.
 	callout = $state<{ text: string; tone: 'gold' | 'grey' | 'green'; key: number } | null>(null);
@@ -108,6 +120,7 @@ export class CourtState {
 		this.scoredHexHourStart = undefined;
 		this.lastSpell = null;
 		this.wheelStage = null;
+		this.threadMs = 0;
 		this.opening = 0;
 		this.wheel = { mode: 'hidden', angle: this.wheel.angle, pointer: 0, segment: null, lit: false };
 	}

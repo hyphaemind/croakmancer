@@ -3,7 +3,7 @@
  * container), spell effect flipbooks and the celebration plate. Values shown come from book events only.
  */
 import { arcFlight, cinderImpact, ignition, transmuteContact } from './arcana';
-import { Assets, Container, Graphics, NineSliceSprite, Rectangle, Sprite, Text, Texture, UPDATE_PRIORITY } from 'pixi.js';
+import { Assets, Container, Graphics, Rectangle, Sprite, Text, Texture, UPDATE_PRIORITY } from 'pixi.js';
 import { backOut, cubicBezier, quadIn, tween, wait } from 'studio-slot-animation';
 import type { Position } from 'studio-slot-core';
 import type { PresenterContext } from 'studio-slot-game';
@@ -697,17 +697,10 @@ const SHOWER: Record<string, { coins: number; toads: number }> = {
 	max: { coins: 60, toads: 12 },
 };
 const COUNTER_REGISTER = { big: 0, mega: 2, epic: 4, croakmancer: 7, max: 12 } as const;
-/** Plate art per tier (G2 nine-slices at 2x: insets 112/56/112/50 on a 256 px tile, authored for a 4:1 banner). */
-const PLATE = { left: 112, top: 56, right: 112, bottom: 50, tile: 256 };
-const plateTint: Record<string, number> = { max: 0xffc8a0 };
-/** The Max Win plate lands larger than every tier plate. */
-const plateSize = (id: string) => (id === 'max' ? 1.16 : 1);
-const glowTint: Record<string, number> = { big: 0xffb46a, mega: 0xd8e4ff, epic: 0xffe08a, croakmancer: 0x9dffb8, max: 0xff6a3c };
-
 /** Falling coins and toads in front of the celebration shade and behind the banner. */
 class Shower {
 	readonly root = new Container({ label: 'Coin and toad shower' });
-	private drops: { sprite: Sprite; vx: number; vy: number; spin: number; life: number }[] = [];
+	private drops: { sprite: Sprite; vx: number; vy: number; spin: number; life: number; radius: number; coin: boolean }[] = [];
 	private rate = { coins: 0, toads: 0 };
 	private carry = { coins: 0, toads: 0 };
 	private textures: { coin: Texture | null; toad: Texture | null } = { coin: null, toad: null };
@@ -724,12 +717,17 @@ class Shower {
 		this.rate = beat ? { coins: beat.coins * 1000 / beatMs * 1.6, toads: beat.toads * 1000 / beatMs * 1.6 } : { coins: 0, toads: 0 };
 	}
 
-	/** One burst out of the banner centre at a tier slam. */
-	burst(x: number, y: number, beat: { coins: number; toads: number }) {
-		for (let i = 0; i < beat.coins + beat.toads; i++) {
-			const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.1;
-			const v = .55 + Math.random() * .7;
-			this.add(i < beat.coins ? 'coin' : 'toad', x + (Math.random() - .5) * 120, y, Math.cos(a) * v, Math.sin(a) * v);
+	/** Cast two fans from the metal end caps. Keep the middle clear for the figures. */
+	burst(beat: { coins: number; toads: number }) {
+		const { width, height } = this.ctx.stage.layout;
+		const offset = Math.min(.94 * width, 1.16 * height, 1050) * .29;
+		const count = beat.coins + beat.toads;
+		for (let i = 0; i < count; i++) {
+			const side = i % 2 ? -1 : 1;
+			const angle = .06 + (i / count) * 1.19;
+			const speed = .56 + Math.random() * .42;
+			this.add(i < beat.coins ? 'coin' : 'toad', width / 2 + side * offset, height * .46,
+				side * Math.sin(angle) * speed, -Math.cos(angle) * speed);
 		}
 	}
 
@@ -744,10 +742,13 @@ class Shower {
 		sprite.position.set(x, y);
 		sprite.rotation = Math.random() * Math.PI * 2;
 		this.root.addChild(sprite);
-		this.drops.push({ sprite, vx, vy, spin: (Math.random() - .5) * .012, life: 0 });
+		this.drops.push({ sprite, vx, vy, spin: (Math.random() - .5) * .006, life: 0,
+			radius: sprite.scale.x, coin: kind === 'coin' });
 	}
 
 	private step(dt: number) {
+		if (!this.drops.length && !this.rate.coins && !this.rate.toads) return;
+		if (reducedMotion()) return this.clear();
 		const { width, height } = this.ctx.stage.layout;
 		const scale = Math.max(.5, Math.min(width / 1920, height / 1080) * (height > width ? 1.6 : 1));
 		for (const kind of ['coins', 'toads'] as const) {
@@ -765,6 +766,11 @@ class Shower {
 			d.sprite.x += d.vx * dt * scale;
 			d.sprite.y += d.vy * dt * scale;
 			d.sprite.rotation += d.spin * dt;
+			if (d.coin) {
+				const face = Math.abs(Math.cos(d.life * .009 + d.sprite.rotation));
+				d.sprite.scale.x = d.radius * (.18 + .82 * face);
+				d.sprite.alpha = .70 + .30 * face;
+			}
 			if (d.sprite.y > height + 60 || d.life > 4000) {
 				d.sprite.destroy();
 				this.drops.splice(i, 1);
@@ -774,6 +780,7 @@ class Shower {
 
 	clear() {
 		this.rate = { coins: 0, toads: 0 };
+		this.carry = { coins: 0, toads: 0 };
 		for (const d of this.drops) d.sprite.destroy();
 		this.drops = [];
 	}
@@ -891,58 +898,11 @@ export function decorate(ctx: PresenterContext) {
 	fxs.set(ctx, { layer, toads: new ToadLayer(ctx) });
 
 
-	// Shared WinCelebration owns fade, tap-skip, counter and payout text. The title adds the tier plate
-	// (G2 nine-slice at its authored 4:1 aspect, with an additive glow behind it), a coin and toad shower,
-	// the plate slam per tier crossing and Croakus' reaction.
-	// One plate pair (face + additive glow) per metal, built once its textures have loaded.
-	const slice = { leftWidth: PLATE.left, rightWidth: PLATE.right, topHeight: PLATE.top, bottomHeight: PLATE.bottom };
+	// Pixi retains its hit area, clock, counter, tier order, rays and skip handling. Composite
+	// the medal and its type together in the HUD, clear of the particle and ray layers.
 	const shower = new Shower(ctx);
-	const plates = new Container({ label: 'Tier plates' });
-	plates.eventMode = 'none';
 	celebration.addChildAt(shower.root, 1);
-	celebration.addChildAt(plates, 2);
-	type Pair = { face: NineSliceSprite; glow: NineSliceSprite };
-	let plateScale = 1;
-	let placeAt = { width: 1920, height: 1080 };
-	const place = (pair: Pair) => {
-		const { width, height } = placeAt;
-		const w = Math.min(980, width * .94);
-		plateScale = w / 4.2 / PLATE.tile;
-		for (const view of [pair.glow, pair.face]) {
-			view.width = w / plateScale;
-			view.height = PLATE.tile;
-			view.pivot.set(view.width / 2, view.height / 2);
-			view.scale.set(plateScale);
-			view.position.set(width / 2, height * .4);
-		}
-	};
-	const pairs = new Map<string, Promise<Pair | null>>();
-	const built: Pair[] = [];
-	const art = (id: string) => {
-		const metal = winMetal[id] ?? 'gold';
-		let p = pairs.get(metal);
-		if (!p) {
-			p = Promise.all([load(`branding/G2_bigwin_${metal}_9slice.png`), load(`branding/G2_bigwin_${metal}_9slice_glow.png`)]).then(([face, halo]) => {
-				if (!face || !halo) return null;
-				const pair = { face: new NineSliceSprite({ texture: face, ...slice }), glow: new NineSliceSprite({ texture: halo, ...slice }) };
-				pair.glow.blendMode = 'add';
-				for (const view of [pair.glow, pair.face]) {
-					view.visible = false;
-					plates.addChild(view);
-				}
-				place(pair);
-				built.push(pair);
-				return pair;
-			});
-			pairs.set(metal, p);
-		}
-		return p;
-	};
-	stage.onLayout(({ width, height }) => {
-		placeAt = { width, height };
-		built.forEach(place);
-	});
-	let shown: Pair | null = null;
+	celebration.title.renderable = celebration.amount.renderable = false;
 	const play = celebration.play.bind(celebration);
 	celebration.play = async (segments, target, format, hooks) => {
 		const s = courtOf(ctx.view);
@@ -950,36 +910,17 @@ export function decorate(ctx: PresenterContext) {
 		let register = 0;
 		let beat = 0;
 		let lastClick = -Infinity;
-		let pulse: Promise<void> | null = null;
-		const showTier = async (id: string) => {
-			const pair = await art(id);
-			for (const other of built) other.face.visible = other.glow.visible = false;
-			shown = pair;
-			if (!pair) return;
-			pair.face.tint = plateTint[id] ?? 0xffffff;
-			pair.glow.tint = glowTint[id] ?? 0xffffff;
-			for (const view of [pair.face, pair.glow]) view.scale.set(plateScale * plateSize(id));
-			pair.face.visible = pair.glow.visible = true;
+		const fade = () => {
+			if (s.tribute) s.tribute.alpha = celebration.alpha;
 		};
-		const slam = async (id: string, durationMs: number) => {
-			const beat = SHOWER[id] ?? SHOWER.big;
-			const pair = await art(id);
-			if (reducedMotion() || !pair) return;
-			// Plate slam: punch past the resting scale and settle (backOut overshoot) on the crossing frame.
-			const size = plateScale * plateSize(id);
-			for (const view of [pair.face, pair.glow]) {
-				view.scale.set(size * 1.22);
-				void tween(ctx.clock, view.scale, { x: size, y: size }, { duration: 420, ease: backOut(2.4) });
-			}
-			pair.glow.alpha = 1;
-			pulse ??= (async () => {
-				while (celebration.visible && shown) {
-					const glow = shown.glow;
-					await tween(ctx.clock, glow, { alpha: glow.alpha > .7 ? .45 : 1 }, { duration: 520 });
-				}
-			})();
-			shower.burst(pair.face.x, pair.face.y, { coins: Math.round(beat.coins * .6), toads: Math.round(beat.toads * .6) });
-			shower.set(beat, Math.max(900, durationMs));
+		const showTier = (tier: typeof segments[number]['tier'], skipped = false) => {
+			const still = Boolean(skipped || tier.reducedMotion || reducedMotion());
+			s.tribute = { id: tier.id, title: tier.label, amount: celebration.amount.text,
+				landed: false, alpha: celebration.alpha, still };
+			if (still) return shower.clear();
+			const drops = SHOWER[tier.id] ?? SHOWER.big;
+			shower.burst({ coins: Math.round(drops.coins * .6), toads: Math.round(drops.toads * .6) });
+			shower.set(drops, Math.max(900, tier.durationMs));
 		};
 		const wrapped: typeof hooks = {
 			...hooks,
@@ -987,8 +928,7 @@ export function decorate(ctx: PresenterContext) {
 				hooks?.onTierEnter?.(tier, i, n);
 				register = COUNTER_REGISTER[tier.id as keyof typeof COUNTER_REGISTER] ?? 0;
 				beat = 0;
-				void showTier(tier.id);
-				void slam(tier.id, tier.durationMs);
+				showTier(tier);
 				if (tier.id === 'max') {
 					ctx.sound.play('royal_max_impact');
 				}
@@ -1015,21 +955,27 @@ export function decorate(ctx: PresenterContext) {
 			},
 			onSkip: (tier) => {
 				hooks?.onSkip?.(tier);
-				void showTier(tier.id);
+				showTier(tier, true);
 			},
 			onLand: (tier) => {
 				hooks?.onLand?.(tier);
+				if (s.tribute) s.tribute.landed = true;
 				shower.set(null);
 			},
 		};
 		// The shared formatter shows every API digit it needs; snap the running roll-up to cents
 		// (10,000 API units) so it never flashes sub-cent decimals. The final value is untouched.
-		const rolled = (v: number) => format(v >= target ? target : Math.round(v / 10_000) * 10_000);
+		const rolled = (v: number) => {
+			const text = format(v >= target ? target : Math.round(v / 10_000) * 10_000);
+			if (s.tribute) s.tribute.amount = text;
+			return text;
+		};
+		stage.app.ticker.add(fade);
 		try {
 			await play(segments, target, rolled, wrapped);
 		} finally {
-			for (const pair of built) pair.face.visible = pair.glow.visible = false;
-			shown = null;
+			stage.app.ticker.remove(fade);
+			s.tribute = null;
 			shower.clear();
 			if (cheering) s.croakus = { pose: 'idle', key: s.key() };
 		}

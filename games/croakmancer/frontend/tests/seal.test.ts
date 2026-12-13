@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createManualClock } from 'studio-slot-animation';
 import type { PresenterContext } from 'studio-slot-game';
 import { courtOf } from '../src/game/court.svelte';
-import { fallTime, dropHeight, refill, stripTravel } from '../src/game/seal';
+import { fallTime, dropHeight, refill, stamp, stripTravel } from '../src/game/seal';
 
 it('accelerates into a single contact, then damps to the exact baseline', () => {
 	const height = (ms: number) => dropHeight(ms, 360, 500, 100, 3);
@@ -98,4 +98,37 @@ it('lights only the actual foot of each drop, even when it is a surviving symbol
 	await play;
 	expect(court.seal).toBeNull();
 	for (const { row, view } of drops) expect(view.y).toBe((row - 1) * 100);
+});
+
+it.each([5, 6, 7])('pins the lit edge to both strips, then clears it on stop (%i rows)', async rows => {
+	const clock = createManualClock();
+	const stop = new AbortController();
+	const leaves: { y: number; destroyed: boolean }[] = [];
+	const lanes = [0, 1].map(() => ({
+		addChild(leaf: (typeof leaves)[number]) { leaves.push(leaf); return leaf; },
+		views: Array.from({ length: rows * 2 + 2 }, (_, i) => ({ y: (i - 1) * 100, alpha: 1, setSymbol() {} })),
+	}));
+	const ctx = {
+		clock, view: {}, config: { cell: { width: 100, height: 100 } }, stage: { boardRoot: { scale: { y: 1 } } },
+		reels: { reels: lanes, clearHighlight() {},
+			landBoard: (_: unknown, draw: (signal: AbortSignal) => Promise<void>) => draw(stop.signal) },
+		sound: { rate: 1, play() {} },
+	} as unknown as PresenterContext;
+	const board = lanes.map(() => Array.from({ length: rows + 2 }, () => ({ name: 'L1' })));
+	const play = stamp(ctx, { index: 0, type: 'reveal', board, paddingPositions: [0, 0], anticipation: [0, 0], gameType: 'basegame' }, board.map(col => col.map(v => v.name)));
+	const state = courtOf(ctx.view);
+	for (const elapsed of [5, 50, 90, 153]) {
+		clock.advance(elapsed);
+		expect(leaves).toHaveLength(lanes.length);
+		lanes.forEach(({ views }, i) => {
+			const edge = leaves[i].y;
+			expect(edge).toBeCloseTo(views[rows].y + 100);
+			expect(edge).toBeCloseTo(views[rows + 2].y);
+		});
+	}
+	stop.abort();
+	await play;
+	expect(state.seal).toBeNull();
+	expect(leaves.every(leaf => leaf.destroyed)).toBe(true);
+	expect(clock.pending).toBe(0);
 });

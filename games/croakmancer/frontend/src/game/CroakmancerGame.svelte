@@ -17,6 +17,7 @@
 	import { buildInfo, type SlotController } from 'studio-slot-game';
 	import CourtScene from './CourtScene.svelte';
 	import { courtImage } from './court-art';
+	import RoyalTribute from './RoyalTribute.svelte';
 	import CourtHud from './CourtHud.svelte';
 	import CourtDock from './CourtDock.svelte';
 	import CourtMenu from './CourtMenu.svelte';
@@ -263,6 +264,9 @@
 	<CourtScene {portrait} {scene} coveredEntry={court.takeover !== null} />
 	<div class="canvas" bind:this={host}></div>
 	<div class="court-layer"><CourtHud {controller} /></div>
+	{#if court.tribute}
+		<RoyalTribute prize={court.tribute} turbo={c.ui.turbo} />
+	{/if}
 
 	{#if c.ui.phase === 'ready' && c.replay}
 		<ReplayBar

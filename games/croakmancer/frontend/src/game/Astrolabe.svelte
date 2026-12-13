@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Twelve lily petals, a dial and four compass jewels. The stage supplies the pigment.
-	const { active = false }: { active?: boolean } = $props();
+	const { active = false, fixed = false }: { active?: boolean; fixed?: boolean } = $props();
 </script>
 
 <svg class:active viewBox="-124 -124 248 248" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
@@ -8,7 +8,7 @@
 	<circle r="106" stroke-width="1.4" />
 	<circle r="96" opacity=".8" />
 	<circle r="91" stroke-width=".7" />
-	<g class="dial">
+	<g class:dial={!fixed}>
 		<circle r="100" stroke-width="4" stroke-dasharray="1 7.72665" />
 		{#each Array(12) as _, i}
 			<g transform={`rotate(${i * 30})`}>

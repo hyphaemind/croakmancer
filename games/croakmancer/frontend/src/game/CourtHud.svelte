@@ -94,7 +94,7 @@
 		style:--frame-w={`${board.dock.width}px`} style:--envelope-top={`${board.envelopeTop}px`}
 		style:--portrait-counters={`${portraitCounterWidth}px`}>
 		<img class="logo" src={asset('branding/royal-wordmark.webp')} alt={c.config.game.title} />
-		{#if !bonus && !court.takeover && (portrait || board.envelopeTop >= 46)}
+		{#if !bonus && !court.takeover && !court.tribute && (portrait || board.envelopeTop >= 46)}
 			<div class="legend" style:left={`${board.dock.x}px`} style:width={`${board.dock.width}px`}
 				style:top={`${portrait ? board.dock.top - 47 : board.envelopeTop / 2}px`}
 				style:height={`${portrait ? 52 : Math.min(62, board.envelopeTop - 10)}px`}>

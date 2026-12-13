@@ -61,3 +61,26 @@ export function wheelTurn(timing: SpinTiming, delta: number, large: boolean, tur
 	const sweep = delta === 270 ? delta : 360 + delta;
 	return (p: number) => sweep * p * p * (3 - 2 * p);
 }
+
+export const threadContactMs = 340;
+export const threadReleaseMs = 220;
+type Point = { x: number; y: number };
+
+/** The thread strikes the left jewel at spin_start, then its tail catches up.
+ * Keep the first tangent low at the sceptre, below Croakus' face even on a tall board. */
+export function spellThread(start: Point, jewel: Point, ms: number) {
+	const unit = (value: number) => Math.max(0, Math.min(1, value));
+	const control = { x: start.x + (jewel.x - start.x) * .59, y: start.y + Math.min(34, Math.abs(jewel.x - start.x) * .08) };
+	const mix = (a: Point, b: Point, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+	const at = (t: number) => mix(mix(start, control, t), mix(control, jewel, t), t);
+	const head = unit((ms - 45) / (threadContactMs - 45));
+	const tail = unit((ms - 193) / 327);
+	const from = at(tail), to = at(head);
+	const bend = mix(mix(start, control, head), mix(control, jewel, head), tail);
+	const flare = unit((ms - 285) / 55) * unit((threadContactMs + threadReleaseMs - ms) / threadReleaseMs);
+	return {
+		path: `M${from.x},${from.y} Q${bend.x},${bend.y} ${to.x},${to.y}`,
+		to, flare, opacity: unit(ms / 65) * unit((520 - ms) / 156),
+		dust: [.24, .54, .82].map(n => at(head - n * (head - tail))),
+	};
+}

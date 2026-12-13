@@ -30,7 +30,7 @@ import type {
 } from './events';
 import { asset, deflateBooks, dudPuff, fireballs, flipbook, growPresentationBoard, resetTints, resizePresentationBoard, signGlobal, toadsOf, transmuteWave, warmRoyalSeal } from './presentation';
 import { M } from './rules';
-import { wheelTurn, wheelLanding, wheelStep, type SpinTiming } from './spell-wheel';
+import { threadContactMs, threadReleaseMs, wheelTurn, wheelLanding, wheelStep, type SpinTiming } from './spell-wheel';
 
 const std = STANDARD_HANDLERS as unknown as Record<string, (e: unknown, ctx: PresenterContext) => Promise<void> | void>;
 const court = (ctx: PresenterContext) => courtOf(ctx.view);
@@ -135,7 +135,12 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	if (large) s.act('point');
 	s.wheel = { mode, angle: start, lit: false, segment, pointer: 0 };
 	try {
-		if (large && !reducedMotion()) await wait(ctx.clock, 340, signal);
+		if (large && !reducedMotion()) {
+			// The beam meets the rim on the existing spin cue. Its release overlaps the turn.
+			await tween(ctx.clock, {}, {}, { duration: threadContactMs, signal, onUpdate: p => {
+				s.threadMs = skip() || reducedMotion() ? 0 : p * threadContactMs;
+			} });
+		}
 		if (!skip() && !reducedMotion()) {
 			if (large) ctx.sound.play('spin_start');
 			const duration = large ? 1500 : 545;
@@ -146,6 +151,7 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 				if (skip() || stopped) return;
 				if (reducedMotion()) {
 					stopped = true;
+					s.threadMs = 0;
 					s.wheel.angle = target;
 					s.wheel.pointer = 0;
 					return;
@@ -153,6 +159,7 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 				const angle = start + turn(p);
 				const next = wheelStep(angle);
 				const now = duration * p;
+				if (s.threadMs) s.threadMs = now < threadReleaseMs ? threadContactMs + now : 0;
 				if (next > step) {
 					step = next;
 					strike = now;
@@ -174,6 +181,7 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 		if (large) s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
 		await wait(ctx.clock, large ? 620 : 160, signal);
 	} finally {
+		s.threadMs = 0;
 		s.card = null;
 		s.wheel = { ...result, mode: 'slot' };
 		if (large) s.act('rest');
