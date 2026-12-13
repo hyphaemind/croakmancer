@@ -116,14 +116,14 @@
 			</div>
 		{/if}
 		{#if court.seal}
-			<div class="seal" aria-hidden="true" style:left={`${board.x}px`} style:top={`${board.y}px`}
+			<div class="seal" class:refill={court.matchCells.length > 0} aria-hidden="true" style:left={`${board.x}px`} style:top={`${board.y}px`}
 				style:width={`${board.width}px`} style:--unit={`${board.cell}px`}>
 				{#if court.seal.sweep < 1}
 					<b style:left={`${court.seal.sweep * 100}%`} style:opacity={Math.sin(Math.PI * court.seal.sweep)}></b>
 				{/if}
 				{#each court.seal.marks as mark}
 					<i style:left={`${mark.reel * board.cell}px`} style:top={`${mark.row * board.cell}px`}
-						style:opacity={1 - mark.age} style:transform={`scaleX(${.65 + mark.age * .35})`}></i>
+						style:opacity={1 - mark.age} style:transform={`scaleX(${.48 + mark.age * .52})`}></i>
 				{/each}
 			</div>
 		{/if}
@@ -135,22 +135,37 @@
 		<!-- Spell Wheel: hidden in the base game; still and dim until a spellCast; spins once per cast. -->
 		{#if wheelBox && bonus}
 			<div class="wheel" class:shown={bonus && court.wheel.mode !== 'hidden'} class:big={court.wheel.mode === 'big'} class:lit={court.wheel.lit}
+				data-spell={court.wheel.lit ? court.wheel.segment : undefined}
 				role="img" aria-label={court.wheel.lit && court.lastSpell ? `${t('hexWheel')}: ${t(`spell_${court.lastSpell}`)}` : t('hexWheel')} use:anchor={'wheel'}
 				style:--art-size={`${WHEEL_ART_SIZE}px`} style:--wheel-travel={c.ui.turbo ? '180ms' : '380ms'}
 				style:transform={`translate(${wheelBox.x}px, ${wheelBox.y}px) scale(${wheelBox.size / WHEEL_ART_SIZE})`}>
+				<svg class="rosette" viewBox="-224 -224 448 448" fill="none" aria-hidden="true">
+					<circle r="228" fill="#201226" stroke="#9a632b" stroke-width="4" />
+					<circle r="225" stroke="#ffe1a3" stroke-width="2" />
+					<circle r="219" stroke="var(--glass)" stroke-dasharray="1 9.918" stroke-width="6" />
+					{#each Array(16) as _, i}
+						<g transform={`rotate(${i * 22.5})`} stroke="#d3a355" stroke-width="1.5">
+							<path d="M-43 -222 Q-14 -229 0 -251 Q14 -229 43 -222 Q0 -233 -43 -222Z" fill="#321d32"/>
+							<path d="M-22 -229 Q-8 -235 0 -246 Q8 -235 22 -229" stroke="#fff0b3" />
+							<path d="M0 -245 L7 -235 0 -226 -7 -235Z" fill="var(--glass)" />
+							<path d="M0 -244V-235H-6Z" fill="#fff7df" stroke="none" />
+						</g>
+					{/each}
+				</svg>
 				<div class="rotor" style:transform={`rotate(${court.wheel.angle}deg)`}>
 					<div class="enamel"></div>
+					{#if court.wheel.segment}
+						<img class="flare" src={asset(`ui/W1/flare_${court.wheel.segment}_glow_2x.png`)} alt=""
+							style:opacity={court.wheel.lit ? .75 : 0} />
+					{/if}
 					{#each wheelIcons as icon (icon.segment)}
 						<img class="wheel-icon" class:chosen={court.wheel.segment === icon.segment} src={asset(`ui/W1/icon_${icon.segment}_2x.png`)} alt=""
 							style:left={`${icon.x - 56}px`} style:top={`${icon.y - 56}px`}
 							style:transform={`rotate(${-court.wheel.angle}deg) ${icon.segment === 'fireball' ? 'translate(4px, -5px) scale(.84)' : icon.segment === 'smoke' ? 'translateX(-1.5px) scale(.94)' : ''}`} />
 					{/each}
-					{#if court.wheel.segment}
-						<img class="flare" src={asset(`ui/W1/flare_${court.wheel.segment}_glow_2x.png`)} alt=""
-							style:opacity={court.wheel.lit ? (court.wheel.mode === 'big' ? 0.5 : 0.28) : court.wheel.flare * 0.45} />
-					{/if}
 					<img class="spokes" src={rimArt} alt="" />
 				</div>
+				<div class="seat"></div>
 				<img class="rim" src={rimArt} alt="" />
 				<img class="hub" src={rimArt} alt="" />
 				<svg class="pointer" viewBox="0 0 448 448" aria-hidden="true">
@@ -306,6 +321,17 @@
 	.seal b::after { content: ''; position: absolute; left: 50%; width: 11px; height: 11px; top: -5px; transform: rotate(45deg); background: #fff6d1; border: 1px solid #c9863d; box-shadow: 0 0 10px #ffcd61; }
 	.seal i { margin-top: -4px; }
 	.seal i::before { content: ''; position: absolute; inset: calc(var(--unit) * -.27) 0 0; background: radial-gradient(ellipse at bottom, #ffb54483, transparent 70%); }
+	.seal.refill i {
+		height: 2px;
+		background: linear-gradient(90deg, transparent, #84f8c7 35%, #fffce5, #84f8c7 65%, transparent);
+	}
+	.seal.refill i::before {
+		background: radial-gradient(ellipse at bottom, #39eaa174, transparent 68%);
+	}
+	.seal.refill i::after {
+		content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+		transform: translate(-50%, -50%) rotate(45deg); background: #fff2ac;
+	}
 	@media (prefers-reduced-motion: reduce) { .seal { display: none; } }
 
 	.spread .logo { left: var(--court-edge); width: var(--support-width); top: 7%; }
@@ -354,19 +380,37 @@
 	.dim { position: absolute; background: radial-gradient(closest-side, #07040cd8, #07040cb0); opacity: 0; transition: opacity .35s ease; }
 	.dim.on { opacity: 1; }
 	.wheel { position: absolute; top: 0; left: 0; width: var(--art-size); height: var(--art-size); transform-origin: 0 0;
-		opacity: 0; visibility: hidden; filter: brightness(.62) saturate(.55) drop-shadow(0 8px 12px #000a);
-		transition: transform var(--wheel-travel) cubic-bezier(.22, .75, .23, 1), opacity .2s, filter .2s; }
-	.wheel.shown { opacity: 1; visibility: visible; }
-	.wheel.lit, .wheel.big { filter: brightness(1) saturate(1) drop-shadow(0 10px 22px #000c); }
+		opacity: 0; visibility: hidden; --glass: #c6a0ff;
+		border-radius: 50%; box-shadow: 0 11px 25px #0b0816bd;
+		transition: transform var(--wheel-travel) cubic-bezier(.22, .75, .23, 1), opacity .2s; }
+	.wheel.shown { opacity: .75; visibility: visible; }
+	.wheel.lit, .wheel.big, .wheel:has(.chosen) { opacity: 1; }
+	.wheel[data-spell=toad] { --glass: #7dffbf; }
+	.wheel[data-spell=fireball] { --glass: #ffae49; }
+	.wheel[data-spell=swirl] { --glass: #e6baff; }
+	.wheel[data-spell=smoke] { --glass: #a4a6b5; }
 	.wheel.big { z-index: 6; }
-	.wheel.big::before { content: ''; position: absolute; inset: -9%; border-radius: 50%;
-		background: repeating-conic-gradient(#e9bfff33 0deg 1deg, transparent 2deg 10deg), radial-gradient(closest-side, #9d59edaa 73%, #c05dff42 83%, transparent);
-		mask-image: radial-gradient(closest-side, transparent 56%, #000 77%, transparent);
+	.wheel.big::before { content: ''; position: absolute; inset: -15%; border-radius: 50%;
+		background: radial-gradient(closest-side, var(--glass) 62%, transparent);
+		opacity: .52;
+	}
+	.rosette { position: absolute; inset: 0; width: 100%; overflow: visible; opacity: 0; }
+	/* The painted face lands at one fixed, upper-right brass socket for all four spells. */
+	.seat {
+		position: absolute; inset: 0; border-radius: 50%; opacity: 0;
+		background: conic-gradient(transparent 1deg, var(--glass) 44deg, transparent 89deg);
+		mask-image: radial-gradient(circle closest-side, transparent 31%, #000 32% 33%, transparent 34% 69%, #000 72% 76%, transparent 77%);
+	}
+	.lit .seat { opacity: .95; }
+	@media (min-width: 1180px) and (min-height: 680px) and (orientation: landscape) {
+		.big .rosette { opacity: 1; }
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.wheel.big::before { animation: radiance 2.2s ease-out both; }
+		.rosette { transition: opacity .13s, transform var(--wheel-travel) ease-out; transform: scale(.8); }
+		.big .rosette { transform: scale(1); }
+		.lit:not([data-spell=smoke]) .seat { animation: seat-light .22s ease-out both; }
 	}
-	@keyframes radiance { 0% { opacity: 0; rotate: -28deg; } 25% { opacity: .8; } 85% { opacity: .72; } 100% { opacity: 1; rotate: 16deg; } }
+	@keyframes seat-light { from { opacity: .35; rotate: -6deg; } to { opacity: 1; rotate: 0deg; } }
 	.wheel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 	.enamel {
 		position: absolute; inset: 0;
@@ -384,8 +428,8 @@
 	.enamel::after { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 1deg, #ffdc9324 0 1deg, transparent 1.2deg 4deg);
 		mask-image: radial-gradient(circle closest-side, transparent 30%, black 33%, transparent 44% 64%, black 70%, transparent 76%); }
 	.rotor::after { content: ''; position: absolute; inset: 13%; border-radius: 50%; border: 2px solid #ffdb8891; box-shadow: inset 0 0 14px #230719bf; }
-	.wheel.lit .rotor .wheel-icon:not(.chosen) { opacity: .64; }
-	.wheel.lit .wheel-icon.chosen { filter: drop-shadow(0 3px 3px #130b1c) drop-shadow(0 0 8px #ffebac8c); }
+	.wheel.lit .rotor .wheel-icon:not(.chosen) { opacity: .54; }
+	.wheel.lit .wheel-icon.chosen { filter: drop-shadow(0 3px 3px #130b1c) drop-shadow(0 0 7px var(--glass)); }
 	.flare { mix-blend-mode: screen; }
 	.spell-tag { position: absolute; transform: translateY(-50%); display: flex; align-items: baseline; gap: .6em; white-space: nowrap; padding: 4px 9px; border-radius: 4px; background: linear-gradient(#1d2a26f0, #0f1714f0); border: 1px solid #a7854a; box-shadow: 0 3px 8px #0009; }
 	.spell-tag.under { right: calc(100% - var(--frame-x) - var(--frame-w)); top: calc(var(--envelope-top) - 3px); transform: translateY(-100%); flex-direction: row; align-items: baseline; gap: 6px; padding: 1px 8px 2px; }
@@ -582,6 +626,156 @@
 	}
 
 	@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+	/* Desktop candle arcade. Keep room for the longest reward as the stage changes. */
+	@media (min-width: 1180px) and (min-height: 680px) and (orientation: landscape) {
+		.bonus:not(.portrait) .bonus-rail {
+			--brass: #ab8146;
+			--leaf: #ffe1a0;
+			--space: clamp(12px, 4.4cqi, 19px);
+			--fine: clamp(12px, 4.45cqi, 16px);
+			--line: linear-gradient(90deg, transparent, #bc995f88 25%, #f2d69ca8 50%, #bc995f88 75%, transparent);
+		}
+		.bonus:not(.portrait) .bonus-rail .panel {
+			padding: var(--space);
+			background:
+				linear-gradient(116deg,#f0bf683d,transparent 9% 86%,#eebb5a19) border-box,
+				linear-gradient(150deg,#352437fa,#1c1424fa 60%,#150d19fb);
+			border: 1px solid var(--brass);
+			box-shadow: inset 0 0 0 3px #150e1a, inset 0 0 0 4px #ad804230, 0 8px 18px #08041266;
+			border-radius: 8px 2px;
+		}
+		.bonus:not(.portrait) .bonus-rail .counters small {
+			font-size: clamp(12px,4.1cqi,15px);
+			color: #ddc9af;
+		}
+		.bonus:not(.portrait) .bonus-rail .panel h2 {
+			font-size: clamp(17px, 6.5cqi, 25px);
+			color: #f5dbff;
+			letter-spacing: .015em;
+		}
+		.bonus:not(.portrait) .bonus-rail .hoard .state {
+			font-size: clamp(12px,4.3cqi,16px);
+			color: #e2d6cb;
+		}
+		.bonus:not(.portrait) .bonus-rail .hoard .vault {width: 15cqi}
+		.bonus:not(.portrait) .bonus-rail .hoard .hoard-value strong {font-size: clamp(28px,10cqi,42px)}
+		.bonus:not(.portrait) .bonus-rail .candles {
+			background:
+				radial-gradient(ellipse 98% 62% at 50% -12%,#69476792,transparent),
+				linear-gradient(#25162bfd,#150f1bfa);
+		}
+		.bonus:not(.portrait) .candles.panel h2 {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: .55em;
+			color: var(--leaf);
+			font-size: clamp(17px,6.45cqi,25px);
+		}
+		.bonus:not(.portrait) .candles.panel h2::before,
+		.bonus:not(.portrait) .candles.panel h2::after {
+			content: ''; flex: 1; height: 9px;
+			background: linear-gradient(90deg,transparent,#b08a50) left center/86% 1px no-repeat,
+				radial-gradient(circle,#fae5b2 18%,#ad7934 25% 50%,transparent 55%) right center/8px 8px no-repeat;
+		}
+		.bonus:not(.portrait) .candles.panel h2::after {transform: scaleX(-1)}
+		.bonus:not(.portrait) .candles .groups {
+			gap: 2.2cqi;
+			margin-block: 3.8cqi;
+		}
+		.bonus:not(.portrait) .candles .groups .group {
+			position: relative;
+			isolation: isolate;
+			border: 1px solid #94754d99;
+			border-radius: 50% 50% 4px 4px / 38% 38% 4px 4px;
+			padding: 4.6cqi 1.2cqi 2.5cqi;
+			background: linear-gradient(180deg,#2b2035,#130f19 80%);
+			box-shadow: inset 0 0 0 3px #140d18, inset 0 0 0 4px #83694647;
+			animation: none;
+		}
+		.bonus:not(.portrait) .candles .groups .group::before {
+			content: ''; position: absolute; z-index: -1; inset: 3px;
+			border-radius: inherit;
+			background: radial-gradient(ellipse at center, #58edbf44 0%, #1bb99725 48%, transparent 82%);
+			opacity: 0;
+		}
+		.bonus:not(.portrait) .candles .groups .group::after {
+			content: ''; position: absolute; top: -4px; width: 6px; height: 6px;
+			background: #765739; border: 1px solid #c19759;
+			transform: rotate(45deg); box-shadow: 1px 1px 0 1px #160e1e;
+		}
+		.bonus:not(.portrait) .candles .groups .group.active {
+			border-color: #edbc68;
+			background: linear-gradient(#2d392e,#102821 66%,#16171b);
+			box-shadow: inset 0 0 0 3px #14100e, inset 0 0 0 4px #ffca6080;
+		}
+		.bonus:not(.portrait) .candles .group.active::before {opacity: .85}
+		.bonus:not(.portrait) .candles .group.active::after {
+			background: #d5fff2; border-color: #ffdd90; box-shadow: 0 0 8px #ffe69799;
+		}
+		.bonus:not(.portrait) .candles .group .pips {
+			height: clamp(32px,12.5cqi,51px);
+			align-items: center;
+			opacity: .78;
+		}
+		.bonus:not(.portrait) .candles .group .pips .pip {height: 95%}
+		.bonus:not(.portrait) .candles .group .pips .pip:nth-child(2) {transform: translateY(-1.45cqi)}
+		.bonus:not(.portrait) .candles .group .pips .pip::after {
+			content: ''; position: absolute; left: 50%; top: 35%;
+			width: 100%; aspect-ratio: 1; transform: translate(-50%,-50%);
+			background: radial-gradient(closest-side,#fdfed7,#b5ffcf75 24%,#64eeae26 64%, transparent);
+			pointer-events: none; opacity: 0;
+		}
+		.bonus:not(.portrait) .candles .group.reached .pips {opacity: .52}
+		.bonus:not(.portrait) .candles .group.active .pips,
+		.bonus:not(.portrait) .candles .group:not(.reached):has(.lit) .pips {opacity: 1}
+		.bonus:not(.portrait) .candles .group b {
+			color: #e0d1bc; font-size: clamp(12px,4.5cqi,17px); line-height: 1.3; margin-top: 0;
+		}
+		.bonus:not(.portrait) .candles .group.active b {color: #ffdf9c}
+		.bonus:not(.portrait) .candles .next-reward {
+			margin: 0; padding-top: 2.5cqi; text-align: center;
+			font: 550 var(--fine)/1.36 var(--ui-font-body); color: #ffefda;
+			text-wrap: balance; box-sizing: content-box;
+			background: var(--line) top center / 100% 1px no-repeat;
+			min-height: 2.72em;
+		}
+		.bonus:not(.portrait) .candles .next-reward b { display: block; color: var(--leaf); line-height: 1.36; }
+
+		.bonus:not(.portrait) .candles .group b span {margin-left: .18em}
+		@container (max-width: 285px) {
+			.bonus:not(.portrait) .bonus-rail .panel {--space: 9px}
+			.bonus:not(.portrait) .bonus-rail .panel h2 {font-size: clamp(13px, 6.35cqi, 16px)}
+			.bonus:not(.portrait) .candles.panel h2::before,
+			.bonus:not(.portrait) .candles.panel h2::after {display: none}
+			.bonus:not(.portrait) .candles .group b {font-size: clamp(10px, 4.6cqi,12px)}
+			.bonus:not(.portrait) .candles .next-reward {min-height:4.08em}
+			.bonus:not(.portrait) .bonus-rail .hoard .state {grid-column:1/-1; grid-row:2}
+			.bonus:not(.portrait) .bonus-rail .hoard :is(.vault,.hoard-value) {grid-row:1}
+			.bonus:not(.portrait) .bonus-rail .hoard .hoard-value strong {font-size:22px}
+			.bonus:not(.portrait) .bonus-rail .hoard .vault {width:12cqi}
+		}
+		@media (max-height: 790px) {
+			.bonus:not(.portrait) .bonus-rail .panel {padding-block: 10px}
+			.bonus:not(.portrait) .candles .groups {margin-block:10px}
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			.bonus:not(.portrait) .candles .pip-glow.fresh { animation: none; }
+			.bonus:not(.portrait) .candles .pip:has(.fresh)::after {animation: candle-wick 530ms ease-out both}
+			.bonus:not(.portrait) .candles .groups .group.active:has(.fresh)::before {animation: candle-arch 600ms ease-out both}
+		}
+	}
+	@keyframes candle-wick {
+		from {opacity:0; transform: translate(-50%,-50%) scale(.12)}
+		27% {opacity:.96}
+		to {opacity:0; transform: translate(-50%,-50%) scale(1)}
+	}
+	@keyframes candle-arch {
+		from {opacity:.18}
+		40% {opacity:1}
+		to {opacity:.85}
+	}
+
 	@keyframes card-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.82); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 	@keyframes spell-card-in { from { opacity: 0; transform: translate(-50%, 6px) scale(.94); } to { opacity: 1; transform: translateX(-50%); } }
 	@keyframes callout-in { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.85); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }

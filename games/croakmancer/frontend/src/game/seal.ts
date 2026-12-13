@@ -138,12 +138,17 @@ export async function refill(ctx: PresenterContext, drops: RefillDrop[], depth: 
 	const court = courtOf(ctx.view);
 	const h = ctx.config.cell.height;
 	const { turbo } = ctx;
-	const settle = turbo ? 28 : 52;
+	const settle = turbo ? 42 : 83;
+	// A single moving foot per column. New tiles follow it, without relighting every row.
+	const feet = new Map<number, number>();
+	for (const { reel, row } of drops) feet.set(reel, Math.max(feet.get(reel) ?? 0, row));
+	const firstReel = Math.min(...feet.keys());
 	const lip = Math.min(.03 * h, 2 / Math.max(.01, ctx.stage.boardRoot.scale.y));
 	const falls = drops.map(({ reel, view, row, from }) => {
 		const cells = row - from;
 		const travel = fallTime(cells, turbo);
-		const delay = from > 0 ? 0 : (10 - from * 4) * (turbo ? .5 : 1);
+		const entry = from > 0 ? 0 : 10 - from * 4;
+		const delay = ((reel - firstReel) * 6 + entry) * (turbo ? .5 : 1);
 		return { reel, view, row, from, travel, delay, distance: h * cells, contact: travel + delay };
 	});
 	const last = Math.max(...falls.map(item => item.contact));
@@ -168,9 +173,9 @@ export async function refill(ctx: PresenterContext, drops: RefillDrop[], depth: 
 			view.y = (row - 1) * h - dropHeight(ms - delay, travel, distance, settle, lip);
 			if (from <= 0) view.alpha = unit((ms - delay) / (travel * .65));
 			const age = (ms - contact) / settle;
-			if (age >= 0 && age < 1 && from <= 0) marks.push({ reel, row, age });
+			if (age >= 0 && age < 1 && row === feet.get(reel)) marks.push({ reel, row, age });
 		}
-		court.seal = { sweep: 1, marks };
+		court.seal = marks.length ? { sweep: 1, marks } : null;
 		if (!sounded && ms >= first) { wood(ctx, depth); sounded = true; }
 	});
 }

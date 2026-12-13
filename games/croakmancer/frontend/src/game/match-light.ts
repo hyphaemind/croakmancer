@@ -13,9 +13,13 @@ export function focusStrength(read: number, release: number) {
 type Ink = CanvasRenderingContext2D;
 type Cell = Position & { delay: number; angle: number };
 
+// The same diagonal wave drives both the engraved crest and the original Pixi art.
+export const matchDelay = ({ reel, row }: Position) => (reel + (row - 1) * .38) * .033;
+export const matchPhase = (read: number, delay: number) => clamp((read - delay) * 1.42);
+
 export function engraving(cells: Position[]) {
 	return cells.map(({ reel, row }): Cell => ({
-		reel, row, delay: (reel + (row - 1) * .38) * .033, angle: (reel * 7 + row * 23) * .47,
+		reel, row, delay: matchDelay({ reel, row }), angle: (reel * 7 + row * 23) * .47,
 	}));
 }
 
@@ -36,38 +40,50 @@ function makeRim() {
 	stamp.width = stamp.height = 256;
 	const c = stamp.getContext('2d')!;
 	c.scale(2, 2);
-	const frame = new Path2D('M17 6H111L122 17V111L111 122H17L6 111V17Z');
-	const metal = c.createLinearGradient(24, 0, 107, 128);
-	for (const [n, tone] of ['#ffe8a1','#b97831','#fff2c2','#ad6217','#ffdb6c'].entries()) metal.addColorStop(n / 4, tone);
+	const frame = new Path2D('M64 5 Q107 5 122 27 V109 L109 122 H19 L6 109 V27 Q21 5 64 5Z');
+	const metal = c.createLinearGradient(12, 0, 42, 128);
+	const bands = ['#ffe8a1','#aa652a','#ffeba4','#ad6217','#ffe6a3','#8a4a25','#ffcf68'];
+	bands.forEach((tone, i) => metal.addColorStop(i / (bands.length - 1), tone));
 	c.lineJoin = 'round';
-	c.strokeStyle = '#062823';
-	c.lineWidth = 10;
-	c.stroke(frame);
-	c.strokeStyle = metal;
-	c.lineWidth = 7;
-	c.stroke(frame);
-	c.strokeStyle = '#124c40';
-	c.lineWidth = 4;
-	c.stroke(frame);
-	c.strokeStyle = '#9fe1c0';
-	c.lineWidth = 2.4;
-	c.stroke(frame);
+	function bevel(ink: string | CanvasGradient, width: number) {
+		c.strokeStyle = ink;
+		c.lineWidth = width;
+		c.stroke(frame);
+	}
+	bevel('#14221f', 10);
+	bevel(metal, 7.5);
+	bevel('#07352d', 4.5);
+	bevel('#81f9c9', 2);
 	c.save();
 	c.clip(frame);
+	// Keep the middle transparent, including on small portrait symbols.
+	const light = c.createRadialGradient(64, 64, 36, 64, 64, 82);
+	light.addColorStop(0, '#0b806000');
+	light.addColorStop(.64, '#0bad8052');
+	light.addColorStop(1, '#bbffdbb0');
+	c.fillStyle = light;
+	c.fillRect(0, 0, 128, 128);
 	c.shadowBlur = 19;
-	c.shadowColor = '#4abd95';
-	c.lineWidth = 6;
-	c.stroke(frame);
+	c.shadowColor = '#55ecad';
+	bevel('#6fffc6', 3);
 	c.restore();
-	c.translate(64, 64);
-	for (let i = 0; i < 4; i++) {
-		c.rotate(Math.PI / 2);
+	const leaf = new Path2D('M3 24V4H37Q17 8 3 24ZM3 100Q10 118 28 125H3Z');
+	const vein = new Path2D('M7 15Q10 6 22 7Q13 9 7 15ZM7 113L15 121H7Z');
+	for (const side of [1, -1]) {
+		c.save();
+		if (side === -1) { c.translate(128, 0); c.scale(-1, 1); }
 		c.fillStyle = metal;
-		c.fill(new Path2D('M-61 -61H-33Q-52 -52 -61 -33Z'));
-		diamond(c, -53, -53, 5, '#143e36');
-		diamond(c, -53, -53, 3.6, '#6ce1b1');
-		diamond(c, -54, -55, 1.7, '#fffce2');
+		c.fill(leaf);
+		c.fillStyle = '#17584b';
+		c.fill(vein);
+		c.restore();
 	}
+	c.fillStyle = metal;
+	c.fill(new Path2D('M38 7Q55 8 64 1Q73 8 90 7Q75 9 64 18Q53 9 38 7Z'));
+	diamond(c, 64, 9, 5.35, '#152922');
+	diamond(c, 64, 9, 4.1, '#46dcab');
+	diamond(c, 63, 7, 1.7, '#fffce2');
+	diamond(c, 64, 121, 3.6, '#fcda89');
 	return stamp;
 }
 
@@ -100,29 +116,38 @@ export function illuminator(c: Ink) {
 		const opacity = 1 - clamp(release * 2.2);
 		for (const { reel, row, delay, angle } of cells) {
 			const x = (reel + .5) * size, y = (row - .5) * size;
-			const t = clamp((read - delay) * 1.42);
+			const t = matchPhase(read, delay);
 			const radius = size * (still ? .5 : .50 - .08 * release);
 			if (opacity > 0) {
 				c.globalAlpha = opacity * (still ? strength : .3 + .7 * clamp(t * 5));
 				c.drawImage(rim, x - radius, y - radius, radius * 2, radius * 2);
 			}
 			if (still) continue;
-			// A pin of light travels along the top bevel, never through the face.
-			if (t > 0 && t < 1 && release === 0 && (reel + row) % 2 === 0) {
-				const u = x + (t - .5) * .77 * size, v = y - .44 * size;
-				c.globalAlpha = .78 * Math.sin(t * Math.PI);
-				c.drawImage(glow, u - .28 * size, v - .20 * size, .56 * size, .4 * size);
-				diamond(c, u, v, size * .05, '#ffffe7');
+			// Two reflections trace the quadratic shoulders of the arch and meet at the jewel.
+			if (t > 0 && t < 1 && release === 0) {
+				const u = Math.min(1, t * 1.9);
+				const offset = (1 - u) * (58 + 28 * u) * size / 128;
+				const v = y + (22 * (1 - u) ** 2 - 59 + 4 * u) * size / 128;
+				const gleam = Math.sin(t * Math.PI);
+				c.globalAlpha = .94 * gleam;
+				const span = size * (.19 + .23 * gleam);
+				for (let side = -1; side <= 1; side += 2) {
+					const px = x + side * offset;
+					c.drawImage(glow, px - span / 2, v - span / 2, span, span);
+					diamond(c, px, v, size * (.015 + .035 * gleam), '#ffffed');
+					if (u === 1) break;
+				}
 			}
 			if (release <= 0 || release >= 1) continue;
 			// Enamel separates into two small flecks. Angles depend only on cell position.
 			const arc = Math.sin(Math.PI * release);
-			const reach = (.14 + .32 * release) * size;
+			const reach = (.07 + .39 * release) * size;
 			c.globalAlpha = arc;
 			for (let i = 0; i < 2; i++) {
-				const a = angle + i * Math.PI + release * .55;
+				const a = angle + i * Math.PI + release * .88;
 				const u = x + Math.cos(a) * reach, v = y + Math.sin(a) * reach - .2 * size * arc;
-				diamond(c, u, v, (.018 + .026 * arc) * size, i % 2 ? '#edd282' : '#97dbb7');
+				c.drawImage(glow, u - .105 * size, v - .105 * size, .21 * size, .21 * size);
+				diamond(c, u, v, (.014 + .035 * arc) * size, i ? '#ffec9e' : '#b3ffe1');
 			}
 			const d = size * (.42 + .29 * arc);
 			c.globalAlpha = Math.min(.65, 4 * release) * (1 - release);

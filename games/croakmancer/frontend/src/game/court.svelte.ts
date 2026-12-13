@@ -33,7 +33,6 @@ export interface WheelState {
 	mode: 'hidden' | 'slot' | 'big';
 	angle: number;
 	pointer: number;
-	flare: number;
 	segment: Segment | null;
 	lit: boolean;
 }
@@ -67,7 +66,7 @@ export class CourtState {
 	spinsPop = $state<{ text: string; key: number } | null>(null);
 	litPip = $state(-1);
 	// Spell presentation.
-	wheel = $state<WheelState>({ mode: 'hidden', angle: 0, pointer: 0, flare: 0, segment: null, lit: false });
+	wheel = $state<WheelState>({ mode: 'hidden', angle: 0, pointer: 0, segment: null, lit: false });
 	lastSpell = $state<Spell | null>(null);
 	breath = $state<{ fire: boolean; phase: number } | null>(null);
 	wheelStage: number | null = null;
@@ -110,7 +109,7 @@ export class CourtState {
 		this.lastSpell = null;
 		this.wheelStage = null;
 		this.opening = 0;
-		this.wheel = { mode: 'hidden', angle: this.wheel.angle, pointer: 0, flare: 0, segment: null, lit: false };
+		this.wheel = { mode: 'hidden', angle: this.wheel.angle, pointer: 0, segment: null, lit: false };
 	}
 
 	/** Centre of a registered HUD element in viewport (= stage) coordinates. */

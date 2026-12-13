@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createManualClock } from 'studio-slot-animation';
 import type { PresenterContext } from 'studio-slot-game';
 import { courtOf } from '../src/game/court.svelte';
-import { engraving, focusStrength, lift } from '../src/game/match-light';
+import { engraving, focusStrength, lift, matchPhase } from '../src/game/match-light';
 import { handlers } from '../src/game/handlers';
 
 it('holds the veil through the count, seating the symbol before the refill', () => {
@@ -48,4 +48,14 @@ it.each([false, true])('leaves no stretched art or light after abort, turbo=%s',
 	expect([scale.x, scale.y]).toEqual([2, 3]);
 	expect(court.matchCells).toEqual([]);
 	expect(clock.pending).toBe(0);
+});
+
+it('seats all painted symbols with their glints before the count, including the seventh row', () => {
+	const cells = engraving(Array.from({ length: 42 }, (_, i) => ({ reel: i % 6, row: 1 + Math.floor(i / 6) })));
+	for (const { delay } of cells) {
+		expect(matchPhase(delay, delay)).toBe(0);
+		expect(lift(matchPhase(delay + .25 / 1.42, delay))).toBeCloseTo(1);
+		expect(matchPhase(1, delay)).toBe(1);
+	}
+	expect(matchPhase(.2, cells[0].delay)).toBeGreaterThan(matchPhase(.2, cells[41].delay));
 });
