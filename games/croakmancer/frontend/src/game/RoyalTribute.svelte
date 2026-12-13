@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { asset, winMetal } from './presentation';
 	import type { Tribute } from './court.svelte';
-	import Astrolabe from './Astrolabe.svelte';
 
 	const { prize, turbo }: { prize: Tribute; turbo: boolean } = $props();
 	const metal = $derived(winMetal[prize.id] ?? 'gold');
@@ -13,7 +12,6 @@
 <div class="tribute" class:turbo class:still={prize.still} class:landed={prize.landed} data-tier={prize.id}
 	aria-hidden="true" style:opacity={prize.alpha}>
 	<div class="stage">
-		<div class="stars"><Astrolabe fixed /></div>
 		{#key prize.id}
 			<div class="medal">
 				<div class="crest">
@@ -76,7 +74,6 @@
 		position: absolute; left: 50%; top: 50%; translate: -50% -50%;
 		width: min(94vw, 116dvh, 1050px); aspect-ratio: 100 / 58; container-type: inline-size;
 	}
-	.stars { position: absolute; width: 73%; left: 13.5%; top: -8cqi; opacity: .42; }
 	.medal { position: absolute; inset: 0; z-index: 1; }
 	.crest { position: absolute; left: 21%; top: 0; width: 58%; aspect-ratio: 1024/371; }
 	.crest img { width: 100%; height: 100%; }
@@ -122,14 +119,12 @@
 	   rules above describe its final pose, including opacity after the glints. */
 	@media (prefers-reduced-motion: no-preference) {
 		.tribute:not(.still) .medal { animation: strike var(--beat) cubic-bezier(.2,.8,.24,1) backwards; }
-		.tribute:not(.still) .stars { animation: unfurl calc(var(--beat) * 1.5) ease-out backwards; }
 		.tribute:not(.still) .polish::before { animation: sweep calc(var(--beat) * 1.5) var(--beat) ease-out backwards; }
 		.tribute:not(.still) .purse { animation: reveal var(--beat) ease-out backwards; }
 		.tribute.landed:not(.still) .glint { animation: gleam var(--beat) ease-out backwards; }
 		.tribute.landed:not(.still) strong { animation: resolve var(--beat) ease-out backwards; }
 	}
 	@keyframes strike { from { transform: scale(.84) translateY(-8%); opacity: 0; } 48% { transform: scale(1.045); opacity: 1; } to { transform: none; } }
-	@keyframes unfurl { from { transform: scale(.66) rotate(-16deg); opacity: 0; } }
 	@keyframes sweep { from { transform: translateX(-110%); } 32%, 72% { opacity: 1; } to { transform: translateX(320%); } }
 	@keyframes reveal { from { opacity: 0; transform: translateY(-20%); } 70% { transform: translateY(2%); opacity: 1; } }
 	@keyframes gleam { from { transform: scale(.5) rotate(-20deg); } 24% { opacity: 1; transform: scale(1.36); } to { opacity: 0; transform: scale(.6) rotate(22deg); } }
