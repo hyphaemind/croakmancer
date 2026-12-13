@@ -875,8 +875,16 @@ export function decorate(ctx: PresenterContext) {
 	stage.app.renderer.background.alpha = 0;
 	stage.backgroundLayer.visible = false;
 	stage.ambientLayer.visible = false;
-	stage.onLayout((layout) => placeBoard(ctx, layout));
-
+	let previous = stage.layout;
+	stage.onLayout((layout) => {
+		placeBoard(ctx, layout);
+		// Pixi's resize tick may have painted the old reel coordinates before
+		// ResizeObserver moved the HTML frame. Present both in the same paint.
+		if (layout.width !== previous.width || layout.height !== previous.height) {
+			previous = layout;
+			stage.app.resize();
+		}
+	});
 
 	// Each symbol view still gets the shared win/landing animation, with its own authored glow.
 	const glows = new Map<string, Texture>();

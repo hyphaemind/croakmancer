@@ -58,6 +58,20 @@
 	const wheelSize = $derived(layout ? Math.max(28, Math.min(layout.height * .073, layout.width * (portrait ? .16 : .06))) : 0);
 	const header = $derived(portrait && board && layout ? splitHeader(board, layout.width, portraitCounterWidth, wheelSize) : null);
 
+	// A resize moves the whole stage, not just the wheel. Finish any CSS flight
+	// to the new anchor before the browser paints a frame in the old position.
+	function pinWheel(node: HTMLElement, _layout: typeof layout) {
+		return {
+			update() {
+				queueMicrotask(() => {
+					for (const animation of node.getAnimations()) {
+						if (animation instanceof CSSTransition && animation.transitionProperty === 'transform') animation.finish();
+					}
+				});
+			},
+		};
+	}
+
 	const wheelSlot = $derived.by(() => {
 		if (!board || !layout) return null;
 		if (header) return header.slot;
@@ -186,7 +200,7 @@
 		{#if wheelBox && bonus}
 			<div class="wheel" class:shown={bonus && court.wheel.mode !== 'hidden'} class:big={court.wheel.mode === 'big'} class:lit={court.wheel.lit}
 				data-spell={court.wheel.lit ? court.wheel.segment : undefined}
-				role="img" aria-label={court.wheel.lit && court.lastSpell ? `${t('hexWheel')}: ${t(`spell_${court.lastSpell}`)}` : t('hexWheel')} use:anchor={'wheel'}
+				role="img" aria-label={court.wheel.lit && court.lastSpell ? `${t('hexWheel')}: ${t(`spell_${court.lastSpell}`)}` : t('hexWheel')} use:anchor={'wheel'} use:pinWheel={layout}
 				style:--art-size={`${WHEEL_ART_SIZE}px`} style:--wheel-travel={c.ui.turbo ? '180ms' : '380ms'}
 				style:transform={`translate(${wheelBox.x}px, ${wheelBox.y}px) scale(${wheelBox.size / WHEEL_ART_SIZE})`}>
 				<svg class="rosette" viewBox="-224 -224 448 448" fill="none" aria-hidden="true">
