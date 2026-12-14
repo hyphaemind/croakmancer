@@ -493,8 +493,6 @@
 		.controls :global(.portrait .values .label) { white-space: normal; }
 		.controls :global(.portrait .bet-value) { padding-inline: 5px; }
 		.controls :global(.values) { padding-inline: 5px; }
-
-		.quiet :global(.court-hud.portrait:not(.bonus) > .logo) { top: max(10px, 3%); }
 	}
 
 	.shell :global(.croak-help) { margin-left: auto; margin-right: 10px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; color: #ffe8b2; background: #153a31; border: 1px solid #e2c072; border-radius: 6px; cursor: pointer; }
