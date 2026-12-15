@@ -8,6 +8,35 @@ function frames(beat?: Beat, turbo = false, count = 120) {
 }
 
 describe('Croakus on the throne', () => {
+	it('keeps composure in moonlight and braces for the storm only inside Hex Hour', () => {
+		function away(stage: number, bonus: boolean) {
+			const actor = performanceOf();
+			return Array.from({ length: 35 }, () => actor.advance(16, false, bonus, stage)).at(-1)!;
+		}
+		expect(away(1, true).grip).toBeLessThan(away(2, true).grip);
+		expect(away(3, true).grip).toBeGreaterThan(away(2, true).grip);
+		expect(away(3, true).jaw).toBeGreaterThan(.08);
+		expect(away(3, false)).toEqual(away(0, false));
+	});
+
+	it('follows a longer chain with a firmer grip, without cheering or changing the target', () => {
+		function peak(depth: number) {
+			const actor = performanceOf();
+			actor.cue('match', .6, depth);
+			const poses = Array.from({ length: 24 }, () => actor.advance(16, false, false));
+			expect(poses.every(p => !p.magic)).toBe(true);
+			expect(poses.some(p => p.lookY > .3)).toBe(true);
+			return Math.max(...poses.map(p => p.grip));
+		}
+		expect(peak(4)).toBeGreaterThan(peak(1) + .16);
+		expect(peak(100)).toBeCloseTo(peak(4));
+	});
+
+	it('checks the scepter then looks straight at the player before a dud ends', () => {
+		const p = frames('dud');
+		expect(p.slice(12, 26).some(f => f.lookY > .65 && Math.abs(f.lookX) < .35)).toBe(true);
+		expect(p.slice(30, 43).some(f => Math.abs(f.lookX) < .12 && Math.abs(f.lookY) < .12 && f.jaw < .1)).toBe(true);
+	});
 	it('breathes without a round and closes both lids on slightly different beats', () => {
 		const idle = frames(undefined, false, 900);
 		expect(Math.max(...idle.map(p => p.breath)) - Math.min(...idle.map(p => p.breath))).toBeGreaterThan(.8);
