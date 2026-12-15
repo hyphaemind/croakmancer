@@ -88,10 +88,7 @@
 	<main class="startup" {lang} aria-labelledby="startup-title">
 		<div class="startup-copy">
 			<h1 id="startup-title">{copy.title}</h1>
-			<p role="status" hidden={failure}>
-				<span class="activity" aria-hidden="true"></span>
-				{copy[status]}
-			</p>
+			<p role="status" hidden={failure}>{copy[status]}</p>
 			{#if failure}
 				<p role="alert">{copy.failure}</p>
 				<button type="button" bind:this={retryButton} onclick={start}>{copy.retry}</button>
@@ -124,18 +121,7 @@
 		overflow-wrap: anywhere;
 	}
 	p { margin: 0.8rem 0 0; }
-	.activity {
-		display: inline-block;
-		width: 0.65em;
-		height: 0.65em;
-		margin-inline-end: 0.3em;
-		border: 2px solid #846e60;
-		border-top-color: #ffe6ae;
-		border-radius: 50%;
-		animation: spin 1s linear infinite;
-	}
-	@keyframes spin { to { transform: rotate(360deg); } }
-	@media (prefers-reduced-motion: reduce) { .activity { animation: none; } }
+
 	button {
 		min-height: 44px;
 		margin-top: 1rem;

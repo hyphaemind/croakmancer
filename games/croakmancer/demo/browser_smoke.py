@@ -69,6 +69,12 @@ def check(browser, url, width, height, reduced=False):
         page.screenshot(path=SHOTS / f"{width}-{scene}.png", timeout=12000)
 
     try:
+        page.add_init_script("""
+            window.openingMotion = [];
+            document.addEventListener('animationstart', event => {
+                if (event.target.closest('.startup, .intro')) window.openingMotion.push(event.animationName);
+            }, true);
+        """)
         page.goto(url)
         page.locator(".intro[open]").wait_for()
         page.evaluate("document.fonts.ready")
@@ -76,10 +82,14 @@ def check(browser, url, width, height, reduced=False):
         enter = page.locator(".intro .enter")
         assert page.locator(".intro").evaluate("el => el.scrollHeight <= el.clientHeight + 1")
         if width < 500:
+            entry_top = enter.bounding_box()["y"]
             for tab in page.locator(".exhibits button").all():
                 tab.click()
                 assert page.locator(".cabinets section:visible").count() == 1
+                assert abs(enter.bounding_box()["y"] - entry_top) <= 1, "Entry button moved between tabs"
                 assert page.locator(".intro").evaluate("el => el.scrollHeight <= el.clientHeight + 1")
+        motion = page.evaluate("window.openingMotion")
+        assert not motion, f"Unexpected animation before entering the library: {motion}"
         shot("library")
         enter.click()
         dock = page.locator(".dock")

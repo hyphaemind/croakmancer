@@ -87,7 +87,7 @@
 			<section id="exhibit-royalHoard" class="hoard-card" class:current={exhibit === 'royalHoard'}>
 				<Crown />
 				<div class="illustration" aria-hidden="true">
-					<div class="aureole"><Astrolabe /></div>
+					<div class="aureole"><Astrolabe fixed /></div>
 					<div class="toads">{#each signs as value (value)}<span><img src={asset('symbols/T.png')} alt="" draggable="false" /><b>×{value}</b></span>{/each}</div>
 					<span class="hoard-sum">+{sum}</span>
 				</div>
@@ -96,7 +96,7 @@
 			<section id="exhibit-introCapTitle" class="cap-card" class:current={exhibit === 'introCapTitle'}>
 				<Crown />
 				<div class="illustration">
-					<div class="aureole"><Astrolabe /></div>
+					<div class="aureole"><Astrolabe fixed /></div>
 					<img class="throne" src={asset('ui/croakus_stand.webp')} alt="" draggable="false" />
 					<strong class="max-win">{maxWin}</strong>
 				</div>
@@ -221,8 +221,8 @@
 		.exhibits button { min-height: 44px; padding: 4px; border: 1px solid #5c4926; border-radius: 5px; background: #191724; color: #f4ebdc; font: 650 .75rem/1.2 var(--ui-font-body); }
 		.exhibits button[aria-pressed='true'] { border-color: #c59652; color: #ffe8aa; background: linear-gradient(#33261c, #1d1718); box-shadow: inset 0 -2px #bb854a; }
 		.cabinets { width: min(100%, 392px); grid-template-columns: 1fr; padding-block: 0; }
-		section { display: none; padding: 8px; min-block-size: 0; }
-		section.current { display: grid; }
+		section { grid-area: 1 / 1; visibility: hidden; padding: 8px; min-block-size: 0; }
+		section.current { visibility: visible; }
 		footer { width: min(100%, 392px); padding-top: 4px; }
 		.enter { width: 100%; }
 		.hoard-card { translate: none; }
@@ -258,29 +258,18 @@
 		.copy { padding-block: clamp(8px, 1.25dvh, 18px); }
 	}
 	@media (max-height: 700px) and (orientation: portrait) { .portrait-hero { height: 16dvh; } .enter { min-height: 46px; padding-inline: 6px; } }
+	@media (orientation: portrait) and (max-width: 645px) and (max-height: 610px) {
+		.composition { gap: 5px; }
+		.copy { padding-block: 6px; }
+		.illustration { height: 19dvh; }
+		.mini-board { width: min(82%, 23dvh); }
+	}
 	@media (max-width: 360px) { .enter { font-size: 1rem; padding-inline: 6px; } }
-	@media (prefers-reduced-motion: no-preference) {
-		h1 img { animation: gild .5s ease-out both; }
-		section { animation: reveal-card .42s cubic-bezier(.2,.8,.24,1) both; }
-		.scatter { animation: awaken .48s .55s ease-out both; }
-		.toads span { animation: salute .42s ease-out .64s both; }
-		.toads span:nth-child(2) { animation-delay: .73s; }
-		.toads span:last-child { animation-delay: .82s; }
-		.hoard-sum { animation: stamp .33s 1s both; }
-		.max-win { animation: stamp .33s .84s both; }
-	}
-	@media (prefers-reduced-motion: no-preference) and (orientation: landscape) {
-		.hoard-card { animation-delay: 85ms; }
-		.cap-card { animation-delay: 170ms; }
-	}
+
 	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
 		.illustration { transition: filter .22s; }
 		section:hover .illustration { filter: saturate(1.15) brightness(1.1); }
 	}
-	@keyframes gild { from { opacity: .4; transform: translateY(-6px); } }
-	@keyframes reveal-card { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
-	@keyframes awaken { 40% { scale: 1.08; filter: brightness(1.45); } }
-	@keyframes salute { 38% { translate: 0 -8%; } 75% { translate: 0 1%; } }
-	@keyframes stamp { from { opacity: .3; scale: .78; } 58% { scale: 1.06; } to { opacity: 1; scale: 1; } }
+
 	@media (prefers-reduced-motion: reduce) { .enter, .volume { transition: none; } .enter:active, .volume:active { transform: none; } }
 </style>
