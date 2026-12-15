@@ -261,7 +261,7 @@
 	style:--court-edge={`${spread?.edge ?? 0}px`} style:--support-width={`${spread?.support ?? 0}px`}
 	style:--cast-bezel={art('ui/C1_bezel_ring_2x.png')} style:--f1={art('ui/F1_reel_frame_9slice.png')} style:--u1={art('ui/U1_panel_9slice.png')}
 	style:--p1={art('ui/P1_royal_hoard_9slice.png')} style:--m1={art('ui/M1_candle_frame_9slice.png')}>
-	<CourtScene {portrait} {scene} coveredEntry={court.takeover !== null} />
+	<CourtScene {portrait} {scene} stage={court.stage} coveredEntry={court.takeover !== null} />
 	<div class="canvas" bind:this={host}></div>
 	<div class="court-layer"><CourtHud {controller} /></div>
 	{#if court.tribute}

@@ -1,5 +1,5 @@
 import { performanceOf } from '../src/game/croakus-motion';
-import { arcFlight, cinderImpact, ignition, sneezeTrail, transmuteContact } from '../src/game/arcana';
+import { arcFlight, cinderImpact, ignition, sneezeTrail, transmuteContact, pageWidth } from '../src/game/arcana';
 import { expect, it } from 'vitest';
 import { wheelStep, wheelLanding, wheelIcons, wheelStage } from '../src/game/spell-wheel';
 import authoredSpin from '../../assets/runtime/assets/ui/W1/spin.json';
@@ -35,6 +35,16 @@ it('lets a dud sputter, then blinks late and returns to a steady gaze', () => {
 	expect(poses.slice(42, 63).some(p => p.left > .88 && p.right > .75)).toBe(true);
 	expect(poses[100].magic).toBeLessThan(.01);
 	expect(poses[100].jaw).toBeLessThan(.1);
+});
+
+it('turns each page edge-on once at the swap, and always finishes at full size', () => {
+	expect(pageWidth(-130)).toBe(1);
+	expect(pageWidth(0)).toBeCloseTo(.09);
+	expect(pageWidth(220)).toBe(1);
+	for (let ms = -120; ms < 201; ms++) {
+		expect(pageWidth(ms)).toBeGreaterThan(0);
+		expect(pageWidth(ms)).toBeLessThanOrEqual(1);
+	}
 });
 
 it('launches from the seal, arches off the straight path and lands at the recorded centre', () => {

@@ -29,7 +29,7 @@ it.each([false, true])('leaves no stretched art or light after abort, turbo=%s',
 	const abort = new AbortController();
 	const scale = { x: 2, y: 3, set(x: number, y: number) { this.x = x; this.y = y; } };
 	const context = {
-		clock, view: {}, turbo, presentationSignal: abort.signal,
+		clock, view: {}, bet: 2_500_000, turbo, presentationSignal: abort.signal,
 		config: { game: { board: { rows: [5] } } },
 		sound: { rate: 1, play: () => {} },
 		reels: { visibleSymbols: () => [['L4']], view: () => ({ art: { scale } }) },
@@ -37,16 +37,18 @@ it.each([false, true])('leaves no stretched art or light after abort, turbo=%s',
 	} as unknown as PresenterContext;
 	const court = courtOf(context.view);
 	const play = handlers.winInfo!({
-		index: 1, type: 'winInfo', totalWin: 100,
-		wins: [{ symbol: 'L4', positions: [{ reel: 0, row: 1 }], win: 100, kind: 1 }],
+		index: 1, type: 'winInfo', totalWin: 40,
+		wins: [{ symbol: 'L4', positions: [{ reel: 0, row: 1 }], win: 40, kind: 1 }],
 	}, context);
 	clock.advance(88);
 	expect(scale.x).toBeGreaterThan(2);
 	expect(court.matchCells).toHaveLength(1);
+	expect(court.matches).toEqual([{ symbol: 'L4', count: 1, amount: 1_000_000 }]);
 	abort.abort();
 	await play;
 	expect([scale.x, scale.y]).toEqual([2, 3]);
 	expect(court.matchCells).toEqual([]);
+	expect(court.matches).toEqual([]);
 	expect(clock.pending).toBe(0);
 });
 
