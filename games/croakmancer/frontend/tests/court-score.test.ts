@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { courtScore, matchRate } from '../src/game/court-score';
+import { courtScore, matchRate, plateRate, prelude } from '../src/game/court-score';
 import { config } from '../src/game/config';
 
 it.each(Object.entries(courtScore))('ships %s as a short, bounded, click-free mono sample on the effects bus', (name, cue) => {
@@ -19,6 +19,19 @@ it.each(Object.entries(courtScore))('ships %s as a short, bounded, click-free mo
 	expect(peak).toBeGreaterThan(4000);
 	expect(peak * cue.volume).toBeLessThan(12000);
 	expect(samples.length).toBeLessThan(24000 * .4);
+});
+
+it('does not double-strike a shared public chime on Transmute', () => {
+	expect(prelude('transmute', 'bell.webm', 'bell.webm')).toBe(false);
+	expect(prelude('transmute', 'bell.webm', 'wave.webm')).toBe(true);
+	expect(prelude('fireball', 'bell.webm', 'bell.webm')).toBe(true);
+	expect(prelude('dud', 'bell.webm', 'wave.webm')).toBe(false);
+});
+
+it('voices the landing by the recorded plate, with bounded pitch', () => {
+	expect(plateRate(1)).toBe(1);
+	expect(plateRate(2)).toBeLessThan(plateRate(5));
+	expect(plateRate(999)).toBeLessThan(1.2);
 });
 
 it('starts each reveal on D and caps long chains at the octave', () => {

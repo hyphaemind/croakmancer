@@ -10,6 +10,11 @@ export function arcFlight(from: Point, to: Point, p: number, lift: number): Poin
 export const ignition = (index: number, count: number) => 240 + index * Math.min(86, 730 / Math.max(1, count - 1));
 export const transmuteContact = (reel: number, columns: number) => 180 + 740 * (reel + .5) / columns;
 
+export function pageWidth(ms: number) {
+	const progress = Math.min(1, Math.abs(ms) / (ms < 0 ? 126 : 196));
+	return .09 + .91 * Math.sin(progress * Math.PI / 2);
+}
+
 export function sneezeTrail(mouth: Point, seal: Point, phase: number) {
 	const lift = Math.min(mouth.y * .34, 58);
 	return [0, .07, .13, .18, .22].map((delay, i) => {

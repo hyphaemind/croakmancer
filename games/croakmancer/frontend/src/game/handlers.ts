@@ -11,7 +11,7 @@ import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRo
 import { arcFlight } from './arcana';
 import { lift, matchDelay, matchPhase } from './match-light';
 import { stamp, refill } from './seal';
-import { matchRate } from './court-score';
+import { matchRate, prelude } from './court-score';
 import { hexbookTease } from './anticipation';
 import { courtOf, reducedMotion, SEGMENT, type CourtState, type Flight } from './court.svelte';
 import { hexbookEntry, playHexbook } from './hexbook';
@@ -177,7 +177,8 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 		s.wheel = { ...result, mode };
 		if (skip()) return;
 		if (large) ctx.sound.play('wheel_stop');
-		if (good) ctx.sound.play('spell_good');
+		const { spell_good, spell_transmute } = ctx.config.sounds;
+		if (prelude(e.spell, spell_good?.src[0], spell_transmute?.src[0])) ctx.sound.play('spell_good');
 		if (large) s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
 		await wait(ctx.clock, large ? 620 : 160, signal);
 	} finally {
@@ -249,7 +250,7 @@ export async function toadDrop(e: ToadDropEvent, ctx: PresenterContext) {
 		await Promise.all(e.toads.map(async (toad, i) => {
 			if (animated && i) await wait(ctx.clock, i * 155, ctx.presentationSignal);
 			replaceCell(ctx, toad, 'T');
-			await toads?.drop(toad, i);
+			await toads?.drop(toad);
 		}));
 	} finally {
 		if (animated) court(ctx).act('rest');
@@ -438,10 +439,9 @@ export async function hexHourStart(e: HexHourStartEvent, ctx: PresenterContext) 
 
 async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	s.matchCells = [];
+	s.clearMatch();
 	const previous = ctx.reels.visibleSymbols();
 	s.chainDepth = 0;
-	s.matches = [];
 	if (!ctx.instant && !inBonus(ctx)) {
 		s.act('cast');
 		ctx.sound.play('cast_rune');
@@ -545,7 +545,7 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 			},
 		})]);
 	} finally {
-		s.matchCells = [];
+		s.clearMatch();
 	}
 	resetTints(ctx);
 	if (ctx.instant || ctx.presentationSignal?.aborted) return;
@@ -607,8 +607,8 @@ async function snapSettle(ctx: PresenterContext, target: number, ms: number) {
 async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	if (ctx.instant || !e.wins.length) return;
 	const board = ctx.reels.visibleSymbols();
-	const groups = e.wins.map(({ symbol, positions }) => ({
-		symbol, positions: positions.filter(({ reel, row }) =>
+	const groups = e.wins.map(({ symbol, positions, win }) => ({
+		symbol, amount: toAmount(ctx, win), positions: positions.filter(({ reel, row }) =>
 			Number.isInteger(row) && row > 0 && row <= (board[reel]?.length ?? 0)),
 	})).filter(group => group.positions.length);
 	const positions = groups.flatMap(group => group.positions);
@@ -622,7 +622,8 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 	const center = positions.reduce((sum, cell) => sum + cell.row, 0) / positions.length;
 	s.act('match', (center - .5) * 2 / rows - 1);
 	s.chainDepth++;
-	s.matches = groups.map(({ symbol, positions }) => ({ symbol, count: positions.length }));
+	s.matchAmount = toAmount(ctx, e.totalWin);
+	s.matches = groups.map(({ symbol, positions, amount }) => ({ symbol, count: positions.length, amount }));
 	try {
 		const rate = ctx.sound.rate;
 		try {
@@ -643,7 +644,7 @@ async function winInfo(e: WinInfoEvent, ctx: PresenterContext) {
 		}
 	} finally {
 		const next = [...(ctx.upcoming?.() ?? [])].find(n => n.type !== 'updateTumbleWin' && n.type !== 'setTumbleWin');
-		if (interrupted(ctx) || next?.type !== 'tumbleBoard') s.matchCells = [];
+		if (interrupted(ctx) || next?.type !== 'tumbleBoard') s.clearMatch();
 	}
 }
 
@@ -653,7 +654,7 @@ async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: 
 		const view = ctx.reels.view(pos);
 		return view ? [{ art: view.art, x: view.art.scale.x, y: view.art.scale.y, delay: matchDelay(pos) }] : [];
 	});
-	const reading = reduced ? 350 : ctx.turbo ? 230 : 450;
+	const reading = (reduced ? 350 : ctx.turbo ? 230 : 450) + (s.matches.length > 1 && !ctx.turbo ? 100 : 0);
 	try {
 		await tween(ctx.clock, {}, {}, {
 			duration: reading * ctx.clock.speed, signal: ctx.presentationSignal, onUpdate: p => {

@@ -34,7 +34,7 @@ export function throne(board: Board, { width, height, portrait, top, support, he
 		const floor = !bonus ? board.y - (board.width / 6) * 0.22 : board.envelopeTop - 8;
 		const h = Math.max(20, Math.min(floor - top, height * 0.23));
 		const w = h / ASPECT;
-		const left = !bonus ? board.x - 4 : Math.min(board.x - 4, width * .03);
+		const left = bonus ? Math.min(board.x - 4, width * .03) : board.x + (board.width - w) / 2;
 		return { left: Math.max(4, left), bottom: height - floor, w, h };
 	}
 	if (supporting) {

@@ -64,6 +64,18 @@ it.each([
 	}
 });
 
+it.each([[375, 812], [390, 844], [430, 932], [456, 921]])('centers the king and dial over the base reels at %d × %d', (width, height) => {
+	const board = aperture(courtLayout({ width, height }), 6, 5);
+	const header = splitHeader(board, width, width / 2, height * .073);
+	expect(header).toBeNull();
+	const seat = throne(board, { width, height, portrait: true, top: 80, header }, false);
+	const dial = seatDial(seat, height, width, 76, board.envelopeTop, true);
+	const middle = board.x + board.width / 2;
+	expect(seat.left + seat.w / 2).toBeCloseTo(middle, 3);
+	expect(seat.left + dial.left + dial.size / 2).toBeCloseTo(middle, 3);
+	expect(dial.size).toBeGreaterThan(36);
+});
+
 it.each([[375, 812], [390, 844], [430, 932]])('retains the stacked title at %d × %d', (width, height) => {
 	const layout = courtLayout({ width, height });
 	for (const bonus of [false, true]) {

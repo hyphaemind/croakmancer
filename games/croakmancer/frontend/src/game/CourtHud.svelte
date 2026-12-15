@@ -28,6 +28,8 @@
 		: spread ? .185 : .155) : 0);
 
 	const spinsLeft = $derived(c.view.freeSpins ? Math.max(0, c.view.freeSpins.total - c.view.freeSpins.current) : null);
+	const reading = $derived(court.matches.length > 0 && !c.ui.reelsMoving);
+	const caption = $derived(t('cascadeCount', { count: court.chainDepth }));
 	const shownStage = $derived(Math.max(1, court.stage));
 
 	const symbolArt = (id: string) => asset(`symbols/${id}.png`);
@@ -158,16 +160,16 @@
 				<path fill="#99ffcd" d="M130 4 130 10 125 10Z"/>
 			</svg>
 		{/if}
-		{#if !bonus && !court.takeover && !court.tribute && (portrait || board.envelopeTop >= 46)}
+		{#if !bonus && !court.takeover && !court.tribute && (portrait || board.envelopeTop >= (reading ? 30 : 46))}
 			<div class="legend" style:left={`${board.dock.x}px`} style:width={`${board.dock.width}px`}
 				style:top={`${portrait ? board.dock.top - 47 : board.envelopeTop / 2}px`}
 				style:height={`${portrait ? 52 : Math.min(62, board.envelopeTop - 10)}px`}>
-				{#if court.matches.length && !c.ui.reelsMoving}
+				{#if reading}
 					{#key court.matches}
-						<div class="inscription sequence">
-							<strong>{t('cascadeCount', { count: court.chainDepth })}</strong>
+						<div class="inscription sequence" class:several={court.matches.length > 1}>
+							<strong>{caption}</strong>
 							{#each court.matches as group}
-								<span><img src={symbolArt(group.symbol)} alt={symbolName(group.symbol)} />{group.count}</span>
+								<span><img src={symbolArt(group.symbol)} alt={symbolName(group.symbol)} />{group.count}<b>{c.money(group.amount)}</b></span>
 							{/each}
 						</div>
 					{/key}
@@ -254,8 +256,22 @@
 					</g>
 				</svg>
 			</div>
-			{#if bonus && court.wheel.mode === 'slot' && court.wheel.lit && court.lastSpell}
-				<div class="spell-tag" class:under={portrait} style:left={portrait ? undefined : `${wheelBox.x + wheelBox.size + 8}px`}
+			{#if reading && !portrait && court.wheel.mode !== 'big'}
+				<div class="cast-read" style:width={`${Math.max(0, wheelBox.x - board.x - 9)}px`}
+					style:left={`${board.x}px`} style:top={`${wheelBox.y + wheelBox.size / 2}px`}>
+					<span>{caption}</span><b>{c.money(court.matchAmount)}</b>
+				</div>
+			{/if}
+			{#if reading && court.matches.length > 1 && court.wheel.mode !== 'big'}
+				<div class="spell-tag shares" class:under={portrait} class:paired={!portrait && court.matches.length > 2}
+					style:left={portrait ? undefined : `${wheelBox.x + wheelBox.size + 8}px`}
+					style:top={portrait ? undefined : `${wheelBox.y + wheelBox.size / 2}px`}>
+					{#each court.matches as group}
+						<span><img src={symbolArt(group.symbol)} alt={symbolName(group.symbol)} />{c.money(group.amount)}</span>
+					{/each}
+				</div>
+			{:else if court.wheel.mode === 'slot' && court.wheel.lit && court.lastSpell}
+				<div class="spell-tag" data-school={court.lastSpell} class:under={portrait} style:left={portrait ? undefined : `${wheelBox.x + wheelBox.size + 8}px`}
 					style:top={portrait ? undefined : `${wheelBox.y + wheelBox.size / 2}px`}>
 					<small>{t('spellSlot')}</small><strong>{t(`spell_${court.lastSpell}`)}</strong>
 				</div>
@@ -313,7 +329,13 @@
 				<section class="counters panel" bind:offsetHeight={counterHeight} aria-live="polite">
 					<div class="spins"><small>{t('spinsLeft')}</small><strong>{spinsLeft ?? '-'}</strong>
 						{#if court.spinsPop}{#key court.spinsPop.key}<em class="pop">{court.spinsPop.text}</em>{/key}{/if}</div>
-					<div class="win-row" use:anchor={'spin-win'}><small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}</div>
+					<div class="win-row" use:anchor={'spin-win'}>
+						{#if reading && portrait && court.matchRead < 1}
+							<small>{caption}</small><strong class="portion">{c.money(court.matchAmount)}</strong>
+						{:else}
+							<small>{t('spinWin')}</small>{#key court.spinWinPulse}<strong class="bump">{c.money(court.spinWin)}</strong>{/key}
+						{/if}
+					</div>
 					<div class="win-row total" class:contact={(court.transfer?.p ?? 0) >= .91}><small>{t(court.includesBase ? 'roundTotal' : 'bonusTotal')}</small><span use:anchor={'total'}>{#key court.totalPulse}<strong class="bump">{c.money(court.bonusTotal)}</strong>{/key}</span></div>
 				</section>
 
@@ -736,6 +758,19 @@
 			color: #e2d6cb;
 		}
 		.bonus:not(.portrait) .bonus-rail .hoard .vault {width: 15cqi}
+		.bonus:not(.portrait) .bonus-rail .hoard:not(.inactive) {
+			border-color: #cba269;
+			background: radial-gradient(ellipse at 6% 54%,#4c634253,transparent 65%),linear-gradient(115deg,#172b27,#231929 74%,#362333);
+		}
+		.bonus:not(.portrait) .bonus-rail .hoard:not(.inactive) .hoard-value {
+			background: linear-gradient(105deg,#2a1e19,#170e1d 70%);
+			border-block: 1px solid #cfaa66;
+			padding: .65cqi 1.4cqi; border-radius: 5px 1px;
+		}
+		.bonus:not(.portrait) .bonus-rail .candles .group:has(.pip.lit):not(.reached) {
+			background: radial-gradient(ellipse at 50% 32%,#224236,#14131e 75%);
+			border-color: #a39268;
+		}
 		.bonus:not(.portrait) .bonus-rail .hoard .hoard-value strong {font-size: clamp(28px,10cqi,42px)}
 		.bonus:not(.portrait) .bonus-rail .candles {
 			background:
@@ -878,7 +913,44 @@
 	.inscription span { font: inherit; display: flex; align-items: center; gap: .32em; height: 100%; }
 	.inscription img { height: 82%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 4px #e8c5ff5c); }
 	.sequence { color: #ffe9b2; background: linear-gradient(90deg,transparent,#103a31ec 23%,#102823fa 50%,#103a31ec 77%,transparent); }
-	.sequence strong { color: #9afad3; font-size: 1.1em; }
+	@container (width < 265px) {
+		.sequence { font-size: clamp(11px, 5.8cqw, 14px); }
+	}
+	.sequence strong { color: #a4f6d9; font-size: .92em; letter-spacing: .065em; }
+	.sequence span { white-space: nowrap; gap: .2em; }
+	.sequence b, .cast-read b {
+		color: #fff3c8; font: 800 1.16em/1 var(--ui-font-body); font-variant-numeric: tabular-nums;
+		letter-spacing: -.035em; padding-inline-start: .52em; margin-inline-start: .3em;
+		border-inline-start: 1px solid #cda65eaa; text-shadow: 0 2px 2px #050f11;
+	}
+	.sequence.several { font-size: clamp(10px, min(4.15cqw, 38cqh), 24px); gap: 1.4cqw; }
+	.sequence.several b { font-size: 1.04em; padding-inline-start: .3em; }
+	.sequence.several img { height: min(7cqw, 80%); }
+	.cast-read {
+		position: absolute; transform: translateY(-50%); container-type: inline-size;
+		display: flex; align-items: center; justify-content: end; box-sizing: border-box;
+		background: linear-gradient(90deg,transparent,#112b27e8 35%,#112b27f7);
+		border-block: 1px solid; border-image: linear-gradient(90deg,transparent,#be9556) 1;
+		color: #a4f6d9; white-space: nowrap; text-transform: uppercase;
+	}
+	.cast-read span { font: 800 clamp(9px,8cqw,21px)/1 var(--ui-font-marquee); letter-spacing: .04em; }
+	@container (width < 125px) {
+		.cast-read span { display: none; }
+	}
+	.cast-read b { font-size: clamp(10px,8.8cqw,24px); margin: .28em .38em; }
+	.counters strong.portion { color: #a4f6d9; }
+	.spell-tag.shares {
+		gap: .15em .65em; padding: .2em .4em; color: #fff3c8; font: 750 clamp(10px, 1.7dvh, 19px)/1 var(--ui-font-body);
+		font-variant-numeric: tabular-nums; letter-spacing: -.035em; border-color: #a78b53;
+	}
+	.shares.paired { display: grid; grid-template-columns: repeat(2, auto); }
+	.shares span { display: flex; align-items: center; gap: .14em; }
+	.shares img { width: 1.36em; height: 1.36em; object-fit: contain; }
+	.portrait .spell-tag.shares { font-size: clamp(10px, 3vw, 13px); padding: 0 3px; gap: .4em; }
+	.spell-tag[data-school="fireball"] strong { color: #ffb177; }
+	.spell-tag[data-school="toadStorm"] strong { color: #84eed0; }
+	.spell-tag[data-school="transmute"] strong { color: #e1b5ff; }
+	.spell-tag[data-school="dud"] strong { color: #d7d3cf; }
 	.filigree { position: absolute; width: clamp(20px, calc(var(--rail) * 5.2), 48px); height: auto; color: #32ebb8; filter: drop-shadow(0 2px 2px #150c0d); }
 	.filigree:nth-child(1), .filigree:nth-child(4) { left: calc(-1 * var(--rail) - 3px); }
 	.filigree:nth-child(1), .filigree:nth-child(2) { top: calc(-1 * var(--rail) - 3px); }
@@ -889,7 +961,7 @@
 	.flight.spark { width: 16px; height: 22px; background: #ffe7a2;
 		clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 	@media (prefers-reduced-motion: no-preference) {
-		.sequence { animation: inscribe .21s ease-out both; }
+		.sequence { animation: inscribe .13s ease-out both; }
 	}
-	@keyframes inscribe { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+	@keyframes inscribe { from { opacity: .84; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 </style>

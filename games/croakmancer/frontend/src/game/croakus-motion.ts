@@ -28,7 +28,8 @@ const BEATS: Record<Exclude<Beat, 'rest' | 'match'>, Key[]> = {
 		[0.34, { breath: 1, y: -11.5, x: -4.5, tilt: -5.5, lookX: -0.15, lookY: -0.7, left: 0.55, right: 0.55, jaw: 0.45, grip: 0.55 }],
 		[0.5, { breath: 0.9, y: -8.5, x: -5.5, tilt: -6, lookX: 0, lookY: -0.25, left: 1, right: 1, jaw: 0.2, grip: 0.9 }],
 		[0.63, { breath: -1, y: 9, x: 9, tilt: 6, lookX: 0.6, lookY: 0.85, left: 0.95, right: 0.95, jaw: 1, grip: 1 }],
-		[0.78, { breath: -0.45, y: 3.5, x: 3.5, tilt: 2.2, left: 0.3, right: 0.3, jaw: 0.25, grip: 0.4 }],
+		[0.76, { breath: -0.25, y: 1.5, x: 2, tilt: 0.8, lookX: 0.25, lookY: 0.2, left: 0.65, right: 0.65, jaw: 0.08, grip: 0.55 }],
+		[0.86, { breath: 0.12, y: -2.2, x: -0.8, tilt: -1.6, lookX: 0.05, lookY: -0.05, left: 0.22, right: 0.22, jaw: 0, grip: 0.35 }],
 		[0.96, {}],
 	],
 	fireball: [
@@ -41,28 +42,32 @@ const BEATS: Record<Exclude<Beat, 'rest' | 'match'>, Key[]> = {
 	],
 	transmute: [
 		[0, {}],
-		[.22, { x: 6, tilt: 4, right: .5, lookX: .35, grip: .5, magic: .7 }],
-		[.55, { x: 8, y: -4, tilt: 5, right: .25, lookX: .7, grip: .7, magic: 1 }],
-		[.9, { x: 8, y: -7, tilt: -3, crown: 2, jaw: .26, lookX: 1, magic: .32 }],
+		[.22, { x: 6, y: 1, tilt: 3.8, left: .14, right: .36, lookX: .45, grip: .55, magic: .75, jaw: 0 }],
+		[.54, { x: 7.5, y: -2.5, tilt: 4.5, left: .18, right: .3, lookX: .88, grip: .72, magic: 1, jaw: .04 }],
+		[.82, { x: 1.5, y: -6, tilt: -2, left: .38, right: .34, lookX: .5, lookY: .12, grip: .42, magic: .25, breath: .38, jaw: 0 }],
+		[.98, { x: .5, y: -5.2, tilt: -1.4, left: .34, right: .32, lookX: .25, lookY: .08, grip: .28, magic: 0, breath: .28, jaw: 0 }],
 		[1.14, {}],
 	],
 	toadStorm: [
 		[0, {}],
-		[.18, { y: 3, grip: .75, left: .4, lookX: 1, lookY: -.85, magic: .8 }],
-		[.39, { x: -6, y: -11, tilt: -5, jaw: 1, lookX: .8, lookY: -.6, crown: 4 }],
-		[.65, { x: 8, y: 8, tilt: 5, jaw: .4, lookX: 1, lookY: .87, crown: -4 }],
-		[.8, { x: 6, y: 2, tilt: 2, lookX: 1, lookY: .5, crown: 2 }],
+		[.16, { x: -2, y: 1.5, tilt: -1.5, left: .2, right: .15, lookX: .75, lookY: -.45, grip: .65, magic: .7, breath: -.2 }],
+		[.38, { x: -4.5, y: -7.5, tilt: -3.8, left: .12, right: .12, jaw: .18, lookX: .85, lookY: -.7, grip: .9, magic: .9, breath: .75 }],
+		[.48, { x: 6.5, y: 6.5, tilt: 4.5, left: .35, right: .3, jaw: .22, lookX: .95, lookY: .7, grip: 1, magic: .55, breath: -.65 }],
+		[.54, { x: 6.2, y: 5.5, tilt: 4, left: .25, right: .25, jaw: .12, lookX: .95, lookY: .65, grip: .9, magic: .35, breath: -.5 }],
+		[.76, { x: 3.5, y: 1.5, tilt: 1.5, lookX: .85, lookY: .35, grip: .5, magic: .1, jaw: 0 }],
 		[1.07, {}],
 	],
 	dud: [
 		[0, {}],
-		[.22, { x: 8, tilt: 5, y: -6, lookX: 1, grip: 1, magic: 1, jaw: .38 }],
-		[.35, { x: 4, y: 6, tilt: 3, lookX: 1, lookY: .45, crown: -4, jaw: .55 }],
-		[.69, { x: 4, y: 6, tilt: 3, lookX: 1, lookY: .45, jaw: .52 }],
-		[.79, { x: 4, y: 6, tilt: 3, left: 1, right: .63, jaw: .24 }],
-		[.86, { x: 3, y: 5, tilt: 3, left: 1, right: 1 }],
-		[1.02, { lookX: -.7, y: -7, tilt: -4, right: .32, grip: .68 }],
-		[1.32, {}],
+		[.14, { x: 6, y: -2, tilt: 3.5, lookX: .9, lookY: .1, grip: .75, magic: .95, jaw: .04 }],
+		[.28, { x: 1.5, y: 3, tilt: 1.8, lookX: .06, lookY: .88, left: .22, right: .22, grip: .62, magic: 0, jaw: 0 }],
+		[.38, { x: 1.2, y: 3, tilt: 1.5, lookX: .04, lookY: .88, left: .26, right: .26, grip: .55, magic: 0, jaw: 0 }],
+		[.54, { x: 0, y: 1.2, tilt: 0, lookX: 0, lookY: 0, left: .18, right: .18, grip: .42, breath: -.22, jaw: 0 }],
+		[.73, { y: .6, left: .16, right: .16, grip: .34, breath: -.14 }],
+		[.81, { y: 1.6, left: 1, right: .88, grip: .38 }],
+		[.86, { y: 1.6, left: 1, right: 1, grip: .38 }],
+		[.96, { y: -.9, left: .18, right: .25, grip: .32 }],
+		[1.22, {}],
 	],
 	point: [
 		[0, {}],
@@ -104,12 +109,15 @@ const BEATS: Record<Exclude<Beat, 'rest' | 'match'>, Key[]> = {
 	],
 };
 
-const matchKeys = (t: number): Key[] => [
-	[0, {}],
-	[0.14, { x: 5.2, lookX: 0.85, lookY: t * 0.9, y: t * 5.8, tilt: t * 3.2, left: 0.14, right: 0.14, jaw: 0.05, grip: 0.18, breath: 0.15 }],
-	[0.42, { x: 5.4, lookX: 0.88, lookY: t * 0.92, y: t * 6, tilt: t * 3, left: 0.12, right: 0.12, jaw: 0.04, grip: 0.16, breath: 0.12 }],
-	[0.68, {}],
-];
+const matchKeys = (t: number, depth = 1): Key[] => {
+	const k = (clamp(depth, 1, 4) - 1) / 3;
+	return [
+		[0, {}],
+		[0.14, { x: 5.2 + 1.4 * k, lookX: 0.85 + 0.08 * k, lookY: t * 0.9, y: t * 5.8, tilt: t * 3.2, left: 0.14 + 0.16 * k, right: 0.14 + 0.16 * k, jaw: 0.05 * (1 - 0.6 * k), grip: 0.18 + 0.3 * k, breath: 0.15 + 0.15 * k }],
+		[0.42, { x: 5.4 + 1.4 * k, lookX: 0.88 + 0.07 * k, lookY: t * 0.92, y: t * 6, tilt: t * 3, left: 0.12 + 0.16 * k, right: 0.12 + 0.16 * k, jaw: 0.04 * (1 - 0.6 * k), grip: 0.16 + 0.28 * k, breath: 0.12 + 0.14 * k }],
+		[0.68, {}],
+	];
+};
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -145,7 +153,7 @@ export function performanceOf() {
 	let crownLag = 0, crownVel = 0, yLag = 0;
 	const cur = { ...still };
 
-	function step(h: number, turbo: boolean, hex: boolean) {
+	function step(h: number, turbo: boolean, hex: boolean, stage: number) {
 		idleT += h;
 		blinkIn -= h * (hex ? 0.5 : 1);
 		if (blinkIn <= 0) {
@@ -164,17 +172,20 @@ export function performanceOf() {
 			sacIn = dwell;
 		}
 		const breath = breathWave(idleT) * (hex ? 0.75 : 1);
-		const lid = hex ? 0.12 : 0;
+		const strain = hex ? clamp(stage - 1, 0, 2) : 0;
+		const lid = hex ? .12 - .05 * strain : 0;
 		const base: Pose = {
 			...still,
 			breath,
 			left: clamp(Math.max(lid, blinkCurve(lBlink)), 0, 1),
 			right: clamp(Math.max(lid, blinkCurve(rBlink)), 0, 1),
-			lookX: hex ? 0 : sacX,
-			lookY: hex ? -0.06 : sacY,
+			lookX: hex ? strain * .18 : sacX,
+			grip: strain * .21,
+			jaw: strain === 2 ? .12 : 0,
+			lookY: hex ? -.06 - .16 * strain : sacY,
 			x: hex ? 0 : sacX * 1.4,
 			y: hex ? 0 : sacY * 1.2,
-			tilt: hex ? 0 : sacX * 1.1,
+			tilt: hex ? -1.6 * strain : sacX * 1.1,
 			magic: hex ? clamp(0.65 + 0.05 * breath, 0, 1) : 0,
 		};
 		let goal = base;
@@ -207,15 +218,15 @@ export function performanceOf() {
 
 	return {
 		get acting() { return beat !== null; },
-		cue(b: Beat, target = 0) {
+		cue(b: Beat, target = 0, depth = 1) {
 			beatT = 0;
-			beat = b === 'rest' ? null : b === 'match' ? matchKeys(clamp(target, -1, 1)) : BEATS[b];
+			beat = b === 'rest' ? null : b === 'match' ? matchKeys(clamp(target, -1, 1), depth) : BEATS[b];
 		},
-		advance(ms: number, turbo: boolean, hex: boolean) {
+		advance(ms: number, turbo: boolean, hex: boolean, stage = 0) {
 			let rem = Math.min(Math.max(0, ms) / 1000, 30);
 			while (rem > 0) {
 				const h = Math.min(rem, 1 / 59);
-				step(h, turbo, hex);
+				step(h, turbo, hex, stage);
 				rem -= h;
 			}
 			return { ...cur };

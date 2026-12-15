@@ -2,7 +2,8 @@
  * Croakmancer Pixi presentation: board aperture, board resizing, Hex Toads (toad + multiplier sign as one
  * container), spell effect flipbooks and the celebration plate. Values shown come from book events only.
  */
-import { arcFlight, cinderImpact, ignition, transmuteContact } from './arcana';
+import { arcFlight, cinderImpact, ignition, transmuteContact, pageWidth } from './arcana';
+import { plateRate } from './court-score';
 import { Assets, Container, Graphics, Rectangle, Sprite, Text, Texture, UPDATE_PRIORITY } from 'pixi.js';
 import { backOut, cubicBezier, quadIn, tween, wait } from 'studio-slot-animation';
 import type { Position } from 'studio-slot-core';
@@ -301,8 +302,9 @@ export async function fireballs(ctx: PresenterContext, positions: Position[]) {
 		sparks.visible = false;
 		sparks.position.copyFrom(to);
 		sparks.rotation = i * 2.4;
-		sparks.star(0, 0, 6, w * .47, w * .075).fill(0xffad40);
-		sparks.star(0, 0, 4, w * .31, w * .1).fill(0xfff7c5);
+		sparks.star(0, 0, 6, w * .37, w * .15).fill(0xe84417);
+		sparks.star(0, 0, 6, w * .32, w * .08).fill(0xffb32e);
+		sparks.star(0, 0, 4, w * .25, w * .085).fill(0xfff7c5);
 		return { to, bolt, sparks, scale: bolt.scale.x, art: ctx.reels.view(p)?.art, launch: ignition(i, cells.length), hit: false };
 	});
 	layer.addChild(embers);
@@ -328,20 +330,21 @@ export async function fireballs(ctx: PresenterContext, positions: Position[]) {
 			b.bolt.position.copyFrom(at);
 			b.bolt.rotation = Math.atan2(b.to.y - origin.y - 4 * lift * (1 - 2 * p), b.to.x - origin.x);
 			b.bolt.texture = book.frames[age < 420 ? 8 + Math.floor(k * 13) : Math.min(35, 22 + Math.floor((age - 420) / 19))];
-			if (age < 420) continue;
+			if (age < 420) {
+				if (b.art && age > 290) b.art.tint = mix(0xffffff, 0xffbe79, (age - 290) / 130);
+				continue;
+			}
 			b.sparks.visible = impact.light > 0;
-			b.sparks.scale.set(.3 + impact.radius);
+			b.sparks.scale.set(.76 + impact.radius * .56, .72 + impact.radius * .38);
 			b.sparks.alpha = impact.light;
 			if (!b.hit) {
 				b.hit = true;
 				if (ms - lastHit >= (ctx.turbo ? 325 : 180)) {
 					ctx.sound.play(lastHit < 0 ? 'spell_fire' : 'cinder_crack');
 					lastHit = ms;
-					const pos = ctx.stage.boardToStage(at.x + ctx.reels.x, at.y + ctx.reels.y);
-					ctx.particles.burst(pos.x, pos.y, 14, .35);
 				}
 			}
-			if (b.art) b.art.tint = mix(0xffb150, 0x452032, Math.min(1, (age - 420) / 280));
+			if (b.art) b.art.tint = mix(0xffcb72, 0x561d16, Math.min(1, (age - 420) / 285) ** .65);
 		}
 	});
 	if (quiet(ctx)) resetTints(ctx);
@@ -364,9 +367,12 @@ export async function transmuteWave(ctx: PresenterContext, positions: Position[]
 	const wave = book && frame(layer, book, h * .94);
 	const targets = cells.map(pos => {
 		const { x, y } = cellCenter(ctx, pos);
-		const ring = sigil(layer, x, y, size * .377, 0xd9abff);
-		ring.visible = false;
-		return { pos, ring, contact: transmuteContact(pos.reel, ctx.config.game.board.reels), changed: false };
+		const seam = layer.addChild(new Graphics());
+		seam.position.set(x, y);
+		seam.poly([0, -size * .42, size * .032, 0, 0, size * .42, -size * .032, 0]).fill(0xffebff);
+		seam.visible = false;
+		const art = ctx.reels.view(pos)?.art;
+		return { pos, seam, art, width: art?.scale.x ?? 1, contact: transmuteContact(pos.reel, ctx.config.game.board.reels), changed: false };
 	});
 	let last = -1000;
 	ctx.sound.play('spell_transmute');
@@ -377,27 +383,33 @@ export async function transmuteWave(ctx: PresenterContext, positions: Position[]
 				wave.visible = p < 1;
 				wave.position.set(w * p - h * .105, h / 2);
 				wave.texture = book.frames[Math.floor(p * (book.frames.length - 1))];
-				wave.alpha = .77 * Math.min(1, ms / 180, (1 - p) * 9);
+				wave.alpha = .5 * Math.min(1, ms / 180, (1 - p) * 9);
 			}
 			for (const t of targets) {
 				const age = ms - t.contact;
-				t.ring.visible = age > -205 && age < 320;
-				if (t.ring.visible) {
-					t.ring.rotation = age * .004;
-					t.ring.alpha = Math.min(1, (age + 205) / 110, (320 - age) / 240);
-					t.ring.scale.set(age < 0 ? 1 + age / 400 : 1 + .15 * Math.sin(age * Math.PI / 320));
+				if (age < -126) continue;
+				if (age >= 0 && !t.changed) {
+					if (t.art) t.art.scale.x = t.width;
+					replace(t.pos);
+					t.changed = true;
+					t.art = ctx.reels.view(t.pos)?.art;
+					t.width = t.art?.scale.x ?? 1;
+					if (ms - last >= (ctx.turbo ? 280 : 170)) {
+						ctx.sound.play('prism_turn');
+						last = ms;
+					}
 				}
-				if (age < 0 || t.changed) continue;
-				t.changed = true;
-				replace(t.pos);
-				if (ms - last >= (ctx.turbo ? 280 : 170)) {
-					ctx.sound.play('prism_turn');
-					last = ms;
-				}
+				const width = pageWidth(age);
+				if (t.art) t.art.scale.x = t.width * width;
+				t.seam.visible = width < .67;
+				t.seam.alpha = 1 - width;
 			}
 		});
 	} finally {
-		for (const t of targets) if (!t.changed) replace(t.pos);
+		for (const t of targets) {
+			if (t.art && !t.art.destroyed) t.art.scale.x = t.width;
+			if (!t.changed) replace(t.pos);
+		}
 	}
 }
 
@@ -410,19 +422,22 @@ export async function dudPuff(ctx: PresenterContext) {
 	courtOf(ctx.view).act('dud');
 	const layer = fx.layer.addChild(new Container({ label: 'Royal misfire' }));
 	const w = ctx.config.cell.width, x = ctx.reels.boardWidth / 2, y = ctx.reels.boardHeight / 2;
-	const ring = sigil(layer, x, y, .63 * w, 0xe1c0ff);
-	const puff = book && frame(layer, book, w * 2.15);
+	const spark = layer.addChild(new Graphics());
+	spark.star(0, 0, 4, w * .31, w * .06).fill(0xffe8a9);
+	spark.position.set(x, y);
+	const puff = book && frame(layer, book, w * 1.55);
 	let spent = false;
 	await magic(ctx, layer, 1330, ms => {
-		ring.scale.set(Math.min(1, ms / 195) * Math.max(.01, Math.min(1, (345 - ms) / 100)));
-		ring.rotation = ms * .006;
-		ring.visible = ms < 345;
+		spark.scale.set(Math.min(1, ms / 195) * Math.max(.01, Math.min(1, (300 - ms) / 95)));
+		spark.rotation = ms * .005;
+		spark.visible = ms < 300;
 		if (ms < 300) return;
 		if (!spent) { ctx.sound.play('spell_dud'); spent = true; }
 		if (book && puff) {
 			const p = Math.min(1, (ms - 300) / 680);
 			puff.visible = p < 1;
-			puff.position.set(x + p * w * .27, y - p * w * .28);
+			puff.position.set(x + p * w * .22, y + w * (.68 * p * p - .37 * p));
+			puff.alpha = 1 - p * p;
 			puff.texture = book.frames[Math.floor(p * (book.frames.length - 1))];
 			puff.rotation = -.28 * p;
 		}
@@ -447,13 +462,14 @@ export interface ToadEntry {
 	/** Toad art + its multiplier sign: one container, so every move carries the sign. Null once it left. */
 	body: Container | null;
 	sign: Text | null;
-	crown?: Graphics;
+	crown?: Container;
 	landing: boolean;
 }
 
 /** The pin fits the gutter left of the widest multiplier, outside the text's bounds. */
 function crownPin() {
-	const pin = new Graphics({ label: 'Crown Toad · jade clasp' });
+	const clasp = new Container({ label: 'Crown Toad · jade clasp' });
+	const pin = clasp.addChild(new Graphics());
 	pin.poly([-11, -9, -5, -5, 0, -13, 5, -5, 11, -9, 8, 6, 0, 12, -8, 6]).fill(0x23140c);
 	pin.poly([-9.5, -6, -4, -2, 0, -10, 4, -2, 9.5, -6, 6.5, 5, 0, 10, -6.5, 5]).fill(0xffdb67);
 	pin.poly([-9.5, -6, -4, -2, -6.5, 5]).fill(0xfff7c2);
@@ -465,7 +481,7 @@ function crownPin() {
 	pin.poly([0, -2.5, 4, 2, 0, 7, -4, 2]).fill(0x075344);
 	pin.poly([0, -2.5, 4, 2, 0, 4, -4, 2]).fill(0x1cdb96);
 	pin.poly([0, -2.5, 0, 1, -4, 2]).fill(0xbbffdf);
-	return pin;
+	return clasp;
 }
 
 /** An open laurel behind the crowned toad, legible even when the clasp is only eight pixels wide. */
@@ -591,7 +607,7 @@ export class ToadLayer {
 		}
 	}
 
-	async drop(toad: Position & { plate: number }, index: number) {
+	async drop(toad: Position & { plate: number }) {
 		const ctx = this.ctx;
 		const { entry, to } = this.place(toad, !quiet(ctx));
 		if (!entry.landing) return;
@@ -618,7 +634,7 @@ export class ToadLayer {
 					landed = true;
 					const rate = ctx.sound.rate;
 					try {
-						ctx.sound.rate = rate * (1 + .026 * Math.min(3, index));
+						ctx.sound.rate = rate * plateRate(toad.plate);
 						ctx.sound.play('toad_land');
 					} finally { ctx.sound.rate = rate; }
 				}

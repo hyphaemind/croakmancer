@@ -44,12 +44,12 @@
 				return;
 			}
 			if (key !== cue.key) {
-				actor.cue(cue.pose === 'idle' ? 'rest' : cue.pose, cue.target);
+				actor.cue(cue.pose === 'idle' ? 'rest' : cue.pose, cue.target, court.chainDepth);
 				key = cue.key;
 			}
 			const dt = last ? Math.min(100, now - last) : 0;
 			last = now;
-			paint(c, atlas, actor.advance(dt, turbo, bonus));
+			paint(c, atlas, actor.advance(dt, turbo, bonus, court.stage));
 			if (canvas.hidden) canvas.hidden = false;
 			id = requestAnimationFrame(draw);
 		};

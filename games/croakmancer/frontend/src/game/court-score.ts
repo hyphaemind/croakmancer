@@ -56,6 +56,12 @@ export const courtScore = {
 	seal_pin: cue(.095, .25, [[440,.5,42,0,5], [1318.51,.24,50], [2349,.14,70]]),
 };
 
+export const plateRate = (plate: number) => 2 ** (Math.min(3, Math.log2(Math.max(1, plate))) / 12);
+
+export function prelude(spell: string, marker?: string, wave?: string) {
+	return spell !== 'dud' && !(spell === 'transmute' && marker && marker === wave);
+}
+
 const steps = [0, 3, 5, 7, 10, 12];
 export function matchRate(depth: number) {
 	return 2 ** (steps[Math.min(steps.length - 1, Math.max(0, Math.floor(depth) - 1))] / 12);

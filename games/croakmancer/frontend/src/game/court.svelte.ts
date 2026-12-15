@@ -62,7 +62,8 @@ export class CourtState {
 	matchCells = $state.raw<Position[]>([]);
 	seal = $state.raw<{ sweep: number; marks: (Position & { age: number })[] } | null>(null);
 	chainDepth = $state(0);
-	matches = $state.raw<{ symbol: string; count: number }[]>([]);
+	matches = $state.raw<{ symbol: string; count: number; amount: number }[]>([]);
+	matchAmount = $state(0);
 	opening = $state(0);
 	// Win counters (API units, values from setWin / updateTumbleWin / toadMultiply / setTotalWin).
 	spinWin = $state(0);
@@ -101,6 +102,12 @@ export class CourtState {
 	private next = 1;
 	key() { return this.next++; }
 
+	clearMatch() {
+		this.matchCells = [];
+		this.matches = [];
+		this.matchAmount = 0;
+	}
+
 	resetBonus() {
 		this.act('rest');
 		Object.assign(this, { stage: 0, maxStage: 0, charge: 0, chargeLimit: 9, hoard: 0, hoardActive: false, spinWin: 0, bonusTotal: 0, litPip: -1 });
@@ -108,9 +115,8 @@ export class CourtState {
 		this.creditAt = null;
 		this.includesBase = false;
 		this.spinsPop = null;
-		this.matchCells = [];
+		this.clearMatch();
 		this.chainDepth = 0;
-		this.matches = [];
 		this.card = null;
 		this.callout = null;
 		this.breath = null;
