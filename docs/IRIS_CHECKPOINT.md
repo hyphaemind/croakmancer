@@ -2,11 +2,14 @@
 
 **Start from `hyphaemind/croakmancer:Iris`, not a fresh copy of Eos.** This branch contains the source changes and regression tests already applied. Do not apply another patch on top of it. This is a review handoff, not a deployment. Check the live refs before resuming. The recorded `open-bonus` demo is the only target; `LEGAL_REVIEW_PENDING`, `real_money_approved: false`.
 
-## First task for Codex: portrait receipt (open, blocks integration)
+## Iris review after `1519e7e`
 
-Independent review found no security issues but did **not** clear this snapshot for integration. The direct sound fix is in place. The remaining issue is vertical clearance, not truncated digits: after `base:98707` at 436x915, the dock measures 424 CSS px wide. The `.ledger` row has 50 px before the divider, `.payout` measures 54.05 px high, and a DOM Range over `.payout .summary` extends 2.53 px below the divider start. At 456x921 the Range crosses by 2.92 px. The numbers are readable, but the spacing is too tight. The earlier horizontal fit tests do not catch this.
+The portrait receipt fix is on Iris. Review the PR build before integration. Publishing and branch cleanup are separate decisions.
 
-Add a regression in `games/croakmancer/demo/browser_smoke.py` that measures both the credit and payout text ranges against the ledger interior after settlement. Test 320x568, 390x844, 436x915 and 456x921. Adjust the portrait row allocation or internal spacing in `CourtDock.svelte` without shrinking the 34 px targets or hiding the sound shortcut on desktop. Retest the legend, bonus rotation, large amounts and sound via Settings below the tight breakpoint. Run a fresh review on that change before any merge. This branch is for code transfer only.
+- Reproduced the overlap after `base:98707`. At 436×915 the payout text extended 2.53 px into the divider. At 456×921 it extended 2.92 px.
+- The stacked base dock uses 4 px of its bottom inset and tighter internal line spacing. The top of the dock, legend, reels and bonus layout keep their previous anchors. Wide payouts have more room on desktop.
+- The Chrome smoke test checks the text ranges of the labels, values and summaries against the inner edges of the ledger at 320×568, 390×844, 436×915, 456×921 and 844×390. It also checks 34 px targets and keyboard sound access through Settings at 320 px.
+- Croakus follows confirmed matches with his eyes before turning his head. His eyelids narrow unevenly as the chain progresses. Normal and Turbo tests cover this timing. The cue length and the reduced-motion fallback stay unchanged.
 
 ## Recover the exact change
 
@@ -70,9 +73,9 @@ Open `http://127.0.0.1:8000/croakmancer/`. Enter the library. In a fresh demo se
 
 Verify the active round against the complete event book, one terminal `finalWin`, and one `endRound` only for a positive payout in these demo fixtures. Confirm control recovery, receipt, balance and no false celebration. Rotate the active bonus between 390x844 and 844x390. Check the smallest 320x568 display and 1260x768 and 1300x768 desktop sound controls. Check large amounts with actual text bounds, not just button boxes.
 
-## Evidence and remaining work
+## Original evidence at `1519e7e` and release checks
 
-The corrected local candidate passed 215 frontend tests, Svelte check with zero warnings/errors and a demo build using the existing Eos recordings. The 346 protected asset and recording files matched Eos. Automated Edge smoke passed at 1440x900, 390x844 reduced motion and 844x390 Turbo. Ten compact-width keyboard checks passed. A 29-viewport size sweep plus intermediate widths reported no clipped synthetic large amounts. The corrected build replayed 98707, 13529 and 2180. The complete bonus, miss and Petition cases were also exercised before the final sound change; repeat them on the exact PR artifact. This is not physical phone, listening, 60 FPS or commercial certification evidence.
+The handoff candidate passed 215 frontend tests, Svelte check with zero warnings/errors and a demo build using the existing Eos recordings. The 346 protected asset and recording files matched Eos. Automated Edge smoke passed at 1440x900, 390x844 reduced motion and 844x390 Turbo. Ten compact-width keyboard checks passed. A 29-viewport size sweep plus intermediate widths reported no clipped synthetic large amounts. The corrected build replayed 98707, 13529 and 2180. The complete bonus, miss and Petition cases were also exercised before the final sound change; repeat them on the exact PR artifact. This is not physical phone, listening, 60 FPS or commercial certification evidence.
 
 For integration, recheck current remote history and review state. Use a PR to `main`, inspect exact-head Actions, review the Pages artifact and browser captures, and rerun visual QA before merging. After an authorized merge, verify `https://hyphaemind.github.io/croakmancer/deployment.json` matches the merge SHA and `open-bonus`, compare the served files with the merge artifact and play the public demo before any branch cleanup. Keep this branch available during handoff.
 
