@@ -58,7 +58,7 @@
 		return () => observer.disconnect();
 	});
 	const wheelSize = $derived(layout ? Math.max(28, Math.min(layout.height * .073, layout.width * (portrait ? .16 : .06))) : 0);
-	const header = $derived(portrait && board && layout ? splitHeader(board, layout.width, portraitCounterWidth, wheelSize) : null);
+	const header = $derived(portrait && board && layout ? splitHeader(board, layout.width, portraitCounterWidth, wheelSize, bonus) : null);
 
 	// A resize moves the whole stage, not just the wheel. Finish any CSS flight
 	// to the new anchor before the browser paints a frame in the old position.
@@ -162,7 +162,7 @@
 		{/if}
 		{#if !bonus && !court.takeover && !court.tribute && (portrait || board.envelopeTop >= (reading ? 30 : 46))}
 			<div class="legend" style:left={`${board.dock.x}px`} style:width={`${board.dock.width}px`}
-				style:top={`${portrait ? board.dock.top - 47 : board.envelopeTop / 2}px`}
+				style:top={`${portrait ? board.dock.top - 37 : board.envelopeTop / 2}px`}
 				style:height={`${portrait ? 52 : Math.min(62, board.envelopeTop - 10)}px`}>
 				{#if reading}
 					{#key court.matches}
@@ -290,7 +290,7 @@
 							{#if card.spell === 'transmute' && card.from && card.to}
 								<p class="morph"><img src={symbolArt(card.from)} alt={symbolName(card.from)} /> <span>{t('transmuteLine', { from: symbolName(card.from), to: symbolName(card.to) })}</span> <img src={symbolArt(card.to)} alt={symbolName(card.to)} /></p>
 							{:else}
-								<p>{spellEffect(card.spell, t)}</p>
+								<p>{spellEffect(card.spell, t, court.stage)}</p>
 							{/if}
 						</div>
 					</div>
@@ -643,8 +643,8 @@
 		gap: 2px;
 	}
 	.portrait .counters :is(.spins, .win-row) { padding: 0; border: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }
-	.portrait .counters small { font-size: 10px; letter-spacing: .02em; }
-	.portrait .counters strong { font-size: clamp(11px, 3.1vw, 15px); }
+	.portrait .counters small { font-size: 11px; letter-spacing: .02em; }
+	.portrait .counters strong { font-size: clamp(12px, 3.5vw, 16px); }
 	.portrait .counters .spins strong { font-size: clamp(14px, 4vw, 19px); }
 	.portrait .meters { position: absolute; top: calc(var(--frame-bottom) + 6px); left: 50%; transform: translateX(-50%); width: max(var(--frame-w), min(348px, 100vw - 12px)); grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); gap: 5px; }
 	.portrait .meters .panel { padding: 4px 5px 3px; }
@@ -692,8 +692,8 @@
 	.portrait.compact .next-reward { display: none; }
 	.portrait.compact .pips { height: 16px; }
 	.portrait.compact .spell-tag.under { padding-inline: 4px; }
-	.portrait.compact .spell-tag small { display: none; }
-	.portrait.compact .spell-tag strong { font-size: 10px; }
+	.portrait .spell-tag strong { font-size: clamp(13px, 3.6vw, 16px); line-height: 1.1; }
+	.portrait .spell-tag small { display: none; }
 
 	@container (max-width: 420px) {
 		.bonus:not(.portrait) .counters { grid-template-columns: minmax(0, 1fr); gap: clamp(2px, .65dvh, 8px); }
