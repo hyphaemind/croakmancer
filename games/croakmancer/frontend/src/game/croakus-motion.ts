@@ -113,8 +113,8 @@ const matchKeys = (t: number, depth = 1): Key[] => {
 	const k = (clamp(depth, 1, 4) - 1) / 3;
 	return [
 		[0, {}],
-		[0.14, { x: 5.2 + 1.4 * k, lookX: 0.85 + 0.08 * k, lookY: t * 0.9, y: t * 5.8, tilt: t * 3.2, left: 0.14 + 0.16 * k, right: 0.14 + 0.16 * k, jaw: 0.05 * (1 - 0.6 * k), grip: 0.18 + 0.3 * k, breath: 0.15 + 0.15 * k }],
-		[0.42, { x: 5.4 + 1.4 * k, lookX: 0.88 + 0.07 * k, lookY: t * 0.92, y: t * 6, tilt: t * 3, left: 0.12 + 0.16 * k, right: 0.12 + 0.16 * k, jaw: 0.04 * (1 - 0.6 * k), grip: 0.16 + 0.28 * k, breath: 0.12 + 0.14 * k }],
+		[0.14, { x: 5.2 + 1.4 * k, lookX: 0.85 + 0.08 * k, lookY: t * 0.9, y: t * 5.8, tilt: t * 3.2 - k, left: 0.14 + 0.16 * k, right: 0.14 + 0.16 * k, jaw: 0.05 * (1 - 0.6 * k), grip: 0.18 + 0.3 * k, breath: 0.15 + 0.15 * k }],
+		[0.42, { x: 5.4 + 1.4 * k, lookX: 0.88 + 0.07 * k, lookY: t * 0.92, y: t * 6, tilt: t * 3 - 2.4 * k, left: 0.12 + 0.16 * k, right: 0.12 + 0.16 * k, jaw: 0.04 * (1 - 0.6 * k), grip: 0.16 + 0.28 * k, breath: 0.12 + 0.14 * k }],
 		[0.68, {}],
 	];
 };

@@ -7,7 +7,7 @@
 	} = $props();
 
 	let canvas: HTMLCanvasElement;
-	const cells = $derived(engraving(court.matchCells));
+	const cells = $derived(engraving(court.matchCells, court.chainDepth));
 	const resolution = $derived(Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1100000 / (board.width * board.height))));
 	let paint: ReturnType<typeof illuminator> | undefined;
 	$effect(() => {

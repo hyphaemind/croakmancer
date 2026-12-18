@@ -9,7 +9,7 @@ import { cubicOut, tween, wait } from 'studio-slot-animation';
 import type { FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
 import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
 import { arcFlight } from './arcana';
-import { lift, matchDelay, matchPhase } from './match-light';
+import { lift, matchCadence, matchDelay, matchPhase } from './match-light';
 import { stamp, refill } from './seal';
 import { matchRate, prelude } from './court-score';
 import { hexbookTease } from './anticipation';
@@ -526,7 +526,7 @@ async function tumbleBoard(e: TumbleBoardEvent, ctx: PresenterContext) {
 	const speed = ctx.clock.speed;
 	const s = court(ctx);
 	const showClear = !ctx.instant && s.matchCells.length > 0;
-	const clear = (reduced ? 75 : ctx.turbo ? 58 : 114) * speed;
+	const clear = (reduced ? 75 : ctx.turbo ? 58 : showClear ? matchCadence(s.chainDepth).clear : 114) * speed;
 	const release = showClear ? tween(ctx.clock, {}, {}, {
 		duration: clear, signal: ctx.presentationSignal, onUpdate: p => {
 			s.matchStill ||= reducedMotion();
@@ -652,9 +652,9 @@ async function holdMatch(ctx: PresenterContext, positions: Position[], reduced: 
 	const s = court(ctx);
 	const winners = positions.flatMap(pos => {
 		const view = ctx.reels.view(pos);
-		return view ? [{ art: view.art, x: view.art.scale.x, y: view.art.scale.y, delay: matchDelay(pos) }] : [];
+		return view ? [{ art: view.art, x: view.art.scale.x, y: view.art.scale.y, delay: matchDelay(pos, s.chainDepth) }] : [];
 	});
-	const reading = (reduced ? 350 : ctx.turbo ? 230 : 450) + (s.matches.length > 1 && !ctx.turbo ? 100 : 0);
+	const reading = (reduced ? 350 : ctx.turbo ? 230 : matchCadence(s.chainDepth).read) + (s.matches.length > 1 && !ctx.turbo ? 100 : 0);
 	try {
 		await tween(ctx.clock, {}, {}, {
 			duration: reading * ctx.clock.speed, signal: ctx.presentationSignal, onUpdate: p => {

@@ -65,6 +65,19 @@ describe('Croakus on the throne', () => {
 		expect(Math.max(...frames('hex').map(p => p.magic))).toBeGreaterThan(.8);
 	});
 
+	it('holds a skeptical tilt late in a chain without turning the gesture into a cheer', () => {
+		const attention = (depth: number) => {
+			const actor = performanceOf();
+			actor.cue('match', 0, depth);
+			return actor.advance(370, false, false);
+		};
+		const last = attention(4);
+		expect(last.tilt).toBeLessThan(attention(1).tilt - 1.5);
+		expect(last.lookX).toBeGreaterThan(.7);
+		expect(last.jaw).toBeLessThan(.2);
+		expect(last.magic).toBe(0);
+	});
+
 	it('tracks match target neutrally and acts out distinct beats', () => {
 		const upActor = performanceOf();
 		upActor.cue('match', -1);
