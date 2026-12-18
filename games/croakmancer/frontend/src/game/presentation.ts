@@ -58,10 +58,10 @@ export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'
 	const spread = courtColumns(layout);
 	const fittedRows = bonus ? Math.max(rows, maxBonusRows) : rows;
 	const stacked = portrait || height <= 600 || width < 1000;
-	const dockHeight = portrait ? 112 : stacked ? 104 : Math.min(92, Math.max(78, Math.round(height * .084)));
+	const dockHeight = portrait ? (bonus ? 112 : 132) : stacked ? 104 : Math.min(92, Math.max(78, Math.round(height * .084)));
 	const dockTop = height - 10 - dockHeight;
 	// Keep the bottom edge fixed and reserve space for the portrait meters.
-	const gap = portrait ? (bonus ? 104 : 94) : 9;
+	const gap = portrait ? (bonus ? 104 : 74) : 9;
 	// Wide five-row play puts the title beside the frame; taller bonus boards keep the meter clearance.
 	const top = height * (portrait ? (fittedRows > 5 ? .20 : .14) : stacked ? .105 : spread && fittedRows === 5 ? .055 : .121);
 	const frameBottom = dockTop - gap;
