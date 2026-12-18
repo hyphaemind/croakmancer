@@ -65,6 +65,19 @@ describe('Croakus on the throne', () => {
 		expect(Math.max(...frames('hex').map(p => p.magic))).toBeGreaterThan(.8);
 	});
 
+	it.each([false, true])('leads the turn with the eyes on a confirmed match (turbo: %s)', turbo => {
+		const actor = performanceOf();
+		actor.cue('match', -.8, 4);
+		const early = actor.advance(turbo ? 49 : 90, turbo, false);
+		expect(early.lookX).toBeGreaterThan(.65);
+		expect(early.lookY).toBeLessThan(-.5);
+		expect(early.x).toBeLessThan(2);
+		const hold = actor.advance(turbo ? 130 : 240, turbo, false);
+		expect(hold.x).toBeGreaterThan(5);
+		expect(hold.right - hold.left).toBeGreaterThan(.12);
+		expect(hold.magic).toBe(0);
+	});
+
 	it('holds a skeptical tilt late in a chain without turning the gesture into a cheer', () => {
 		const attention = (depth: number) => {
 			const actor = performanceOf();
