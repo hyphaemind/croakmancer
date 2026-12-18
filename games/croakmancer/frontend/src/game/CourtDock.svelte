@@ -166,13 +166,13 @@
 	.dock :global(.amount) { font: 700 clamp(15px, 2.25cqi, 22px)/1.12 var(--ui-font-body); font-variant-numeric: tabular-nums; color: var(--paper); }
 	.credits :global(.label) { color: #ddc59f; }
 	.summary { display: block; margin-top: 3px; font-family: var(--ui-font-body); font-size: clamp(11px, 1.55cqi, 14px); line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; color: #fff1d4; }
-	.summary span { color: #dec398; }
+	.summary span { color: #dec398; font-family: inherit; font-size: max(10px, .88em); font-weight: 650; letter-spacing: .03em; text-transform: uppercase; }
 	.credits :global(.amount) { color: #dfd0b6; font-weight: 650; }
 	.payout :global(.label) { color: #dfc08c; font-weight: 700; }
 	.payout :global(.amount) { color: #fff8e8; font-weight: 800; }
 	.payout.highlighted :global(.amount) { color: var(--jade); animation: pay-flash 400ms ease-out; }
 	@keyframes pay-flash { from { text-shadow: 0 0 12px #62f0b2b3; } to { text-shadow: none; } }
-	.dock:not(.stacked) .payout { padding-inline-start: 4px; }
+	.dock:not(.stacked) .payout { padding-inline-start: 4px; flex-grow: 1.15; }
 	.dock:not(.stacked) .ledger :global(.label) { letter-spacing: .035em; font-size: clamp(10px, 1.35cqi, 12px); }
 	.dock:not(.stacked) .ledger .credits :global(.amount) { font-size: clamp(14px, 1.85cqi, 20px); }
 	.dock:not(.stacked) .ledger .payout :global(.amount) { font-size: clamp(16px, 2.25cqi, 23px); }
@@ -348,7 +348,8 @@
 	.stacked .petition-toggle img { width: 25px; }
 	.stacked :global(.label) { font-size: 11px; letter-spacing: .025em; }
 	.stacked :global(.amount) { font-size: clamp(16px, 4.2cqi, 18px); }
-	.stacked .summary { font-size: clamp(12px, 3.5cqi, 14px); }
+	.stacked .summary { margin-top: 1px; font-size: clamp(12px, 3.5cqi, 14px); line-height: 1.1; }
+	.stacked .ledger :global(.label), .stacked .ledger :global(.amount) { line-height: 1.1; }
 	.stacked .ledger :global(.value) { gap: 0; }
 	.stacked .payout { padding-block: 0; }
 	.tight .audio { display: none; }

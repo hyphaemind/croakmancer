@@ -58,6 +58,9 @@ export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'
 	const spread = courtColumns(layout);
 	const fittedRows = bonus ? Math.max(rows, maxBonusRows) : rows;
 	const stacked = portrait || height <= 600 || width < 1000;
+	// Spend four pixels of the bottom inset on the stacked receipt. The top
+	// stays anchored, so the legend and reel aperture do not move on settlement.
+	const receiptSpace = stacked && !bonus ? 4 : 0;
 	const dockHeight = portrait ? (bonus ? 112 : 132) : stacked ? 104 : Math.min(92, Math.max(78, Math.round(height * .084)));
 	const dockTop = height - 10 - dockHeight;
 	// Keep the bottom edge fixed and reserve space for the portrait meters.
@@ -82,7 +85,7 @@ export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'
 	return {
 		x, y: frameBottom - frameInset - h, width: w, height: h, cell, rail, rim,
 		envelopeTop: frameBottom - 2 * frameInset - cell * fittedRows,
-		dock: { x: x - frameInset, top: dockTop, width: w + 2 * frameInset, height: dockHeight, stacked },
+		dock: { x: x - frameInset, top: dockTop, width: w + 2 * frameInset, height: dockHeight + receiptSpace, stacked },
 	};
 }
 

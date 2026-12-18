@@ -49,6 +49,54 @@ def check_receipt(dock, payout, net):
     expect(dock.locator('.payout .summary:visible')).to_have_text(f'Net {net}')
 
 
+def check_stacked_receipt(page, dock):
+    # Use a paid cascade so that the signed net and both summaries are present.
+    page.evaluate("""async () => {
+        const {base} = await (await fetch('./demo-rounds/index.json')).json();
+        const cursor = base.ids.indexOf(98707);
+        if (cursor < 0) throw new Error('Missing four-cascade fixture');
+        window.__studio.options.transport.queue('base', cursor);
+    }""")
+    dock.locator('.cast').click()
+    page.wait_for_function("window.__studio.canBet && window.__studio.session.balance.amount === 1002400000")
+    check_receipt(dock, '$3.40', '+$2.40')
+    for width, height in [(320, 568), (436, 915), (456, 921), (844, 390), (390, 844)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        page.wait_for_function("""() => window.__studio.ui.layout?.width === innerWidth &&
+            window.__studio.ui.layout?.height === innerHeight""")
+        clearance = dock.locator('.ledger').evaluate("""async ledger => {
+            await document.fonts.ready;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const box = ledger.getBoundingClientRect();
+            const style = getComputedStyle(ledger);
+            const top = box.top + parseFloat(style.borderTopWidth);
+            const bottom = box.bottom - parseFloat(style.borderBottomWidth);
+            return ['credits', 'payout'].flatMap(field => ['label', 'amount', 'summary'].map(part => {
+                const text = document.createRange();
+                text.selectNodeContents(ledger.querySelector('.' + field + ' .' + part));
+                const ink = text.getBoundingClientRect();
+                return {field, part, gap: Math.min(ink.top - top, bottom - ink.bottom)};
+            }));
+        }""")
+        assert all(line['gap'] >= 1 for line in clearance), (width, height, clearance)
+        assert dock.locator('button:visible').evaluate_all("""buttons => buttons.every(button => {
+            const {width, height} = button.getBoundingClientRect();
+            return Math.min(width, height) >= 34;
+        })"""), f'A stacked dock target is smaller than 34px at {width}x{height}'
+        if width == 320:
+            assert dock.locator('.audio').is_hidden()
+            dock.locator('.info').click()
+            mute = page.locator('dialog[open] .settings .switch').first
+            pressed = mute.get_attribute('aria-pressed')
+            mute.press('Enter')
+            expect(mute).not_to_have_attribute('aria-pressed', pressed)
+            mute.press('Space')
+            expect(mute).to_have_attribute('aria-pressed', pressed)
+            page.keyboard.press('Escape')
+        if width == 436:
+            page.screenshot(path=SHOTS / '436-cascade-receipt.png')
+
+
 def check_refill(page, dock):
     assert page.evaluate('window.survivors.every(Boolean)'), "Surviving symbols were replaced during the refill"
     assert page.evaluate("window.cues.some(([cue, status]) => cue === 'cast_rune' && status === 'playing')")
@@ -203,6 +251,8 @@ def check(browser, url, width, height, reduced=False):
                 expect(audio).to_have_attribute('aria-pressed', pressed)
                 check_values()
             check_refill(page, dock)
+        if width == 390:
+            check_stacked_receipt(page, dock)
         if height < 500:
             assert not errors, errors
             print(f'Smoke {width}x{height}: landscape Turbo, cast and neutral match')
