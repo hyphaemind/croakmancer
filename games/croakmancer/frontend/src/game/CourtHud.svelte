@@ -447,7 +447,7 @@
 	.seal b, .seal i { position: absolute; width: var(--unit); height: 3px; background: linear-gradient(90deg, transparent, #ffbf56 30%, #fff6cc, #ffbf56 70%, transparent); }
 	.seal b { top: -5px; margin-left: calc(var(--unit) * -.5); filter: drop-shadow(0 0 4px #ffc462); }
 	.seal b::after { content: ''; position: absolute; left: 50%; width: 11px; height: 11px; top: -5px; transform: rotate(45deg); background: #fff6d1; border: 1px solid #c9863d; box-shadow: 0 0 10px #ffcd61; }
-	.seal i { margin-top: -4px; }
+	.seal i { margin-top: -4px; will-change: transform, opacity; }
 	.seal i::before { content: ''; position: absolute; inset: calc(var(--unit) * -.27) 0 0; background: radial-gradient(ellipse at bottom, #ffb54483, transparent 70%); }
 	.seal.refill i {
 		height: 2px;
