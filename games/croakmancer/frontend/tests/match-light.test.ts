@@ -52,6 +52,7 @@ it('gives the four recorded base matches distinct readable holds and clears', as
 	expect(cues).toEqual([1, 2, 3, 4]);
 	expect(sounds).toEqual(Array(4).fill('match_glass'));
 	expect(Math.min(...holds)).toBeGreaterThanOrEqual(370);
+	expect(Math.max(...holds)).toBeLessThanOrEqual(450);
 	expect(new Set(holds).size).toBe(4);
 	expect(holds[0]).toBeGreaterThan(holds[1]);
 	expect(holds[2]).toBeGreaterThan(holds[0]);

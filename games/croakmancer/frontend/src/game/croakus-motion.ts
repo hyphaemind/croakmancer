@@ -1,4 +1,5 @@
 export type Beat = 'cast' | 'match' | 'sneeze' | 'fireball' | 'transmute' | 'toadStorm' | 'dud' | 'point' | 'cheer' | 'hex' | 'stage' | 'candle' | 'hoard' | 'rest';
+export type SpellLight = { warm: number; violet: number; jade: number };
 export const still = { breath: 0, left: 0, right: 0, lookX: 0, lookY: 0, x: 0, y: 0, tilt: 0, crown: 0, jaw: 0, grip: 0, magic: 0 };
 
 type Pose = typeof still;
@@ -34,40 +35,43 @@ const BEATS: Record<Exclude<Beat, 'rest' | 'match'>, Key[]> = {
 	],
 	fireball: [
 		[0, {}],
-		[.19, { x: 8, y: 3, tilt: 4, grip: 1, left: .36, right: .2, lookX: 1, magic: 1 }],
-		[.32, { x: -8, y: -9, tilt: -5, jaw: .85, crown: 4, lookX: 1, magic: .8 }],
-		[.5, { x: -4, y: -4, jaw: .4, crown: -4, lookX: 1, lookY: -.3 }],
-		[.83, { x: 6, y: 3, grip: .4, lookX: 1, lookY: .55, left: .3 }],
-		[1.18, {}],
+		[.16, { x: 8.2, y: 3.4, tilt: 4.5, grip: 1, left: .36, right: .22, lookX: 1, lookY: -.15, magic: 1, breath: .5 }],
+		[.28, { x: -8.6, y: -11.4, tilt: -5.8, jaw: .92, left: .72, right: .68, lookX: 1, lookY: -.25, grip: .86, magic: .95, breath: -.85 }],
+		[.46, { x: -5.8, y: -7.2, tilt: -3.4, jaw: .52, left: .26, right: .22, lookX: 1, lookY: -.2, grip: .58, magic: .55, breath: -.45 }],
+		[.78, { x: 5.6, y: 2.8, tilt: 3.2, jaw: .12, left: .28, right: .28, lookX: 1, lookY: .55, grip: .42, magic: .2, breath: .2 }],
+		[1.14, {}],
 	],
 	transmute: [
 		[0, {}],
-		[.22, { x: 6, y: 1, tilt: 3.8, left: .14, right: .36, lookX: .45, grip: .55, magic: .75, jaw: 0 }],
-		[.54, { x: 7.5, y: -2.5, tilt: 4.5, left: .18, right: .3, lookX: .88, grip: .72, magic: 1, jaw: .04 }],
-		[.82, { x: 1.5, y: -6, tilt: -2, left: .38, right: .34, lookX: .5, lookY: .12, grip: .42, magic: .25, breath: .38, jaw: 0 }],
-		[.98, { x: .5, y: -5.2, tilt: -1.4, left: .34, right: .32, lookX: .25, lookY: .08, grip: .28, magic: 0, breath: .28, jaw: 0 }],
-		[1.14, {}],
+		[.22, { x: 5.8, y: 1.0, tilt: 3.6, left: .14, right: .34, lookX: .42, lookY: .05, grip: .60, magic: .78, breath: .15, jaw: 0 }],
+		[.50, { x: 7.4, y: -2.0, tilt: 4.2, left: .16, right: .28, lookX: .90, lookY: .08, grip: .76, magic: 1, breath: .25, jaw: .04 }],
+		[.78, { x: 1.2, y: -6.4, tilt: -2.8, left: .46, right: .46, lookX: .42, lookY: .14, grip: .36, magic: .32, breath: .56, jaw: 0 }],
+		[.98, { x: .4, y: -5.4, tilt: -2.0, left: .42, right: .42, lookX: .18, lookY: .10, grip: .24, magic: .06, breath: .42, jaw: 0 }],
+		[1.18, {}],
 	],
 	toadStorm: [
 		[0, {}],
-		[.16, { x: -2, y: 1.5, tilt: -1.5, left: .2, right: .15, lookX: .75, lookY: -.45, grip: .65, magic: .7, breath: -.2 }],
-		[.38, { x: -4.5, y: -7.5, tilt: -3.8, left: .12, right: .12, jaw: .18, lookX: .85, lookY: -.7, grip: .9, magic: .9, breath: .75 }],
-		[.48, { x: 6.5, y: 6.5, tilt: 4.5, left: .35, right: .3, jaw: .22, lookX: .95, lookY: .7, grip: 1, magic: .55, breath: -.65 }],
-		[.54, { x: 6.2, y: 5.5, tilt: 4, left: .25, right: .25, jaw: .12, lookX: .95, lookY: .65, grip: .9, magic: .35, breath: -.5 }],
-		[.76, { x: 3.5, y: 1.5, tilt: 1.5, lookX: .85, lookY: .35, grip: .5, magic: .1, jaw: 0 }],
-		[1.07, {}],
+		[.16, { x: -2.2, y: 1.6, tilt: -1.6, left: .20, right: .16, lookX: .75, lookY: -.45, grip: .65, magic: .72, breath: -.20 }],
+		[.36, { x: -4.8, y: -8.0, tilt: -4.0, left: .12, right: .12, jaw: .20, lookX: .85, lookY: -.75, grip: .92, magic: .95, breath: .78 }],
+		[.48, { x: 6.8, y: 6.5, tilt: 4.6, left: .32, right: .28, jaw: .26, lookX: .95, lookY: .72, grip: 1, magic: .65, breath: -.65 }],
+		[.68, { x: 1.8, y: -4.6, tilt: -2.2, left: .44, right: .44, jaw: .12, lookX: .74, lookY: .28, grip: .42, magic: .22, breath: .54 }],
+		[.88, { x: .8, y: -4.0, tilt: -1.6, left: .40, right: .40, jaw: .08, lookX: .48, lookY: .18, grip: .26, magic: .04, breath: .38 }],
+		[1.14, {}],
 	],
 	dud: [
 		[0, {}],
-		[.14, { x: 6, y: -2, tilt: 3.5, lookX: .9, lookY: .1, grip: .75, magic: .95, jaw: .04 }],
-		[.28, { x: 1.5, y: 3, tilt: 1.8, lookX: .06, lookY: .88, left: .22, right: .22, grip: .62, magic: 0, jaw: 0 }],
-		[.38, { x: 1.2, y: 3, tilt: 1.5, lookX: .04, lookY: .88, left: .26, right: .26, grip: .55, magic: 0, jaw: 0 }],
-		[.54, { x: 0, y: 1.2, tilt: 0, lookX: 0, lookY: 0, left: .18, right: .18, grip: .42, breath: -.22, jaw: 0 }],
-		[.73, { y: .6, left: .16, right: .16, grip: .34, breath: -.14 }],
-		[.81, { y: 1.6, left: 1, right: .88, grip: .38 }],
-		[.86, { y: 1.6, left: 1, right: 1, grip: .38 }],
-		[.96, { y: -.9, left: .18, right: .25, grip: .32 }],
-		[1.22, {}],
+		[.13, { x: 6.2, y: -2.2, tilt: 3.5, lookX: .92, lookY: -.08, grip: .8, magic: .95, jaw: .04 }],
+		[.25, { x: 1.0, y: 3.2, tilt: 2.4, lookX: .08, lookY: .92, left: .26, right: .26, grip: .58, magic: 0, jaw: 0 }],
+		[.37, { x: .8, y: 3.0, tilt: 2.0, lookX: .05, lookY: .90, left: .28, right: .28, grip: .54, magic: 0, jaw: 0 }],
+		[.50, { x: 0, y: .8, tilt: 0, lookX: 0, lookY: 0, left: .36, right: .36, grip: .40, breath: -.24, jaw: 0 }],
+		[.62, { x: 0, y: .8, tilt: 0, lookX: 0, lookY: 0, left: .36, right: .36, grip: .38, breath: -.22, jaw: 0 }],
+		[.74, { x: .8, y: 2.6, tilt: 2.1, lookX: .06, lookY: .90, left: .44, right: .24, grip: .58, breath: -.28, jaw: 0 }],
+		[.85, { x: .6, y: 2.4, tilt: 1.8, lookX: .05, lookY: .86, left: .42, right: .24, grip: .53, breath: -.24, jaw: 0 }],
+		[.97, { x: 0, y: 1.0, tilt: -.5, lookX: 0, lookY: 0, left: .34, right: .34, grip: .32, breath: -.16, jaw: 0 }],
+		[1.03, { x: 0, y: 1.5, tilt: -.5, lookX: 0, lookY: 0, left: 1, right: 1, grip: .30, breath: -.14, jaw: 0 }],
+		[1.09, { x: 0, y: 1.5, tilt: -.5, lookX: 0, lookY: 0, left: 1, right: 1, grip: .28, breath: -.12, jaw: 0 }],
+		[1.17, { x: 0, y: 0, tilt: 0, lookX: 0, lookY: 0, left: .32, right: .32, grip: .20, breath: -.06, jaw: 0 }],
+		[1.32, {}],
 	],
 	point: [
 		[0, {}],
@@ -109,32 +113,46 @@ const BEATS: Record<Exclude<Beat, 'rest' | 'match'>, Key[]> = {
 	],
 };
 
+const MATCH_STEPS = [
+	{
+		lead: { lookX: .88, x: 1.0, right: 0, grip: .04, breath: .04 },
+		turn: { x: 4.8, yOff: 0, yMul: 5.2, tiltOff: 0, tiltMul: 2.8, left: .08, right: .08, lookX: .85, jaw: .04, grip: .14, breath: .12 },
+		hold: { x: 4.6, yOff: 0, yMul: 5.0, tiltOff: 0, tiltMul: 2.7, left: .08, right: .08, lookX: .86, jaw: .03, grip: .14, breath: .10 },
+		ease: { x: 3.6, yOff: 0, yMul: 3.8, tiltOff: 0, tiltMul: 2.0, left: .06, right: .06, lookX: .72, jaw: .02, grip: .10, breath: .06 },
+	},
+	{
+		lead: { lookX: .92, x: 1.1, right: .14, grip: .12, breath: .06 },
+		turn: { x: 5.6, yOff: 0, yMul: 5.2, tiltOff: -.8, tiltMul: 2.6, left: .14, right: .42, lookX: .89, jaw: .02, grip: .46, breath: .16 },
+		hold: { x: 5.5, yOff: 0, yMul: 5.0, tiltOff: -1.0, tiltMul: 2.5, left: .14, right: .46, lookX: .90, jaw: .02, grip: .48, breath: .14 },
+		ease: { x: 4.5, yOff: 0, yMul: 3.8, tiltOff: -.7, tiltMul: 1.8, left: .10, right: .38, lookX: .78, jaw: .02, grip: .36, breath: .08 },
+	},
+	{
+		lead: { lookX: .95, x: 1.3, right: .16, grip: .16, breath: .08 },
+		turn: { x: 8.4, yOff: 2.6, yMul: 5.4, tiltOff: 2.6, tiltMul: 2.6, left: .16, right: .44, lookX: .94, jaw: .02, grip: .62, breath: .24 },
+		hold: { x: 8.6, yOff: 2.8, yMul: 5.4, tiltOff: 2.8, tiltMul: 2.6, left: .16, right: .48, lookX: .95, jaw: .02, grip: .64, breath: .22 },
+		ease: { x: 6.4, yOff: 1.5, yMul: 4.2, tiltOff: 1.5, tiltMul: 2.0, left: .12, right: .36, lookX: .82, jaw: .02, grip: .48, breath: .14 },
+	},
+	{
+		lead: { lookX: .96, x: 1.1, right: .16, grip: .16, breath: .08 },
+		turn: { x: 7.2, yOff: 1.4, yMul: 5.4, tiltOff: 1.2, tiltMul: 2.8, left: .15, right: .44, lookX: .94, jaw: .02, grip: .64, breath: .22 },
+		hold: { x: 7.4, yOff: -4.8, yMul: 5.4, tiltOff: -4.6, tiltMul: 2.4, left: .12, right: .56, lookX: .95, jaw: .02, grip: .72, breath: .55 },
+		ease: { x: 5.8, yOff: -3.2, yMul: 4.2, tiltOff: -3.4, tiltMul: 2.0, left: .10, right: .44, lookX: .85, jaw: .02, grip: .54, breath: .36 },
+	},
+] as const;
+
+const matchPose = (s: typeof MATCH_STEPS[number]['turn' | 'hold' | 'ease'], t: number): Partial<Pose> => ({
+	x: s.x, lookX: s.lookX, lookY: t * .92, y: t * s.yMul + s.yOff, tilt: t * s.tiltMul + s.tiltOff,
+	left: s.left, right: s.right, jaw: s.jaw, grip: s.grip, breath: s.breath,
+});
+
 const matchKeys = (t: number, depth = 1): Key[] => {
-	const k = (clamp(depth, 1, 4) - 1) / 3;
+	const m = MATCH_STEPS[clamp(Math.round(depth), 1, 4) - 1];
 	return [
 		[0, {}],
-		// Find the confirmed match with the eyes first. The head and crown follow.
-		[0.065, { lookX: .9 + .08 * k, lookY: t * .94, x: 1.1, y: t * .9, grip: .06, breath: .06 }],
-		[0.17, {
-			x: 5.2 + 1.4 * k, lookX: .85 + .08 * k, lookY: t * .9,
-			y: t * 5.8 + k * 2, tilt: t * 3.2 + .8 * k,
-			left: .14 + .16 * k, right: .14 + .16 * k, jaw: .05 * (1 - .6 * k),
-			grip: .18 + .3 * k, breath: .15 + .15 * k,
-		}],
-		// The king draws back to inspect a longer chain. His fingers tighten
-		// during the turn, then relax after the crown has caught up.
-		[0.34, {
-			x: 5.4 + 2.2 * k, lookX: .88 + .07 * k, lookY: t * .92,
-			y: t * 6 - 4.1 * k, tilt: t * 3 - 4.2 * k,
-			left: .12, right: .12 + .4 * k, jaw: .04 * (1 - .6 * k),
-			grip: .16 + .49 * k, breath: .12 + .4 * k,
-		}],
-		[0.46, {
-			x: 5.1 + 1.4 * k, lookX: .88 + .07 * k, lookY: t * .92,
-			y: t * 5 - 2 * k, tilt: t * 2.9 - 3.6 * k,
-			left: .12 + .08 * k, right: .12 + .31 * k, jaw: .03,
-			grip: .15 + .43 * k, breath: .1 + .25 * k,
-		}],
+		[0.065, { lookX: m.lead.lookX, lookY: t * .94, x: m.lead.x, y: t * .9, right: m.lead.right, grip: m.lead.grip, breath: m.lead.breath }],
+		[0.18, matchPose(m.turn, t)],
+		[0.34, matchPose(m.hold, t)],
+		[0.47, matchPose(m.ease, t)],
 		[0.68, {}],
 	];
 };
@@ -167,11 +185,12 @@ function sample(keys: Key[], t: number, base: Pose): Pose {
 }
 
 export function performanceOf() {
-	let idleT = 0, beat: Key[] | null = null, beatT = 0;
+	let idleT = 0, beat: Key[] | null = null, beatKind: Beat = 'rest', beatT = 0;
 	let blinkIn = 1.2, blinkIdx = 0, lBlink = 1, rBlink = 1;
 	let sacIn = 0.8, sacIdx = 0, sacX = 0, sacY = 0;
 	let crownLag = 0, crownVel = 0, yLag = 0;
 	const cur = { ...still };
+	const glow: SpellLight = { warm: 0, violet: 0, jade: 0 };
 
 	function step(h: number, turbo: boolean, hex: boolean, stage: number) {
 		idleT += h;
@@ -212,8 +231,10 @@ export function performanceOf() {
 		const active = beat !== null;
 		if (beat) {
 			beatT += h * (turbo ? 1.85 : 1);
-			if (beatT >= beat[beat.length - 1][0]) beat = null;
-			else {
+			if (beatT >= beat[beat.length - 1][0]) {
+				beat = null;
+				beatKind = 'rest';
+			} else {
 				goal = sample(beat, beatT, base);
 				goal.left = Math.max(goal.left, base.left);
 				goal.right = Math.max(goal.right, base.right);
@@ -230,6 +251,19 @@ export function performanceOf() {
 			cur[k] = clamp(lerp(cur[k], clamp(goal[k], LIMITS[k][0], LIMITS[k][1]), a), LIMITS[k][0], LIMITS[k][1]);
 		}
 		if (goal.magic === 0 && cur.magic < 1e-4) cur.magic = 0;
+		const magicGoal = goal.magic;
+		const gWarm = beat !== null && beatKind === 'fireball' ? magicGoal : 0;
+		const gJade = beat !== null && beatKind === 'toadStorm' ? magicGoal : 0;
+		const gViolet = beat !== null
+			? (beatKind === 'transmute' || beatKind === 'point' || beatKind === 'hex' || beatKind === 'dud' ? magicGoal : hex ? magicGoal : 0)
+			: (hex ? magicGoal : 0);
+		const settleGlow = (v: number, target: number) => {
+			const next = lerp(v, target, 1 - Math.exp(-(target > v ? 32 * scale : 13) * h));
+			return target === 0 && next < 1e-4 ? 0 : next;
+		};
+		glow.warm = settleGlow(glow.warm, gWarm);
+		glow.violet = settleGlow(glow.violet, gViolet);
+		glow.jade = settleGlow(glow.jade, gJade);
 		crownVel += ((cur.tilt - crownLag) * 95 - crownVel * 11) * h;
 		crownLag += crownVel * h;
 		yLag = lerp(yLag, cur.y, 1 - Math.exp(-9 * h));
@@ -238,8 +272,10 @@ export function performanceOf() {
 
 	return {
 		get acting() { return beat !== null; },
+		get light(): Readonly<SpellLight> { return glow; },
 		cue(b: Beat, target = 0, depth = 1) {
 			beatT = 0;
+			beatKind = b;
 			beat = b === 'rest' ? null : b === 'match' ? matchKeys(clamp(target, -1, 1), depth) : BEATS[b];
 		},
 		advance(ms: number, turbo: boolean, hex: boolean, stage = 0) {

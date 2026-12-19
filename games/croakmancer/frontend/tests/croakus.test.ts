@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { performanceOf, type Beat } from '../src/game/croakus-motion';
+import { performanceOf, still, type Beat } from '../src/game/croakus-motion';
 
 function frames(beat?: Beat, turbo = false, count = 120) {
 	const actor = performanceOf();
@@ -48,7 +48,7 @@ describe('Croakus on the throne', () => {
 	});
 
 	it('respects output bounds and keeps magic off on cast and match', () => {
-		const beats: Beat[] = ['cast', 'match', 'sneeze', 'point', 'cheer', 'hex', 'stage', 'candle', 'hoard', 'rest'];
+		const beats: Beat[] = ['cast', 'match', 'sneeze', 'fireball', 'transmute', 'toadStorm', 'dud', 'point', 'cheer', 'hex', 'stage', 'candle', 'hoard', 'rest'];
 		for (const beat of beats) {
 			const poses = frames(beat);
 			expect(poses.every(p => [p.left, p.right, p.jaw, p.grip, p.magic].every(v => v >= 0 && v <= 1))).toBe(true);
@@ -149,5 +149,124 @@ describe('Croakus on the throne', () => {
 		const settled = actor.advance(1000 / 60, false, false);
 		expect(Math.abs(settled.y)).toBeLessThan(2);
 		expect(settled.jaw).toBeLessThan(.05);
+	});
+
+	it('steps through four distinct attitudes as confirmed match depth climbs', () => {
+		const run = (depth: number) => {
+			const actor = performanceOf();
+			actor.cue('match', 0, depth);
+			return Array.from({ length: 45 }, () => actor.advance(1000 / 60, false, false));
+		};
+		const d1 = run(1), d2 = run(2), d3 = run(3), d4 = run(4);
+		expect(d1.every(p => Math.abs(p.left - p.right) < .05)).toBe(true);
+		expect(Math.max(...d1.map(p => p.grip))).toBeLessThan(.22);
+		expect(Math.max(...d1.map(p => p.x))).toBeLessThan(5.5);
+
+		expect(Math.max(...d2.map(p => p.right - p.left))).toBeGreaterThan(.22);
+		expect(Math.max(...d2.map(p => p.grip))).toBeGreaterThan(.36);
+		expect(Math.max(...d2.map(p => p.x))).toBeLessThan(6.4);
+
+		expect(Math.max(...d3.map(p => p.x))).toBeGreaterThan(7.2);
+		expect(Math.max(...d3.map(p => p.tilt))).toBeGreaterThan(1.5);
+		expect(Math.max(...d3.map(p => p.y))).toBeGreaterThan(1.2);
+		expect(Math.max(...d3.map(p => p.grip))).toBeGreaterThan(.5);
+
+		expect(Math.min(...d4.map(p => p.tilt))).toBeLessThan(-3);
+		expect(Math.min(...d4.map(p => p.y))).toBeLessThan(-3.5);
+		expect(Math.max(...d4.map(p => p.right - p.left))).toBeGreaterThan(.25);
+		expect(Math.max(...d4.map(p => p.grip))).toBeGreaterThan(.6);
+		expect([d1, d2, d3, d4].every(seq => seq.every(p => p.magic === 0))).toBe(true);
+	});
+
+	it('performs a deadpan double-take toward the staff on a dud', () => {
+		const p = frames('dud', false, 95);
+		const firstLook = p.slice(12, 26);
+		const deadpan = p.slice(30, 42);
+		const secondTake = p.slice(43, 56);
+		const blink = p.slice(58, 72);
+		expect(firstLook.some(f => f.lookY > .65 && Math.abs(f.lookX) < .35)).toBe(true);
+		expect(deadpan.some(f => Math.abs(f.lookX) < .12 && Math.abs(f.lookY) < .12 && f.left > .25 && f.jaw < .1)).toBe(true);
+		expect(secondTake.some(f => f.lookY > .65 && Math.abs(f.lookX) < .35)).toBe(true);
+		expect(Math.max(...secondTake.map(f => f.grip))).toBeGreaterThan(Math.min(...deadpan.map(f => f.grip)) + .08);
+		expect(blink.some(f => f.left > .9 && f.right > .9)).toBe(true);
+	});
+
+	it('recoils sharply on fireball with crown follow-through before watching impacts', () => {
+		const p = frames('fireball', false, 80);
+		const thrustAt = p.findIndex(f => f.x > 5 && f.magic > .75);
+		const recoilAt = p.findIndex((f, i) => i > thrustAt && f.x < -6 && f.y < -6 && f.tilt < -4 && f.jaw > .75 && f.breath < -.5 && f.left > .5 && f.right > .5);
+		const watchAt = p.findIndex((f, i) => i > recoilAt && f.lookY > .35);
+		expect(thrustAt).toBeGreaterThan(-1);
+		expect(recoilAt).toBeGreaterThan(thrustAt);
+		expect(watchAt).toBeGreaterThan(recoilAt);
+		expect(Math.max(...p.map(f => f.crown)) - Math.min(...p.map(f => f.crown))).toBeGreaterThan(2);
+	});
+
+	it('ends transmute and toadStorm with distinct satisfied expressions', () => {
+		const transmute = frames('transmute', false, 85);
+		const castAt = transmute.findIndex(f => f.lookX > .75 && f.magic > .8);
+		const smug = transmute.slice(46, 65);
+		expect(castAt).toBeGreaterThan(-1);
+		expect(smug.some(f => f.tilt < -1.8 && f.y < -5 && f.left > .36 && f.right > .36 && f.breath > .4 && f.jaw < .05)).toBe(true);
+
+		const storm = frames('toadStorm', false, 85);
+		const upAt = storm.findIndex(f => f.lookY < -.5 && f.y < -5);
+		const slamAt = storm.findIndex((f, i) => i > upAt && f.lookY > .5 && f.y > 4);
+		const beamed = storm.slice(41, 58);
+		expect(upAt).toBeGreaterThan(-1);
+		expect(slamAt).toBeGreaterThan(upAt);
+		expect(beamed.some(f => f.y < -3 && f.tilt < -1.2 && f.left > .36 && f.right > .36 && f.breath > .38 && f.jaw > .05 && f.jaw < .22)).toBe(true);
+	});
+
+	it('tracks localized spell light per action, decays cleanly to neutral rest, and prevents leaks on interruption', () => {
+		const restActor = performanceOf();
+		expect(restActor.advance(0, false, false)).toEqual(still);
+		expect(restActor.light).toEqual({ warm: 0, violet: 0, jade: 0 });
+
+		function peakLight(beat: Beat) {
+			const actor = performanceOf();
+			actor.cue(beat);
+			const peak = { warm: 0, violet: 0, jade: 0 };
+			for (let i = 0; i < 60; i++) {
+				actor.advance(1000 / 60, false, false);
+				peak.warm = Math.max(peak.warm, actor.light.warm);
+				peak.violet = Math.max(peak.violet, actor.light.violet);
+				peak.jade = Math.max(peak.jade, actor.light.jade);
+			}
+			for (let i = 0; i < 90; i++) actor.advance(1000 / 60, false, false);
+			return { peak, settled: { ...actor.light } };
+		}
+
+		const fire = peakLight('fireball');
+		expect(fire.peak.warm).toBeGreaterThan(.6);
+		expect(fire.peak.violet).toBe(0);
+		expect(fire.peak.jade).toBe(0);
+		expect(fire.settled).toEqual({ warm: 0, violet: 0, jade: 0 });
+
+		const storm = peakLight('toadStorm');
+		expect(storm.peak.jade).toBeGreaterThan(.6);
+		expect(storm.peak.warm).toBe(0);
+		expect(storm.peak.violet).toBe(0);
+		expect(storm.settled).toEqual({ warm: 0, violet: 0, jade: 0 });
+
+		const wave = peakLight('transmute');
+		expect(wave.peak.violet).toBeGreaterThan(.6);
+		expect(wave.peak.warm).toBe(0);
+		expect(wave.peak.jade).toBe(0);
+		expect(wave.settled).toEqual({ warm: 0, violet: 0, jade: 0 });
+
+		expect(peakLight('match').peak).toEqual({ warm: 0, violet: 0, jade: 0 });
+
+		const interrupted = performanceOf();
+		interrupted.cue('fireball');
+		for (let i = 0; i < 10; i++) interrupted.advance(1000 / 60, false, false);
+		expect(interrupted.light.warm).toBeGreaterThan(.5);
+		interrupted.cue('match', 0, 1);
+		const after = Array.from({ length: 45 }, () => {
+			const pose = interrupted.advance(1000 / 60, false, false);
+			return { pose, warm: interrupted.light.warm };
+		});
+		expect(after.every(f => f.pose.x > -2 && f.pose.jaw < .35)).toBe(true);
+		expect(after.at(-1)!.warm).toBe(0);
 	});
 });

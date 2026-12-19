@@ -11,10 +11,12 @@
 	const resolution = $derived(Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1100000 / (board.width * board.height))));
 	let paint: ReturnType<typeof illuminator> | undefined;
 	$effect(() => {
+		if (!paint) {
+			const ctx = canvas.getContext('2d');
+			if (!ctx) return;
+			paint = illuminator(ctx);
+		}
 		if (!cells.length) return;
-		const ctx = canvas.getContext('2d');
-		if (!ctx) return;
-		paint ??= illuminator(ctx);
 		paint(cells, canvas.width, canvas.height, board.cell * canvas.width / board.width,
 			court.matchRead, court.matchRelease, court.matchStill);
 	});

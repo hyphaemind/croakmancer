@@ -49,7 +49,7 @@
 			}
 			const dt = last ? Math.min(100, now - last) : 0;
 			last = now;
-			paint(c, atlas, actor.advance(dt, turbo, bonus, court.stage));
+			paint(c, atlas, actor.advance(dt, turbo, bonus, court.stage), actor.light);
 			if (canvas.hidden) canvas.hidden = false;
 			id = requestAnimationFrame(draw);
 		};

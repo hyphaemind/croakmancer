@@ -30,6 +30,15 @@
 	const spinsLeft = $derived(c.view.freeSpins ? Math.max(0, c.view.freeSpins.total - c.view.freeSpins.current) : null);
 	const reading = $derived(court.matches.length > 0 && !c.ui.reelsMoving);
 	const caption = $derived(t('cascadeCount', { count: court.chainDepth }));
+	const hues: Record<string, string> = {
+		fireball: '#ff892c', transmute: '#cc8cff', toadStorm: '#5de6ad',
+		L1: '#ff6852', L2: '#6ebcff', L3: '#7afab3', L4: '#ffce75', L5: '#88daff',
+	};
+	const reflection = $derived.by(() => {
+		if (card) return hues[card.spell];
+		if (reading) return hues[court.matches[0].symbol] ?? '#8cfada';
+	});
+	const source = $derived(court.matchCells.length ? (court.matchCells.reduce((sum, cell) => sum + cell.reel + .5, 0) / court.matchCells.length / columns) * 100 : 50);
 	const shownStage = $derived(Math.max(1, court.stage));
 
 	const symbolArt = (id: string) => asset(`symbols/${id}.png`);
@@ -38,7 +47,18 @@
 	/** Register a HUD element as a flight anchor. */
 	function anchor(node: HTMLElement, name: string) {
 		court.anchors[name] = node;
-		return { update(next: string) { court.anchors[next] = node; }, destroy() { if (court.anchors[name] === node) delete court.anchors[name]; } };
+		function release() {
+			if (court.anchors[name] === node) delete court.anchors[name];
+		}
+		return {
+			update(next: string) {
+				if (next === name) return;
+				release();
+				name = next;
+				court.anchors[name] = node;
+			},
+			destroy: release,
+		};
 	}
 
 
@@ -121,6 +141,11 @@
 			{/each}
 		</div>
 		<div class="frame">
+			{#if reflection && !c.ui.turbo}
+				{#key card ?? court.matches}
+					<i class="bounce-light" style:--hue={reflection} style:--source={`${source}%`}></i>
+				{/key}
+			{/if}
 			{#each [0,1,2,3] as corner}
 				<svg class="filigree" viewBox="0 0 48 48" style:--corner={corner}>
 					<path fill="#311b18" stroke="#d99d53" d="M2 42V2H42L31 9H17L9 17V31Z" />
@@ -177,9 +202,17 @@
 					{#key court.matches}
 						<div class="inscription sequence" class:several={court.matches.length > 1} class:royal={court.chainDepth >= 3}>
 							<strong>{caption}</strong>
-							{#each court.matches as group}
-								<span><img src={symbolArt(group.symbol)} alt={symbolName(group.symbol)} />{group.count}<b>{c.money(group.amount)}</b></span>
-							{/each}
+							{#if court.matches.length > 1}
+								<em>+{c.money(court.matchAmount)}</em>
+								<div class="parts">
+									{#each court.matches as group}
+										<span><img src={symbolArt(group.symbol)} alt={symbolName(group.symbol)} />{group.count}<b>{c.money(group.amount)}</b></span>
+									{/each}
+								</div>
+							{:else}
+								{@const group = court.matches[0]}
+								<span><img src={symbolArt(group.symbol)} alt={symbolName(group.symbol)} />{group.count}<b>+{c.money(group.amount)}</b></span>
+							{/if}
 						</div>
 					{/key}
 				{:else}
@@ -653,7 +686,8 @@
 	}
 	.portrait .counters :is(.spins, .win-row) { padding: 0; border: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }
 	.portrait .counters small { font-size: 11px; letter-spacing: .02em; }
-	.portrait .counters strong { font-size: clamp(12px, 3.5vw, 16px); }
+	.portrait .counters strong { font-size: clamp(13px, 3.7vw, 16px); font-variant-numeric: tabular-nums; }
+	.portrait .counters .total strong { font-size: clamp(14px, 4.2vw, 19px); }
 	.portrait .counters .spins strong { font-size: clamp(14px, 4vw, 19px); }
 	.portrait .meters { position: absolute; top: calc(var(--frame-bottom) + 6px); left: 50%; transform: translateX(-50%); width: max(var(--frame-w), min(348px, 100vw - 12px)); grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr); gap: 5px; }
 	.portrait .meters .panel { padding: 4px 5px 3px; }
@@ -997,7 +1031,7 @@
 		.sequence::after {
 			content: ''; position: absolute; z-index: 0; inset: 1px; pointer-events: none;
 			background: linear-gradient(112deg,transparent 33%,#fff1bd70 47%,#fff9dfb5 50%,#fff1bd70 53%,transparent 67%);
-			transform: translateX(-120%); opacity: 0;
+			background-size: 260% 100%; background-position: 105% 0; opacity: 0;
 		}
 		.sequence > * { position: relative; z-index: 1; }
 		.sequence strong { font: 700 1em/1 var(--ui-font-display); letter-spacing: .015em; }
@@ -1015,7 +1049,7 @@
 	}
 	@keyframes ribbon-glint {
 		12% { opacity: .85; }
-		100% { transform: translateX(120%); opacity: 0; }
+		100% { background-position: -5% 0; opacity: 0; }
 	}
 	@keyframes inscribe { from { opacity: .76; transform: translateX(-5px); } }
 	@keyframes impression {
@@ -1026,4 +1060,35 @@
 		from { transform: translateY(3px); }
 		36% { transform: translateY(-1px); text-shadow: 0 0 13px #ffbf4fb0, 0 2px 2px #050f11; }
 	}
+	.frame .bounce-light {
+		position: absolute; inset: calc(-1 * var(--rail)); border-radius: 3px; opacity: .65;
+		box-shadow: inset 0 0 6px var(--hue), 0 0 22px var(--hue);
+		mask-image: radial-gradient(ellipse 58% 85% at var(--source) 50%, #000 8%, transparent 97%);
+	}
+	.sequence { overflow: clip; }
+	.sequence b, .sequence em {
+		font-variant-numeric: tabular-nums; color: #ffedab;
+		text-shadow: 0 1px #875421, 0 2px #301608, 0 3px 5px #070d0c;
+	}
+	.sequence em { font: 800 min(4.9cqw, 61cqh, 33px)/1 var(--ui-font-body); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+	.sequence .parts { display: flex; align-items: center; justify-content: center; height: 100%; gap: 1.6cqw; }
+	.sequence.several b { font-size: min(3.3cqw, 50cqh, 24px); }
+	.sequence.several strong { font-size: min(2.5cqw, 45cqh); }
+	.sequence.several { width: 100%; }
+	@container (width < 490px) and (height >= 44px) {
+		.sequence.several { height: 100%; display: grid; grid-template-columns: auto auto; grid-template-rows: 1fr 1fr; gap: 0 3cqw; }
+		.sequence.several strong { font: 700 clamp(13px, 4.3cqw, 17px)/1 var(--ui-font-display); text-transform: none; text-align: right; }
+		.sequence.several em { font-size: clamp(16px, 5.8cqw, 21px); }
+		.sequence .parts { grid-column: 1 / -1; height: 22px; gap: 5cqw; font: 700 13px/1 var(--ui-font-body); }
+		.sequence.several b { font-size: clamp(14px, 4.8cqw, 18px); }
+		.sequence.several img { height: 21px; }
+	}
+	@container (width < 490px) and (height < 44px) {
+		.sequence.several strong { display: none; }
+		.sequence.several b { font-size: 4.1cqw; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.bounce-light { animation: reflected .65s ease-out both; }
+	}
+	@keyframes reflected { from { opacity: 0; } 28% { opacity: .68; } to { opacity: 0; } }
 </style>

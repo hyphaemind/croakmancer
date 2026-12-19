@@ -19,9 +19,19 @@
 	const unchanged = $derived(c.session !== null && selected !== null && c.betAmount === selected.base && c.modeCost(selected.mode) === selected.multiplier && c.totalCost(selected.mode) === selected.cost);
 	const affordable = $derived(selected === null || hasBalance(selected.cost));
 	let panel: HTMLDialogElement;
+	let scroller = $state<HTMLDivElement>();
+	let scrollUp = $state(false);
+	let scrollDown = $state(false);
 	let safe = $state<HTMLButtonElement>();
 	let lastReview: BuyMode | null = null;
 	let acting = false;
+
+	function syncScroll() {
+		if (!scroller) { scrollUp = scrollDown = false; return; }
+		const { scrollTop, scrollHeight, clientHeight } = scroller;
+		scrollUp = scrollTop > 2;
+		scrollDown = scrollTop + clientHeight < scrollHeight - 2;
+	}
 
 	function activate(mode: BuyMode) {
 		if (acting || !open || selected || !modes.includes(mode) || !canSelect(mode) || !hasBalance(c.totalCost(mode))) return;
@@ -35,15 +45,25 @@
 		if (!open) {
 			if (panel.open) panel.close();
 			lastReview = null;
+			scrollUp = scrollDown = false;
 			return;
 		}
 		if (!panel.open) panel.showModal();
 		const quote = selected;
+		const el = scroller;
+		const ro = el ? new ResizeObserver(syncScroll) : null;
+		if (el && ro) {
+			ro.observe(el);
+			for (const child of el.children) ro.observe(child);
+		}
 		void tick().then(() => {
 			if (!open || selected !== quote) return;
+			if (quote && el) el.scrollTop = 0;
+			syncScroll();
 			if (!quote && lastReview) (panel.querySelector<HTMLButtonElement>(`[data-mode="${lastReview}"] button:not(:disabled)`) ?? safe)?.focus();
 			else safe?.focus();
 		});
+		return () => ro?.disconnect();
 	});
 </script>
 
@@ -77,63 +97,65 @@
 			<h2 id="croak-bonus-heading">{selected ? name(selected.mode) : t('bonusMenuTitle')}</h2>
 			{#if !selected}<button type="button" bind:this={safe} onclick={onclose}>{t('close')}</button>{/if}
 		</header>
-		<div class="body">
-			{#if selected}
-				{@const mode = selected.mode}
-				<div class="confirmation" data-mode={mode}>
-					{@render artwork(mode)}
-					<p class="entry">{t('bonusStartShared')}</p>
-					{@render benefit(mode)}
-					<p class="price">{price(selected.cost, selected.multiplier)}</p>
-					{#if !unchanged || !canSelect(mode) || !affordable}
-						<p role="status">{t(!unchanged ? 'bonusQuoteChanged' : !affordable ? 'bonusLowBalance' : 'bonusUnavailable')}</p>
+		<div class="body-frame" class:can-up={scrollUp} class:can-down={scrollDown}>
+			<div class="body" bind:this={scroller} onscroll={syncScroll}>
+				{#if selected}
+					{@const mode = selected.mode}
+					<div class="confirmation" data-mode={mode}>
+						{@render artwork(mode)}
+						<p class="entry">{t('bonusStartShared')}</p>
+						{@render benefit(mode)}
+						<p class="price">{price(selected.cost, selected.multiplier)}</p>
+						{#if !unchanged || !canSelect(mode) || !affordable}
+							<p role="status">{t(!unchanged ? 'bonusQuoteChanged' : !affordable ? 'bonusLowBalance' : 'bonusUnavailable')}</p>
+						{/if}
+					</div>
+				{:else}
+					{#if modes.length}
+						<p class="entry">{t('bonusStartShared')}</p>
+						{#if __STUDIO_DEMO__}<p class="entry recording">{t('demoBonusRecording')}</p>{/if}
 					{/if}
-				</div>
-			{:else}
-				{#if modes.length}
-					<p class="entry">{t('bonusStartShared')}</p>
-					{#if __STUDIO_DEMO__}<p class="entry recording">{t('demoBonusRecording')}</p>{/if}
-				{/if}
-				<div class="bonus-cards">
-					<article class="bonus-card" data-mode="natural">
-						<div class="art natural" aria-hidden="true">
-							<div class="orbit"><Astrolabe /></div>
-							{#each [-1, 0, 1] as offset}
-								<img class:side={offset !== 0} style:--step={offset} src={asset('symbols/S.png')} alt="" />
-							{/each}
-						</div>
-						<div class="card-copy">
-							<h3>{t('ruleHexHourHeading')}</h3>
-							{#if firstTrigger}<p class="details">{t('bonusNaturalDetail', firstTrigger)}</p>{/if}
-							<details class="hex-rules-disclosure">
-								<summary>{t('bonusNaturalAction')}</summary>
-								<HexHourRules {t} heading={false} />
-							</details>
-						</div>
-					</article>
-					{#each modes as mode (mode)}
-						{@const cost = c.totalCost(mode)}
-						{@const enough = hasBalance(cost)}
-						{@const available = canSelect(mode)}
-						{@const reason = !enough ? 'bonusLowBalance' : !available ? 'bonusUnavailable' : ''}
-						<article class="bonus-card" data-mode={mode}>
-							{@render artwork(mode)}
+					<div class="bonus-cards">
+						<article class="bonus-card" data-mode="natural">
+							<div class="art natural" aria-hidden="true">
+								<div class="orbit"><Astrolabe /></div>
+								{#each [-1, 0, 1] as offset}
+									<img class:side={offset !== 0} style:--step={offset} src={asset('symbols/S.png')} alt="" />
+								{/each}
+							</div>
 							<div class="card-copy">
-								<h3>{name(mode)}</h3>
-								{@render benefit(mode, true)}
-								<div class="card-action">
-									<p class="price" id={`croak-bonus-price-${mode}`}>
-										<strong>{__STUDIO_DEMO__ ? t('bonusPriceCredits', { cost: c.money(cost) }) : c.money(cost)}</strong>
-										<span>{t('bonusPriceMultiplier', { multiplier: c.modeCost(mode) })}</span>
-									</p>
-									<button type="button" class="primary" disabled={!available || !enough} aria-label={`${action} ${name(mode)}`} aria-describedby={`croak-bonus-price-${mode}`} onclick={() => activate(mode)}>{action}</button>
-								</div>
-								{#if reason}<p class="mode-status" role="status">{t(reason)}</p>{/if}
+								<h3>{t('ruleHexHourHeading')}</h3>
+								{#if firstTrigger}<p class="details">{t('bonusNaturalDetail', firstTrigger)}</p>{/if}
+								<details class="hex-rules-disclosure" ontoggle={syncScroll}>
+									<summary>{t('bonusNaturalAction')}</summary>
+									<HexHourRules {t} heading={false} />
+								</details>
 							</div>
 						</article>
-					{/each}
-				</div>
-			{/if}
+						{#each modes as mode (mode)}
+							{@const cost = c.totalCost(mode)}
+							{@const enough = hasBalance(cost)}
+							{@const available = canSelect(mode)}
+							{@const reason = !enough ? 'bonusLowBalance' : !available ? 'bonusUnavailable' : ''}
+							<article class="bonus-card" data-mode={mode}>
+								{@render artwork(mode)}
+								<div class="card-copy">
+									<h3>{name(mode)}</h3>
+									{@render benefit(mode, true)}
+									<div class="card-action">
+										<p class="price" id={`croak-bonus-price-${mode}`}>
+											<strong>{__STUDIO_DEMO__ ? t('bonusPriceCredits', { cost: c.money(cost) }) : c.money(cost)}</strong>
+											<span>{t('bonusPriceMultiplier', { multiplier: c.modeCost(mode) })}</span>
+										</p>
+										<button type="button" class="primary" disabled={!available || !enough} aria-label={`${action} ${name(mode)}`} aria-describedby={`croak-bonus-price-${mode}`} onclick={() => activate(mode)}>{action}</button>
+									</div>
+									{#if reason}<p class="mode-status" role="status">{t(reason)}</p>{/if}
+								</div>
+							</article>
+						{/each}
+					</div>
+				{/if}
+			</div>
 		</div>
 		{#if selected}
 			<footer data-mode={selected.mode}>
@@ -170,6 +192,22 @@
 	h2, h3 { margin: 0; font-family: var(--ui-font-display, Georgia, serif); font-weight: 700; line-height: 1.13; overflow-wrap: anywhere; }
 	h2 { font-size: clamp(1.125rem, .95rem + 1.25vw, 2.125rem); color: #ffe3a1; letter-spacing: -.015em; text-shadow: 0 2px #583121, 0 3px 4px #110b17; }
 	h3 { font-size: clamp(1.1875rem, .88rem + 1.03vw, 1.96rem); letter-spacing: -.025em; color: var(--ink); text-shadow: 0 2px 2px #090711; }
+	.body-frame { position: relative; display: flex; flex-direction: column; min-height: 0; }
+	.body-frame::before, .body-frame::after {
+		content: ''; position: absolute; inset-inline: 0; height: 22px; z-index: 4;
+		pointer-events: none; opacity: 0;
+	}
+	.body-frame::before {
+		top: 0;
+		background: linear-gradient(to bottom, #07050be8, #100c1899 48%, transparent);
+		box-shadow: inset 0 1px 0 #e2b6753d;
+	}
+	.body-frame::after {
+		bottom: 0;
+		background: linear-gradient(to top, #07050bef, #100c18a6 50%, transparent);
+		box-shadow: inset 0 -1px 0 #e2b67547;
+	}
+	.body-frame.can-up::before, .body-frame.can-down::after { opacity: 1; }
 	.body { min-height: 0; overflow-y: auto; padding: 12px; scroll-padding-block: 12px; }
 	.hex-rules-disclosure { margin-top: auto; padding-top: 5px; }
 	.hex-rules-disclosure summary {
@@ -234,9 +272,15 @@
 	.card-copy p { margin: 4px 0; }
 	.card-action { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; margin-top: auto; padding-top: 5px; }
 	.price { color: #ffdfa1; font-size: 1rem; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-	.card-action .price { flex: 1 1 9rem; min-width: 0; margin: 0; line-height: 1.25; }
-	.card-action .price strong { font: 800 clamp(1rem, .86rem + .55vw, 1.38rem)/1.15 var(--ui-font-body); letter-spacing: -.02em; }
-	.card-action .price span { display: block; font-family: var(--ui-font-body); margin-top: 3px; color: #e4d4bd; font-size: .8125rem; font-weight: 600; }
+	.card-action .price, .confirmation .price {
+		border: 1px solid color-mix(in srgb, var(--ink) 26%, #7d5b35); border-radius: 4px;
+		background: linear-gradient(180deg, #120e18, #1d1626);
+		box-shadow: inset 0 1px 3px #07050bd1, inset 0 0 0 1px #0b081180, 0 1px 0 #f4ce8022;
+	}
+	.confirmation .price { margin: 4px 12px 10px; padding: 7px 12px; text-shadow: 0 1px 0 #09060f; }
+	.card-action .price { flex: 1 1 9rem; min-width: 0; margin: 0; padding: 2px 9px; line-height: 1.15; }
+	.card-action .price strong { font: 800 clamp(1rem, .86rem + .55vw, 1.38rem)/1.12 var(--ui-font-body); letter-spacing: -.02em; color: #ffe8ab; text-shadow: 0 1px 0 #09060f; }
+	.card-action .price span { display: block; font-family: var(--ui-font-body); margin-top: 1px; color: #dfd0bc; font-size: .8125rem; font-weight: 600; line-height: 1.15; text-shadow: 0 1px 0 #09060f; }
 	.chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 7px 0 1px; padding: 4px 0; border-block: 1px solid var(--etch); background: #120f1980; font: 600 .6875rem/1.2 var(--ui-font-body); }
 	.chips div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 5px; padding: 1px 3px; overflow-wrap: anywhere; }
 	.chips div + div { border-inline-start: 1px solid var(--etch); }
@@ -244,11 +288,18 @@
 	.chips dd { font-family: var(--ui-font-body); margin: 0; color: var(--ink); font-size: .9375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 	.confirmation .chips { margin-inline: 12px; }
 	.details { color: #eee2d7; }
-	button { box-sizing: border-box; min-height: 44px; max-width: 100%; padding: 6px 13px; color: #ffe8b2; background: #25202e; border: 1px solid #8f6b45; border-radius: 4px; font: 700 .8125rem/1.25 var(--ui-font-body); overflow-wrap: anywhere; }
-	button:not(:disabled):hover { border-color: #ffe8b2; }
+	button {
+		box-sizing: border-box; min-height: 44px; max-width: 100%; padding: 6px 14px;
+		color: #f6dcb0; background: linear-gradient(180deg, #2d2134 0%, #191320 100%);
+		border: 1px solid #9e7748; border-radius: 4px;
+		box-shadow: inset 0 0 0 1px #0d0912cc, inset 0 1px 0 1px #f3ce8a2e, inset 0 -2px 0 #08060cb0, 0 1px 2px #09060e99;
+		font: 700 .8125rem/1.25 var(--ui-font-body); text-shadow: 0 1px 1px #0a070f; overflow-wrap: anywhere;
+	}
+	button:not(:disabled):hover { border-color: #f3ce8a; color: #fff2cf; background: linear-gradient(180deg, #372840 0%, #201829 100%); }
+	button:not(.primary):enabled:active { background: #17111e; box-shadow: inset 0 2px 4px #08060cd4, 0 1px 0 #f3ce8a22; }
 	button:focus-visible { outline: 2px solid #fff0aa; outline-offset: 2px; }
 	button:disabled { opacity: .6; }
-	.primary { color: #23160f; background: linear-gradient(#f6daa2, #d4a564); border-color: #e8bc79; font-weight: 800; box-shadow: inset 0 0 0 2px #69492040, inset 0 -3px #6c451a66; }
+	.primary { color: #23160f; background: linear-gradient(#f6daa2, #d4a564); border-color: #e8bc79; font-weight: 800; text-shadow: none; box-shadow: inset 0 0 0 2px #69492040, inset 0 -3px #6c451a66; }
 	.card-action .primary {
 		min-width: clamp(76px, 8vw, 110px); margin-inline-start: auto;
 		font: 900 clamp(1.125rem, 1.48vw, 1.5rem)/1 var(--ui-font-marquee);
@@ -335,6 +386,7 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
+		.body-frame::before, .body-frame::after { transition: opacity .18s ease-out; }
 		.bonus-card { animation: unfold .25s ease-out both; }
 		.bonus-card:nth-child(2) { animation-delay: 45ms; }
 		.bonus-card:nth-child(3) { animation-delay: 90ms; }
