@@ -8,6 +8,40 @@ function frames(beat?: Beat, turbo = false, count = 120) {
 }
 
 describe('Croakus on the throne', () => {
+	it('breaks eye contact with the fourth match to check who saw it', () => {
+		for (const turbo of [false, true]) {
+			const glance = (depth: number) => {
+				const actor = performanceOf();
+				actor.cue('match', .6, depth);
+				return actor.advance(turbo ? 276 : 510, turbo, false);
+			};
+			expect(glance(3).lookX).toBeGreaterThan(.55);
+			const last = glance(4);
+			expect(Math.abs(last.lookX)).toBeLessThan(.12);
+			expect(Math.abs(last.lookY)).toBeLessThan(.12);
+			expect(last.tilt).toBeLessThan(-2);
+			expect(last.grip).toBeGreaterThan(.4);
+			expect(last.magic).toBe(0);
+		}
+	});
+
+	it('looks down and across at confirmed matches when seated above the board', () => {
+		for (const turbo of [false, true]) {
+			const pose = (column: number) => {
+				const actor = performanceOf();
+				actor.cue('match', -.8, 2, column);
+				return actor.advance(turbo ? 145 : 275, turbo, false);
+			};
+			const left = pose(-.85), right = pose(.85);
+			expect(left.lookX).toBeLessThan(-.45);
+			expect(right.lookX).toBeGreaterThan(.45);
+			expect(left.x).toBeLessThan(-2);
+			expect(right.x).toBeGreaterThan(2);
+			expect(Math.min(left.lookY, right.lookY, pose(0).lookY)).toBeGreaterThan(.4);
+			expect(Math.abs(pose(0).lookX)).toBeLessThan(.1);
+		}
+	});
+
 	it('keeps composure in moonlight and braces for the storm only inside Hex Hour', () => {
 		function away(stage: number, bonus: boolean) {
 			const actor = performanceOf();

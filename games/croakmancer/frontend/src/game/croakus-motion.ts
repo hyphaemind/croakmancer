@@ -145,14 +145,33 @@ const matchPose = (s: typeof MATCH_STEPS[number]['turn' | 'hold' | 'ease'], t: n
 	left: s.left, right: s.right, jaw: s.jaw, grip: s.grip, breath: s.breath,
 });
 
-const matchKeys = (t: number, depth = 1): Key[] => {
+const matchKeys = (t: number, depth: number, across?: number): Key[] => {
 	const m = MATCH_STEPS[clamp(Math.round(depth), 1, 4) - 1];
+	const aside: Partial<Pose> = { lookX: 0, lookY: 0, x: 3, y: -5, tilt: -4, left: .08, right: .44, grip: .64, breath: .44 };
+	const recovery: Key[] = depth === 4 ? [[.45, aside], [.55, aside]] : [];
+	if (across !== undefined) {
+		const side = clamp(across, -1, 1);
+		const down = .78 + .21 * t;
+		const follow = (part: typeof m.turn | typeof m.hold | typeof m.ease) => ({
+			...matchPose(part, t), lookX: side, lookY: down,
+			x: side * (part.x + 1), y: 4 * down + part.yOff,
+			tilt: part.tiltOff + side * 3.4,
+		});
+		return [
+			[0, {}],
+			[.075, { ...m.lead, lookX: side, lookY: down, x: side, y: 1 }],
+			[.19, follow(m.turn)],
+			[.36, follow(m.hold)],
+			...(recovery.length ? recovery : [[.49, follow(m.ease)] as Key]),
+			[.68, {}],
+		];
+	}
 	return [
 		[0, {}],
 		[0.065, { lookX: m.lead.lookX, lookY: t * .94, x: m.lead.x, y: t * .9, right: m.lead.right, grip: m.lead.grip, breath: m.lead.breath }],
 		[0.18, matchPose(m.turn, t)],
 		[0.34, matchPose(m.hold, t)],
-		[0.47, matchPose(m.ease, t)],
+		...(recovery.length ? recovery : [[.47, matchPose(m.ease, t)] as Key]),
 		[0.68, {}],
 	];
 };
@@ -273,10 +292,10 @@ export function performanceOf() {
 	return {
 		get acting() { return beat !== null; },
 		get light(): Readonly<SpellLight> { return glow; },
-		cue(b: Beat, target = 0, depth = 1) {
+		cue(b: Beat, target = 0, depth = 1, across?: number) {
 			beatT = 0;
 			beatKind = b;
-			beat = b === 'rest' ? null : b === 'match' ? matchKeys(clamp(target, -1, 1), depth) : BEATS[b];
+			beat = b === 'rest' ? null : b === 'match' ? matchKeys(clamp(target, -1, 1), depth, across) : BEATS[b];
 		},
 		advance(ms: number, turbo: boolean, hex: boolean, stage = 0) {
 			let rem = Math.min(Math.max(0, ms) / 1000, 30);

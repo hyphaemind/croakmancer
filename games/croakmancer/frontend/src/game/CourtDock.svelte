@@ -332,7 +332,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr) 68px;
 		gap: 3px;
-		padding: 3px 5px;
+		padding: 1px 5px;
 	}
 	.stacked.landscape, .stacked.in-bonus { grid-template-rows: minmax(0, 1fr) 41px; }
 	.stacked.landscape .steps, .stacked.landscape .shortcuts, .stacked.in-bonus .shortcuts { grid-auto-flow: column; gap: 4px; }
@@ -346,11 +346,12 @@
 	.stacked .cast { flex-basis: clamp(59px, 19cqi, 84px); }
 	.stacked .bet-value { padding-inline: 2px; }
 	.stacked .petition-toggle img { width: 25px; }
-	.stacked :global(.label) { font-size: 11px; letter-spacing: .025em; }
+	.stacked :global(.label) { font-size: 12px; letter-spacing: .012em; }
 	.stacked :global(.amount) { font-size: clamp(16px, 4.2cqi, 18px); }
-	.stacked .summary { margin-top: 3px; font-size: clamp(12px, 3.5cqi, 14px); line-height: 1.16; }
-	.stacked .ledger :global(.label), .stacked .ledger :global(.amount) { line-height: 1.1; }
-	.stacked .ledger :global(.value) { gap: 0; }
+	.stacked .summary { margin-top: 2px; font-size: clamp(12px, 3.5cqi, 14px); line-height: 1.16; }
+	.stacked .ledger :global(.label) { line-height: 1.12; }
+	.stacked .ledger :global(.amount) { line-height: 1.1; }
+	.stacked .ledger :global(.value) { gap: 2px; }
 	.stacked .payout { padding-block: 0; }
 	.tight .audio { display: none; }
 	.compact:not(.tight) .ledger { gap: 3px; padding-inline-end: 2px; }
@@ -433,8 +434,8 @@
 	@keyframes cast-light { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 	.counting .payout :global(.amount) { color: #ccbda2; animation: none; }
 	.counting .station { filter: brightness(.78); }
-	.stacked.landscape { padding-block: 2px; gap: 2px; }
-	.stacked.landscape .summary { margin-top: 3px; font-size: 13px; }
+	.stacked.landscape { gap: 2px; }
+	.stacked.landscape .summary { margin-top: 2px; font-size: 13px; }
 	.stacked.landscape .ledger :global(.amount) { line-height: 1.22; }
 	.stacked.landscape .tool { width: 38px; height: 38px; }
 	.stacked:not(.landscape) .ledger .tool { width: 38px; height: 39px; }

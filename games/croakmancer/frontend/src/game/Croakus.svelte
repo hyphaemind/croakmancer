@@ -44,7 +44,13 @@
 				return;
 			}
 			if (key !== cue.key) {
-				actor.cue(cue.pose === 'idle' ? 'rest' : cue.pose, cue.target, court.chainDepth);
+				let across: number | undefined;
+				if (portrait && cue.pose === 'match' && court.matchCells.length) {
+					const cells = court.matchCells;
+					const column = cells.reduce((sum, cell) => sum + cell.reel + .5, 0) / cells.length;
+					across = (board.x + column * board.cell - place.left - place.w / 2) / (board.width / 2);
+				}
+				actor.cue(cue.pose === 'idle' ? 'rest' : cue.pose, cue.target, court.chainDepth, across);
 				key = cue.key;
 			}
 			const dt = last ? Math.min(100, now - last) : 0;
