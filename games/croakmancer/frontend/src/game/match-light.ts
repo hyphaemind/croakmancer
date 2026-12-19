@@ -20,7 +20,7 @@ export function focusStrength(read: number, release: number) {
 }
 
 type Ink = CanvasRenderingContext2D;
-type Cell = Position & { delay: number; angle: number; ink: string };
+type Cell = Position & { delay: number; angle: number; ink: 'jade' | 'amber' };
 
 export function matchDelay({ reel, row }: Position, depth = 1) {
 	switch (beatIndex(depth)) {
@@ -50,7 +50,7 @@ function diamond(c: Ink, x: number, y: number, size: number, color: string) {
 
 // Stamp one cached, transparent piece of champlevé around each recorded symbol.
 // Draw at twice the largest native cell size, including the burnished inside lip.
-function makeRim() {
+function makeRim(amber: boolean) {
 	const stamp = document.createElement('canvas');
 	stamp.width = stamp.height = 256;
 	const c = stamp.getContext('2d')!;
@@ -67,15 +67,15 @@ function makeRim() {
 	}
 	bevel('#14221f', 10);
 	bevel(metal, 7.5);
-	bevel('#07352d', 4.5);
-	bevel('#81f9c9', 2);
+	bevel(amber ? '#613310' : '#07352d', 4.5);
+	bevel('#81f9c9', 2.4);
 	c.save();
 	c.clip(frame);
 	// Keep the middle transparent, including on small portrait symbols.
 	const light = c.createRadialGradient(64, 64, 36, 64, 64, 82);
 	light.addColorStop(0, '#0b806000');
-	light.addColorStop(.64, '#0bad8052');
-	light.addColorStop(1, '#bbffdbb0');
+	light.addColorStop(.64, amber ? '#da952951' : '#0bad8052');
+	light.addColorStop(1, amber ? '#ffd185bc' : '#bbffdbb0');
 	c.fillStyle = light;
 	c.fillRect(0, 0, 128, 128);
 	c.shadowBlur = 19;
@@ -96,14 +96,25 @@ function makeRim() {
 	c.fillStyle = metal;
 	c.fill(new Path2D('M38 7Q55 8 64 1Q73 8 90 7Q75 9 64 18Q53 9 38 7Z'));
 	diamond(c, 64, 9, 5.35, '#152922');
-	diamond(c, 64, 9, 4.1, '#46dcab');
+	diamond(c, 64, 9, 4.1, amber ? '#ffae4e' : '#46dcab');
 	diamond(c, 63, 7, 1.7, '#fffce2');
 	diamond(c, 64, 121, 3.6, '#fcda89');
+	if (amber) {
+		// An engraved coronet on the third cascade, clear of the symbol face.
+		c.fillStyle = metal;
+		c.strokeStyle = '#51260f';
+		c.lineWidth = 1.3;
+		const crown = new Path2D('M47 3L57 9L64 1L71 9L81 3L76 16Q64 13 52 16Z');
+		c.fill(crown);
+		c.stroke(crown);
+		diamond(c, 64, 9, 3.6, '#104234');
+		diamond(c, 64, 8, 2.2, '#73ffbf');
+	}
 	return stamp;
 }
 
 export function illuminator(c: Ink) {
-	const rim = makeRim();
+	const rims = { jade: makeRim(false), amber: makeRim(true) };
 	const glow = document.createElement('canvas');
 	glow.width = glow.height = 96;
 	const g = glow.getContext('2d')!;
@@ -132,25 +143,49 @@ export function illuminator(c: Ink) {
 		for (const { reel, row, delay, angle, ink } of cells) {
 			const x = (reel + .5) * size, y = (row - .5) * size;
 			const t = matchPhase(read, delay);
-			const radius = size * (still ? .5 : .50 - .08 * release);
+			// The rim settles as the symbol lifts. Keep its centre fixed at any scale.
+			const radius = size * (still ? .5 : .5 - .04 * (1 - clamp(t * 3)) ** 2 - .08 * release);
 			if (opacity > 0) {
 				c.globalAlpha = opacity * (still ? strength : .3 + .7 * clamp(t * 5));
-				c.drawImage(rim, x - radius, y - radius, radius * 2, radius * 2);
+				c.drawImage(rims[ink], x - radius, y - radius, radius * 2, radius * 2);
 			}
 			if (still) continue;
-			// Two reflections trace the quadratic shoulders of the arch and meet at the jewel.
+			// Twin strokes climb the inset rail, follow its arch and meet at
+			// the stone. Use the same phase as the Pixi symbol, even after skip.
 			if (t > 0 && t < 1 && release === 0) {
-				const u = Math.min(1, t * 1.9);
-				const offset = (1 - u) * (58 + 28 * u) * size / 128;
-				const v = y + (22 * (1 - u) ** 2 - 59 + 4 * u) * size / 128;
+				const u = clamp(t / .72);
 				const gleam = Math.sin(t * Math.PI);
-				c.globalAlpha = .94 * gleam;
-				const span = size * (.19 + .23 * gleam);
+				const span = size * (.16 + .22 * gleam);
+				const crest = clamp((t - .58) / .42);
+				const flare = Math.sin(crest * Math.PI);
+				c.lineWidth = Math.max(1, size * .017);
+				c.strokeStyle = ink === 'amber' ? '#ffe091' : '#bdffe1';
 				for (let side = -1; side <= 1; side += 2) {
-					const px = x + side * offset;
-					c.drawImage(glow, px - span / 2, v - span / 2, span, span);
-					diamond(c, px, v, size * (.015 + .035 * gleam), '#ffffed');
-					if (u === 1) break;
+					c.globalAlpha = gleam;
+					c.beginPath();
+					let px = x, py = y;
+					for (let i = 6; i >= 0; i--) {
+						const q = clamp(u - i * .045);
+						const v = clamp((q - .55) / .45);
+						px = x + side * (1 - v) * (58 + 28 * v) * size / 128;
+						py = y + (45 - 82 * Math.min(1, q / .55) - 22 * (2 - v) * v + 4 * v) * size / 128;
+						c.lineTo(px, py);
+					}
+					c.stroke();
+					if (u === 1 && side === 1) break;
+					c.drawImage(glow, px - span / 2, py - span / 2, span, span);
+					diamond(c, px, py, size * (.013 + .024 * gleam), '#ffffed');
+					if (flare > 0) {
+						// Fine horizontal lens glint, clipped to the width of this tile.
+						const reach = size * .31 * flare;
+						c.globalAlpha = flare;
+						c.beginPath();
+						c.moveTo(px - reach, py);
+						c.lineTo(px, py - size * .018);
+						c.lineTo(px + reach, py);
+						c.lineTo(px, py + size * .018);
+						c.fill();
+					}
 				}
 			}
 			if (release <= 0 || release >= 1) continue;

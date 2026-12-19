@@ -85,7 +85,9 @@ describe('Croakus on the throne', () => {
 			return actor.advance(370, false, false);
 		};
 		const last = attention(4);
-		expect(last.tilt).toBeLessThan(attention(1).tilt - 1.5);
+		expect(last.tilt).toBeLessThan(attention(1).tilt - 3);
+		expect(last.y).toBeLessThan(attention(1).y - 3);
+		expect(last.right - last.left).toBeGreaterThan(.25);
 		expect(last.lookX).toBeGreaterThan(.7);
 		expect(last.jaw).toBeLessThan(.2);
 		expect(last.magic).toBe(0);
