@@ -76,10 +76,17 @@ it.each([[375, 812], [390, 844], [430, 932], [456, 921]])('centers the king and 
 	expect(dial.size).toBeGreaterThan(36);
 });
 
-it.each([[375, 812], [390, 844], [430, 932]])('retains the stacked title at %d × %d', (width, height) => {
-	const layout = courtLayout({ width, height });
-	for (const bonus of [false, true]) {
-		const board = aperture(layout, 6, bonus ? 7 : 5, bonus);
-		expect(splitHeader(board, width, width / 2, height * .073)).toBeNull();
-	}
+it.each([[375, 812], [390, 844], [430, 932]])('gives the king his own lane beside the seven-row bonus at %d × %d', (width, height) => {
+	const board = aperture(courtLayout({ width, height }), 6, 7, true);
+	const counters = width / 2;
+	const header = splitHeader(board, width, counters, height * .073, true);
+	expect(header).not.toBeNull();
+	if (!header) return;
+	const seat = throne(board, { width, height, portrait: true, top: 0, header }, true);
+	expect(seat.h).toBeGreaterThan(width * .34);
+	expect(seat.left + seat.w).toBeLessThan(header.titleX);
+	expect(seat.left + seat.w).toBeLessThan(header.slot.x);
+	expect(header.slot.size).toBeGreaterThanOrEqual(36);
+	expect(header.slot.x + header.slot.size).toBeLessThan(width - header.meterInset - counters);
+	expect(height - seat.bottom).toBeLessThan(board.envelopeTop);
 });

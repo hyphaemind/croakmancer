@@ -71,9 +71,10 @@ export function stageRewards(stage: number, t: T) {
 export const spellIds = M.hexWheel.spells as ('fireball' | 'transmute' | 'toadStorm' | 'dud')[];
 
 /** One-line effect of a spell (result card, help, rules). */
-export function spellEffect(spell: string, t: T) {
+export function spellEffect(spell: string, t: T, stage = 0) {
 	const w = M.hexWheel;
-	return t(`spellEffect_${spell}`, { min: w.toadCount[0], max: w.toadCount.at(-1) ?? 1, low: w.plates[0], high: w.plates.at(-1) ?? 1 });
+	const min = Math.max(w.toadCount[0], M.backfire.minToads[String(stage)] ?? 1);
+	return t(`spellEffect_${spell}`, { min, max: w.toadCount.at(-1) ?? 1, low: w.plates[0], high: w.plates.at(-1) ?? 1 });
 }
 
 /** Rules tab sections (info panel). */

@@ -6,11 +6,12 @@
 	import { aperture, asset } from './presentation';
 
 	type Props = {
+		settled?: { stake: string; net: string };
 		controller: SlotController; castAmount: string; payout: string; running: boolean; payoutHighlighted: boolean;
 		ante: boolean; feature: boolean; petition: boolean; blocked: boolean;
 		onspin: () => void; onamount: () => void; onmenu: () => void; onbonus: () => void; onauto: () => void; onpetition: () => void;
 	};
-	const { controller: c, castAmount, payout, running, payoutHighlighted, ante, feature, petition, blocked, onspin, onamount, onmenu, onbonus, onauto, onpetition }: Props = $props();
+	const { controller: c, settled, castAmount, payout, running, payoutHighlighted, ante, feature, petition, blocked, onspin, onamount, onmenu, onbonus, onauto, onpetition }: Props = $props();
 	const t = (key: string, vars?: Record<string, string | number>) => c.i18n.t(key, vars);
 	const court = courtOf(c.view);
 	function payoutAnchor(node: HTMLElement) {
@@ -22,7 +23,7 @@
 		const layout = c.ui.layout;
 		if (!layout) return null;
 		const frame = aperture(layout, boardConfig.reels, court.rows || boardConfig.rows[0], c.view.scene === 'free').dock;
-		const minimum = frame.stacked ? 424 : c.view.scene === 'free' ? 492 : 612;
+		const minimum = frame.stacked ? (layout.orientation === 'portrait' ? 424 : 536) : c.view.scene === 'free' ? 492 : 664;
 		if (frame.width >= minimum) return frame;
 		const width = Math.min(minimum, layout.width - 12);
 		const x = Math.max(6, Math.min(layout.width - width - 6, frame.x + (frame.width - width) / 2));
@@ -40,12 +41,19 @@
 </script>
 
 {#if dock}
-	<div class="bar dock" class:stacked={dock.stacked} class:narrow={dock.width < 275} class:tight={dock.width < (dock.stacked ? 335 : 720)} class:in-bonus={c.view.scene === 'free'} role="group" aria-label={t('castControls')}
+	<div class="bar dock" class:stacked={dock.stacked} class:landscape={dock.stacked && c.ui.layout?.orientation === 'landscape'} class:narrow={dock.width < 275}
+		class:tight={dock.width < (dock.stacked ? 335 : 720)} class:compact={!dock.stacked && dock.width < 790} class:in-bonus={c.view.scene === 'free'} role="group" aria-label={t('castControls')}
 		style:left={`${dock.x}px`} style:top={`${dock.top}px`} style:width={`${dock.width}px`} style:height={`${dock.height}px`}>
 		<div class="ledger">
 			<button type="button" class="tool info" aria-label={t('menu')} title={t('menu')} aria-haspopup="dialog" onclick={onmenu}><Icon name="menu" /></button>
-			<div class="credits"><ValueDisplay label={t('fictionalBalance')} value={c.session?.balance ? c.money(c.session.balance.amount) : '-'} align="left" /></div>
-			<div class="payout" use:payoutAnchor class:highlighted={payoutHighlighted}><ValueDisplay label={t(running ? 'payoutRunning' : 'payoutLast')} value={payout} align="left" /></div>
+			<div class="credits">
+				<ValueDisplay label={t('fictionalBalance')} value={c.session?.balance ? c.money(c.session.balance.amount) : '-'} align="left" />
+				{#if settled}<span class="summary"><span>{t('roundStake')}</span> {settled.stake}</span>{/if}
+			</div>
+			<div class="payout" use:payoutAnchor class:highlighted={payoutHighlighted}>
+				<ValueDisplay label={t(running ? 'payoutRunning' : 'payoutLast')} value={payout} align="left" />
+				{#if settled}<span class="summary"><span>{t('roundNet')}</span> {settled.net}</span>{/if}
+			</div>
 			<button class="tool audio" type="button" aria-label={t('sound')} title={t(c.ui.muted ? 'soundOff' : 'soundOn')} aria-pressed={!c.ui.muted}
 				onclick={() => { c.toggleSound(); if (!c.ui.muted) c.sound.play('page_turn'); }}>
 				<Icon name={c.ui.muted ? 'mute' : 'sound'} />
@@ -126,7 +134,7 @@
 
 <style>
 	.dock {
-		--tool: 29px;
+		--tool: 34px;
 		--trim: #cc9f56;
 		--rule: #7758389e;
 		--command: min(59px, 100%);
@@ -134,9 +142,9 @@
 		position: absolute;
 		box-sizing: border-box;
 		display: grid;
-		grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.47fr);
 		gap: 8px;
-		padding: 7px;
+		padding: 3px 7px;
 		border: 1px solid var(--trim);
 		border-radius: 5px;
 		background: linear-gradient(175deg, #302739, #171521 58%, #211c2b);
@@ -155,14 +163,16 @@
 	.payout { border-inline-start: 1px solid #9d774680; padding-inline-start: 9px; padding-block: 2px; border-radius: 0 4px 4px 0; background: linear-gradient(180deg, #0d09125e, #15101d3b); }
 	.payout.highlighted { border-inline-start-color: #62f0b26b; background: linear-gradient(180deg, #0d211b73, #111d1a40); }
 	.dock :global(.label) { font: 600 clamp(10px, .8vw, 12px)/1.2 var(--ui-font-body); letter-spacing: .08em; color: var(--court-label); }
-	.dock :global(.amount) { font: 700 clamp(15px, 1.35vw, 22px)/1.12 var(--ui-font-body); font-variant-numeric: tabular-nums; color: var(--paper); }
-	.credits :global(.label) { color: #b49c78; }
+	.dock :global(.amount) { font: 700 clamp(15px, 2.25cqi, 22px)/1.12 var(--ui-font-body); font-variant-numeric: tabular-nums; color: var(--paper); }
+	.credits :global(.label) { color: #ddc59f; }
+	.summary { display: block; margin-top: 3px; font-family: var(--ui-font-body); font-size: clamp(11px, 1.55cqi, 14px); line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; color: #fff1d4; }
+	.summary span { color: #dec398; font-family: inherit; font-size: max(10px, .88em); font-weight: 650; letter-spacing: .03em; text-transform: uppercase; }
 	.credits :global(.amount) { color: #dfd0b6; font-weight: 650; }
 	.payout :global(.label) { color: #dfc08c; font-weight: 700; }
 	.payout :global(.amount) { color: #fff8e8; font-weight: 800; }
 	.payout.highlighted :global(.amount) { color: var(--jade); animation: pay-flash 400ms ease-out; }
 	@keyframes pay-flash { from { text-shadow: 0 0 12px #62f0b2b3; } to { text-shadow: none; } }
-	.dock:not(.stacked) .credits { flex-grow: 1.1; }
+	.dock:not(.stacked) .payout { padding-inline-start: 4px; flex-grow: 1.15; }
 	.dock:not(.stacked) .ledger :global(.label) { letter-spacing: .035em; font-size: clamp(10px, 1.35cqi, 12px); }
 	.dock:not(.stacked) .ledger .credits :global(.amount) { font-size: clamp(14px, 1.85cqi, 20px); }
 	.dock:not(.stacked) .ledger .payout :global(.amount) { font-size: clamp(16px, 2.25cqi, 23px); }
@@ -318,27 +328,33 @@
 	.cast.bonus-spin:disabled .cast-plate { background: linear-gradient(172deg, #987aad 0%, #624678 48%, #2e1b3c 100%); }
 	.cast.bonus-spin:disabled .cast-face { background: linear-gradient(180deg, #4b3861, #2e1f3e); box-shadow: inset 0 1px #d7b2f533, inset 0 -2px #14082199; }
 	.stacked {
-		--tool: 24px;
 		--command: 100%;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-rows: minmax(0, 1fr) minmax(0, 1.22fr);
-		gap: 5px;
-		padding: 4px 5px 5px;
+		grid-template-rows: minmax(0, 1fr) 70px;
+		gap: 3px;
+		padding: 3px 5px;
 	}
+	.stacked.landscape, .stacked.in-bonus { grid-template-rows: minmax(0, 1fr) 41px; }
+	.stacked.landscape .steps, .stacked.landscape .shortcuts, .stacked.in-bonus .shortcuts { grid-auto-flow: column; gap: 4px; }
 	.stacked .ledger { border-inline-end: 0; border-bottom: 1px solid var(--rule); padding-inline-end: 0; }
-	.stacked .payout { flex: 0 1 46%; }
+	.stacked .payout { flex: 1 1 0; }
 	.stacked .ledger, .stacked .station { gap: 4px; }
-	.stacked .tool.info { width: 36px; height: 33px; }
+	.stacked .tool.info { width: 36px; height: 34px; }
 	.stacked .audio { height: 34px; }
 	.stacked .shortcuts { padding-inline: 2px; }
-	.stacked .feature { gap: 3px; padding-inline: 6px; }
+	.stacked .feature { gap: 3px; padding-inline: 4px; }
 	.stacked .cast { flex-basis: clamp(59px, 19cqi, 84px); }
 	.stacked .bet-value { padding-inline: 2px; }
 	.stacked .petition-toggle img { width: 25px; }
-	.stacked :global(.label) { font-size: 10px; }
-	.stacked :global(.amount) { font-size: clamp(.88rem, 3.8vw, 1.08rem); }
-	.stacked .credits :global(.amount) { font-size: clamp(.84rem, 3.5vw, 1rem); }
+	.stacked :global(.label) { font-size: 11px; letter-spacing: .025em; }
+	.stacked :global(.amount) { font-size: clamp(16px, 4.2cqi, 18px); }
+	.stacked .summary { margin-top: 1px; font-size: clamp(12px, 3.5cqi, 14px); line-height: 1.1; }
+	.stacked .ledger :global(.label), .stacked .ledger :global(.amount) { line-height: 1.1; }
+	.stacked .ledger :global(.value) { gap: 0; }
+	.stacked .payout { padding-block: 0; }
 	.tight .audio { display: none; }
+	.compact:not(.tight) .ledger { gap: 3px; padding-inline-end: 2px; }
+	.compact:not(.tight) :is(.info, .audio) { width: var(--tool); }
 	.in-bonus.narrow .payout { flex: 1 1 0; }
 	.in-bonus.narrow .tool.info { width: 32px; }
 	.in-bonus.narrow :global(.amount) { font-size: .875rem; }
@@ -349,7 +365,9 @@
 		.petition-toggle { flex-basis: 52px; padding: 2px 2px 3px; font-size: 12px; }
 		.petition-toggle img { width: 26px; }
 	}
-	@container (width < 660px) {
+	@container (width < 820px) {
+		.dock:not(.stacked) .cast { flex-basis: 12cqi; font-size: 3.5cqi; }
+		.dock:not(.stacked) .feature { font-size: clamp(13px, 1.95cqi, 16px); padding-inline: 6px; }
 		.dock:not(.stacked) .feature img { display: none; }
 		.dock:not(.stacked) .station { gap: 4px; }
 		.dock:not(.stacked) .bet-value { padding-inline: 2px; }
@@ -358,14 +376,24 @@
 		.dock:not(.stacked) .cast { flex-basis: 56px; font-size: 20px; }
 		.dock:not(.stacked) .feature { padding-inline: 4px; font-size: 12px; }
 		.dock:not(.stacked) .ledger { gap: 3px; padding-inline-end: 2px; }
-		.dock:not(.stacked) .payout { padding-inline-start: 4px; }
 		.dock:not(.stacked) .tool.info { width: 32px; }
 		.dock:not(.stacked) .ledger :global(.amount) { font-size: 14px; }
+	}
+	@container (width < 400px) {
+		.stacked .station { gap: 3px; }
+		.stacked .feature { grid-auto-flow: row; align-content: center; width: 55px; }
+		.stacked .feature span { white-space: normal; }
+		.stacked .cast { flex-basis: 58px; font-size: 20px; }
 	}
 	@container (width < 360px) {
 		.stacked .feature img { display: none; }
 		.stacked .petition-toggle { flex-basis: 49px; padding: 2px; font-size: 11px; }
-		.stacked .feature { padding-inline: 4px; }
+		.stacked .feature { padding-inline: 2px; width: 49px; }
+		.stacked .cast { flex-basis: 54px; }
+		.stacked .shortcuts { padding-inline: 0; border: 0; }
+		.stacked .station { gap: 2px; }
+		.stacked .bet-value { padding-inline: 0; }
+		.stacked .bet-value :global(.amount) { font-size: 15px; }
 	}
 	@media (hover: hover) {
 		.tool:enabled:hover:not(:active) { filter: brightness(1.13); }

@@ -4,7 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path("artifacts/croakmancer/demo").resolve()
 SHOTS = ROOT.parent / "browser-review"
@@ -42,6 +42,61 @@ def observe_cast(page):
     }""")
 
 
+def check_receipt(dock, payout, net):
+    expect(dock.locator('.credits .summary:visible')).to_have_text('Stake $1.00')
+    expect(dock.locator('.payout .label:visible')).to_have_text('Last payout')
+    expect(dock.locator('.payout .amount:visible')).to_have_text(payout)
+    expect(dock.locator('.payout .summary:visible')).to_have_text(f'Net {net}')
+
+
+def check_stacked_receipt(page, dock):
+    # Use a paid cascade so that the signed net and both summaries are present.
+    page.evaluate("""async () => {
+        const {base} = await (await fetch('./demo-rounds/index.json')).json();
+        const cursor = base.ids.indexOf(98707);
+        if (cursor < 0) throw new Error('Missing four-cascade fixture');
+        window.__studio.options.transport.queue('base', cursor);
+    }""")
+    dock.locator('.cast').click()
+    page.wait_for_function("window.__studio.canBet && window.__studio.session.balance.amount === 1002400000")
+    check_receipt(dock, '$3.40', '+$2.40')
+    for width, height in [(320, 568), (436, 915), (456, 921), (844, 390), (390, 844)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        page.wait_for_function("""() => window.__studio.ui.layout?.width === innerWidth &&
+            window.__studio.ui.layout?.height === innerHeight""")
+        clearance = dock.locator('.ledger').evaluate("""async ledger => {
+            await document.fonts.ready;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const box = ledger.getBoundingClientRect();
+            const style = getComputedStyle(ledger);
+            const top = box.top + parseFloat(style.borderTopWidth);
+            const bottom = box.bottom - parseFloat(style.borderBottomWidth);
+            return ['credits', 'payout'].flatMap(field => ['label', 'amount', 'summary'].map(part => {
+                const text = document.createRange();
+                text.selectNodeContents(ledger.querySelector('.' + field + ' .' + part));
+                const ink = text.getBoundingClientRect();
+                return {field, part, gap: Math.min(ink.top - top, bottom - ink.bottom)};
+            }));
+        }""")
+        assert all(line['gap'] >= 1 for line in clearance), (width, height, clearance)
+        assert dock.locator('button:visible').evaluate_all("""buttons => buttons.every(button => {
+            const {width, height} = button.getBoundingClientRect();
+            return Math.min(width, height) >= 34;
+        })"""), f'A stacked dock target is smaller than 34px at {width}x{height}'
+        if width == 320:
+            assert dock.locator('.audio').is_hidden()
+            dock.locator('.info').click()
+            mute = page.locator('dialog[open] .settings .switch').first
+            pressed = mute.get_attribute('aria-pressed')
+            mute.press('Enter')
+            expect(mute).not_to_have_attribute('aria-pressed', pressed)
+            mute.press('Space')
+            expect(mute).to_have_attribute('aria-pressed', pressed)
+            page.keyboard.press('Escape')
+        if width == 436:
+            page.screenshot(path=SHOTS / '436-cascade-receipt.png')
+
+
 def check_refill(page, dock):
     assert page.evaluate('window.survivors.every(Boolean)'), "Surviving symbols were replaced during the refill"
     assert page.evaluate("window.cues.some(([cue, status]) => cue === 'cast_rune' && status === 'playing')")
@@ -49,6 +104,7 @@ def check_refill(page, dock):
     page.evaluate("window.cues.length = 0")
     dock.locator('.cast').click()
     page.wait_for_function("window.__studio.canBet && window.__studio.session.balance.amount === 999000000")
+    check_receipt(dock, '$0.00', '-$1.00')
     cues = page.evaluate("window.cues.map(([cue]) => cue)")
     assert cues.count('seal_wood') in (1, 2) and 'match_glass' not in cues, cues
     assert 'win_small' not in cues and 'win_nice' not in cues
@@ -91,6 +147,7 @@ def check(browser, url, width, height, reduced=False):
         motion = page.evaluate("window.openingMotion")
         assert not motion, f"Unexpected animation before entering the library: {motion}"
         shot("library")
+        assert not page.evaluate("window.openingMotion"), "Opening moved before Enter"
         enter.click()
         dock = page.locator(".dock")
         dock.wait_for()
@@ -129,7 +186,7 @@ def check(browser, url, width, height, reduced=False):
         })"""), "A control overflows the dock"
 
         def check_values():
-            assert dock.locator('.label, .amount').evaluate_all("""nodes => nodes.length >= 6 && nodes.every(el => {
+            assert dock.locator('.label, .amount, .summary').evaluate_all("""nodes => nodes.length >= 6 && nodes.every(el => {
                 const text = document.createRange();
                 text.selectNodeContents(el);
                 const box = el.getBoundingClientRect();
@@ -170,11 +227,32 @@ def check(browser, url, width, height, reduced=False):
         dock.locator(".cast").click()
         page.wait_for_function("""() => window.__studio.session.status === 'ready' &&
             document.querySelector('.round-announcement').textContent.trim().length > 0""")
+        check_receipt(dock, '$1.00', '$0.00')
+        check_values()
         shot("settled")
         beats = page.evaluate('window.beats')
         assert 'cast' in beats and 'match' in beats and 'cheer' not in beats, beats
         if width == 1440:
+            audio = dock.locator('.audio')
+            for w, h in [(1260, 768), (1300, 768), (width, height)]:
+                page.set_viewport_size({'width': w, 'height': h})
+                page.wait_for_function('([w, h]) => window.__studio.ui.layout?.width === w && '
+                                       'window.__studio.ui.layout?.height === h', arg=[w, h])
+                assert audio.is_visible(), f'Dock sound control is hidden at {w}x{h}'
+                assert dock.locator('button:visible').evaluate_all("""buttons => buttons.every(button => {
+                    const {width, height} = button.getBoundingClientRect();
+                    return Math.min(width, height) >= 34;
+                })"""), f'A dock target is smaller than 34px at {w}x{h}'
+                pressed = audio.get_attribute('aria-pressed')
+                assert pressed in ('true', 'false')
+                audio.press('Enter')
+                expect(audio).not_to_have_attribute('aria-pressed', pressed)
+                audio.press('Space')
+                expect(audio).to_have_attribute('aria-pressed', pressed)
+                check_values()
             check_refill(page, dock)
+        if width == 390:
+            check_stacked_receipt(page, dock)
         if height < 500:
             assert not errors, errors
             print(f'Smoke {width}x{height}: landscape Turbo, cast and neutral match')

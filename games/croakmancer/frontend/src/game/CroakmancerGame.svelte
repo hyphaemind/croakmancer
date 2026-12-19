@@ -71,6 +71,10 @@
 	const petitionAvailable = $derived(ante || offered('ante'));
 	const castCost = $derived(session ? c.totalCost(ante ? 'ante' : 'base') : 0);
 	const castAmount = $derived(c.money(castCost));
+	const receipt = $derived(result ? {
+		stake: c.money(result.stake),
+		net: (result.net > 0 ? '+' : result.net < 0 ? '-' : '') + c.money(Math.abs(result.net)),
+	} : undefined);
 	const art = (name: string) => `url('${asset(name)}')`;
 	const info = $derived.by(() => {
 		if (!session && !c.replay) return null;
@@ -286,7 +290,7 @@
 	{:else if c.ui.phase === 'ready' && session}
 		<div class="controls" bind:this={controls}>
 		{#if __STUDIO_DEMO__}
-			<CourtDock {controller} {castAmount} {ante} running={busy}
+			<CourtDock {controller} {castAmount} settled={busy ? undefined : receipt} {ante} running={busy}
 				payout={c.money(payoutAmount)} {payoutHighlighted} feature={offeredModes.length > 0 && scene === 'base'}
 				petition={petitionAvailable && scene === 'base'} onpetition={() => (dialog = 'petition')}
 				blocked={session.status === 'error'} onspin={onSpin}
@@ -347,7 +351,7 @@
 				{#if outcome !== 'even'}{t(`result_${outcome}`)}.{/if}
 				{t('roundStake')}: {c.money(result.stake)}.
 				{t('roundPayout')}: {c.money(result.payout)}.
-				{t('roundNet')}: {result.net > 0 ? '+' : result.net < 0 ? '-' : ''}{c.money(Math.abs(result.net))}.
+				{t('roundNet')}: {receipt?.net}.
 				{t('roundBalance')}: {c.money(result.balance)}.
 				{result.winningSymbols?.length ? t('roundWinningSymbols', { symbols: winningNames(result.winningSymbols) }) : !result.bonusSpins ? t('roundNoMatch') : ''}
 				{#if result.bonusSpins}{t('roundBonusSpins', { count: result.bonusSpins })}{/if}

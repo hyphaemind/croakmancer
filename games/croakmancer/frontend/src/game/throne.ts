@@ -6,9 +6,9 @@ type Board = ReturnType<typeof aperture>;
 
 // Short portrait headers put the wordmark beside the throne. Reserve the full
 // circle even when the wheel leaves its slot for a spell.
-export function splitHeader(board: Board, width: number, counterWidth: number, wheelSize: number) {
+export function splitHeader(board: Board, width: number, counterWidth: number, wheelSize: number, bonus = false) {
 	const room = board.envelopeTop;
-	if (room >= width * .41) return null;
+	if (room >= width * (bonus ? .56 : .41)) return null;
 	const edge = Math.max(6, width * .02);
 	const lane = Math.min(width * .30, room - 10);
 	const titleX = edge + lane + 6;

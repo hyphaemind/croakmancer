@@ -65,17 +65,17 @@
 </div>
 
 <style>
-	.settings { display: grid; gap: 7px; font: 650 14px/1.25 var(--ui-font-body); }
+	.settings { --etch: #b187574f; display: grid; gap: 7px; font: 650 .875rem/1.3 var(--ui-font-body); }
 	nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 5px; }
-	button, label { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 12px; font: inherit; color: var(--paper); }
-	button { background: linear-gradient(110deg, #30283c, #231e2d); border: 1px solid #725739; border-radius: 7px; cursor: pointer; }
-	nav button { padding-block: 12px; justify-content: center; background: radial-gradient(ellipse at bottom, #653478, #342440); border-color: #c09670; }
-	button:enabled:hover { border-color: #ffdb89; background-color: #45344e; }
+	button, label { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 12px; font: inherit; color: var(--paper); overflow-wrap: anywhere; }
+	button { background: linear-gradient(145deg, #2c2436, #1f1a28); border: 1px solid #8f6b45; border-radius: 5px; cursor: pointer; box-shadow: inset 0 0 0 1px #0e0b1680; }
+	nav button { padding-block: 12px; justify-content: center; background: radial-gradient(ellipse at bottom, #4b2b5c, #2b2036); border-color: #c09670; }
+	button:enabled:hover { border-color: #f6d99e; background-color: #39304a; }
 	button:active { box-shadow: inset 0 3px 8px #08060b99; }
 	button:disabled { opacity: .55; cursor: default; }
 	.settings :global(svg) { flex: 0 0 22px; width: 22px; height: 22px; color: #ffdb8a; }
 	nav, label span { font: inherit; }
-	label { display: grid; grid-template-columns: 22px 1fr minmax(68px, 40%) 4ch; min-height: 36px; }
+	label { display: grid; grid-template-columns: 22px 1fr minmax(68px, 40%) 4ch; min-height: 44px; align-items: center; column-gap: 10px; }
 	input { cursor: pointer; width: 100%; height: 32px; min-width: 0; margin: 0; accent-color: #ffca62; }
 	b { margin-left: auto; font: 700 12px var(--ui-font-body); font-variant-numeric: tabular-nums; color: #ffdc98; }
 	i { flex: 0 0 36px; border-radius: 16px; padding: 3px; margin-left: auto; background: #50465b; }
@@ -85,8 +85,7 @@
 	:focus-visible { outline: 2px solid #ffdb89; outline-offset: 2px; }
 	@media (prefers-reduced-motion: no-preference) { i::after { transition: transform .14s ease-out; } }
 	@media (max-width: 400px) {
-		.settings { font-size: 12px; }
-		label, button { padding-inline: 4px; gap: 6px; }
+		label, button { padding-inline: 6px; gap: 8px; }
 		label { grid-template-columns: 20px 1fr minmax(60px, 33%) 4ch; }
 	}
 </style>

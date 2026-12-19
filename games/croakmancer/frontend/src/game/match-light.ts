@@ -2,6 +2,15 @@ import type { Position } from 'studio-slot-core';
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
+const CADENCE = [
+	{ read: 490, clear: 126 },
+	{ read: 390, clear: 92 },
+	{ read: 545, clear: 112 },
+	{ read: 420, clear: 78 },
+];
+const beatIndex = (depth: number) => Math.max(0, Math.min(CADENCE.length - 1, depth - 1));
+export const matchCadence = (depth: number) => CADENCE[beatIndex(depth)];
+
 /** A brief lift that settles before the count. No jump to base scale during a tumble. */
 export const lift = (p: number) => p <= 0 || p >= 1 ? 0 : Math.sin(Math.PI * Math.sqrt(p)) ** 2;
 
@@ -11,15 +20,21 @@ export function focusStrength(read: number, release: number) {
 }
 
 type Ink = CanvasRenderingContext2D;
-type Cell = Position & { delay: number; angle: number };
+type Cell = Position & { delay: number; angle: number; ink: string };
 
-// The same diagonal wave drives both the engraved crest and the original Pixi art.
-export const matchDelay = ({ reel, row }: Position) => (reel + (row - 1) * .38) * .033;
+export function matchDelay({ reel, row }: Position, depth = 1) {
+	switch (beatIndex(depth)) {
+		case 1: return (5 - reel + (row - 1) * .38) * .033;
+		case 2: return (7 - row + reel * .25) * .034;
+		case 3: return Math.abs(reel - 2.5) * .028;
+		default: return (reel + (row - 1) * .38) * .033;
+	}
+}
 export const matchPhase = (read: number, delay: number) => clamp((read - delay) * 1.42);
 
-export function engraving(cells: Position[]) {
+export function engraving(cells: Position[], depth = 1) {
 	return cells.map(({ reel, row }): Cell => ({
-		reel, row, delay: matchDelay({ reel, row }), angle: (reel * 7 + row * 23) * .47,
+		reel, row, delay: matchDelay({ reel, row }, depth), ink: depth >= 3 ? 'amber' : 'jade', angle: (reel * 7 + row * 23) * .47,
 	}));
 }
 
@@ -114,7 +129,7 @@ export function illuminator(c: Ink) {
 			c.clearRect(Math.round(reel * size), Math.round((row - 1) * size), Math.ceil(size), Math.ceil(size));
 		}
 		const opacity = 1 - clamp(release * 2.2);
-		for (const { reel, row, delay, angle } of cells) {
+		for (const { reel, row, delay, angle, ink } of cells) {
 			const x = (reel + .5) * size, y = (row - .5) * size;
 			const t = matchPhase(read, delay);
 			const radius = size * (still ? .5 : .50 - .08 * release);
@@ -141,13 +156,13 @@ export function illuminator(c: Ink) {
 			if (release <= 0 || release >= 1) continue;
 			// Enamel separates into two small flecks. Angles depend only on cell position.
 			const arc = Math.sin(Math.PI * release);
-			const reach = (.07 + .39 * release) * size;
+			const reach = (ink === 'amber' ? .45 - .36 * release : .07 + .39 * release) * size;
 			c.globalAlpha = arc;
 			for (let i = 0; i < 2; i++) {
 				const a = angle + i * Math.PI + release * .88;
 				const u = x + Math.cos(a) * reach, v = y + Math.sin(a) * reach - .2 * size * arc;
 				c.drawImage(glow, u - .105 * size, v - .105 * size, .21 * size, .21 * size);
-				diamond(c, u, v, (.014 + .035 * arc) * size, i ? '#ffec9e' : '#b3ffe1');
+				diamond(c, u, v, (.014 + .035 * arc) * size, i ? '#ffec9e' : ink === 'amber' ? '#ffa33e' : '#b3ffe1');
 			}
 			const d = size * (.42 + .29 * arc);
 			c.globalAlpha = Math.min(.65, 4 * release) * (1 - release);
