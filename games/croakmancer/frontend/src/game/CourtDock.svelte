@@ -41,7 +41,7 @@
 </script>
 
 {#if dock}
-	<div class="bar dock" class:stacked={dock.stacked} class:landscape={dock.stacked && c.ui.layout?.orientation === 'landscape'} class:narrow={dock.width < 275}
+	<div class="bar dock" class:stacked={dock.stacked} class:roomy={dock.stacked && dock.height >= 158} class:landscape={dock.stacked && c.ui.layout?.orientation === 'landscape'} class:narrow={dock.width < 275}
 		class:tight={dock.width < (dock.stacked ? 335 : 720)} class:compact={!dock.stacked && dock.width < 790} class:in-bonus={c.view.scene === 'free'} class:counting={!!court.tribute && !court.tribute.landed} role="group" aria-label={t('castControls')}
 		style:left={`${dock.x}px`} style:top={`${dock.top}px`} style:width={`${dock.width}px`} style:height={`${dock.height}px`}>
 		<div class="ledger">
@@ -445,6 +445,14 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.payout.adding { animation: receive .36s ease-out both; }
 	}
+	.stacked.roomy { grid-template-rows: minmax(0, 1fr) 90px; }
+	.stacked.roomy .station .tool, .stacked.roomy .ledger .tool { width: 44px; height: 44px; }
+	.stacked.roomy .station { gap: 3px; }
+	.stacked.roomy .bet-value { padding-inline: 0; }
+	.stacked.roomy .cast { flex-basis: 60px; }
+	.stacked.roomy .shortcuts { padding-inline: 1px; }
+	.stacked.roomy .feature, .stacked.roomy .petition-toggle { font-size: 12px; }
+	.stacked.roomy .feature img { display: block; }
 	@keyframes receive {
 		0%, 100% { box-shadow: none; }
 		54% { box-shadow: inset 3px 0 #f7d891, inset 13px 0 16px #cb983731; }

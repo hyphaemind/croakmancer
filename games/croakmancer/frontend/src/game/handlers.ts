@@ -178,7 +178,8 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 		if (skip()) return;
 		if (large) ctx.sound.play('wheel_stop');
 		const { spell_good, spell_transmute } = ctx.config.sounds;
-		if (prelude(e.spell, spell_good?.src[0], spell_transmute?.src[0])) ctx.sound.play('spell_good');
+		if (large && e.spell === 'toadStorm') ctx.sound.play('storm_reed');
+		else if (prelude(e.spell, spell_good?.src[0], spell_transmute?.src[0])) ctx.sound.play('spell_good');
 		if (large) s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
 		await wait(ctx.clock, large ? 620 : 160, signal);
 	} finally {
