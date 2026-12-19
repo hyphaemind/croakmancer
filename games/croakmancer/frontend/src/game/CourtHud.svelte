@@ -598,6 +598,12 @@
 		font: 750 clamp(16px, 2.85vmin, 30px)/1.2 var(--ui-font-body); font-variant-numeric: tabular-nums;
 		color: var(--gold); animation: card-in .24s var(--ease-pop) both;
 	}
+	.bonus:not(.portrait) .equation {
+		--tally-width: min(16em, 94vw, max(204px, var(--frame-w)));
+		width: var(--tally-width);
+		margin-left: min(0px, (var(--frame-w) - var(--tally-width)) / 2);
+		animation-timing-function: ease-out;
+	}
 	.equation > div { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .15em .32em; }
 	.equation span { white-space: nowrap; }
 	.tally-heading { font: 800 1em/1 var(--ui-font-marquee); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px #301b21; }
@@ -627,7 +633,7 @@
 		64% { transform: perspective(180px) rotateX(9deg) translateY(4%); }
 	}
 	@media (max-height: 440px) and (orientation: landscape) {
-		.equation { padding: .24em .45em; }
+		.equation { padding: .24em .45em; margin-top: 10px; }
 		.terms { margin: .12em 0; }
 		.equation .formula { padding-top: .08em; }
 	}
@@ -755,7 +761,7 @@
 	.portrait.split.bonus .counters { right: var(--meter-inset); top: auto; bottom: calc(100% - var(--envelope-top) + var(--tag-space)); }
 	.portrait.split .spell-tag.under { right: var(--meter-inset); }
 	@media (max-height: 740px) {
-		.portrait.split.bonus { --tag-space: 22px; }
+		.portrait.split.bonus { --tag-space: 24px; }
 	}
 	.portrait.compact .counters { padding: 4px 6px; }
 	.portrait.compact .meters .panel { padding: 4px; }
@@ -787,11 +793,17 @@
 		.pips { height: 18px; }
 		.counters small { letter-spacing: 0; }
 	}
-	@media (max-height: 340px) and (orientation: landscape) {
-		.groups { gap: 3px; }
-		.group { padding: 2px; }
-		.group b { font-size: 8px; }
-	}
+	@media (max-height: 380px) and (orientation: landscape) {
+			.bonus:not(.portrait) .bonus-rail { top: 5px; height: auto; --hud-gap: 3px; }
+			.bonus-rail .panel { padding-block: 3px; }
+			.bonus:not(.portrait) .counters { gap: 1px; margin-left: max(0px, 176px - var(--frame-w)); }
+			.bonus:not(.portrait) .hoard { row-gap: 0; }
+			.groups { gap: 3px; margin-top: 2px; }
+			.group { padding: 1px; }
+			.group b { margin-top: 0; font-size: 10px; }
+			.pips { height: 15px; }
+			.next-reward { margin-top: 2px; }
+		}
 
 	@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 	/* Desktop candle arcade. Keep room for the longest reward as the stage changes. */
