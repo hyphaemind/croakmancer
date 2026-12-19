@@ -85,6 +85,11 @@ def check_stacked_receipt(page, dock):
         })"""), f'A stacked dock target is smaller than 34px at {width}x{height}'
         assert dock.locator('.ledger .label').evaluate_all("""labels => labels.length === 2 &&
             labels.every(label => parseFloat(getComputedStyle(label).fontSize) >= 12)"""), (width, height)
+        if width >= 375 and height >= max(740, width * 1.7):
+            assert dock.locator('.tool:visible').evaluate_all("""buttons => buttons.length >= 6 && buttons.every(el => {
+                const r = el.getBoundingClientRect();
+                return Math.min(r.width, r.height) >= 44 && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+            })"""), (width, height)
         if width == 320:
             dock.locator('.feature').click()
             offer = page.locator('dialog[open] .bonus-card[data-mode="bribe"]')

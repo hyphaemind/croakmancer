@@ -61,7 +61,8 @@ export function aperture(layout: Pick<Layout, 'width' | 'height' | 'orientation'
 	// Spend four pixels of the bottom inset on the stacked receipt. The top
 	// stays anchored, so the legend and reel aperture do not move on settlement.
 	const receiptSpace = stacked && !bonus ? 4 : 0;
-	const dockHeight = portrait ? (bonus ? 112 : 132) : stacked ? 104 : Math.min(92, Math.max(78, Math.round(height * .084)));
+	const roomy = portrait && !bonus && width >= 375 && height >= Math.max(740, width * 1.7);
+	const dockHeight = portrait ? (bonus ? 112 : roomy ? 154 : 132) : stacked ? 104 : Math.min(92, Math.max(78, Math.round(height * .084)));
 	const dockTop = height - 10 - dockHeight;
 	// Keep the bottom edge fixed and reserve space for the portrait meters.
 	const gap = portrait ? (bonus ? 104 : 74) : 9;
