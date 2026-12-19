@@ -21,6 +21,15 @@ it.each(Object.entries(courtScore))('ships %s as a short, bounded, click-free mo
 	expect(samples.length).toBeLessThan(24000 * .4);
 });
 
+it('answers the wheel with a second, softer reed pulse for Toad Storm', () => {
+	const bytes = Uint8Array.from(atob(courtScore.storm_reed.src[0].split(',')[1]), c => c.charCodeAt(0));
+	const samples = new Int16Array(bytes.buffer, 44);
+	const peak = (start: number, end: number) => Math.max(...Array.from(samples.slice(start * 24, end * 24), Math.abs));
+	const answer = peak(120, 160);
+	expect(answer).toBeGreaterThan(peak(85, 105) * 2);
+	expect(answer).toBeLessThan(peak(0, 40));
+});
+
 it('does not double-strike a shared public chime on Transmute', () => {
 	expect(prelude('transmute', 'bell.webm', 'bell.webm')).toBe(false);
 	expect(prelude('transmute', 'bell.webm', 'wave.webm')).toBe(true);
