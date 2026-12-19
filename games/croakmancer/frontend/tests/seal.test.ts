@@ -45,6 +45,30 @@ it.each([false, true])('lands a surviving sign before a new entrant with only on
 	expect(ctx.sound.rate).toBe(1);
 });
 
+it.each([false, true])('gives glass, paper and stone different contact and restores pooled art, abort=%s', async abort => {
+	const clock = createManualClock();
+	const stop = new AbortController();
+	const ctx = {
+		clock, view: {}, presentationSignal: stop.signal, config: { cell: { height: 100 } },
+		stage: { boardRoot: { scale: { y: 1 } } }, sound: { rate: 1, play: () => {} },
+	} as unknown as PresenterContext;
+	const tiles = ['L1', 'L4', 'L5', 'H2', 'S', 'T'].map((id, i) => ({
+		reel: 0, row: i + 2, from: i + 1,
+		view: { id, y: 0, art: { scale: { x: 2, y: 3 }, rotation: .01 } },
+	}));
+	const play = refill(ctx, tiles as unknown as Parameters<typeof refill>[1], 2);
+	clock.advance(fallTime(1, false) + 24);
+	const poses = tiles.map(({ view: { art } }) => [art.scale.x, art.scale.y, art.rotation]);
+	expect(new Set(poses.map(pose => pose.join())).size).toBe(6);
+	expect(poses[5][1]).toBeLessThan(poses[2][1]);
+	expect(poses[3][1]).toBe(3);
+	if (abort) stop.abort();
+	else clock.advance(250);
+	await play;
+	for (const { view } of tiles) expect(view.art).toEqual({ scale: { x: 2, y: 3 }, rotation: .01 });
+	expect(clock.pending).toBe(0);
+});
+
 it('cancels an in-flight refill without playing a deferred landing', async () => {
 	const sounds: string[] = [];
 	const clock = createManualClock();
