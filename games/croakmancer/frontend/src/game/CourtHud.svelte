@@ -163,7 +163,7 @@
 			seat={mounting.seat} dial={mounting.dial} turbo={c.ui.turbo} />
 	{/if}
 
-	<div class="court-hud" class:split={!!header} class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
+	<div class="court-hud" class:fast={c.ui.turbo} class:split={!!header} class:portrait class:bonus class:spread={Boolean(spread)} class:compact={layout.compact}
 		style:--title-x={header ? `${header.titleX}px` : undefined} style:--edge={header ? `${header.edge}px` : undefined}
 		style:--counter-height={header && counterHeight ? `${counterHeight}px` : undefined}
 		style:--meter-inset={header ? `${header.meterInset}px` : undefined}
@@ -315,7 +315,7 @@
 			{:else if court.wheel.mode === 'slot' && court.wheel.lit && court.lastSpell}
 				<div class="spell-tag" data-school={court.lastSpell} class:under={portrait} style:left={portrait ? undefined : `${wheelBox.x + wheelBox.size + 8}px`}
 					style:top={portrait ? undefined : `${wheelBox.y + wheelBox.size / 2}px`}>
-					<small>{t('spellSlot')}</small><strong>{t(`spell_${court.lastSpell}`)}</strong>
+					<img data-emblem={court.lastSpell} src={asset(`ui/W1/icon_${SEGMENT[court.lastSpell]}_2x.png`)} alt={t('spellSlot')} /><strong>{t(`spell_${court.lastSpell}`)}</strong>
 				</div>
 			{/if}
 		{/if}
@@ -323,10 +323,10 @@
 		<!-- Spell result: plainly good (gold) or a dud (grey) -->
 		{#if card && board}
 			{#key card.key}
-				<div class="spell-card" class:good={card.good} class:dud={!card.good} style:left={`${board.x + board.width / 2}px`}>
+				<div class="spell-card" data-school={card.spell} class:good={card.good} class:dud={!card.good} style:left={`${board.x + board.width / 2}px`}>
 					<span class="tag">{card.good ? t('spellGood') : t('spellNone')}</span>
 					<div class="card-row">
-						<img src={asset(`ui/W1/icon_${SEGMENT[card.spell]}_2x.png`)} alt="" />
+						<img data-emblem={card.spell} src={asset(`ui/W1/icon_${SEGMENT[card.spell]}_2x.png`)} alt="" />
 						<div>
 							<h3>{t(`spell_${card.spell}`)}</h3>
 							{#if card.spell === 'transmute' && card.from && card.to}
@@ -561,14 +561,11 @@
 	.flare { mix-blend-mode: screen; }
 	.spell-tag { position: absolute; transform: translateY(-50%); display: flex; align-items: baseline; gap: .6em; white-space: nowrap; padding: 4px 9px; border-radius: 4px; background: linear-gradient(#1d2a26f0, #0f1714f0); border: 1px solid #a7854a; box-shadow: 0 3px 8px #0009; }
 	.spell-tag.under { right: calc(100% - var(--frame-x) - var(--frame-w)); top: calc(var(--envelope-top) - 3px); transform: translateY(-100%); flex-direction: row; align-items: baseline; gap: 6px; padding: 1px 8px 2px; }
-	.spell-tag small { font-size: clamp(9px, .66vw, 13px); letter-spacing: .18em; text-transform: uppercase; color: #cdb98a; }
-	.spell-tag strong { font-family: 'Cinzel Decorative', Georgia, serif; font-size: clamp(11px, .95vw, 19px); color: var(--gold); }
-
 	.spell-card { position: absolute; z-index: 7; bottom: calc(100% - var(--frame-bottom) + 16px); transform: translateX(-50%); box-sizing: border-box; width: min(calc(var(--frame-w) - 12px), 35rem); padding: 16px 22px 14px; border-radius: 10px; text-align: left;
-		animation: spell-card-in .34s var(--ease-pop) both; }
-	.spell-card.good { background: linear-gradient(180deg, #291f38, var(--court-panel)); border: 2px solid #f1c86a; box-shadow: 0 0 0 1px #5d4416, 0 0 34px #ffcf6a77, 0 12px 28px #000c; }
+		animation: spell-card-in .21s var(--ease-pop) both; }
+	.spell-card.good { border: 2px solid #eac17a; }
 	.spell-card.dud { background: linear-gradient(180deg, #2b2b30f2, #1a1a1ef2); border: 2px solid #77777e; box-shadow: 0 12px 28px #000c; filter: saturate(.25); }
-	.spell-card .tag { position: absolute; top: -12px; left: 18px; padding: 2px 10px; border-radius: 3px; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+	.spell-card .tag { position: absolute; top: -12px; left: 18px; padding: 2px 10px; border-radius: 3px; font: 800 12px/1.25 var(--ui-font-body); letter-spacing: .11em; text-transform: uppercase; }
 	.good .tag { background: linear-gradient(#ffe7a4, #d6a344); color: #2a1a06; text-shadow: none; }
 	.dud .tag { background: #55555c; color: #e6e6ea; text-shadow: none; }
 	.card-row { display: flex; gap: 14px; align-items: center; }
@@ -576,7 +573,7 @@
 	.dud .card-row > img { filter: grayscale(1) brightness(.85); }
 	.spell-card h3 { font: 900 clamp(22px, 2.6vw, 42px)/1 var(--ui-font-marquee); text-transform: uppercase; letter-spacing: .025em; }
 	.dud h3 { color: #d9d9de; }
-	.spell-card p { margin: 4px 0 0; font: 500 clamp(12px, 1vw, 14px)/1.4 var(--ui-font-body); color: var(--paper); }
+	.spell-card p { margin: 4px 0 0; font: 550 clamp(14px, 1.09vw, 17px)/1.28 var(--ui-font-body); color: var(--paper); }
 	.dud p { color: #c9c9cf; }
 	.morph { display: flex; align-items: center; gap: 8px; }
 	.morph img { width: clamp(28px, 2.4vw, 46px); }
@@ -701,8 +698,7 @@
 	.next-reward { margin: 5px 0 0; font: 500 clamp(10px, .86vw, 13px)/1.25 var(--ui-font-body); color: var(--paper); }
 	.next-reward b { color: var(--gold); }
 	.portrait .hoard-value strong { font-size: 22px; }
-	.portrait .hoard .state { font-size: 9px; }
-	.portrait .group b { font-size: 9px; margin-top: 0; }
+	.portrait .hoard .state, .portrait .group b { font-size: clamp(10px, 2.8vw, 12px); margin-top: 0; }
 	.portrait .pips { height: 20px; }
 	.portrait .next-reward { margin-top: 3px; }
 
@@ -735,9 +731,6 @@
 	.portrait.compact .next-reward { display: none; }
 	.portrait.compact .pips { height: 16px; }
 	.portrait.compact .spell-tag.under { padding-inline: 4px; }
-	.portrait .spell-tag strong { font-size: clamp(13px, 3.6vw, 16px); line-height: 1.1; }
-	.portrait .spell-tag small { display: none; }
-
 	@container (max-width: 420px) {
 		.bonus:not(.portrait) .counters { grid-template-columns: minmax(0, 1fr); gap: clamp(2px, .65dvh, 8px); }
 		.bonus:not(.portrait) .counters :is(.spins, .win-row) { padding: 0; border: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px; }
@@ -757,7 +750,7 @@
 		.spell-card { text-align: center; }
 		.card-row > div { width: 100%; }
 		.spell-card h3 { font-size: 18px; }
-		.spell-card p { font: 500 12px/1.25 var(--ui-font-body); }
+		.spell-card p { font: 550 13px/1.21 var(--ui-font-body); }
 		.meters .panel, .counters { padding: 5px 6px; }
 		.pips { height: 18px; }
 		.counters small { letter-spacing: 0; }
@@ -990,10 +983,50 @@
 	.shares span { display: flex; align-items: center; gap: .14em; }
 	.shares img { width: 1.36em; height: 1.36em; object-fit: contain; }
 	.portrait .spell-tag.shares { font-size: clamp(10px, 3vw, 13px); padding: 0 3px; gap: .4em; }
-	.spell-tag[data-school="fireball"] strong { color: #ffb177; }
-	.spell-tag[data-school="toadStorm"] strong { color: #84eed0; }
-	.spell-tag[data-school="transmute"] strong { color: #e1b5ff; }
-	.spell-tag[data-school="dud"] strong { color: #d7d3cf; }
+
+	[data-school="fireball"] { --school: #ffb177; --wash: #803119; }
+	[data-school="toadStorm"] { --school: #84eed0; --wash: #115748; }
+	[data-school="transmute"] { --school: #e1b5ff; --wash: #503178; }
+	[data-school="dud"] { --school: #d7d3cf; --wash: #34313b; }
+	.spell-tag[data-school] {
+		align-items: center; gap: 5px; padding: 2px 8px;
+		background: linear-gradient(110deg, var(--wash), #110e1b 78%);
+		box-shadow: inset 0 0 0 2px #100919ab, 0 3px 8px #0009;
+	}
+	.spell-tag[data-school] strong { color: var(--school); font: 800 clamp(16px, 2.35dvh, 23px)/1.1 var(--ui-font-body); }
+	.spell-tag img { width: clamp(24px, 4.2dvh, 42px); }
+	.portrait .spell-tag[data-school] { padding: 0 7px; gap: 4px; }
+	.portrait .spell-tag[data-school] strong { font-size: clamp(14px, 4.2vw, 16px); }
+	.portrait .spell-tag img { width: 17px; }
+	@media (orientation: landscape) and (max-height: 560px) {
+		.spell-tag[data-school] { gap: 2px; padding: 1px 4px; }
+		.spell-tag[data-school] strong { font-size: clamp(12px, 3.4dvh, 16px); }
+		.spell-tag img { display: none; }
+	}
+	.spell-card.good {
+		background: radial-gradient(ellipse at 0% 15%, var(--wash), transparent 72%), linear-gradient(165deg, #2d2137, #130f20);
+		box-shadow: inset 0 0 0 3px #1b0e1d, inset 0 0 0 4px #dbbd7459, 0 8px 23px #070313c9;
+	}
+	.spell-card h3 { color: var(--school); text-shadow: 0 2px #1a1019, 0 3px 4px #090412; }
+	.card-row > img {
+		border-radius: 50%; background: radial-gradient(circle, var(--wash), #100d1b 69%);
+		box-shadow: 0 0 0 1px var(--school), 0 0 0 3px #1c111f, 0 0 0 4px #c49c66, 0 3px 10px #09030d;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[data-emblem="toadStorm"] { animation: spring-toad .42s ease-out backwards; }
+		[data-emblem="transmute"] { animation: turn-glass .42s ease-out backwards; }
+		[data-emblem="fireball"] { animation: strike-flint .42s ease-out backwards; }
+		[data-emblem="dud"] { animation: lose-steam .42s ease-out backwards; }
+		.fast .card-row > img, .fast .spell-tag[data-school] img { animation-duration: .21s; }
+	}
+	@keyframes spring-toad {
+		0% { transform: translateY(10%) scale(1.08,.83); }
+		37% { transform: translateY(-22%) rotate(7deg); }
+		72% { transform: translateY(5%) scale(1.12,.91); }
+	}
+	@keyframes turn-glass { from { transform: rotateY(-155deg) rotate(-33deg); } 73% { transform: rotateY(17deg) rotate(8deg); } }
+	@keyframes strike-flint { from { transform: translate(-28%,-18%) scale(.75); } 43% { transform: translate(6%,4%) scale(1.14); } }
+	@keyframes lose-steam { 0%, 26% { transform: translateY(-7%); } 67% { transform: translateY(13%) rotate(-22deg) scale(.83); } }
 	.filigree { position: absolute; width: clamp(20px, calc(var(--rail) * 5.2), 48px); height: auto; color: #32ebb8; filter: drop-shadow(0 2px 2px #150c0d); }
 	.filigree:nth-child(1), .filigree:nth-child(4) { left: calc(-1 * var(--rail) - 3px); }
 	.filigree:nth-child(1), .filigree:nth-child(2) { top: calc(-1 * var(--rail) - 3px); }
