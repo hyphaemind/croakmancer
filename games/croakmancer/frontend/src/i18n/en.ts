@@ -95,6 +95,7 @@ export const en: Record<string, string> = {
 	royalSneeze: 'Royal Sneeze! {spell}',
 
 	// Explanations
+	toadTally: 'Toad multiplier',
 	hoardTerm: '{hoard} Hoard',
 	toadsToHoard: 'No win: +{added} to Royal Hoard',
 	noWinCandle: 'No win: +1 candle',

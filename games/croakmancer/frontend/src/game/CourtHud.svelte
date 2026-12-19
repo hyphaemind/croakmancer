@@ -350,15 +350,20 @@
 		{#if court.equation}
 			{@const eq = court.equation}
 			{@const complete = eq.shown === eq.terms.length}
-			<div class="equation" use:anchor={'equation'} style:left={`${board.x + board.width / 2}px`} style:top={`${board.y + board.height * .24}px`}>
+			<div class="equation" class:complete use:anchor={'equation'} style:left={`${board.x + board.width / 2}px`} style:top={`${board.y + board.height * .29}px`}>
+				<div class="tally-heading" data-tally>
+					<img src={asset(`ui/W1/icon_${SEGMENT.toadStorm}_2x.png`)} alt="" />{t('toadTally')}
+				</div>
 				<div class="terms">
 					{#each eq.terms as part, i (i)}
-						{#if i > 0}<span class:hidden={eq.shown <= i}>+</span>{/if}
-						<span class="term" class:reserve={eq.hoard && i === eq.terms.length - 1} class:hidden={eq.shown <= i} use:anchor={`term-${i}`}>{part}</span>
+						{#if i > 0}<span class="plus" aria-hidden={eq.shown <= i}>+</span>{/if}
+						<span class="term" class:reserve={eq.hoard && i === eq.terms.length - 1} class:waiting={eq.shown <= i} use:anchor={`term-${i}`}>
+							<span class:hidden={eq.shown <= i}>{part}</span>
+						</span>
 					{/each}
 				</div>
 				<div class="formula">
-					<span>{eq.base}</span>
+					<span class="base-value">{eq.base}</span>
 					<span class:hidden={!complete}>× {eq.multiplier}</span>
 					<span class="result" class:hidden={!complete}>= {eq.result}</span>
 				</div>
@@ -585,21 +590,47 @@
 	.callout.green { background: linear-gradient(#173f33f0, #0c231cf0); border: 2px solid #79d69a; color: #d9ffe3; }
 
 	.equation {
-		position: absolute; z-index: 7; transform: translate(-50%, -50%); display: grid; gap: .4em;
-		padding: .52em .9em; border-radius: .65em .18em; min-width: min(82vw, 12em); max-width: min(90vw, 95%);
-		background: linear-gradient(#352231, #120e19); border: 1px solid #efc675;
-		box-shadow: inset 0 0 0 3px #201514, inset 0 0 0 4px #876034, 0 9px 22px #050306b0;
-		font: 750 clamp(16px, 2.75vmin, 32px)/1.25 var(--ui-font-body); font-variant-numeric: tabular-nums;
+		position: absolute; z-index: 7; transform: translate(-50%, -50%); box-sizing: border-box;
+		width: min(16em, 94vw, max(260px, var(--frame-w))); padding: .4em .64em .48em;
+		border: 2px solid #d59c56; border-radius: .85em .23em;
+		background: radial-gradient(ellipse at top, #245751, transparent 72%), linear-gradient(#122a30, #140f1e 89%);
+		box-shadow: inset 0 0 0 2px #1d101a, inset 0 0 0 3px #c594547f, 0 2px #63351b, 0 8px 16px #08030ccb;
+		font: 750 clamp(16px, 2.85vmin, 30px)/1.2 var(--ui-font-body); font-variant-numeric: tabular-nums;
 		color: var(--gold); animation: card-in .24s var(--ease-pop) both;
 	}
-	.equation > div { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: .18em .36em; }
+	.equation > div { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .15em .32em; }
 	.equation span { white-space: nowrap; }
-	.terms { padding-bottom: .4em; border-bottom: 1px solid #c7904855; font-size: .9em; }
-	.equation .term { color: #fff1c4; background: linear-gradient(#71471f, #462313); border: 1px solid #c89153; padding: .08em .38em; border-radius: .25em; }
-	.equation .reserve { color: #aef5cc; background: #113e34; border-color: #63bb95; }
-	.equation .term:not(.hidden) { animation: bump .25s var(--ease-pop); }
-	.equation .result { color: #fff7e3; }
-	.equation .result:not(.hidden) { animation: bump .4s var(--ease-pop); }
+	.tally-heading { font: 800 1em/1 var(--ui-font-marquee); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px #301b21; }
+	.tally-heading::before, .tally-heading::after { content: ''; flex: 1; height: 3px; border-block: 1px solid #c8a16499; }
+	.tally-heading img { width: 1.42em; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 1px #d7af6c; background: #092120; }
+	.terms { margin: .32em 0; font-size: max(14px, .9em); }
+	.term {
+		position: relative; padding: .09em .38em; border-radius: .34em; min-width: 1em; text-align: center;
+		color: #fff6d8; background: linear-gradient(#85471f, #4d2514); border: 1px solid #f9c268;
+		box-shadow: inset 0 1px #ffde8877, 0 2px 2px #0d0919; text-shadow: 0 1px 2px #120711;
+	}
+	.term.reserve { background: #104437; color: #aef5cc; border-color: #80d7b5; }
+	.term.waiting { background: #100e1c; border-color: #b78f5c; box-shadow: inset 0 2px 5px #050410; }
+	.term.waiting::before { content: ''; position: absolute; inset: 0; margin: auto; width: .38em; height: .38em; border: 1px solid #d1af75; transform: rotate(45deg); }
+	.plus[aria-hidden='true'] { color: #ae9368; }
+	.equation .formula { position: relative; padding-top: .28em; border-top: 1px solid #dfb86c66; }
+	.equation:not(.complete) .base-value { position: absolute; left: 50%; transform: translateX(-50%); }
+	.equation .result { font-size: max(24px, 1.25em); color: #fff5d5; text-shadow: 0 2px #854e2d; }
+	@media (prefers-reduced-motion: no-preference) {
+		.term:not(.waiting) { animation: seat-plate .26s ease-out; }
+		.complete .result { animation: seat-plate .34s ease-out; }
+		.complete .tally-heading img { animation: bump .32s var(--ease-pop); }
+		.fast .term:not(.waiting), .fast .complete .result, .fast .complete .tally-heading img { animation-duration: .16s; }
+	}
+	@keyframes seat-plate {
+		from { transform: perspective(180px) rotateX(-60deg) translateY(-12%); }
+		64% { transform: perspective(180px) rotateX(9deg) translateY(4%); }
+	}
+	@media (max-height: 440px) and (orientation: landscape) {
+		.equation { padding: .24em .45em; }
+		.terms { margin: .12em 0; }
+		.equation .formula { padding-top: .08em; }
+	}
 	.hidden { visibility: hidden; }
 
 	.counters, .meters { color: var(--paper); }
@@ -708,7 +739,8 @@
 		.portrait .spell-tag.under { padding-block: 0; }
 	}
 	.portrait .spell-card { width: 92vw; }
-	.portrait .equation { font-size: clamp(15px, 4.4vw, 23px); padding: 9px 12px; width: max-content; }
+	.portrait .equation { font-size: clamp(16px, 4.6vw, 23px); }
+	.portrait .equation .result { font-size: 1.28em; }
 	.portrait .callout { font-size: 14px; }
 	.portrait.split .logo, .finial {
 		position: absolute; left: var(--title-x); width: calc(100% - var(--title-x) - var(--edge));
