@@ -161,12 +161,21 @@
 			</svg>
 		{/if}
 		{#if !bonus && !court.takeover && !court.tribute && (portrait || board.envelopeTop >= (reading ? 30 : 46))}
-			<div class="legend" style:left={`${board.dock.x}px`} style:width={`${board.dock.width}px`}
+			<div class="legend" class:reading style:left={`${board.dock.x}px`} style:width={`${board.dock.width}px`}
 				style:top={`${portrait ? board.dock.top - 37 : board.envelopeTop / 2}px`}
 				style:height={`${portrait ? 52 : Math.min(62, board.envelopeTop - 10)}px`}>
+				{#each [1, -1] as side}
+					<svg class="flourish" viewBox="0 0 136 32" aria-hidden="true" fill="none" class:mirror={side < 0}>
+						<path d="M0 16 76 14 94 16 76 18Z M42 12Q74 9 83 13Z M42 20Q74 23 83 19Z" fill="#d7a250"/>
+						<path d="M62 16Q84 16 93 8C105 -2 113 11 102 9M62 16Q84 16 93 24C105 34 113 21 102 23" stroke="#ffc973" stroke-width="1.5"/>
+						<path d="M89 16Q108 13 114 4L126 16 114 28Q108 19 89 16Z" fill="#643916" stroke="#ffd88b"/>
+						<path d="M101 16L114 9 121 16 114 23Z" fill="currentColor"/>
+						<path d="M101 16L114 9V16Z M128 16L132 12 136 16 132 20Z" fill="#fff7bc"/>
+					</svg>
+				{/each}
 				{#if reading}
 					{#key court.matches}
-						<div class="inscription sequence" class:several={court.matches.length > 1}>
+						<div class="inscription sequence" class:several={court.matches.length > 1} class:royal={court.chainDepth >= 3}>
 							<strong>{caption}</strong>
 							{#each court.matches as group}
 								<span><img src={symbolArt(group.symbol)} alt={symbolName(group.symbol)} />{group.count}<b>{c.money(group.amount)}</b></span>
@@ -960,8 +969,61 @@
 	.enchanted .filigree { color: #cf91ff; }
 	.flight.spark { width: 16px; height: 22px; background: #ffe7a2;
 		clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
-	@media (prefers-reduced-motion: no-preference) {
-		.sequence { animation: inscribe .13s ease-out both; }
+	.flourish { display: none; }
+	/* Keep the rules and the current cascade on the same baseline. The
+	   flourishes sit in the ends of the ribbon, outside the text measure. */
+	@container (width >= 490px) and (height >= 34px) {
+		.flourish {
+			display: block; position: absolute; z-index: 1; width: 15%; height: 70%;
+			left: 2%; color: #cca1ff; filter: drop-shadow(0 1px 1px #140407);
+		}
+		.flourish.mirror { left: auto; right: 2%; transform: scaleX(-1); }
+		.reading .flourish { color: #6ff7bf; }
+		.legend:has(.several) .flourish { display: none; }
+		.inscription {
+			width: 100%; height: 94%; gap: 1.25cqw;
+			font: 700 min(2.95cqw,42cqh,31px)/1 var(--ui-font-display);
+			text-transform: none; letter-spacing: -.015em; text-shadow: 0 2px 1px #230d04, 0 0 12px #000;
+		}
+		.inscription:not(.sequence) strong { color: #ffdf97; }
+		.inscription:not(.sequence) span { color: #f0d9ff; }
+		.inscription img { height: min(6.25cqw, 94%); }
+		.sequence {
+			background: linear-gradient(90deg,transparent,#064637ec 24%,#0b201bfa 55%,#163429ec 75%,transparent);
+		}
+		.sequence.royal {
+			background: linear-gradient(90deg,transparent,#31452bec 25%,#14221cfa 54%,#583219e0 78%,transparent);
+		}
+		.sequence::after {
+			content: ''; position: absolute; z-index: 0; inset: 1px; pointer-events: none;
+			background: linear-gradient(112deg,transparent 33%,#fff1bd70 47%,#fff9dfb5 50%,#fff1bd70 53%,transparent 67%);
+			transform: translateX(-120%); opacity: 0;
+		}
+		.sequence > * { position: relative; z-index: 1; }
+		.sequence strong { font: 700 1em/1 var(--ui-font-display); letter-spacing: .015em; }
+		.sequence span { font: 800 .94em/1 var(--ui-font-body); }
+		.sequence b { font-size: 1.55em; color: #fff2bc; letter-spacing: -.04em; padding-inline-start: .44em; }
+		.sequence.several { font-size: min(2.55cqw,39cqh,25px); }
+		.sequence.several b { font-size: 1.2em; }
+		.sequence.royal b { color: #ffdc85; }
 	}
-	@keyframes inscribe { from { opacity: .84; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+	@media (prefers-reduced-motion: no-preference) {
+		.sequence strong { animation: inscribe .16s ease-out both; }
+		.sequence img { animation: impression .24s ease-out both; }
+		.sequence b { animation: illuminate .32s ease-out both; }
+		.sequence::after { animation: ribbon-glint .58s .04s ease-out both; }
+	}
+	@keyframes ribbon-glint {
+		12% { opacity: .85; }
+		100% { transform: translateX(120%); opacity: 0; }
+	}
+	@keyframes inscribe { from { opacity: .76; transform: translateX(-5px); } }
+	@keyframes impression {
+		from { transform: rotate(-8deg) scale(.8); }
+		55% { transform: rotate(2deg) scale(1.05); }
+	}
+	@keyframes illuminate {
+		from { transform: translateY(3px); }
+		36% { transform: translateY(-1px); text-shadow: 0 0 13px #ffbf4fb0, 0 2px 2px #050f11; }
+	}
 </style>

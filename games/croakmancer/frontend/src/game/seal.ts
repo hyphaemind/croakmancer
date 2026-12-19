@@ -12,9 +12,14 @@ export function fallTime(cells: number, turbo: boolean) {
 	return Math.min(202, 49 + 68 * Math.sqrt(cells)) * (turbo ? .49 : 1);
 }
 
-/** Both strips share a cubic path. Ease into the drop and brake just before the wooden stop. */
+/** Integrate a trapezoidal velocity curve. Both halves of a reel coast at
+ * the same speed and brake to rest before the small wooden-stop rebound. */
 export function stripTravel(t: number) {
-	return t * (.125 + t * (1.875 - t));
+	const ramp = .36, brake = .21;
+	const speed = 1 / (1 - (ramp + brake) / 2);
+	if (t < ramp) return speed * t * t / (2 * ramp);
+	if (t > 1 - brake) return 1 - speed * (1 - t) ** 2 / (2 * brake);
+	return speed * (t - ramp / 2);
 }
 
 export function dropHeight(time: number, travel: number, distance: number, settle: number, lip: number) {

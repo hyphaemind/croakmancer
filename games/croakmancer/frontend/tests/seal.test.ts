@@ -132,3 +132,16 @@ it.each([5, 6, 7])('pins the lit edge to both strips, then clears it on stop (%i
 	expect(leaves.every(leaf => leaf.destroyed)).toBe(true);
 	expect(clock.pending).toBe(0);
 });
+
+it('brakes the last frame without a velocity jump at either end of the coast', () => {
+	const dt = .0001;
+	for (const edge of [.36, .79]) {
+		const left = (stripTravel(edge) - stripTravel(edge - dt)) / dt;
+		const right = (stripTravel(edge + dt) - stripTravel(edge)) / dt;
+		expect(Math.abs(right - left)).toBeLessThan(.001);
+	}
+	expect((1 - stripTravel(1 - dt)) / dt).toBeLessThan(.001);
+	// At 60 Hz a full 7-row strip should travel less than a tenth of a tile
+	// on the very last frame, even including the three-pixel stop.
+	expect(dropHeight(371, 388, 700, 100, 3) + 3).toBeLessThan(10);
+});
