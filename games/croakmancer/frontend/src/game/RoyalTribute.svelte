@@ -11,6 +11,52 @@
 
 <div class="tribute" class:turbo class:still={prize.still} class:landed={prize.landed} data-tier={prize.id}
 	aria-hidden="true" style:opacity={prize.alpha}>
+	<div class="observatory">
+		<svg class="rose" viewBox="-400 -400 800 800" fill="none" aria-hidden="true">
+			<defs>
+				<linearGradient id="window-pane" x2="0" y2="1">
+					<stop stop-color="var(--jewel)" stop-opacity=".62" />
+					<stop offset=".25" stop-color="var(--shade)" stop-opacity=".56" />
+					<stop offset=".93" stop-color="var(--jewel)" stop-opacity=".09" />
+				</linearGradient>
+				<g id="lancet" stroke="var(--metal)">
+					<path d="M0 -362Q96 -288 0 -146Q-96 -288 0 -362Z" fill="url(#window-pane)" stroke-width="2" />
+					<path d="M0 -353Q79 -280 0 -161Q-79 -280 0 -353ZM0 -314V-150M-36 -286Q0 -243 36 -286" />
+					<path d="M0 -345L13 -312 0 -290 -13 -312Z" fill="var(--shade)" />
+					<path d="M0 -332L5 -310 0 -300 -5 -310Z" fill="var(--jewel)" />
+					<circle cy="-371" r="3.5" fill="#fff3b8" />
+				</g>
+			</defs>
+			<circle r="380" stroke="var(--metal)" stroke-width="3" />
+			<circle r="372" stroke="var(--metal)" stroke-dasharray="1 5.493" stroke-width="5" />
+			<circle r="364" stroke="var(--metal)" />
+			<circle r="280" stroke="var(--jewel)" stroke-dasharray="11 5" />
+			{#each Array(24) as _, i}
+				<use href="#lancet" transform={`rotate(${i * 15})`} />
+			{/each}
+		</svg>
+		{#each [-1, 1] as side}
+			<svg class="standard" style:--side={side} viewBox="0 0 120 420" fill="none" aria-hidden="true">
+				<path d="M4 0H116V336L60 406 4 336Z" fill="var(--shade)" stroke="var(--bevel)" stroke-width="5" />
+				<path d="M7 0H113V335L60 401 7 335ZM14 0V333L60 391 106 333V0" stroke="var(--metal)" stroke-width="2" />
+				<path d="M22 0H52L32 344ZM93 0H105L82 344Z" fill="#090215" opacity=".4" />
+				<path d="M60 0H77L62 357Z" fill="#fffbed" opacity=".12" />
+				<g stroke="var(--metal)" stroke-width="2">
+					<path d="M60 88Q67 142 101 170Q68 194 60 262Q52 194 19 170Q53 142 60 88Z" fill="#160e21" />
+					<path d="M35 158L50 170 60 145 70 170 85 158 77 187H43Z" fill="var(--metal)" />
+					<path d="M43 194H77M60 0V88M60 262V326" />
+					<path d="M60 325L70 344 60 368 50 344Z" fill="var(--jewel)" />
+				</g>
+			</svg>
+		{/each}
+		{#key prize.id}
+			<div class="constellation">
+				{#each [12, 38, 72, 111, 144, 171, 206, 230, 282, 317, 344] as angle, i}
+					<i style:--angle={`${angle}deg`} style:--delay={i % 4}></i>
+				{/each}
+			</div>
+		{/key}
+	</div>
 	<div class="stage">
 		{#key prize.id}
 			<div class="medal">
@@ -277,4 +323,42 @@
 	@keyframes reveal { from { opacity: 0; transform: translateY(-20%); } 70% { transform: translateY(2%); opacity: 1; } }
 	@keyframes gleam { from { transform: scale(.5) rotate(-20deg); } 24% { opacity: 1; transform: scale(1.36); } to { opacity: 0; transform: scale(.6) rotate(22deg); } }
 	@keyframes resolve { 35% { transform: scale(1.055); } }
+	.observatory {
+		position: absolute; inset: 0; overflow: hidden;
+		background: radial-gradient(ellipse at 50% 46%, var(--shade), #120e228c 56%, #06030cd9);
+	}
+	.rose, .constellation {
+		position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+		width: min(134vw, 108dvh, 1470px); aspect-ratio: 1;
+	}
+	.rose { opacity: .46; }
+	.standard {
+		position: absolute; top: -2px; width: min(10vw, 17dvh); left: calc(50% + var(--side) * 41vw);
+		translate: -50% 0; transform-origin: 50% 0; opacity: .93;
+	}
+	@media (orientation: portrait) {
+		.standard { width: min(15vw, 8dvh); left: calc(50% + var(--side) * 36vw); }
+	}
+	.constellation i {
+		position: absolute; left: 49%; top: 0; width: 2%; height: 100%; rotate: var(--angle); opacity: 0;
+	}
+	.constellation i::before {
+		content: ''; display: block; width: 100%; aspect-ratio: .52;
+		background: linear-gradient(var(--jewel), #fffde4, var(--metal));
+		clip-path: polygon(50% 0, 62% 40%, 100% 50%, 62% 60%, 50% 100%, 38% 60%, 0 50%, 38% 40%);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.tribute:not(.still) .standard { animation: unfurl calc(var(--beat) * 1.35) cubic-bezier(.17,.79,.29,1) backwards; }
+		.tribute:not(.still) .rose { animation: focus-glass calc(var(--beat) * 2) ease-out backwards; }
+		.tribute:not(.still) .constellation i { animation: stardust calc(var(--beat) * 1.6) calc(var(--beat) * var(--delay) * .11) ease-out backwards; }
+		.tribute:not(.still) .tier-seal { animation: impress var(--beat) ease-out backwards; }
+		.tribute:not(.still) .tier-book { animation-name: unfold-pages; }
+		.tribute:not(.still) .crest { animation: enthrone var(--beat) cubic-bezier(.22,.73,.25,1) backwards; }
+	}
+	@keyframes unfurl { from { transform: translateY(-100%); } 76% { transform: scaleY(1.04); } }
+	@keyframes focus-glass { from { transform: scale(.84) rotate(-8deg); opacity: 0; } }
+	@keyframes stardust { from { transform: scale(.48); } 30% { opacity: 1; } to { transform: scale(1.05); opacity: 0; } }
+	@keyframes impress { from { transform: rotate(-22deg) scale(1.28); } 44% { transform: scale(.91); } }
+	@keyframes unfold-pages { from { transform: scaleX(.14) translateY(26%); } 73% { transform: scaleX(1.06); } }
+	@keyframes enthrone { from { transform: translateY(33%); opacity: 0; } 68% { transform: translateY(-4%); } }
 </style>
