@@ -153,7 +153,7 @@ export const en: Record<string, string> = {
 	result_profit: 'Profit',
 	result_partial: 'Partial return',
 	result_empty: 'No payout',
-	payoutRunning: 'Payout',
+	payoutRunning: 'Round total',
 	payoutLast: 'Last payout',
 	fictionalBalance: 'Credits',
 	stopReels: 'Stop reels',

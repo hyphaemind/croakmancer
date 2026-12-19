@@ -3,10 +3,10 @@ import type { Position } from 'studio-slot-core';
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 const CADENCE = [
-	{ read: 490, clear: 126 },
-	{ read: 390, clear: 92 },
-	{ read: 545, clear: 112 },
-	{ read: 420, clear: 78 },
+	{ read: 410, clear: 126 },
+	{ read: 370, clear: 92 },
+	{ read: 445, clear: 112 },
+	{ read: 390, clear: 78 },
 ];
 const beatIndex = (depth: number) => Math.max(0, Math.min(CADENCE.length - 1, depth - 1));
 export const matchCadence = (depth: number) => CADENCE[beatIndex(depth)];
