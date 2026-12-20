@@ -121,10 +121,10 @@
 						<article class="bonus-card" data-mode="natural">
 							<div class="art natural" aria-hidden="true">
 								<img class="sanctuary" src={asset('backgrounds/royal-court/sanctuary-wide.webp')} alt="" />
-								<div class="orbit"><Astrolabe /></div>
-								{#each [-1.5, -0.5, 0.5, 1.5] as offset, idx (offset)}
-									<img class="book" class:lead={idx === 1} class:outer={Math.abs(offset) > 1} style:--step={offset} src={asset('symbols/S.png')} alt="" />
-								{/each}
+								<div class="orbit"><Astrolabe active /></div>
+								<img class="aura" src={asset('symbols/S_glow.png')} alt="" />
+								<div class="motes"><span></span><span></span><span></span><span></span></div>
+								<img class="book" src={asset('symbols/S.png')} alt="" />
 							</div>
 							<div class="card-copy">
 								<h3>{t('ruleHexHourHeading')}</h3>
@@ -352,8 +352,8 @@
 		.chips div { flex-direction: column; align-items: center; }
 		.bonus-card .art { height: auto; min-height: 100%; border-inline-end: 1px solid var(--etch); border-bottom: 0; }
 		.bonus-card .art::before { inset: 4px; }
-		.natural .book { height: 46px; max-width: 100%; transform: none; }
-		.natural .sanctuary, .natural .book:not(.lead), .orbit, .natural-chips, .award-pills { display: none; }
+		.natural .book { height: 46px; max-width: 100%; }
+		.natural .aura, .natural .motes, .orbit, .natural-chips, .award-pills { display: none; }
 		.hex-rules-disclosure summary::after { margin-inline-start: auto; }
 		.card-copy { padding: 5px 8px; }
 		.card-copy h3 { font-size: clamp(1.0625rem, .95rem + .6vw, 1.35rem); }
@@ -368,11 +368,40 @@
 		.confirmation .chips { margin-inline: 10px; font-size: .75rem; }
 		.confirmation .price { margin: 4px 10px 8px; }
 	}
-	.orbit { position: absolute; width: 72px; height: 72px; z-index: 1; opacity: .78; --jewel: #dfbeff; }
-	.natural { background: radial-gradient(ellipse at 50% 42%, #7438bf99, #27153d 62%, #120d1d 96%); }
-	.natural::after { display: none; }
-	.natural .sanctuary { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; opacity: .44; filter: saturate(1.12) contrast(1.06); mix-blend-mode: screen; z-index: 0; }
-	.natural .book { grid-area: 1 / 1; position: relative; z-index: 3; }
+	.orbit { grid-area: 1 / 1; position: relative; width: 72px; height: 72px; z-index: 2; opacity: .94; --metal: #ffe29e; --jewel: #e7bcff; }
+	.natural { background: #110b1b; }
+	.natural::after {
+		z-index: 1; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; opacity: 1; pointer-events: none;
+		background:
+			radial-gradient(circle at 50% 42%, #be6eff38 0%, #6d2ec222 30%, transparent 58%),
+			radial-gradient(ellipse at 50% 44%, transparent 36%, #0c0815cc 96%);
+	}
+	.natural .sanctuary {
+		position: absolute; inset: 0; width: 100%; height: 100%;
+		object-fit: cover; object-position: 52% 34%;
+		opacity: .9; filter: saturate(1.18) contrast(1.08) brightness(.94); z-index: 0;
+	}
+	.natural .aura {
+		grid-area: 1 / 1; position: relative; z-index: 2;
+		height: 58px; width: auto; mix-blend-mode: screen; opacity: .68; filter: none; pointer-events: none;
+	}
+	.natural .motes {
+		grid-area: 1 / 1; position: relative; z-index: 3;
+		width: min(86%, 210px); height: 78%; pointer-events: none;
+	}
+	.natural .motes span {
+		position: absolute; width: 5px; height: 5px; border-radius: 1px;
+		transform: rotate(45deg); background: #fff0bd;
+		box-shadow: 0 0 7px 1px #df9eff, 0 0 14px 2px #a855f7;
+	}
+	.natural .motes span:nth-child(1) { left: 12%; top: 24%; }
+	.natural .motes span:nth-child(2) { right: 12%; top: 20%; }
+	.natural .motes span:nth-child(3) { left: 20%; bottom: 20%; width: 4px; height: 4px; }
+	.natural .motes span:nth-child(4) { right: 19%; bottom: 22%; width: 4px; height: 4px; }
+	.natural .book {
+		grid-area: 1 / 1; position: relative; z-index: 4;
+		filter: drop-shadow(0 7px 11px #06030ce6) drop-shadow(0 0 13px #b660ff5c);
+	}
 	[data-mode='bribe'] .art.backdrop img { object-position: 50% 60%; }
 	@media (min-width: 641px) {
 		/* Bind the title to its illustration. Reserve the lower band for
@@ -382,10 +411,11 @@
 			inset: 5px 5px 0; border-bottom: 0;
 			background: linear-gradient(transparent 42%, #100a16a8 72%, #100b17 99%);
 		}
-		.art.backdrop img { height: calc(100% - 20px); }
-		.natural .book { height: clamp(54px, 8.2dvh, 84px); margin-bottom: 24px; transform: translate(calc(var(--step) * 60%), -2px) rotate(calc(var(--step) * 9deg)) scale(.94); }
-		.natural .book.outer { z-index: 2; opacity: .88; transform: translate(calc(var(--step) * 54%), 6px) rotate(calc(var(--step) * 14deg)) scale(.76); }
-		.orbit { width: auto; height: calc(100% - 34px); max-height: 132px; aspect-ratio: 1; margin-bottom: 24px; }
+		.art.backdrop img, .natural .sanctuary { height: calc(100% - 20px); }
+		.orbit { width: auto; height: calc(100% - 34px); max-height: 140px; aspect-ratio: 1; margin-bottom: 22px; }
+		.natural .aura { height: 64%; max-height: 114px; margin-bottom: 22px; }
+		.natural .motes { margin-bottom: 22px; }
+		.natural .book { height: 50%; min-height: 44px; max-height: 90px; margin-bottom: 22px; }
 		.card-copy { padding: 0 15px 11px; }
 		h3 {
 			--rise: clamp(34px, 4.7dvh, 47px);
@@ -422,6 +452,10 @@
 		.body { padding-block: 8px; }
 		.bonus-cards { gap: 6px; margin-top: 5px; }
 		.bonus-card .art { height: 62px; }
+		.orbit { height: 44px; margin-bottom: 14px; }
+		.natural .aura { height: 38px; margin-bottom: 14px; }
+		.natural .motes { margin-bottom: 14px; }
+		.natural .book { height: 36px; min-height: 0; margin-bottom: 14px; }
 		.card-copy { padding-bottom: 3px; }
 		h3 { --rise: 30px; margin-bottom: 3px; }
 		.card-copy .details { font-size: .8125rem; line-height: 1.22; }
@@ -445,9 +479,9 @@
 				linear-gradient(var(--gilt), var(--gilt)) right bottom / 11px 1px no-repeat,
 				linear-gradient(var(--gilt), var(--gilt)) right bottom / 1px 11px no-repeat;
 		}
-		.bonus-card .art.backdrop img { height: 100%; }
-		.bonus-card .natural .book { height: 48px; max-width: 100%; margin-bottom: 0; transform: none; }
-		.bonus-card .natural .sanctuary, .bonus-card .natural .book:not(.lead), .bonus-card .orbit, .bonus-card .natural-chips, .bonus-card .award-pills { display: none; }
+		.bonus-card .art.backdrop img, .bonus-card .natural .sanctuary { height: 100%; }
+		.bonus-card .natural .book { height: 48px; max-width: 100%; margin-bottom: 0; }
+		.bonus-card .natural .aura, .bonus-card .natural .motes, .bonus-card .orbit, .bonus-card .natural-chips, .bonus-card .award-pills { display: none; }
 		.bonus-card .hex-rules-disclosure summary::after { margin-inline-start: auto; }
 		.bonus-card .card-copy { padding: 5px 10px; }
 		.bonus-card h3 { margin: 0 0 2px; min-height: 0; display: block; text-align: start; padding-bottom: 0; font-size: 1.0625rem; color: var(--ink); text-shadow: 0 2px 2px #090711; }
@@ -475,10 +509,28 @@
 		.bonus-card { transition: border-color .2s ease-out, box-shadow .2s ease-out, translate .2s ease-out; }
 		.bonus-card:is(:hover,:focus-within) { translate: 0 -2px; box-shadow: inset 0 0 0 2px #100c1680, 0 0 17px color-mix(in srgb, var(--glow) 46%, transparent); }
 		.bonus-card:is(:hover, :focus-within) .backdrop::after { animation: glint .65s ease-out; }
-		.backdrop img { transition: transform .45s cubic-bezier(.22,1,.36,1); }
-		.natural .book { transition: translate .3s ease-out; }
-		.bonus-card:is(:hover,:focus-within) .natural .book:not(.outer) { translate: 0 -5px; }
-		.bonus-card:is(:hover,:focus-within) .backdrop img { transform: scale(1.045); }
+		.backdrop img, .natural .sanctuary { transition: transform .45s cubic-bezier(.22,1,.36,1); }
+		.natural .book { animation: hex-float 4.2s ease-in-out infinite; }
+		.natural .aura { animation: hex-pulse 3.8s ease-in-out infinite; }
+		.natural .motes span { animation: mote-twinkle 3.2s ease-in-out infinite; }
+		.natural .motes span:nth-child(2) { animation-delay: .8s; }
+		.natural .motes span:nth-child(3) { animation-delay: 1.6s; }
+		.natural .motes span:nth-child(4) { animation-delay: 2.4s; }
+		.bonus-card:is(:hover,:focus-within) .natural .book { filter: brightness(1.07) drop-shadow(0 9px 13px #06030cf0) drop-shadow(0 0 18px #ca7dff80); }
+		.bonus-card:is(:hover,:focus-within) .backdrop img,
+		.bonus-card:is(:hover,:focus-within) .natural .sanctuary { transform: scale(1.045); }
 	}
 	@keyframes unfold { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+	@keyframes hex-float {
+		0%, 100% { transform: translateY(0) rotate(0deg); }
+		50% { transform: translateY(-5px) rotate(-1.5deg); }
+	}
+	@keyframes hex-pulse {
+		0%, 100% { opacity: .48; transform: scale(.95); }
+		50% { opacity: .85; transform: scale(1.08); }
+	}
+	@keyframes mote-twinkle {
+		0%, 100% { opacity: .32; transform: rotate(45deg) scale(.78); }
+		50% { opacity: .95; transform: rotate(45deg) scale(1.18); }
+	}
 </style>

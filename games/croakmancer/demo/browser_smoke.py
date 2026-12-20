@@ -237,6 +237,21 @@ def check(browser, url, width, height, reduced=False):
         assert cards.count() == 4
         if width > 1000:
             assert page.locator("dialog[open] .body").evaluate("el => el.scrollHeight <= el.clientHeight + 1")
+            if not reduced:
+                assert page.locator('dialog[open] .bonus-card[data-mode="natural"] .orbit').evaluate("""orbit => {
+                    const svg = orbit.querySelector('svg').getBoundingClientRect();
+                    const cx = svg.x + svg.width / 2, cy = svg.y + svg.height / 2;
+                    return ['.dial', '.counter'].every(sel => {
+                        const g = orbit.querySelector(sel);
+                        const anims = g ? g.getAnimations() : [];
+                        if (!g || !anims.length) return false;
+                        const prev = anims[0].currentTime;
+                        anims[0].currentTime = 9000;
+                        const r = g.getBoundingClientRect();
+                        anims[0].currentTime = prev;
+                        return Math.hypot((r.x + r.width / 2) - cx, (r.y + r.height / 2) - cy) <= 2;
+                    });
+                }"""), "Astrolabe rings drifted off center during rotation"
         shot("bonuses")
         page.keyboard.press("Escape")
         page.wait_for_function("() => !document.querySelector('dialog[open]')")
