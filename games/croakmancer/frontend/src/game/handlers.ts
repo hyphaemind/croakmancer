@@ -11,7 +11,7 @@ import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRo
 import { arcFlight } from './arcana';
 import { lift, matchCadence, matchDelay, matchPhase } from './match-light';
 import { stamp, refill } from './seal';
-import { matchRate, prelude } from './court-score';
+import { matchRate, plateRate, prelude } from './court-score';
 import { hexbookTease } from './anticipation';
 import { courtOf, reducedMotion, SEGMENT, type CourtState, type Flight } from './court.svelte';
 import { hexbookEntry, playHexbook } from './hexbook';
@@ -290,7 +290,12 @@ export async function toadMultiply(e: ToadMultiplyEvent, ctx: PresenterContext) 
 			}
 			if (!current()) return;
 			s.equation = { ...equation, shown: Math.max(s.equation?.shown ?? 0, i + 1) };
-			ctx.sound.play('plate_land');
+			const rate = ctx.sound.rate;
+			try {
+				ctx.sound.rate = rate * plateRate(toad.plate);
+				ctx.sound.play('plate_land');
+				ctx.sound.play('plate_ring');
+			} finally { ctx.sound.rate = rate; }
 		}));
 		if (!current()) return;
 		if (e.hoard) {
