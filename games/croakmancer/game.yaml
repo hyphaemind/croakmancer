@@ -1,17 +1,17 @@
 # game.yaml - Croakmancer (development title; not approved for real-money publication).
 # Single source of truth for the CLI, studio_math (SDK config), the frontend codegen and packaging.
-# Design reference: hyphaemind/toadally-miscast docs/ART_BRIEF_croakmancer.md section 12 (12.1, 12.3, 12.4, 12.8).
+# Design reference: games/croakmancer/design/DESIGN_SPEC.md and games/croakmancer/design/ART_DIRECTION.md.
 schema_version: 1
 id: croakmancer
 title: Croakmancer
 working_name: croakmancer
 description: >
-  Pixeldorf has been ruled for 43 years by a toad nobody noticed was a toad, and every spell in the
-  kingdom now makes toads. Eight or more matching symbols anywhere on the 6x5 board win and tumble away.
-  Four or more Hexbooks start Hex Hour, where every spin opens with a spell, Hex Toads multiply wins,
-  and dead spins light the Backfire Candles that grow the board and power up the Royal Hoard.
+  Deep inside King Croakus's candlelit royal spell library, every arcane incantation has gone stubbornly
+  amphibian. Eight or more matching symbols anywhere on the 6x5 board win and tumble away. Four or more
+  Hexbooks unlock Hex Hour, where every spin opens with a Hex Wheel spell, Hex Toads multiply wins, and
+  dead spins light the Backfire Candles that expand the board and fuel the Royal Hoard.
 theme:
-  setting: Pixeldorf, a magical kingdom ruled by a toad king; contest hall in the base game, night swamp in Hex Hour.
+  setting: King Croakus's gothic royal spell library in the base game; enchanted night sanctuary and storm omen in Hex Hour.
   palette: ["#0e1a12", "#1f3b25", "#6fbf4a", "#d9b44a", "#7a3fa0", "#f2ead3"]
   art_direction: design/ART_DIRECTION.md
 

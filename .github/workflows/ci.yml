@@ -159,6 +159,7 @@ jobs:
           python-version: "3.12"
       - run: |
           git submodule update --init upstream/math-sdk
+          git lfs pull --include="games/croakmancer/demo/reference-books.json"
           python -m pip install -r requirements/math-sdk.txt
           python -m pip install -e upstream/math-sdk --no-deps
           python -m pip install -e '.[dev]'

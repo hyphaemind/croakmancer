@@ -151,3 +151,22 @@ export function courtOf(view: PresentationState) {
 }
 
 export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
+/** Svelte action registering a HUD element as a screen flight anchor. */
+export function anchorAction(court: CourtState) {
+	return function anchor(node: HTMLElement, name: string) {
+		court.anchors[name] = node;
+		function release() {
+			if (court.anchors[name] === node) delete court.anchors[name];
+		}
+		return {
+			update(next: string) {
+				if (next === name) return;
+				release();
+				name = next;
+				court.anchors[name] = node;
+			},
+			destroy: release,
+		};
+	};
+}

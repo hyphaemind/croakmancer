@@ -204,7 +204,7 @@ def check(browser, url, width, height, reduced=False):
                 text.selectNodeContents(el);
                 const box = el.getBoundingClientRect();
                 const ink = text.getBoundingClientRect();
-                return ink.left >= box.left - 1 && ink.right <= box.right + 1;
+                return el.scrollWidth <= el.clientWidth + 1 && ink.left >= box.left - 1 && ink.right <= box.right + 1;
             })"""), 'A dock label overlaps a control or an amount is truncated'
 
         check_values()
@@ -247,22 +247,25 @@ def check(browser, url, width, height, reduced=False):
         assert 'cast' in beats and 'match' in beats and 'cheer' not in beats, beats
         if width == 1440:
             audio = dock.locator('.audio')
-            for w, h in [(1260, 768), (1300, 768), (width, height)]:
+            for w, h in [(1024, 768), (1536, 730), (1260, 768), (1300, 768), (width, height)]:
                 page.set_viewport_size({'width': w, 'height': h})
                 page.wait_for_function('([w, h]) => window.__studio.ui.layout?.width === w && '
                                        'window.__studio.ui.layout?.height === h', arg=[w, h])
-                assert audio.is_visible(), f'Dock sound control is hidden at {w}x{h}'
                 assert dock.locator('button:visible').evaluate_all("""buttons => buttons.every(button => {
                     const {width, height} = button.getBoundingClientRect();
                     return Math.min(width, height) >= 34;
                 })"""), f'A dock target is smaller than 34px at {w}x{h}'
-                pressed = audio.get_attribute('aria-pressed')
-                assert pressed in ('true', 'false')
-                audio.press('Enter')
-                expect(audio).not_to_have_attribute('aria-pressed', pressed)
-                audio.press('Space')
-                expect(audio).to_have_attribute('aria-pressed', pressed)
+                if w >= 1260:
+                    assert audio.is_visible(), f'Dock sound control is hidden at {w}x{h}'
+                    pressed = audio.get_attribute('aria-pressed')
+                    assert pressed in ('true', 'false')
+                    audio.press('Enter')
+                    expect(audio).not_to_have_attribute('aria-pressed', pressed)
+                    audio.press('Space')
+                    expect(audio).to_have_attribute('aria-pressed', pressed)
                 check_values()
+                if w == 1536:
+                    page.screenshot(path=SHOTS / '1536-settled.png', timeout=12000)
             check_refill(page, dock)
         if width == 390:
             check_stacked_receipt(page, dock)

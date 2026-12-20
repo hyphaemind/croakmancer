@@ -31,15 +31,16 @@
 
 	type Props = {
 		open: boolean; content: InfoContent; onclose: () => void;
+		headerActions?: Snippet;
 		renderRule?: Snippet<[InfoContent['rules'][number], Snippet]>;
 	};
-	const { open, content, onclose, renderRule }: Props = $props();
+	const { open, content, onclose, headerActions, renderRule }: Props = $props();
 	type Tab = keyof InfoContent['tabs'];
 	let tab = $state<Tab>('paytable');
 	const tabs: Tab[] = ['paytable', 'rules', 'modes', 'guide', 'disclaimer'];
 </script>
 
-<Dialog title={content.title} {open} {onclose} closeLabel={content.closeLabel} wide>
+<Dialog title={content.title} {open} {onclose} closeLabel={content.closeLabel} {headerActions} wide>
 	<div class="tabs" role="tablist">
 		{#each tabs as t (t)}
 			<button role="tab" aria-selected={tab === t} class:active={tab === t} onclick={() => (tab = t)}>{content.tabs[t]}</button>
