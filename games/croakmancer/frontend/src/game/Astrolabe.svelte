@@ -31,7 +31,7 @@
 	svg { display: block; width: 100%; height: 100%; color: var(--metal, #ffda8e); pointer-events: none; }
 	.active { filter: drop-shadow(0 0 3px var(--jewel, #61ffd6)); }
 	@media (prefers-reduced-motion: no-preference) {
-		.dial { transform-origin: center; animation: orbit 110s linear infinite; }
+		.dial { transform-origin: 0 0; animation: orbit 110s linear infinite; }
 	}
 	@keyframes orbit { to { transform: rotate(1turn); } }
 </style>

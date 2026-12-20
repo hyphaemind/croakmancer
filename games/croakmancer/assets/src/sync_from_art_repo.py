@@ -89,7 +89,7 @@ ROYAL_COURT = {f'{scene}-{orientation}': use for scene, use in (
 ) for orientation in ('wide', 'tall')}
 # New exports not yet approved by the owner ship as `placeholder` (blocks a release package until approved).
 FEATURE_BUTTON = 'branding/feature-button.webp'
-PENDING = {f'backgrounds/royal-court/{name}{suffix}.webp' for name in ROYAL_COURT for suffix in ('', '-hd')} | {FEATURE_BUTTON, THRONE}
+PENDING = {FEATURE_BUTTON}
 
 
 def inventory(repo: Path, throne_only: bool = False):
@@ -146,10 +146,8 @@ P1_royal_hoard_9slice M1_candle_frame_9slice M1_pip_empty_large M1_pip_charged_l
     add('art/ui/slices.json', 'ui/slices.json', 'ui', 'UI 9-slice insets', ui, 'original-procedural')
     controls = 'art/ui/build_controls.py + art/_raw/ui3/jobs.json'
     for name in ('C1_cast_crest_2x', 'C1_bezel_ring_2x', 'C1_bezel_slate', 'C1_enamel_disc'):
-        add(f'art/ui/{name}.png', f'ui/{name}.png', 'ui', 'Control bar CAST crest, button bezel or enamel (pending owner approval)', controls)
-        PENDING.add(f'ui/{name}.png')
-    add('art/ui/C1_plinth_slate.png', 'ui/C1_plinth_slate.webp', 'ui', 'Control bar plinth slate from the U1 panel (pending owner approval)', controls)
-    PENDING.add('ui/C1_plinth_slate.webp')
+        add(f'art/ui/{name}.png', f'ui/{name}.png', 'ui', 'Control bar CAST crest, button bezel or enamel', controls)
+    add('art/ui/C1_plinth_slate.png', 'ui/C1_plinth_slate.webp', 'ui', 'Control bar plinth slate from the U1 panel', controls)
     for name in ('W1_spell_wheel_2x.png', 'segment_disc_2x.png', 'pointer_2x.png', 'rim_spokes_hub_2x.png', 'spin.json'):
         add(f'art/ui/W1/{name}', f'ui/W1/{name}', 'ui', 'Hex Wheel art or spin timing', ui, 'original-procedural' if name.endswith('.json') else 'ai-generated')
     for segment in ('fireball', 'swirl', 'toad', 'smoke'):
@@ -167,7 +165,6 @@ P1_royal_hoard_9slice M1_candle_frame_9slice M1_pip_empty_large M1_pip_charged_l
     for name, kind, use in (('royal-wordmark.webp', 'logo', 'Forged title wordmark'), ('royal-monogram.webp', 'ui', 'Forged feature seal monogram')):
         out = f'branding/{name}'
         add(f'art/branding/royal-wordmark/{name}', out, kind, use, 'art/branding/royal-wordmark/source.json')
-        PENDING.add(out)
     add(f'art/{FEATURE_BUTTON}', FEATURE_BUTTON, 'ui', 'Feature menu button face', 'art/branding/feature-button.source.json', 'third-party')
     for variant in ('', '_portrait'):
         for suffix in ('', '_glow'):

@@ -1625,7 +1625,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "abec1362b073dcf4eb8bf37affe5bccc8adfba6e4f57b7c93a7773f45563c082"
   - file: "assets/runtime/assets/backgrounds/royal-court/base-tall.webp"
@@ -1639,7 +1639,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "46946f2a9b9f80fc612def484f47fdcd16d652b76a55c86e3d244225c4703e1f"
   - file: "assets/runtime/assets/backgrounds/royal-court/base-wide-hd.webp"
@@ -1653,7 +1653,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "31a6c5c12bae627e6911a5b418225516b11a7485ed3a1e2efea918fb169508de"
   - file: "assets/runtime/assets/backgrounds/royal-court/base-wide.webp"
@@ -1667,7 +1667,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "e1e6cf7ba0bef8da2893baa44216e0cbe2c2a42896164d4ae84fd288fa38da7d"
   - file: "assets/runtime/assets/backgrounds/royal-court/omen-tall-hd.webp"
@@ -1681,7 +1681,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "52549486ae38b5d860899eedc64b632b5fd770467f68d8e6c0acf667516348ac"
   - file: "assets/runtime/assets/backgrounds/royal-court/omen-tall.webp"
@@ -1695,7 +1695,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "6b71c35f13bd7a452be417a8b76f6cfcd294a8cdb353ff002a82e68b3b186927"
   - file: "assets/runtime/assets/backgrounds/royal-court/omen-wide-hd.webp"
@@ -1709,7 +1709,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "5dc5d46172835bdace534fead30a6bca0276be9918d3a6d85e78696b14c01111"
   - file: "assets/runtime/assets/backgrounds/royal-court/omen-wide.webp"
@@ -1723,7 +1723,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "c6828b614ee99d54f19a10ef35620840fc9799f7339bd9f55e50d8915999a15a"
   - file: "assets/runtime/assets/backgrounds/royal-court/sanctuary-tall-hd.webp"
@@ -1737,7 +1737,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "dec242d11439be8d248f68e3075b7cfea71d7d31673f42dff6b183cf8e18c97e"
   - file: "assets/runtime/assets/backgrounds/royal-court/sanctuary-tall.webp"
@@ -1751,7 +1751,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "c58d6ed9e8f9f24ecbeea713e667b668c43c47078baf50571db822e67d3ee99d"
   - file: "assets/runtime/assets/backgrounds/royal-court/sanctuary-wide-hd.webp"
@@ -1765,7 +1765,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "46287eec719112ebbe2ec950e337e45abeedb24e622caed5c76f64d53c22e0c6"
   - file: "assets/runtime/assets/backgrounds/royal-court/sanctuary-wide.webp"
@@ -1779,7 +1779,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "f76006c2d2664db83c305dc4d18e752c99ee6588527c95ead4837c077d11fbcc"
   - file: "assets/runtime/assets/branding/G2_bigwin_bronze_9slice.png"
@@ -2017,7 +2017,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "8506b25f61460917e506a4cbc74465f5b4119e9431d9a18b5a7a1cb1f33ce990"
   - file: "assets/runtime/assets/branding/royal-wordmark.webp"
@@ -2031,7 +2031,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "709c2ead675130d1f0e33c9afbb9ad795844e182edbd5e12cc5c97edb611184d"
   - file: "assets/runtime/assets/buy_cards/B1_bribe_the_king.png"
@@ -2541,7 +2541,7 @@ assets:
   - file: "assets/runtime/assets/ui/C1_bezel_ring_2x.png"
     type: "ui"
     resolution: "512x512"
-    use: "Control bar CAST crest, button bezel or enamel (pending owner approval)"
+    use: "Control bar CAST crest, button bezel or enamel"
     source: "ai-generated"
     generator: "hyphaemind/croakmancer:art/ui/build_controls.py + art/_raw/ui3/jobs.json; export art/ui/C1_bezel_ring_2x.png"
     author: "Hyphaemind / Croakmancer"
@@ -2549,13 +2549,13 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "444fb8de5f840596a4c01f99202dba0e6444f831d496bc9ce5a6826b46867efb"
   - file: "assets/runtime/assets/ui/C1_bezel_slate.png"
     type: "ui"
     resolution: "256x256"
-    use: "Control bar CAST crest, button bezel or enamel (pending owner approval)"
+    use: "Control bar CAST crest, button bezel or enamel"
     source: "ai-generated"
     generator: "hyphaemind/croakmancer:art/ui/build_controls.py + art/_raw/ui3/jobs.json; export art/ui/C1_bezel_slate.png"
     author: "Hyphaemind / Croakmancer"
@@ -2563,13 +2563,13 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "d874189fee5e1f43c8033ed5d9c3dff56e6d614258a9318ea0df4c13ef182711"
   - file: "assets/runtime/assets/ui/C1_cast_crest_2x.png"
     type: "ui"
     resolution: "1024x371"
-    use: "Control bar CAST crest, button bezel or enamel (pending owner approval)"
+    use: "Control bar CAST crest, button bezel or enamel"
     source: "ai-generated"
     generator: "hyphaemind/croakmancer:art/ui/build_controls.py + art/_raw/ui3/jobs.json; export art/ui/C1_cast_crest_2x.png"
     author: "Hyphaemind / Croakmancer"
@@ -2577,13 +2577,13 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "badc8a640909e7faa9166409154a67b908b229bdf1720bc1918ebb4d9ba5c2cc"
   - file: "assets/runtime/assets/ui/C1_enamel_disc.png"
     type: "ui"
     resolution: "384x384"
-    use: "Control bar CAST crest, button bezel or enamel (pending owner approval)"
+    use: "Control bar CAST crest, button bezel or enamel"
     source: "ai-generated"
     generator: "hyphaemind/croakmancer:art/ui/build_controls.py + art/_raw/ui3/jobs.json; export art/ui/C1_enamel_disc.png"
     author: "Hyphaemind / Croakmancer"
@@ -2591,13 +2591,13 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "bd68e1179a1d3523cdf7acbbcc9d18656223bcd53d1a4da05225af4eca6dd1c2"
   - file: "assets/runtime/assets/ui/C1_plinth_slate.webp"
     type: "ui"
     resolution: "624x140"
-    use: "Control bar plinth slate from the U1 panel (pending owner approval)"
+    use: "Control bar plinth slate from the U1 panel"
     source: "ai-generated"
     generator: "hyphaemind/croakmancer:art/ui/build_controls.py + art/_raw/ui3/jobs.json; export art/ui/C1_plinth_slate.png"
     author: "Hyphaemind / Croakmancer"
@@ -2605,7 +2605,7 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "optimized"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "f5a9bc2b264bd246749facfd37664e69c933d8849947b4ea5c983b4bb6cd889e"
   - file: "assets/runtime/assets/ui/F1_reel_frame_9slice.png"
@@ -3179,6 +3179,6 @@ assets:
     commercial_use: true
     evidence: "hyphaemind/croakmancer:art/ASSET_INDEX.md + art/APPROVALS.md; hyphaemind/croakmancer:docs/LEGAL_REVIEW.md"
     optimization: "atlas"
-    status: "placeholder"
+    status: "final"
     title_specific: true
     sha256: "a83510ccdf847b91df29514eea2ab9ca6fe8906a84c1c38d698ede737f627d51"

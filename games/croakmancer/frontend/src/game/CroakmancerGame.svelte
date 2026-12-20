@@ -276,7 +276,7 @@
 		<MessageDialog open={c.replay.status === 'error'} title={t('connectionErrorTitle')} message={t('replayError')} />
 	{:else if c.ui.phase === 'ready' && session}
 		<div class="controls" bind:this={controls}>
-			<CourtDock {controller} demo={__STUDIO_DEMO__} {castAmount} settled={busy ? undefined : receipt} {ante} running={busy}
+			<CourtDock {controller} demo={__STUDIO_DEMO__} {castAmount} hasWin={payoutAmount > 0} {ante} running={busy}
 				payout={c.money(payoutAmount)} {payoutHighlighted} feature={offeredModes.length > 0 && scene === 'base'}
 				petition={petitionAvailable && scene === 'base'} onpetition={() => (dialog = 'petition')}
 				blocked={session.status === 'error'} onspin={onSpin}

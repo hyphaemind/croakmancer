@@ -15,7 +15,9 @@
 	const price = (cost: number, multiplier: number) => t(__STUDIO_DEMO__ ? 'demoBonusCost' : 'bonusCost', { cost: c.money(cost), multiplier });
 	const hasBalance = (cost: number) => (c.session?.balance?.amount ?? 0) >= cost;
 	const action = $derived(t(__STUDIO_DEMO__ ? 'bonusBuyAction' : 'bonusReviewAction'));
-	const firstTrigger = triggerTable()[0];
+	const triggers = triggerTable();
+	const firstTrigger = triggers[0];
+	const lastTrigger = triggers.at(-1) ?? firstTrigger;
 	const unchanged = $derived(c.session !== null && selected !== null && c.betAmount === selected.base && c.modeCost(selected.mode) === selected.multiplier && c.totalCost(selected.mode) === selected.cost);
 	const affordable = $derived(selected === null || hasBalance(selected.cost));
 	let panel: HTMLDialogElement;
@@ -118,16 +120,28 @@
 					<div class="bonus-cards">
 						<article class="bonus-card" data-mode="natural">
 							<div class="art natural" aria-hidden="true">
+								<img class="sanctuary" src={asset('backgrounds/royal-court/sanctuary-wide.webp')} alt="" />
 								<div class="orbit"><Astrolabe /></div>
-								{#each [-1, 0, 1] as offset}
-									<img class:side={offset !== 0} style:--step={offset} src={asset('symbols/S.png')} alt="" />
+								{#each [-1.5, -0.5, 0.5, 1.5] as offset, idx (offset)}
+									<img class="book" class:lead={idx === 1} class:outer={Math.abs(offset) > 1} style:--step={offset} src={asset('symbols/S.png')} alt="" />
 								{/each}
 							</div>
 							<div class="card-copy">
 								<h3>{t('ruleHexHourHeading')}</h3>
+								<dl class="chips natural-chips">
+									<div><dt>{t('bonusChipSpins')}</dt><dd>{firstTrigger && lastTrigger && firstTrigger.spins !== lastTrigger.spins ? `${firstTrigger.spins}–${lastTrigger.spins}` : firstTrigger?.spins ?? 10}</dd></div>
+									<div><dt>{t('bonusChipStage')}</dt><dd>0</dd></div>
+									<div><dt>{t('bonusChipBoard')}</dt><dd>{c.config.game.board.reels}×{M.backfire.rows[0] ?? c.config.game.board.rows[0]}</dd></div>
+									<div><dt>{t('bonusChipHoard')}</dt><dd>0</dd></div>
+								</dl>
 								{#if firstTrigger}<p class="details">{t('bonusNaturalDetail', firstTrigger)}</p>{/if}
 								<details class="hex-rules-disclosure" ontoggle={syncScroll}>
-									<summary>{t('bonusNaturalAction')}</summary>
+									<summary>
+										<span class="disclosure-label">{t('bonusNaturalAction')}</span>
+										<span class="award-pills" aria-hidden="true">
+											{#each triggers as row (row.books)}<span class="award-pill">{row.books}→{row.spins}</span>{/each}
+										</span>
+									</summary>
 									<HexHourRules {t} heading={false} />
 								</details>
 							</div>
@@ -217,27 +231,40 @@
 		box-sizing: border-box;
 		min-height: 44px;
 		padding: 6px 12px;
-		border: 1px solid var(--etch);
+		border: 1px solid color-mix(in srgb, var(--ink) 30%, #87633a);
 		border-radius: 4px;
-		background: #241b2c;
+		background: linear-gradient(180deg, #15101e, #231930);
+		box-shadow: inset 0 1px 3px #07050bd1, inset 0 0 0 1px #0b081180, 0 1px 0 #f4ce8022;
 		color: #f4dcad;
 		font: 700 .8125rem/1.3 var(--ui-font-body);
 		cursor: pointer;
 		list-style: none;
 	}
+	.disclosure-label { white-space: nowrap; }
+	.award-pills { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+	.award-pill {
+		padding: 2px 6px;
+		border-radius: 3px;
+		border: 1px solid color-mix(in srgb, var(--ink) 28%, #5e446f);
+		background: #130e1c;
+		color: #e9d2ff;
+		font: 700 .72rem/1.15 var(--ui-font-body);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
 	.hex-rules-disclosure summary::-webkit-details-marker { display: none; }
 	.hex-rules-disclosure summary::after {
 		content: '';
+		flex: none;
 		width: 7px;
 		height: 7px;
-		margin-inline-start: auto;
-		border: solid currentColor;
+		border: solid var(--gilt);
 		border-width: 0 2px 2px 0;
 		transform: rotate(45deg);
 	}
 	.hex-rules-disclosure[open] summary { margin-block-end: 6px; }
 	.hex-rules-disclosure[open] summary::after { transform: rotate(225deg); }
-	.hex-rules-disclosure summary:hover { border-color: var(--gilt); }
+	.hex-rules-disclosure summary:hover { border-color: var(--gilt); color: #fff2cf; }
 	.hex-rules-disclosure summary:focus-visible { outline: 2px solid #fff0aa; outline-offset: 2px; }
 	.entry { margin: 0 0 4px; color: #f4e8d5; }
 	.recording { color: #cfc1b7; }
@@ -325,9 +352,9 @@
 		.chips div { flex-direction: column; align-items: center; }
 		.bonus-card .art { height: auto; min-height: 100%; border-inline-end: 1px solid var(--etch); border-bottom: 0; }
 		.bonus-card .art::before { inset: 4px; }
-		.natural img { height: 46px; max-width: 100%; }
-		.natural::after { width: 48px; height: 48px; }
-		.natural img.side, .orbit { display: none; }
+		.natural .book { height: 46px; max-width: 100%; transform: none; }
+		.natural .sanctuary, .natural .book:not(.lead), .orbit, .natural-chips, .award-pills { display: none; }
+		.hex-rules-disclosure summary::after { margin-inline-start: auto; }
 		.card-copy { padding: 5px 8px; }
 		.card-copy h3 { font-size: clamp(1.0625rem, .95rem + .6vw, 1.35rem); }
 		.card-copy p:not(.price) { margin: 2px 0; font-size: .8125rem; line-height: 1.28; }
@@ -341,10 +368,11 @@
 		.confirmation .chips { margin-inline: 10px; font-size: .75rem; }
 		.confirmation .price { margin: 4px 10px 8px; }
 	}
-	.orbit { position: absolute; width: 165px; aspect-ratio: 1; opacity: .72; --jewel: #d1a8ff; }
-	.natural img { grid-area: 1 / 1; position: relative; z-index: 2; }
-	.natural img.side { z-index: 1; opacity: .78; transform: translateX(calc(var(--step) * 105%)) rotate(calc(var(--step) * 18deg)) scale(.74); }
-	.natural { background: radial-gradient(ellipse at center, #b875ef, #481f6d 47%, #140f21 84%); }
+	.orbit { position: absolute; width: 72px; height: 72px; z-index: 1; opacity: .78; --jewel: #dfbeff; }
+	.natural { background: radial-gradient(ellipse at 50% 42%, #7438bf99, #27153d 62%, #120d1d 96%); }
+	.natural::after { display: none; }
+	.natural .sanctuary { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; opacity: .44; filter: saturate(1.12) contrast(1.06); mix-blend-mode: screen; z-index: 0; }
+	.natural .book { grid-area: 1 / 1; position: relative; z-index: 3; }
 	[data-mode='bribe'] .art.backdrop img { object-position: 50% 60%; }
 	@media (min-width: 641px) {
 		/* Bind the title to its illustration. Reserve the lower band for
@@ -355,8 +383,9 @@
 			background: linear-gradient(transparent 42%, #100a16a8 72%, #100b17 99%);
 		}
 		.art.backdrop img { height: calc(100% - 20px); }
-		.natural img { height: clamp(57px, 9dvh, 92px); margin-bottom: 26px; }
-		.orbit { margin-bottom: 26px; }
+		.natural .book { height: clamp(54px, 8.2dvh, 84px); margin-bottom: 24px; transform: translate(calc(var(--step) * 60%), -2px) rotate(calc(var(--step) * 9deg)) scale(.94); }
+		.natural .book.outer { z-index: 2; opacity: .88; transform: translate(calc(var(--step) * 54%), 6px) rotate(calc(var(--step) * 14deg)) scale(.76); }
+		.orbit { width: auto; height: calc(100% - 34px); max-height: 132px; aspect-ratio: 1; margin-bottom: 24px; }
 		.card-copy { padding: 0 15px 11px; }
 		h3 {
 			--rise: clamp(34px, 4.7dvh, 47px);
@@ -417,9 +446,9 @@
 				linear-gradient(var(--gilt), var(--gilt)) right bottom / 1px 11px no-repeat;
 		}
 		.bonus-card .art.backdrop img { height: 100%; }
-		.bonus-card .natural img { height: 48px; max-width: 100%; margin-bottom: 0; }
-		.bonus-card .natural::after { width: 52px; height: 52px; }
-		.bonus-card .natural img.side, .bonus-card .orbit { display: none; }
+		.bonus-card .natural .book { height: 48px; max-width: 100%; margin-bottom: 0; transform: none; }
+		.bonus-card .natural .sanctuary, .bonus-card .natural .book:not(.lead), .bonus-card .orbit, .bonus-card .natural-chips, .bonus-card .award-pills { display: none; }
+		.bonus-card .hex-rules-disclosure summary::after { margin-inline-start: auto; }
 		.bonus-card .card-copy { padding: 5px 10px; }
 		.bonus-card h3 { margin: 0 0 2px; min-height: 0; display: block; text-align: start; padding-bottom: 0; font-size: 1.0625rem; color: var(--ink); text-shadow: 0 2px 2px #090711; }
 		.bonus-card h3::before, .bonus-card h3::after { display: none; }
@@ -447,8 +476,8 @@
 		.bonus-card:is(:hover,:focus-within) { translate: 0 -2px; box-shadow: inset 0 0 0 2px #100c1680, 0 0 17px color-mix(in srgb, var(--glow) 46%, transparent); }
 		.bonus-card:is(:hover, :focus-within) .backdrop::after { animation: glint .65s ease-out; }
 		.backdrop img { transition: transform .45s cubic-bezier(.22,1,.36,1); }
-		.natural img { transition: translate .3s ease-out; }
-		.bonus-card:is(:hover,:focus-within) .natural img:not(.side) { translate: 0 -5px; }
+		.natural .book { transition: translate .3s ease-out; }
+		.bonus-card:is(:hover,:focus-within) .natural .book:not(.outer) { translate: 0 -5px; }
 		.bonus-card:is(:hover,:focus-within) .backdrop img { transform: scale(1.045); }
 	}
 	@keyframes unfold { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }

@@ -12,7 +12,7 @@ import { messages, social } from '../src/i18n';
 const i18n = createI18n({ messages, social }, 'en', false);
 const money = (amount: number) => formatMoney(amount, 'USD');
 
-function dockHtml(demo: boolean) {
+function dockHtml(demo: boolean, hasWin = true) {
 	const controller = {
 		config,
 		i18n,
@@ -31,10 +31,10 @@ function dockHtml(demo: boolean) {
 			controller,
 			demo,
 			castAmount: '$1.00',
-			payout: '$3.40',
-			settled: { stake: '$1.00', net: '+$2.40' },
+			payout: hasWin ? '$3.40' : '$0.00',
+			hasWin,
 			running: false,
-			payoutHighlighted: true,
+			payoutHighlighted: hasWin,
 			ante: false,
 			feature: true,
 			petition: true,
@@ -50,22 +50,28 @@ function dockHtml(demo: boolean) {
 }
 
 describe('CourtDock and InfoPanel headerActions', () => {
-	it('renders Credits in demo mode and Balance in RGS mode with unified readouts and Petition', () => {
-		const demo = dockHtml(true);
-		expect(demo).toContain('>Credits<');
-		expect(demo).toContain('>Last payout<');
-		expect(demo).toContain('>Cast amount<');
-		expect(demo).toContain('Stake');
-		expect(demo).toContain('+$2.40');
-		expect(demo).toContain('Petition');
+	it('renders Credits in demo mode and Balance in RGS mode with conditional Win and Petition', () => {
+		const idleDemo = dockHtml(true, false);
+		expect(idleDemo).toContain('>Credits<');
+		expect(idleDemo).toContain('>Cast amount<');
+		expect(idleDemo).not.toContain('>Win<');
+		expect(idleDemo).not.toContain('Last payout');
+		expect(idleDemo).not.toContain('Stake');
+		expect(idleDemo).not.toContain('Net');
+		expect(idleDemo).toContain('Petition');
 
-		const rgs = dockHtml(false);
+		const winDemo = dockHtml(true, true);
+		expect(winDemo).toContain('>Credits<');
+		expect(winDemo).toContain('>Win<');
+		expect(winDemo).toContain('$3.40');
+		expect(winDemo).toContain('>Cast amount<');
+
+		const rgs = dockHtml(false, true);
 		expect(rgs).toContain('>Balance<');
 		expect(rgs).not.toContain('>Credits<');
-		expect(rgs).toContain('>Last payout<');
+		expect(rgs).toContain('>Win<');
+		expect(rgs).toContain('$3.40');
 		expect(rgs).toContain('>Cast amount<');
-		expect(rgs).toContain('Stake');
-		expect(rgs).toContain('+$2.40');
 		expect(rgs).toContain('Petition');
 	});
 
