@@ -5,7 +5,7 @@
 	import RoyalSeal from './RoyalSeal.svelte';
 	import { M } from './rules';
 
-let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t: (key: string, params?: Record<string, string | number>) => string; onaction: () => void; onexit?: () => void } = $props();
+	let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t: (key: string, params?: Record<string, string | number>) => string; onaction: () => void; onexit?: () => void } = $props();
 	let dialog: HTMLDialogElement;
 	let w = $state(1), h = $state(1);
 	const bookArt = asset('symbols/S.png');
@@ -51,7 +51,28 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 	{:else}
 		<div class="landing" class:receipt={Boolean(frame.exit)}>
 			<section class="plate" class:closing={Boolean(frame.exit)} class:earned={frame.exit?.earned} aria-label={frame.spins}>
-				<img src={royal || frame.exit ? asset('ui/C1_cast_crest_2x.png') : bookArt} alt="" width="86" height="86" />
+				{#if frame.exit}
+					<div class="binding" aria-hidden="true">
+						{#each [false, true] as verso}
+							<div class="leaves" class:verso>
+								<svg viewBox="0 0 124 118" fill="none" stroke="#d5a258">
+									<path d="M4 110V5H120Q72 9 58 32T28 59Q9 62 4 110Z" fill="#190e1b"/>
+									<path d="M9 81V10H86L64 15Q42 20 42 36C42 53 66 43 54 34Q49 31 48 37M9 64Q24 53 28 42T19 27Q10 29 15 37T22 34" stroke-width="2"/>
+									<path d="M13 14L45 17Q30 22 34 37Q25 21 13 23ZM13 48Q26 51 31 40L14 61Z" fill="#ac7136"/>
+									<path d="M10 10L22 15 16 22 10 18Z" fill="#6ec49f" stroke="#ffdb88"/>
+									<path d="M14 105Q8 82 34 67T81 31Q86 21 111 15M41 62Q80 61 77 43Q76 35 70 40T74 47" opacity=".67"/>
+									<path d="M81 37Q98 26 112 30Q97 40 81 37M20 86Q25 74 37 76Q31 84 20 86" fill="#cb9657"/>
+								</svg>
+							</div>
+						{/each}
+					</div>
+					<div class="illuminated" aria-hidden="true">
+						<img src={asset('ui/C1_cast_crest_2x.png')} alt="" width="1024" height="371" />
+						<span class="cameo" style:background-image={`url('${asset('ui/croakus_stand.webp')}')`}></span>
+					</div>
+				{:else}
+					<img src={royal ? asset('ui/C1_cast_crest_2x.png') : bookArt} alt="" width="86" height="86" />
+				{/if}
 				{#if frame.label}<p class="eyebrow">{frame.label}</p>{/if}
 				<h2>{frame.title}</h2>
 				<p class="spins">{frame.spins}</p>
@@ -108,36 +129,59 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 	.plate.closing {
 		width: min(700px, 100%);
 		padding: 0 24px 24px;
-		--edge: #d8aa60b8;
-		--leather: #20343a;
-		border-color: #d6a95e;
+		isolation: isolate;
+		--leather: #17413e;
+		--rim: #c8a266;
+		--binding: #154940;
+		background: #170e1b;
+		border: 2px solid #956236;
+		border-radius: 12px 12px 8px 8px;
+		box-shadow: 0 3px #77421e, 0 5px #28141b, 0 18px 45px #050309dd;
+	}
+	.plate.closing.earned { --leather: #512336; --binding: #922839; --rim: #efbe6d; }
+	.closing::before, .closing::after { display: none; }
+	.binding { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+	.leaves {
+		position: absolute; inset: -9px 50% 6px 3px; transform-origin: right center;
+		border-radius: 9px 45% 48% 4px / 5px 15px 12px 4px;
+		border: 1px solid var(--rim);
+		border-right-color: #0a0710;
 		background:
-			linear-gradient(var(--edge), var(--edge)) 9px 9px / 14px 1px no-repeat,
-			linear-gradient(var(--edge), var(--edge)) 9px 9px / 1px 14px no-repeat,
-			linear-gradient(var(--edge), var(--edge)) calc(100% - 9px) 9px / 14px 1px no-repeat,
-			linear-gradient(var(--edge), var(--edge)) calc(100% - 9px) 9px / 1px 14px no-repeat,
-			linear-gradient(var(--edge), var(--edge)) 9px calc(100% - 9px) / 14px 1px no-repeat,
-			linear-gradient(var(--edge), var(--edge)) 9px calc(100% - 9px) / 1px 14px no-repeat,
-			linear-gradient(var(--edge), var(--edge)) calc(100% - 9px) calc(100% - 9px) / 14px 1px no-repeat,
-			linear-gradient(var(--edge), var(--edge)) calc(100% - 9px) calc(100% - 9px) / 1px 14px no-repeat,
-			linear-gradient(90deg, #07040a66 0%, transparent 18%, transparent 82%, #07040a66 100%),
-			radial-gradient(ellipse at 50% 16%, var(--leather) 0%, #1b121e 52%, #100b14 100%);
-		box-shadow:
-			inset 0 0 0 5px #140d17,
-			inset 0 0 0 6px #c89b5452,
-			inset 0 0 26px #060309cc,
-			0 0 0 4px #110b15,
-			0 0 0 5px #c89b5488,
-			0 0 0 6px #100a14,
-			0 22px 54px #040207d9;
+			linear-gradient(90deg, #0004, transparent 7% 76%, #ffcf8810 87%, #0a041188 99%, #100913),
+			radial-gradient(ellipse at 100% 10%, var(--leather), #1c1523 73%, #110d19);
+		box-shadow: inset 0 0 0 4px #140c17, inset 0 0 0 5px #c894546b, 0 2px #815331, 0 3px #e0bb79, 0 5px #60371e, 0 6px #c99351;
 	}
-	.plate.closing.earned { --edge: #ecc174cc; --leather: #3c1f30; border-color: #ecc174; }
-	.plate.closing::before, .plate.closing::after {
-		border: 1px solid #ffe4a8;
-		background: linear-gradient(135deg, #f3cf85, #9a692b);
-		box-shadow: 0 0 0 2px #140d17, 0 2px 6px #000c;
+	.leaves::before {
+		content: ''; position: absolute; right: -1px; top: 14px; bottom: 12px; width: 12px;
+		background: linear-gradient(90deg, transparent, #160e1be6 60%, #110b16);
 	}
-	.closing img { filter: drop-shadow(0 2px 0 #140d17) drop-shadow(0 6px 12px #000c); }
+	.leaves.verso { left: 50%; right: 3px; scale: -1 1; transform-origin: center; }
+	.leaves svg { position: absolute; left: 4px; top: 4px; width: min(44%, 136px); }
+	.leaves::after {
+		content: ''; position: absolute; bottom: 0; left: 12%; width: clamp(14px, 3vw, 28px); height: 21%;
+		translate: 0 35%; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+		background: linear-gradient(#0c0715 0%, transparent 34%, #06020e77 67%, transparent 75%),
+			linear-gradient(90deg, #180919, var(--rim) 8%, var(--binding) 10%, var(--binding) 90%, var(--rim) 92%, #180919);
+	}
+	.verso::after { display: none; }
+	.illuminated { position: relative; width: min(68%, 248px); aspect-ratio: 1024/371; margin: -40px auto 7px; }
+	.plate.closing .illuminated img { width: 100%; height: 100%; margin: 0; filter: drop-shadow(0 4px 4px #080513bb); }
+	.cameo {
+		position: absolute; left: 39.05%; top: 5.9%; width: 21.9%; aspect-ratio: 1; border-radius: 50%;
+		background: #281728 50% 32% / 286% auto; box-shadow: inset 0 0 5px 2px #230d12, 0 0 0 1px #ffc478;
+	}
+	.closing:not(.earned) .cameo { filter: sepia(.6) saturate(.55); }
+	@media (max-height: 450px) {
+		.illuminated { width: 118px; margin: -21px auto 1px; }
+		.leaves svg { width: 72px; }
+		.leaves::after { translate: 0 15%; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[data-reduced='false'] .leaves { animation: open-leaf .38s cubic-bezier(.17,.84,.25,1) backwards; }
+		[data-reduced='false'] .leaves.verso { animation-name: open-verso; }
+	}
+	@keyframes open-leaf { from { transform: perspective(700px) rotateY(-52deg); } }
+	@keyframes open-verso { from { transform: translateX(24%) scaleX(.52); } }
 	.closing .eyebrow { display: flex; align-items: center; justify-content: center; gap: 10px; color: #eccb8a; text-shadow: 0 1px 0 #09050c; }
 	.closing .eyebrow::before, .closing .eyebrow::after { content: ''; flex: 0 1 32px; height: 1px; background: linear-gradient(90deg, transparent, #d4a65a); }
 	.closing .eyebrow::after { background: linear-gradient(270deg, transparent, #d4a65a); }
@@ -197,7 +241,7 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		[data-reduced='false'] .plate { animation: land .32s cubic-bezier(.18,.82,.27,1) both; }
-		[data-reduced='false'] .closing.earned img { animation: seal-press .46s cubic-bezier(.22,.85,.32,1) .12s 1 both; }
+		[data-reduced='false'] .closing.earned .illuminated { animation: seal-press .46s cubic-bezier(.22,.85,.32,1) .12s 1 both; }
 	}
 	@keyframes land { from { opacity: 0; transform: translateY(15px) scale(.97); } to { opacity: 1; transform: none; } }
 	@keyframes seal-press { from { opacity: .65; transform: translateY(-6px) scale(1.07); } to { opacity: 1; transform: none; } }
@@ -225,7 +269,6 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 		.landing.receipt { padding-block: 24px 8px; }
 		.plate { padding-bottom: 12px; }
 		.plate.closing { padding-bottom: 8px; }
-		.plate.closing img { margin-top: -22px; margin-bottom: 2px; }
 		.plate img { width: 44px; height: 44px; margin-top: -24px; margin-bottom: 3px; }
 		h2 { font-size: min(7vw, 2rem); }
 		.closing h2 { font-size: clamp(1.15rem, 5.5vh, 1.7rem); line-height: .95; }
