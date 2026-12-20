@@ -7,7 +7,7 @@ The repository is `hyphaemind/croakmancer`, renamed from `hyphaemind/toadally-mi
 | Brief path | Actual path and deviation |
 | --- | --- |
 | `art/_anchor/` | `art/_anchor/SF-A.png`, `SF-B.png`, `SF-C.png`, their `_phone.png` variants and `approved_direction.md`. SF-A/SF-B/SF-C are historical checkpoint references, not shipped assets. The current approved style reference is `art/citadel/H1_wise.png`; it supersedes the historical SF-C styling. |
-| `art/_archive/` | `art/_archive/v1_pixel/`, `art/_archive/v2_and_horror_tests/`, archived prompt/QA notes; superseded intermediate production files also live in `art/_v2_rejected/`. These are not production references. |
+| `art/_archive/` | Pruned from `main` (preserved in Git history): previously held `art/_archive/v1_pixel/`, `art/_archive/v2_and_horror_tests/`, archived prompt/QA notes, and superseded intermediate production files in `art/_v2_rejected/`. These are not production references. |
 | `art/symbols/` | Production H1 is in `art/citadel/` and `art/citadel/wise-production/`; H2-H5 in `art/citadel/premiums/`; L1-L5/S/T in `art/citadel/symbols/`. The original `art/symbols/H1_croakus*` is a legacy set. Production size suffixes use `_128` and `_256` instead of `_1x` and `_2x`. |
 | `art/backgrounds/` | `art/backgrounds/` and `art/backgrounds/portrait/`; ID-only basenames (`BG1a_2x.png` rather than `BG1a_sky_2x.png`). Orientation PSDs in `art/backgrounds/psd/` and G3 PSDs in `art/branding/psd/` are regenerable, not versioned. |
 | `art/ambient/` | Same directory. Native atlases use descriptive names without `_sheet`; `art/ambient/ambient.json` holds the frame grids, looping, seed and blend configuration. |

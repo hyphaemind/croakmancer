@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
-	type Props = { title: string; open: boolean; onclose?: () => void; closeLabel?: string; children: Snippet; footer?: Snippet; wide?: boolean };
-	const { title, open, onclose, closeLabel = 'Close', children, footer, wide = false }: Props = $props();
+	type Props = { title: string; open: boolean; onclose?: () => void; closeLabel?: string; children: Snippet; headerActions?: Snippet; footer?: Snippet; wide?: boolean };
+	const { title, open, onclose, closeLabel = 'Close', children, headerActions, footer, wide = false }: Props = $props();
 	function modal(node: HTMLDialogElement) {
 		const opener = document.activeElement;
 		// Pointer dismissal is only for the backdrop; Escape and Close work from the keyboard.
@@ -29,6 +29,7 @@
 	<dialog class="dialog" class:wide aria-label={title} use:modal oncancel={dismiss}>
 			<header>
 				<h2>{title}</h2>
+				{#if headerActions}{@render headerActions()}{/if}
 				{#if onclose}
 					<button class="close" aria-label={closeLabel} onclick={onclose}><Icon name="close" /></button>
 				{/if}
