@@ -78,6 +78,6 @@ describe('CourtDock and InfoPanel headerActions', () => {
 			props: { open: true, content, onclose: () => {}, headerActions },
 		}).body;
 		expect(html).toContain('class="croak-help"');
-		expect(html).toMatch(/<header[^>]*>.*class="croak-help".*class="close"/s);
+		expect(html).toMatch(/<header[^>]*>.*class="croak-help".*class="close\b.*<\/header>/s);
 	});
 });
