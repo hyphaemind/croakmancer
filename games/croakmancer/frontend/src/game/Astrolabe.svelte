@@ -9,12 +9,22 @@
 	<circle r="96" opacity=".8" />
 	<circle r="91" stroke-width=".7" />
 	<g class:dial={!fixed}>
+		<circle r="110" stroke="none" fill="none" />
 		<circle r="100" stroke-width="4" stroke-dasharray="1 7.72665" />
 		{#each Array(12) as _, i}
 			<g transform={`rotate(${i * 30})`}>
 				<path d="M0 -91Q-23 -68 0 -27Q23 -68 0 -91ZM0 -78V-50" stroke-width=".7" opacity=".83" />
 				<path d="M0 -110L3 -106 0 -101 -3 -106Z" fill="#ffe8a0" stroke-width=".6" />
 				<path d="M-13 -71L0 -48 13 -71" stroke-width=".6" />
+			</g>
+		{/each}
+	</g>
+	<g class:counter={!fixed}>
+		<circle r="78" stroke="none" fill="none" />
+		<circle r="75" stroke-width="1.5" stroke-dasharray="1.6 8.217" opacity=".7" />
+		{#each Array(4) as _, i}
+			<g transform={`rotate(${i * 90 + 45})`}>
+				<path d="M0 -78L2.6 -75 0 -72 -2.6 -75Z" fill="var(--jewel, #61ffd6)" stroke="none" opacity=".88" />
 			</g>
 		{/each}
 	</g>
@@ -29,9 +39,12 @@
 
 <style>
 	svg { display: block; width: 100%; height: 100%; color: var(--metal, #ffda8e); pointer-events: none; }
-	.active { filter: drop-shadow(0 0 3px var(--jewel, #61ffd6)); }
+	.active { filter: drop-shadow(0 0 4px var(--jewel, #61ffd6)) drop-shadow(0 0 11px #b668ff4d); }
 	@media (prefers-reduced-motion: no-preference) {
-		.dial { transform-origin: 0 0; animation: orbit 110s linear infinite; }
+		.dial, .counter { transform-box: fill-box; transform-origin: 50% 50%; }
+		.dial { animation: orbit 36s linear infinite; }
+		.counter { animation: orbit-reverse 24s linear infinite; }
 	}
 	@keyframes orbit { to { transform: rotate(1turn); } }
+	@keyframes orbit-reverse { to { transform: rotate(-1turn); } }
 </style>
