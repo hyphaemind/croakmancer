@@ -14,7 +14,7 @@
 		t: (key: string, v?: Record<string, string | number>) => string;
 		symbolArt: (id: string) => string;
 		symbolName: (id: string) => string;
-		trigger: { books: number; spins: number } | undefined;
+		trigger: { books: string; spins: number } | undefined;
 	} = $props();
 </script>
 
