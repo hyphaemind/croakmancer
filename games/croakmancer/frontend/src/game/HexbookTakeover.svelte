@@ -49,7 +49,7 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 			{#if canAct}<span>{frame.skipLabel}</span>{/if}
 		</button>
 	{:else}
-		<div class="landing">
+		<div class="landing" class:receipt={Boolean(frame.exit)}>
 			<section class="plate" class:closing={Boolean(frame.exit)} class:earned={frame.exit?.earned} aria-label={frame.spins}>
 				<img src={royal || frame.exit ? asset('ui/C1_cast_crest_2x.png') : bookArt} alt="" width="86" height="86" />
 				{#if frame.label}<p class="eyebrow">{frame.label}</p>{/if}
@@ -105,28 +105,138 @@ let { frame, mark, t, onaction, onexit }: { frame: HexbookView; mark?: string; t
 	.tips li::marker { color: var(--seal-ink); }
 	.plate:not(.closing) { background: radial-gradient(ellipse at top, color-mix(in srgb, var(--seal-ink) 20%, #1b1425), #15131f 70%); }
 	.plate:not(.closing) .proceed { background: var(--court-cta); color: #281904; border-color: #ffde91; }
-	.closing h2 { font-size: clamp(1.65rem, 7vw, 3.4rem); }
-	.closing .spins { font-variant-numeric: tabular-nums; font-size: clamp(2.25rem, 13vw, 5.2rem); overflow-wrap: anywhere; }
-	.closing.earned .spins { color: #ffe2a0; text-shadow: 0 2px #a56022, 0 0 20px #bf7e5566; }
-	.closing dl { display: flex; flex-wrap: wrap; gap: .8em; margin: .9em 0 0; justify-content: center; }
-	.closing dl > div { flex: 1 0 22%; }
-	.closing dt { font: 600 .72rem system-ui; color: #d5c9bf; }
-	.closing dd { margin: .35em 0 0; font: 700 .86rem var(--ui-font, Georgia); }
-	[data-reduced='false'] .plate { animation: land .32s cubic-bezier(.18,.82,.27,1) both; }
+	.plate.closing {
+		width: min(700px, 100%);
+		padding: 0 24px 24px;
+		--edge: #d8aa60b8;
+		--leather: #20343a;
+		border-color: #d6a95e;
+		background:
+			linear-gradient(var(--edge), var(--edge)) 9px 9px / 14px 1px no-repeat,
+			linear-gradient(var(--edge), var(--edge)) 9px 9px / 1px 14px no-repeat,
+			linear-gradient(var(--edge), var(--edge)) calc(100% - 9px) 9px / 14px 1px no-repeat,
+			linear-gradient(var(--edge), var(--edge)) calc(100% - 9px) 9px / 1px 14px no-repeat,
+			linear-gradient(var(--edge), var(--edge)) 9px calc(100% - 9px) / 14px 1px no-repeat,
+			linear-gradient(var(--edge), var(--edge)) 9px calc(100% - 9px) / 1px 14px no-repeat,
+			linear-gradient(var(--edge), var(--edge)) calc(100% - 9px) calc(100% - 9px) / 14px 1px no-repeat,
+			linear-gradient(var(--edge), var(--edge)) calc(100% - 9px) calc(100% - 9px) / 1px 14px no-repeat,
+			linear-gradient(90deg, #07040a66 0%, transparent 18%, transparent 82%, #07040a66 100%),
+			radial-gradient(ellipse at 50% 16%, var(--leather) 0%, #1b121e 52%, #100b14 100%);
+		box-shadow:
+			inset 0 0 0 5px #140d17,
+			inset 0 0 0 6px #c89b5452,
+			inset 0 0 26px #060309cc,
+			0 0 0 4px #110b15,
+			0 0 0 5px #c89b5488,
+			0 0 0 6px #100a14,
+			0 22px 54px #040207d9;
+	}
+	.plate.closing.earned { --edge: #ecc174cc; --leather: #3c1f30; border-color: #ecc174; }
+	.plate.closing::before, .plate.closing::after {
+		border: 1px solid #ffe4a8;
+		background: linear-gradient(135deg, #f3cf85, #9a692b);
+		box-shadow: 0 0 0 2px #140d17, 0 2px 6px #000c;
+	}
+	.closing img { filter: drop-shadow(0 2px 0 #140d17) drop-shadow(0 6px 12px #000c); }
+	.closing .eyebrow { display: flex; align-items: center; justify-content: center; gap: 10px; color: #eccb8a; text-shadow: 0 1px 0 #09050c; }
+	.closing .eyebrow::before, .closing .eyebrow::after { content: ''; flex: 0 1 32px; height: 1px; background: linear-gradient(90deg, transparent, #d4a65a); }
+	.closing .eyebrow::after { background: linear-gradient(270deg, transparent, #d4a65a); }
+	.closing h2 { font-size: clamp(1.6rem, 6.8vw, 3.2rem); color: #ffe8a6; text-shadow: 0 1px 0 #6e3d17, 0 3px 8px #07030ae6; }
+	.closing .spins { font-variant-numeric: tabular-nums; font-size: clamp(2.1rem, 12vw, 4.9rem); color: #fff8e6; text-shadow: 0 2px 0 #2b180e, 0 4px 12px #000c; overflow-wrap: anywhere; }
+	.closing.earned .spins { color: #ffe59e; text-shadow: 0 2px 0 #6c3b14, 0 0 18px #e3b9774d; }
+	.closing dl {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+		margin: 14px 0 0;
+		padding-top: 12px;
+		border-top: 1px solid #c89b544d;
+		font-family: var(--ui-font-body, system-ui, sans-serif);
+		font-variant-numeric: tabular-nums;
+	}
+	.closing dl > div {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-width: 0;
+		padding: 8px 4px;
+		border: 1px solid #c89b5459;
+		border-radius: 3px;
+		background: linear-gradient(180deg, #110b15eb, #1b1221d1);
+		box-shadow: inset 0 1px 0 #050209cc, inset 0 -1px 0 #e6bd7724;
+	}
+	.closing dt {
+		font: 600 13px/1.25 var(--ui-font-body, system-ui, sans-serif);
+		font-variant-numeric: tabular-nums;
+		color: #e4d2b6;
+		letter-spacing: .015em;
+		overflow-wrap: break-word;
+	}
+	.closing dd {
+		margin: 4px 0 0;
+		font: 700 16px/1.2 var(--ui-font-body, system-ui, sans-serif);
+		font-variant-numeric: tabular-nums;
+		color: #fff6df;
+		overflow-wrap: break-word;
+	}
+	.closing .proceed {
+		margin-top: 16px;
+		min-height: 44px;
+		padding: 10px 26px;
+		border: 1px solid #f0c97e;
+		border-radius: 5px;
+		background: linear-gradient(180deg, #3c2638 0%, #241625 55%, #190f1b 100%);
+		color: #fff2cf;
+		box-shadow: inset 0 1px 0 #ffe6a866, inset 0 -1px 0 #0009, 0 4px 14px #050208b3;
+		text-shadow: 0 1px 2px #000c;
+	}
+	.closing.earned .proceed { border-color: #ffe29a; }
+	.closing .proceed:hover {
+		border-color: #ffe3a3;
+		background: linear-gradient(180deg, #4b2f45 0%, #2d1b2d 55%, #201322 100%);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[data-reduced='false'] .plate { animation: land .32s cubic-bezier(.18,.82,.27,1) both; }
+		[data-reduced='false'] .closing.earned img { animation: seal-press .46s cubic-bezier(.22,.85,.32,1) .12s 1 both; }
+	}
 	@keyframes land { from { opacity: 0; transform: translateY(15px) scale(.97); } to { opacity: 1; transform: none; } }
+	@keyframes seal-press { from { opacity: .65; transform: translateY(-6px) scale(1.07); } to { opacity: 1; transform: none; } }
 	.action { border: 0; font: 750 .84rem system-ui; color: inherit; background: transparent; }
 	.action[aria-disabled='false'] { cursor: pointer; }
 	.action span { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); border: 1px solid var(--seal-ink); background: #130e20eb; padding: .68rem 1.05rem; border-radius: 100px; white-space: nowrap; }
 	.proceed { margin-top: 16px; min-height: 44px; padding: 9px 22px; border: 1px solid var(--seal-ink); border-radius: 6px; background: #261b39; color: #f0d9ff; cursor: pointer; font: 900 clamp(1.05rem, 4vw, 1.35rem)/1 var(--ui-font-marquee); letter-spacing: .035em; text-transform: uppercase; }
 	.action:focus-visible span, .proceed:focus-visible { outline: 2px solid #fff5d5; outline-offset: 3px; }
+	@media (max-width: 600px) {
+		.landing.receipt { padding-inline: 8px; }
+		.plate.closing { padding-inline: 12px; }
+	}
+	@media (max-width: 380px) {
+		.landing.receipt { padding-inline: 7px; }
+		.plate.closing { padding-inline: 10px; }
+		.closing dl { gap: 6px; }
+		.closing dl > div { padding: 8px 2px; }
+	}
+	@media (min-width: 684px) {
+		.closing dl { grid-template-columns: 1fr 1fr 1.2fr 1fr; gap: 10px; }
+		.closing dl > div { padding: 9px 6px; }
+	}
 	@media (max-height: 450px) {
 		.landing { padding-block: 32px 12px; }
+		.landing.receipt { padding-block: 24px 8px; }
 		.plate { padding-bottom: 12px; }
+		.plate.closing { padding-bottom: 8px; }
+		.plate.closing img { margin-top: -22px; margin-bottom: 2px; }
 		.plate img { width: 44px; height: 44px; margin-top: -24px; margin-bottom: 3px; }
 		h2 { font-size: min(7vw, 2rem); }
+		.closing h2 { font-size: clamp(1.15rem, 5.5vh, 1.7rem); line-height: .95; }
 		.spins { margin-block: .28rem; font-size: 1.6rem; }
-		.closing .spins { font-size: min(10vh, 3.7rem); }
+		.closing .spins { font-size: clamp(1.3rem, 7.5vh, 2.2rem); margin: 2px 0; }
+		.closing .eyebrow { margin-bottom: 2px; font-size: 12px; }
+		.closing dl { margin-top: 5px; padding-top: 5px; gap: 6px; }
+		.closing dl > div { padding: 5px 4px; }
+		.closing dd { margin-top: 2px; }
 		.tips { margin-top: 5px; }
 		.proceed { margin-top: 9px; }
+		.closing .proceed { margin-top: 6px; padding: 6px 22px; font-size: clamp(1rem, 4.5vh, 1.25rem); }
 	}
 </style>

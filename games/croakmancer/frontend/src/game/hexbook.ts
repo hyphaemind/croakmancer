@@ -115,7 +115,10 @@ export async function playHexbook(
 		finally { proceed.abort(); }
 	}
 	try {
-		if (exiting) await showCard();
+		if (exiting) {
+			await showCard();
+			if (cancellation?.aborted) return;
+		}
 		realMs = 0;
 		ctx.sound.duckMusic(0.4, fade(140));
 		if (!entry.reduced) {

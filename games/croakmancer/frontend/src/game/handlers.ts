@@ -800,7 +800,7 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 		label: t(ctx, s.includesBase ? 'roundTotal' : 'bonusTotal'), spins: ctx.money(amount), rule: '',
 		skipLabel: t(ctx, 'hexbookSkip'), continueLabel: t(ctx, 'hexbookReturn'),
 		exit: { earned, stats: [
-			...(s.includesBase ? [[t(ctx, 'bonusTotal'), ctx.money(bonus)] as [string, string]] : []),
+			s.includesBase ? [t(ctx, 'bonusTotal'), ctx.money(bonus)] : [t(ctx, 'roundStake'), ctx.money(totalBet(ctx))],
 			[t(ctx, 'summarySpins'), String(ctx.view.freeSpins?.current ?? 0)],
 			[t(ctx, 'summaryStage'), s.maxStage ? t(ctx, `stageName${s.maxStage}`) : t(ctx, 'summaryNoStage')],
 			[t(ctx, 'summaryHoard'), `+${s.hoard}`],

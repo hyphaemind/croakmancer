@@ -4,6 +4,25 @@ import type { PresenterContext } from 'studio-slot-game';
 import { courtOf } from '../src/game/court.svelte';
 import { handlers, hoardPayout } from '../src/game/handlers';
 
+it('shows the accepted purchase cost without marking a partial return as earned', async () => {
+	const { ctx, state, abort, clock } = setup();
+	Object.assign(ctx, {
+		config: { game: { betModes: { toadpocalypse: { cost: 835, isBuyBonus: true } } } },
+		i18n: { t: (key: string) => key },
+		money: (amount: number) => (amount / 1_000_000).toFixed(2),
+		sound: { duckMusic() { throw new Error('Music duck after cancellation'); }, unduckMusic() {} },
+	});
+	const closing = handlers.freeSpinEnd!({ type: 'freeSpinEnd', index: 124, amount: 40940, winLevel: 0 }, ctx);
+	const card = state.takeover;
+	abort.abort();
+	await closing;
+	expect(card?.exit?.stats).toContainEqual(['roundStake', '835.00']);
+	expect(card?.spins).toBe('409.40');
+	expect(card?.exit?.earned).toBe(false);
+	expect(state.takeover).toBeNull();
+	expect(clock.pending).toBe(0);
+});
+
 const payout = { type: 'hoardPayout', index: 122, hoard: 10, amount: 1000, capped: false } as const;
 
 function setup(turbo = false) {
