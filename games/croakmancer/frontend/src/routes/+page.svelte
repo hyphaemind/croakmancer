@@ -22,7 +22,7 @@
 			if (!entry) return events.some(e => e.type === 'spellCast') ? ['croak_royal', 'spell_transmute', 'spell_fire', 'prism_turn', 'cinder_draw', 'cinder_crack', ...finishCues] : finishCues;
 			const theme = 'stage' in entry && typeof entry.stage === 'number' && entry.stage > 0 ? `music_stage${entry.stage}` : 'music_free';
 			return ['hexhour_intro', 'seal_drive', 'seal_contact', 'seal_release', theme, 'freespins_intro', 'seal_pin', 'wheel_tick', 'wheel_stop', 'spell_good', 'spell_dud', 'storm_reed',
-				'toad_land', 'toad_hop', 'plate_fly', 'plate_land', 'multiply_hit', 'hoard_add', 'vault_key', 'vault_contact', 'candle_light', 'stage_up', 'spell_fire', 'spell_transmute', 'prism_turn', 'cinder_draw', 'cinder_crack', ...finishCues];
+				'toad_land', 'toad_hop', 'plate_fly', 'plate_land', 'plate_ring', 'multiply_hit', 'hoard_add', 'vault_key', 'vault_contact', 'candle_light', 'stage_up', 'spell_fire', 'spell_transmute', 'prism_turn', 'cinder_draw', 'cinder_crack', ...finishCues];
 		},
 	};
 

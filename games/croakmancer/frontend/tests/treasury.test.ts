@@ -105,7 +105,38 @@ it('keeps each plate, Hoard term, recorded factor and result distinct in 15098',
 	expect(state.equation).toBeNull();
 	expect(state.flights).toEqual([]);
 	expect(sounds).not.toContain('plate_land');
+	expect(sounds).not.toContain('plate_ring');
 	expect(clock.pending).toBe(0);
+});
+
+it('echoes each plate pitch at contact without retuning the next cue', async () => {
+	const { ctx, state, clock } = setup();
+	const hits: number[] = [];
+	const tones: number[] = [];
+	ctx.money = String;
+	Object.assign(ctx.sound, { rate: .9, play(name: string) {
+		if (name === 'plate_land') hits.push(ctx.sound.rate);
+		if (name === 'plate_ring') tones.push(ctx.sound.rate);
+	} });
+	const crown = { reel: 5, row: 7, plate: 5 } as const;
+	const playing = handlers.toadMultiply!({
+		type: 'toadMultiply', index: 69, crown, baseWin: 50, multiplier: 42,
+		toads: [{ reel: 2, row: 6, plate: 2 }, { reel: 4, row: 5, plate: 25 }, crown],
+		plates: 32, hoard: 10, win: 2100,
+	}, { ...ctx, i18n: { t: () => '10 Hoard' } } as unknown as PresenterContext);
+	expect(hits).toHaveLength(0);
+	for (let i = 0; i < 100 && state.equation; i++) {
+		clock.advance(100);
+		await Promise.resolve();
+	}
+	await playing;
+	expect(hits).toHaveLength(3);
+	expect(tones).toEqual(hits);
+	expect(hits[0]).toBeCloseTo(.95352, 4);
+	expect(hits[1]).toBeCloseTo(1.07029, 4);
+	expect(hits[2]).toBeGreaterThan(hits[0]);
+	expect(hits[2]).toBeLessThan(hits[1]);
+	expect(ctx.sound.rate).toBe(.9);
 });
 
 it('flushes a transfer on clock skip without a late sound or a pending credit', async () => {

@@ -737,7 +737,22 @@
 	.portrait .hoard-value strong { font-size: 22px; }
 	.portrait .hoard .state, .portrait .group b { font-size: clamp(10px, 2.8vw, 12px); margin-top: 0; }
 	.portrait .pips { height: 20px; }
-	.portrait .next-reward { margin-top: 3px; }
+	.portrait .next-reward { margin-top: 3px; text-wrap: balance; }
+	.portrait .meters .group { border-radius: 50% 50% 4px 4px / 7px 7px 4px 4px; }
+	.portrait .group.active {
+		background: radial-gradient(ellipse at 50% 15%, #276546, #162128 78%);
+		border-color: #efc076;
+	}
+	.portrait .group.reached .pips { opacity: .76; }
+	.portrait .group:not(.reached):has(.lit) .pips { opacity: 1; }
+	.portrait .group b { white-space: nowrap; }
+	@media (min-width: 360px) and (min-height: 740px) {
+		.portrait:not(.compact) .meters :is(.state, .next-reward, .group b) { font-size: 12px; line-height: 1.08; }
+		.portrait:not(.compact) .meters h2 { font-size: 12px; line-height: 1.1; color: #ffdda2; }
+		.portrait:not(.compact) .group { padding: 1px 0 2px; }
+		.portrait:not(.compact) .groups, .portrait:not(.compact) .next-reward { margin-top: 2px; }
+		.portrait:not(.compact) .meters .panel { padding-block: 3px; }
+	}
 
 	@media (max-height: 740px) {
 		.portrait.bonus .logo { max-height: 5.2%; top: 1%; }
@@ -765,7 +780,8 @@
 	}
 	.portrait.compact .counters { padding: 4px 6px; }
 	.portrait.compact .meters .panel { padding: 4px; }
-	.portrait.compact .meters h2 { font-size: 10px; }
+	.portrait.compact .meters :is(h2, .state, .group b) { font-size: 11px; line-height: 1.1; }
+	.portrait.compact .group { padding-inline: 0; }
 	.portrait.compact .next-reward { display: none; }
 	.portrait.compact .pips { height: 16px; }
 	.portrait.compact .spell-tag.under { padding-inline: 4px; }
