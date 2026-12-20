@@ -453,7 +453,6 @@
 	.stacked.roomy .bet-value { padding-inline: 0; }
 	.stacked.roomy .petition-toggle { flex-basis: 53px; }
 	.stacked.roomy .petition-toggle img { width: 44px; height: 31px; }
-	.stacked.roomy .feature { width: 54px; }
 	.stacked.roomy .cast { flex-basis: 58px; }
 	.stacked.roomy .shortcuts { padding-inline: 1px; }
 	.stacked.roomy .feature, .stacked.roomy .petition-toggle { font-size: 12px; }
