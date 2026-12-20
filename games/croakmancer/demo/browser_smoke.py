@@ -42,15 +42,16 @@ def observe_cast(page):
     }""")
 
 
-def check_receipt(dock, payout, net):
-    expect(dock.locator('.credits .summary:visible')).to_have_text('Stake $1.00')
-    expect(dock.locator('.payout .label:visible')).to_have_text('Last payout')
+def check_win(dock, payout):
+    if payout is None:
+        expect(dock.locator('.payout')).to_have_count(0)
+        return
+    expect(dock.locator('.payout .label:visible')).to_have_text('Win')
     expect(dock.locator('.payout .amount:visible')).to_have_text(payout)
-    expect(dock.locator('.payout .summary:visible')).to_have_text(f'Net {net}')
 
 
 def check_stacked_receipt(page, dock):
-    # Use a paid cascade so that the signed net and both summaries are present.
+    # Use a paid cascade so both Credits and Win readouts are visible across mobile viewports.
     page.evaluate("""async () => {
         const {base} = await (await fetch('./demo-rounds/index.json')).json();
         const cursor = base.ids.indexOf(98707);
@@ -59,7 +60,7 @@ def check_stacked_receipt(page, dock):
     }""")
     dock.locator('.cast').click()
     page.wait_for_function("window.__studio.canBet && window.__studio.session.balance.amount === 1002400000")
-    check_receipt(dock, '$3.40', '+$2.40')
+    check_win(dock, '$3.40')
     for width, height in [(320, 568), (436, 915), (456, 921), (844, 390), (390, 844)]:
         page.set_viewport_size({'width': width, 'height': height})
         page.wait_for_function("""() => window.__studio.ui.layout?.width === innerWidth &&
@@ -71,7 +72,7 @@ def check_stacked_receipt(page, dock):
             const style = getComputedStyle(ledger);
             const top = box.top + parseFloat(style.borderTopWidth);
             const bottom = box.bottom - parseFloat(style.borderBottomWidth);
-            return ['credits', 'payout'].flatMap(field => ['label', 'amount', 'summary'].map(part => {
+            return ['credits', 'payout'].flatMap(field => ['label', 'amount'].map(part => {
                 const text = document.createRange();
                 text.selectNodeContents(ledger.querySelector('.' + field + ' .' + part));
                 const ink = text.getBoundingClientRect();
@@ -117,7 +118,7 @@ def check_refill(page, dock):
     page.evaluate("window.cues.length = 0")
     dock.locator('.cast').click()
     page.wait_for_function("window.__studio.canBet && window.__studio.session.balance.amount === 999000000")
-    check_receipt(dock, '$0.00', '-$1.00')
+    check_win(dock, None)
     cues = page.evaluate("window.cues.map(([cue]) => cue)")
     assert cues.count('seal_wood') in (1, 2) and 'match_glass' not in cues, cues
     assert 'win_small' not in cues and 'win_nice' not in cues
@@ -199,14 +200,24 @@ def check(browser, url, width, height, reduced=False):
         })"""), "A control overflows the dock"
 
         def check_values():
-            assert dock.locator('.label, .amount, .summary').evaluate_all("""nodes => nodes.length >= 6 && nodes.every(el => {
+            assert dock.locator('.label, .amount').evaluate_all("""(nodes, singleLine) => nodes.length >= 4 && nodes.every(el => {
                 const text = document.createRange();
                 text.selectNodeContents(el);
                 const box = el.getBoundingClientRect();
                 const ink = text.getBoundingClientRect();
-                return el.scrollWidth <= el.clientWidth + 1 && ink.left >= box.left - 1 && ink.right <= box.right + 1;
-            })"""), 'A dock label overlaps a control or an amount is truncated'
+                const line = parseFloat(getComputedStyle(el).lineHeight) || box.height;
+                const oneLine = !singleLine || el.clientHeight <= line * 1.35;
+                return oneLine && el.scrollWidth <= el.clientWidth + 1 && ink.left >= box.left - 1 && ink.right <= box.right + 1;
+            })""", page.viewport_size["width"] >= 390), 'A dock label wrapped, overlapped a control, or truncated an amount'
+            petition = dock.locator('.petition-toggle:visible')
+            if petition.count():
+                assert petition.evaluate("""btn => {
+                    const b = btn.getBoundingClientRect();
+                    const img = btn.querySelector('img').getBoundingClientRect();
+                    return img.width >= 31 && img.top >= b.top - 0.5 && img.bottom <= b.bottom + 0.5;
+                }"""), 'Petition scroll icon overflowed or shrank below target size'
 
+        check_win(dock, None)
         check_values()
         shot("board")
         dock.locator(".info").click()
@@ -240,7 +251,7 @@ def check(browser, url, width, height, reduced=False):
         dock.locator(".cast").click()
         page.wait_for_function("""() => window.__studio.session.status === 'ready' &&
             document.querySelector('.round-announcement').textContent.trim().length > 0""")
-        check_receipt(dock, '$1.00', '$0.00')
+        check_win(dock, '$1.00')
         check_values()
         shot("settled")
         beats = page.evaluate('window.beats')

@@ -146,9 +146,9 @@ local/private development only pending licensing clearance (see `docs/LEGAL_REVI
 
 ## Remaining release gates
 
-1. Asset release gate: 20 provisional `status: "placeholder"` entries remain in `assets/manifest.yaml` and are
-   intentionally rejected by `packages/asset-pipeline/src/verify.mjs --release` (enforced by CI) until replaced
-   or formally approved.
+1. Asset release gate: **Passed** — all 227 shipped runtime assets in `assets/manifest.yaml` are owner-approved
+   (`status: "final"`, recorded in `art/APPROVALS.md` on 2026-12-20) and pass `packages/asset-pipeline/src/verify.mjs --release`
+   with zero errors and zero warnings (enforced by CI).
 2. Legal & vendor sign-off (`docs/LEGAL_REVIEW.md`, `game.yaml` `status.legal: LEGAL_REVIEW_PENDING`,
    `real_money_approved: false`): ElevenLabs vendor audio remains excluded from public/release builds via
    `__CROAK_DEV_AUDIO__`; real-money promotion requires written counsel/vendor clearance.
