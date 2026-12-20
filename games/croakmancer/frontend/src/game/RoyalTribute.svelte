@@ -5,7 +5,6 @@
 	const { prize, turbo }: { prize: Tribute; turbo: boolean } = $props();
 	const metal = $derived(winMetal[prize.id] ?? 'gold');
 	const plate = $derived(asset(`branding/G2_bigwin_${metal}_9slice.png`));
-	// Allow for grouped amounts and currency suffixes without trimming the formatter's output.
 	const figures = $derived(Math.min(13, 84 / Math.max(1, Array.from(prize.amount).length)));
 </script>
 
@@ -59,6 +58,60 @@
 	</div>
 	<div class="stage">
 		{#key prize.id}
+			<svg class="insignia" viewBox="-500 0 1000 580" fill="none" aria-hidden="true">
+				<defs>
+					<linearGradient id="chasing" x2=".2" y2="1">
+						<stop stop-color="#fff7bd"/><stop offset=".26" stop-color="var(--metal)"/>
+						<stop offset=".49" stop-color="var(--bevel)"/><stop offset=".66" stop-color="#fff0a3"/>
+						<stop offset="1" stop-color="#914625"/>
+					</linearGradient>
+				</defs>
+				{#each [-1, 1] as side}
+					<g transform={`scale(${side} 1)`} stroke="url(#chasing)" stroke-width="3" stroke-linejoin="round">
+						{#if prize.id === 'big'}
+							<g class="ribbon-tail">
+								<path d="M249 298L412 292Q377 354 455 465L388 442 350 498Q287 403 249 298Z" fill="#66182a"/>
+								<path d="M262 303Q298 410 350 482L385 432 437 451Q389 369 395 316"/>
+								<path d="M301 342Q314 413 349 447L369 413 414 425Q380 376 379 349" fill="#ab3541" stroke="none"/>
+								<path d="M350 372L374 388 370 411 346 393Z" fill="url(#chasing)"/>
+							</g>
+						{:else if prize.id === 'mega'}
+							<g class="quill">
+								<path d="M287 201Q290 84 468 2L450 69 414 96 445 85Q399 192 287 201Z" fill="#10203f"/>
+								<path d="M303 178Q329 94 455 18L408 75 381 83 395 85 334 161Z" fill="#b9e9ff" stroke="none"/>
+								<path d="M328 170L402 96 433 95 383 124 410 118Q372 158 328 170Z" fill="#5485b7"/>
+								<path d="M276 218Q351 125 454 24M304 165L330 127M361 116L386 70"/>
+							</g>
+						{:else if prize.id === 'epic'}
+							{#each [0, 1, 2] as i}
+								<g transform={`translate(${348 + i * 46} ${i === 1 ? 3 : 44})`}>
+									<g class="spire" style:--n={i}>
+										<path d="M-27 183L-23 74 0 4 23 74 27 183Z" fill="#36194d"/>
+										<path d="M-14 143V81L0 34 14 81V143Z" fill="#973dc5"/>
+										<path d="M0 35L14 81 0 122 -14 81Z" fill="#f4caff"/>
+										<path d="M0 36L14 81H0L-14 81 0 120Z" fill="#bd73ef" stroke="none"/>
+										<circle r="4" cy="5" fill="#fffbe3"/>
+									</g>
+								</g>
+							{/each}
+						{:else}
+							<g class="plumage">
+								{#each [0, 1, 2, 3] as i}
+									<g transform={`rotate(${i * 17 - 25} 253 208)`}>
+										<path d="M220 213Q251 108 334 94Q396 86 423 59Q430 174 220 213Z" fill="var(--shade)" stroke-width="5"/>
+										<path d="M254 190Q310 114 392 100Q377 138 254 190Z" fill="var(--jewel)" opacity=".44"/>
+										<path d="M246 204Q365 152 420 66Q406 148 246 204Z" fill="url(#chasing)"/>
+									</g>
+								{/each}
+								<path d="M361 321C437 374 462 435 381 487C406 451 331 407 361 321Z" fill="var(--shade)"/>
+								<path d="M374 357Q437 422 390 460Q403 420 374 357Z" fill="url(#chasing)"/>
+								<path d="M380 459L401 492 380 542 359 492Z" fill="var(--jewel)"/>
+								<path d="M380 460L400 492H380V540L360 492Z" fill="#160f31" opacity=".54" stroke="none"/>
+							</g>
+						{/if}
+					</g>
+				{/each}
+			</svg>
 			<div class="medal">
 				{#if prize.id === 'big'}
 					<svg class="tier-seal" viewBox="0 0 200 200" fill="none" aria-hidden="true">
@@ -254,6 +307,18 @@
 		width: min(94vw, 116dvh, 1050px); aspect-ratio: 100 / 58; container-type: inline-size;
 	}
 	.medal { position: absolute; inset: 0; z-index: 1; }
+	.insignia { position: absolute; width: 100%; inset: 0; }
+	.insignia :is(.ribbon-tail, .quill, .spire, .plumage) { transform-box: fill-box; }
+	@media (prefers-reduced-motion: no-preference) {
+		.tribute:not(.still) .ribbon-tail { transform-origin: top; animation: ribbon-drop var(--beat) ease-out backwards; }
+		.tribute:not(.still) .quill { transform-origin: left bottom; animation: write-arc var(--beat) ease-out backwards; }
+		.tribute:not(.still) .spire { animation: cut-glass calc(var(--beat) * .74) calc(var(--n) * var(--beat) * .09) ease-out backwards; }
+		.tribute:not(.still) .plumage { transform-origin: left 40%; animation: mantle var(--beat) cubic-bezier(.22,.76,.26,1) backwards; }
+	}
+	@keyframes ribbon-drop { from { transform: scaleY(.12); } 75% { transform: scaleY(1.04); } }
+	@keyframes write-arc { from { transform: rotate(40deg) scale(.6); opacity: 0; } 78% { transform: rotate(-3deg); } }
+	@keyframes cut-glass { from { transform: translateY(100%); opacity: 0; } 73% { transform: translateY(-3%); } }
+	@keyframes mantle { from { transform: scale(.52) rotate(15deg); opacity: 0; } 73% { transform: scale(1.035) rotate(-2deg); } }
 	.tier-seal { position: absolute; left: 37%; top: .4cqi; width: 26%; aspect-ratio: 1; filter: drop-shadow(0 .4cqi .7cqi #07030cb0); }
 	.tier-book { position: absolute; left: 19%; top: .4cqi; width: 62%; aspect-ratio: 620 / 210; filter: drop-shadow(0 .4cqi .7cqi #07040eb0); }
 	.tier-crown { position: absolute; left: 26%; top: 0; width: 48%; aspect-ratio: 480 / 200; filter: drop-shadow(0 .4cqi .8cqi #12061eb8); }
@@ -305,8 +370,6 @@
 		background: radial-gradient(closest-side, var(--jewel), transparent);
 	}
 	.glint::before { content: ''; display: block; height: 100%; background: #fff; clip-path: polygon(50% 0,55% 44%,90% 50%,55% 55%,50% 100%,45% 55%,10% 50%,45% 44%); }
-	/* Let the compositor release each effect once the medal is at rest. The
-	   rules above describe its final pose, including opacity after the glints. */
 	@media (prefers-reduced-motion: no-preference) {
 		.tribute:not(.still) .medal { animation: strike var(--beat) cubic-bezier(.2,.8,.24,1) backwards; }
 		.tribute:not(.still) :is(.tier-book, .tier-crown, .tier-finial) { animation: crest-rise var(--beat) ease-out backwards; }
