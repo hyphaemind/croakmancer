@@ -350,13 +350,15 @@ export class SlotController {
 	async autoplay(count: number) {
 		if (!this.canBet || this.ui.autoplayRemaining > 0 || !Number.isSafeInteger(count) || count < 1) return;
 		const run = ++this.autoplayRun;
-		this.ui.autoplayRemaining = count;
+		let remaining = count;
+		this.ui.autoplayRemaining = remaining;
 		try {
-			while (run === this.autoplayRun && this.ui.autoplayRemaining > 0) {
+			while (run === this.autoplayRun && remaining > 0) {
+				remaining -= 1;
+				this.ui.autoplayRemaining = remaining;
 				const ok = await this.spin('base');
 				if (run !== this.autoplayRun || !ok || this.session?.status !== 'ready') break;
-				this.ui.autoplayRemaining -= 1;
-				if (this.ui.autoplayRemaining > 0) await new Promise((r) => setTimeout(r, this.ui.turbo ? 150 : 400));
+				if (remaining > 0) await new Promise((r) => setTimeout(r, this.ui.turbo ? 150 : 400));
 			}
 		} finally {
 			if (run === this.autoplayRun) this.ui.autoplayRemaining = 0;

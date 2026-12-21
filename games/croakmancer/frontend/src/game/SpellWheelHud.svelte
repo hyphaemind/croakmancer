@@ -51,7 +51,7 @@
 	{#if wheelBox && bonus}
 		<div class="wheel" class:shown={bonus && court.wheel.mode !== 'hidden'} class:big={court.wheel.mode === 'big'} class:lit={court.wheel.lit}
 			data-spell={court.wheel.lit ? court.wheel.segment : undefined}
-			role="img" aria-label={court.wheel.lit && court.lastSpell ? `${t('hexWheel')}: ${t(`spell_${court.lastSpell}`)}` : t('hexWheel')} use:anchor={'wheel'} use:pinWheel={layout}
+			role="img" aria-label={court.wheel.lit && court.lastSpell ? `${t('hexWheel')}: ${court.comboSpells.length === 2 ? `${t(`spell_${court.comboSpells[0]}`)} + ${t(`spell_${court.comboSpells[1]}`)}` : t(`spell_${court.lastSpell}`)}` : t('hexWheel')} use:anchor={'wheel'} use:pinWheel={layout}
 			style:--art-size={`${WHEEL_ART_SIZE}px`} style:--wheel-travel={fast ? '180ms' : '380ms'}
 			style:transform={`translate(${wheelBox.x}px, ${wheelBox.y}px) scale(${wheelBox.size / WHEEL_ART_SIZE})`}>
 			<svg class="rosette" viewBox="-224 -224 448 448" fill="none" aria-hidden="true">
@@ -120,9 +120,25 @@
 				{/each}
 			</div>
 		{:else if court.wheel.mode === 'slot' && court.wheel.lit && court.lastSpell}
-			<div class="spell-tag" data-school={court.lastSpell} class:under={portrait} style:left={portrait ? undefined : `${wheelBox.x + wheelBox.size + 8}px`}
+			<div class="spell-tag" class:combo={court.comboSpells.length === 2} data-school={court.lastSpell} class:under={portrait}
+				style:left={portrait ? undefined : `${wheelBox.x + wheelBox.size + 8}px`}
 				style:top={portrait ? undefined : `${wheelBox.y + wheelBox.size / 2}px`}>
-				<img data-emblem={court.lastSpell} src={asset(`ui/W1/icon_${SEGMENT[court.lastSpell]}_2x.png`)} alt={t('spellSlot')} /><strong>{t(`spell_${court.lastSpell}`)}</strong>
+				{#if court.comboSpells.length === 2}
+					<span class="pill">{t('doubleHexShort')}</span>
+					<img data-emblem={court.comboSpells[0]} src={asset(`ui/W1/icon_${SEGMENT[court.comboSpells[0]]}_2x.png`)} alt="" />
+					<img data-emblem={court.comboSpells[1]} src={asset(`ui/W1/icon_${SEGMENT[court.comboSpells[1]]}_2x.png`)} alt={t('spellSlot')} />
+					<strong>{t(`spell_${court.comboSpells[0]}`)} + {t(`spell_${court.comboSpells[1]}`)}</strong>
+				{:else if court.comboSpells.length === 1}
+					<span class="pill">{t('doubleHexBadge', { step: 1 })}</span>
+					<img data-emblem={court.lastSpell} src={asset(`ui/W1/icon_${SEGMENT[court.lastSpell]}_2x.png`)} alt={t('spellSlot')} />
+					<strong>{t(`spell_${court.lastSpell}`)}</strong>
+				{:else if court.lastGuaranteed}
+					<span class="pill">{t('spellGuaranteed')}</span>
+					<img data-emblem={court.lastSpell} src={asset(`ui/W1/icon_${SEGMENT[court.lastSpell]}_2x.png`)} alt={t('spellSlot')} />
+					<strong>{t(`spell_${court.lastSpell}`)}</strong>
+				{:else}
+					<img data-emblem={court.lastSpell} src={asset(`ui/W1/icon_${SEGMENT[court.lastSpell]}_2x.png`)} alt={t('spellSlot')} /><strong>{t(`spell_${court.lastSpell}`)}</strong>
+				{/if}
 			</div>
 		{/if}
 	{/if}
@@ -131,7 +147,7 @@
 	{#if card}
 		{#key card.key}
 			<div class="spell-card" data-school={card.spell} class:good={card.good} class:dud={!card.good} style:left={`${board.x + board.width / 2}px`}>
-				<span class="tag">{card.good ? t('spellGood') : t('spellNone')}</span>
+				<span class="tag">{card.combo ? t('doubleHexBadge', { step: card.combo }) : card.guaranteed ? t('spellGuaranteed') : card.good ? t('spellGood') : t('spellNone')}</span>
 				<div class="card-row">
 					<img data-emblem={card.spell} src={asset(`ui/W1/icon_${SEGMENT[card.spell]}_2x.png`)} alt="" />
 					<div>
@@ -281,13 +297,25 @@
 		background: linear-gradient(110deg, var(--wash), #110e1b 78%);
 		box-shadow: inset 0 0 0 2px #100919ab, 0 3px 8px #0009;
 	}
+	.spell-tag .pill {
+		padding: 2px 5px; border-radius: 3px;
+		background: linear-gradient(#ffe7a4, #d6a344); color: #2a1a06;
+		font: 800 10px/1.15 var(--ui-font-body); letter-spacing: .07em; text-transform: uppercase;
+		text-shadow: none;
+	}
 	.spell-tag[data-school] strong { color: var(--school); font: 800 clamp(16px, 2.35dvh, 23px)/1.1 var(--ui-font-body); }
+	.spell-tag.combo strong { font-size: clamp(13px, 1.95dvh, 19px); }
 	.spell-tag img { width: clamp(24px, 4.2dvh, 42px); }
+	.spell-tag.combo img { width: clamp(20px, 3.4dvh, 32px); }
 	.portrait .spell-tag[data-school] { padding: 0 7px; gap: 4px; }
+	.portrait .spell-tag .pill { padding: 1px 4px; font-size: 9px; }
 	.portrait .spell-tag[data-school] strong { font-size: clamp(14px, 4.2vw, 16px); }
+	.portrait .spell-tag.combo strong { font-size: clamp(11px, 3.2vw, 14px); }
 	.portrait .spell-tag img { width: 17px; }
+	.portrait .spell-tag.combo img { width: 14px; }
 	@media (orientation: landscape) and (max-height: 560px) {
 		.spell-tag[data-school] { gap: 2px; padding: 1px 4px; }
+		.spell-tag .pill { padding: 1px 4px; font-size: 9px; }
 		.spell-tag[data-school] strong { font-size: clamp(12px, 3.4dvh, 16px); }
 		.spell-tag img { display: none; }
 	}

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
-	import type { BaseBookEvent } from 'studio-slot-core';
 	import type { SlotController, ControllerOptions } from 'studio-slot-game';
+	import { STARTUP_AUDIO, roundAudio } from '../game/round-audio';
 	import { startupCopy } from '../i18n/startup-copy';
 
 	let controller = $state<SlotController | null>(null);
@@ -14,16 +14,9 @@
 	let active = true;
 	const { lang, copy } = $derived(startupCopy(page.url.searchParams));
 	const starting = $derived(!controller || controller.ui.phase === 'loading');
-	const finishCues = ['win_big', 'bigwin_tick', 'tier_big', 'tier_mega', 'tier_epic', 'tier_croakmancer', 'tier_max', 'royal_max_impact', 'bigwin_landing'];
 	const audio: ControllerOptions['audio'] = {
-		startup: ['music_base', 'page_turn', 'cast_rune', 'seal_wood', 'seal_ivory', 'match_glass', 'button', 'spin_start', 'reel_stop', 'reel_stop_scatter', 'hexbook_drop', 'counter_tick', 'round_result', 'win_small', 'win_medium', 'win_nice', 'cell_sparkle', 'anticipation', 'tease_miss', 'hexbook_tease'],
-		round(events: readonly BaseBookEvent[]) {
-			const entry = events.find((event) => event.type === 'hexHourStart');
-			if (!entry) return events.some(e => e.type === 'spellCast') ? ['croak_royal', 'spell_transmute', 'spell_fire', 'prism_turn', 'cinder_draw', 'cinder_crack', ...finishCues] : finishCues;
-			const theme = 'stage' in entry && typeof entry.stage === 'number' && entry.stage > 0 ? `music_stage${entry.stage}` : 'music_free';
-			return ['hexhour_intro', 'seal_drive', 'seal_contact', 'seal_release', theme, 'freespins_intro', 'seal_pin', 'wheel_tick', 'wheel_stop', 'spell_good', 'spell_dud', 'storm_reed',
-				'toad_land', 'toad_hop', 'plate_fly', 'plate_land', 'plate_ring', 'multiply_hit', 'hoard_add', 'vault_key', 'vault_contact', 'candle_light', 'stage_up', 'spell_fire', 'spell_transmute', 'prism_turn', 'cinder_draw', 'cinder_crack', ...finishCues];
-		},
+		startup: STARTUP_AUDIO,
+		round: roundAudio,
 	};
 
 	async function loadGame(search: string) {
