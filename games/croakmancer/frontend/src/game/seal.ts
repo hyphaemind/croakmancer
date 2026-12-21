@@ -1,6 +1,6 @@
 import { Graphics } from 'pixi.js';
 import { tween } from 'studio-slot-animation';
-import type { RevealEvent } from 'studio-slot-core';
+import type { Position, RevealEvent } from 'studio-slot-core';
 import type { PresenterContext } from 'studio-slot-game';
 import type { RefillDrop } from 'studio-slot-pixi';
 import { courtOf, reducedMotion } from './court.svelte';
@@ -82,7 +82,7 @@ function tracer(width: number, bonus: boolean) {
 	return leaf;
 }
 
-export async function stamp(ctx: PresenterContext, event: RevealEvent, previous: string[][]) {
+export async function stamp(ctx: PresenterContext, event: RevealEvent, previous: string[][], pinned?: Position) {
 	const { reels, turbo } = ctx;
 	const court = courtOf(ctx.view);
 	const rows = event.board[0].length - 2;
@@ -102,15 +102,16 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 		const lanes = reels.reels.map((reel, col) => {
 			const old = previous[col] ?? [];
 			const cells = Array.from({ length: rows }, (_, i) => {
+				const held = pinned?.reel === col && pinned.row === i + 1;
 				const view = reel.views[i + 1];
 				const out = reel.views[rows + 2 + i];
 				const home = view.y, park = out.y;
-				const id = old[i + old.length - rows];
+				const id = held ? undefined : old[i + old.length - rows];
 				if (id) out.setSymbol(id);
 				out.y = home;
 				out.alpha = id ? 1 : 0;
 				view.alpha = 0;
-				return { view, out, home, park, id, delay: (rows - i - 1) * step };
+				return { view, out, home, park, id, held, delay: (rows - i - 1) * step };
 			});
 			const leaf = dissolve ? null : reel.addChild(tracer(ctx.config.cell.width, ctx.view.scene === 'free'));
 			return { cells, leaf, reel: col, start: starts[col] };
@@ -120,9 +121,9 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 			if (dissolve) {
 				await track(ctx, duration, ms => {
 					const p = ms / duration;
-					for (const { cells } of lanes) for (const { view, out, id } of cells) {
+					for (const { cells } of lanes) for (const { view, out, id, held } of cells) {
 						out.alpha = id ? 1 - p : 0;
-						view.alpha = p;
+						view.alpha = held ? 0 : p;
 					}
 				}, stop, true);
 				if (!stop.aborted && !ctx.presentationSignal?.aborted && !ctx.clock.instant) wood(ctx, 0);
@@ -143,11 +144,11 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 					}
 					// A departing strip remains legible until the mask crops its last cell.
 					const opacity = 1 - .48 * leading ** 2;
-					for (const { view, out, home, id, delay } of cells) {
+					for (const { view, out, home, id, held, delay } of cells) {
 						out.y = home + offset;
 						out.alpha = id ? opacity : 0;
-						view.y = home - dropHeight(time - delay, fall, h * rows, settle, lip);
-						view.alpha = unit((time - delay) / (fall * .24));
+						view.y = held ? home : home - dropHeight(time - delay, fall, h * rows, settle, lip);
+						view.alpha = held ? 0 : unit((time - delay) / (fall * .24));
 					}
 					const age = (time - fall) / (settle + (rows - 1) * step);
 					if (age >= 0 && age < 1) marks.push({ reel, row: rows, age });
@@ -158,10 +159,11 @@ export async function stamp(ctx: PresenterContext, event: RevealEvent, previous:
 			}, stop);
 		} finally {
 			for (const { leaf } of lanes) leaf?.destroy();
-			for (const { cells } of lanes) for (const { view, out, home, park } of cells) {
+			for (const { cells } of lanes) for (const { view, out, home, park, held } of cells) {
 				view.y = home;
 				out.y = park;
 				out.alpha = view.alpha = 1;
+				if (held && 'art' in view && view.art) view.art.visible = false;
 			}
 		}
 	});

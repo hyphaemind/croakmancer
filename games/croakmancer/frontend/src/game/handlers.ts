@@ -418,7 +418,7 @@ function playStageMusic(ctx: PresenterContext, stage: number, fadeMs = 480) {
 
 function setHexHourState(e: HexHourStartEvent, ctx: PresenterContext) {
 	const s = court(ctx);
-	Object.assign(s, { stage: e.stage, maxStage: e.stage, charge: e.charges, hoard: e.hoard, hoardActive: e.hoardActive, spinWin: 0, bonusTotal: ctx.view.win, includesBase: ctx.view.win > 0, creditAt: null });
+	Object.assign(s, { stage: e.stage, maxStage: e.stage, charge: e.charges, hoard: e.hoard, hoardActive: e.hoardActive, crownPlate: null, spinWin: 0, bonusTotal: ctx.view.win, includesBase: ctx.view.win > 0, creditAt: null });
 	s.wheel = { ...s.wheel, mode: 'slot', lit: false, segment: null };
 	return s;
 }
@@ -455,23 +455,36 @@ async function reveal(e: RevealEvent, ctx: PresenterContext) {
 			if (event.type === 'freeSpinTrigger') { warmRoyalSeal(); break; }
 		}
 	}
-	toadsOf(ctx)?.clear();
+	const next = ctx.upcoming?.()[Symbol.iterator]().next().value;
+	const heldCrown = next?.type === 'crownToad' && (next as CrownToadEvent).phase === 'held'
+		? (next as CrownToadEvent)
+		: undefined;
+	if (!heldCrown || ctx.instant) toadsOf(ctx)?.clear();
 	resetTints(ctx);
 	const column = e.board[0];
 	if (column) await growPresentationBoard(ctx, column.length - 2);
 	if (ctx.presentationSignal?.aborted) return;
+	if (heldCrown && !ctx.instant) {
+		s.crownPlate = heldCrown.plate;
+		toadsOf(ctx)?.retainCrown({ ...heldCrown.position, plate: heldCrown.plate }, t(ctx, 'crownBadge'));
+	}
+	const board = heldCrown
+		? e.board.map((col, r) => (r === heldCrown.position.reel
+			? col.map((sym, row) => (row === heldCrown.position.row ? { name: 'T' } : sym))
+			: col))
+		: e.board;
 	const reduced = reducedMotion();
 	teased.set(ctx, !reduced && !ctx.turbo && (e.anticipation ?? []).some(n => n > 0));
 	if (ctx.instant) {
 		ctx.reels.clearHighlight();
-		ctx.reels.setBoard(e.board);
+		ctx.reels.setBoard(board);
 		return;
 	}
-	await stamp(ctx, e, previous);
+	await stamp(ctx, { ...e, board }, previous, heldCrown?.position);
 	if (ctx.presentationSignal?.aborted) return;
 	if (inBonus(ctx)) playStageMusic(ctx, court(ctx).stage);
 	if (reduced || reducedMotion()) return;
-	const books = hexbookTease(e.board, ctx.upcoming?.());
+	const books = hexbookTease(board, ctx.upcoming?.());
 	if (!books.length) return nearMiss(ctx);
 	teased.set(ctx, true);
 
@@ -825,9 +838,16 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
  * restores the same toad and its book-provided plate without replaying its landing.
  */
 export async function crownToad(e: CrownToadEvent, ctx: PresenterContext) {
+	const s = court(ctx);
+	s.crownPlate = e.plate;
+	const label = t(ctx, 'crownBadge');
 	replaceCell(ctx, e.position, 'T');
 	if (e.phase === 'held') toadsOf(ctx)?.hold({ ...e.position, plate: e.plate });
-	await toadsOf(ctx)?.crown(e.position, e.phase === 'crowned');
+	else if (!interrupted(ctx)) {
+		ctx.sound.play('spell_good');
+		void say(ctx, t(ctx, 'crownToadCallout', { plate: e.plate }), 'gold', 1550);
+	}
+	await toadsOf(ctx)?.crown(e.position, e.phase === 'crowned', label);
 }
 
 /** One seal, one book amount. The next setTotalWin alone can move the running total. */
