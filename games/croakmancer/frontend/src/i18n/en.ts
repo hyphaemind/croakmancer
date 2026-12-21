@@ -102,8 +102,8 @@ export const en: Record<string, string> = {
 	// Explanations
 	toadTally: 'Toad multiplier',
 	crownBadge: 'CROWN',
-	crownToadCallout: 'Crown Toad ×{plate} · Stays all bonus',
-	crownStickyState: 'Crown Toad ×{plate} · Sticky',
+	crownToadCallout: 'Crown Toad ×{plate} · Banked for every win',
+	crownStickyState: 'Crown Toad ×{plate} · Every win',
 	hoardTerm: '{hoard} Hoard',
 	toadsToHoard: 'No win: +{added} to Royal Hoard',
 	noWinCandle: 'No win: +1 candle',

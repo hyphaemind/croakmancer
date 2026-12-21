@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createManualClock } from 'studio-slot-animation';
 import type { PresenterContext } from 'studio-slot-game';
 import { courtOf } from '../src/game/court.svelte';
-import { handlers, hoardPayout } from '../src/game/handlers';
+import { chooseUncoveredSymbol, handlers, hoardPayout } from '../src/game/handlers';
 
 it('shows the accepted purchase cost without marking a partial return as earned', async () => {
 	const { ctx, state, abort, clock } = setup();
@@ -152,7 +152,7 @@ it('flushes a transfer on clock skip without a late sound or a pending credit', 
 	expect(sounds).toEqual(['vault_key']);
 });
 
-it('announces and tracks the sticky Crown Toad once on crowning without repeating on held spins', async () => {
+it('banks the Crown Toad on Spin 1 and leaves the grid free of sticky toads on held spins', async () => {
 	const { ctx, state, clock, sounds } = setup();
 	const replaced: { reel: number; row: number; name: string }[] = [];
 	Object.assign(ctx, {
@@ -180,9 +180,46 @@ it('announces and tracks the sticky Crown Toad once on crowning without repeatin
 	expect(state.crownPlate).toBe(25);
 	expect(sounds).toEqual(['spell_good']);
 	expect(state.callout).toBeNull();
-	expect(replaced).toHaveLength(2);
+	expect(replaced).toHaveLength(1);
 
 	state.resetBonus();
 	expect(state.crownPlate).toBeNull();
 	expect(clock.pending).toBe(0);
+});
+
+it('chooses a conflict-free symbol for the held Crown Toad cell without breaking Fireball, Transmute, or scatter counts', () => {
+	const board = Array.from({ length: 6 }, () => [
+		{ name: 'L1' },
+		{ name: 'L2' }, { name: 'L2' }, { name: 'L3' }, { name: 'L4' }, { name: 'H2' }, { name: 'H4' }, { name: 'L2' },
+		{ name: 'L1' },
+	]);
+	// Transmute L2 -> H2 conflicts with covered L2: must pick a non-winning premium that isn't H2.
+	const pickedTransmute = chooseUncoveredSymbol(
+		board,
+		{ index: 62, type: 'crownToad', phase: 'held', position: { reel: 5, row: 7 }, plate: 5, covered: 'L2' },
+		[
+			{ index: 62, type: 'crownToad' },
+			{ index: 63, type: 'spellCast', spell: 'transmute', source: 'hexWheel', gameType: 'freegame', positions: [], transmute: { from: 'L2', to: 'H2' }, guaranteed: false, combo: false, comboIndex: null } as never,
+			{ index: 66, type: 'winInfo', totalWin: 50, wins: [{ symbol: 'H4', win: 50, positions: [] }] } as never,
+		],
+	);
+	expect(['H1', 'H3', 'H5']).toContain(pickedTransmute);
+
+	// Fireball conflicts with any covered low symbol: must pick a premium.
+	const pickedFireball = chooseUncoveredSymbol(
+		board,
+		{ index: 74, type: 'crownToad', phase: 'held', position: { reel: 5, row: 7 }, plate: 5, covered: 'L4' },
+		[
+			{ index: 75, type: 'spellCast', spell: 'fireball', source: 'hexWheel', gameType: 'freegame', positions: [], transmute: null, guaranteed: false, combo: false, comboIndex: null } as never,
+		],
+	);
+	expect(['H1', 'H2', 'H3', 'H4', 'H5']).toContain(pickedFireball);
+
+	// Safe covered premium with no conflict is kept verbatim.
+	const kept = chooseUncoveredSymbol(
+		board,
+		{ index: 55, type: 'crownToad', phase: 'held', position: { reel: 5, row: 7 }, plate: 5, covered: 'H1' },
+		[],
+	);
+	expect(kept).toBe('H1');
 });
