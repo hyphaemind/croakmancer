@@ -6,7 +6,7 @@
  * effects live in presentation.ts.
  */
 import { cubicOut, tween, wait } from 'studio-slot-animation';
-import type { FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
+import type { BaseBookEvent, FreeSpinEndEvent, FreeSpinTriggerEvent, Position, RevealEvent, SetTotalWinEvent, SetWinEvent, TumbleBoardEvent, TumbleWinEvent, UpdateFreeSpinEvent, WinInfoEvent } from 'studio-slot-core';
 import { STANDARD_HANDLERS, tumbleBoard as playTumble, celebrateRoundWin, showRoundGain, toAmount, type PresenterContext } from 'studio-slot-game';
 import { arcFlight } from './arcana';
 import { lift, matchCadence, matchDelay, matchPhase } from './match-light';
@@ -15,7 +15,7 @@ import { matchRate, plateRate, prelude } from './court-score';
 import { hexbookTease } from './anticipation';
 import { courtOf, reducedMotion, SEGMENT, type CourtState, type Flight } from './court.svelte';
 import { hexbookEntry, playHexbook } from './hexbook';
-import { checkHexHourStart } from './events';
+import { checkHexHourStart, LOWS, PREMIUMS } from './events';
 import type {
 	CrownToadEvent,
 	GameBookEvent,
@@ -291,9 +291,10 @@ export async function toadMultiply(e: ToadMultiplyEvent, ctx: PresenterContext) 
 			const entry = toads?.at(toad);
 			const sign = entry?.sign;
 			const alpha = sign?.alpha;
+			const origin = entry ? signGlobal(entry) : (s.anchor('crown') ?? s.anchor('vault'));
 			try {
 				if (sign && !reducedMotion()) sign.alpha = .44;
-				await fly(ctx, 'plate', `×${toad.plate}`, entry ? signGlobal(entry) : null, `term-${i}`, 460);
+				await fly(ctx, 'plate', `×${toad.plate}`, origin, `term-${i}`, 460);
 			} finally {
 				if (sign && !sign.destroyed && alpha !== undefined) sign.alpha = alpha;
 			}
@@ -329,10 +330,9 @@ export async function toadToPond(e: ToadToPondEvent, ctx: PresenterContext) {
 	if (interrupted(ctx)) { s.hoard = e.hoard; return; }
 	const callout = say(ctx, t(ctx, 'toadsToHoard', { added: e.added }), 'grey', 1480);
 	await hold(ctx, 290);
-	await Promise.all(e.toads.map(async (toad, i) => {
-		const entry = toads?.at(toad);
-		if (!entry || !toads) return;
-		await hold(ctx, i * 165);
+	const hop = async (entry: NonNullable<ReturnType<NonNullable<typeof toads>['at']>>, delayMs: number, targetAnchor: 'vault' | 'crown', pulseHoard: boolean) => {
+		if (!toads) return;
+		await hold(ctx, delayMs);
 		if (interrupted(ctx)) return;
 		const body = toads.detach(entry);
 		if (!body) return;
@@ -342,14 +342,15 @@ export async function toadToPond(e: ToadToPondEvent, ctx: PresenterContext) {
 		try {
 			if (quiet()) return;
 			ctx.sound.play('toad_hop');
-			const vault = destination(ctx, 'vault');
+			const primary = destination(ctx, targetAnchor);
+			const fallback = targetAnchor === 'crown' ? destination(ctx, 'vault') : primary;
 			const start = { x: body.x, y: body.y };
 			const scale = body.scale.x;
 			await tween(ctx.clock, body.scale, { x: scale * 1.1, y: scale * .86 }, { duration: 110, signal });
 			if (quiet()) return;
 			await tween(ctx.clock, {}, {}, { duration: 650, signal, onUpdate: p => {
 				if (quiet()) { if (!body.destroyed) body.visible = false; return; }
-				const end = vault();
+				const end = primary() ?? fallback();
 				if (!end) return;
 				const arc = Math.sin(Math.PI * p);
 				const lift = Math.min(start.y * .75, 85 + Math.abs(end.x - start.x) * .18);
@@ -360,9 +361,18 @@ export async function toadToPond(e: ToadToPondEvent, ctx: PresenterContext) {
 			} });
 		} finally {
 			if (!body.destroyed) body.destroy({ children: true });
-			if (!interrupted(ctx)) s.hoardPulse++;
+			if (pulseHoard && !interrupted(ctx)) s.hoardPulse++;
 		}
-	}));
+	};
+	const hops: Promise<void>[] = e.toads.map(async (toad, i) => {
+		const entry = toads?.at(toad);
+		if (entry) await hop(entry, i * 165, 'vault', true);
+	});
+	const crowned = toads?.crowned();
+	if (crowned && !e.toads.some((toad) => toad.reel === crowned.reel && toad.row === crowned.order)) {
+		hops.push(hop(crowned, e.toads.length * 165, 'crown', false));
+	}
+	await Promise.all(hops);
 	if (!interrupted(ctx)) {
 		s.hoard = e.hoard;
 		s.act('hoard');
@@ -452,6 +462,94 @@ export async function hexHourStart(e: HexHourStartEvent, ctx: PresenterContext) 
 
 // ------------------------------------------------------------------------------------------- Standard overrides
 
+const LOW_SET = new Set<string>(LOWS);
+
+/**
+ * Pick a non-conflicting symbol for the Crown Toad's math cell on Spins 2..N so all 42 cells spin freely
+ * without any frog stuck on the grid, while never contradicting Fireball, Transmute, or 8+ scatter wins.
+ */
+export function chooseUncoveredSymbol(
+	board: { name: string }[][],
+	held: CrownToadEvent,
+	upcoming?: Iterable<BaseBookEvent>,
+): string {
+	const rows = Math.max(0, (board[0]?.length ?? 2) - 2);
+	const spinEvents: BaseBookEvent[] = [];
+	for (const ev of upcoming ?? []) {
+		if (ev.type === 'reveal' || ev.type === 'freeSpinEnd' || ev.type === 'finalWin') break;
+		spinEvents.push(ev);
+	}
+	let hasFireball = false;
+	let transmuteFrom: string | null = null;
+	let transmuteTo: string | null = null;
+	const winSymbols = new Set<string>();
+	const peak: Record<string, number> = {};
+	const cols = board.map((col) => col.slice(1, rows + 1).map((cell) => cell.name));
+	if (cols[held.position.reel] && held.position.row >= 1 && held.position.row <= rows) {
+		cols[held.position.reel][held.position.row - 1] = '__CROWN__';
+	}
+	const sample = () => {
+		const counts: Record<string, number> = {};
+		for (const col of cols) {
+			for (const name of col) {
+				if (name === '__CROWN__') continue;
+				counts[name] = (counts[name] ?? 0) + 1;
+			}
+		}
+		for (const [name, count] of Object.entries(counts)) {
+			if (count > (peak[name] ?? 0)) peak[name] = count;
+		}
+	};
+	sample();
+	for (const ev of spinEvents) {
+		if (ev.type === 'spellCast') {
+			const cast = ev as SpellCastEvent;
+			if (cast.spell === 'fireball') hasFireball = true;
+			if (cast.spell === 'transmute' && cast.transmute) {
+				transmuteFrom = cast.transmute.from;
+				transmuteTo = cast.transmute.to;
+				for (const pos of cast.positions) {
+					if (cols[pos.reel] && pos.row >= 1 && pos.row <= rows) cols[pos.reel][pos.row - 1] = cast.transmute.to;
+				}
+				sample();
+			}
+		} else if (ev.type === 'toadDrop') {
+			for (const td of (ev as ToadDropEvent).toads) {
+				if (cols[td.reel] && td.row >= 1 && td.row <= rows) cols[td.reel][td.row - 1] = 'T';
+			}
+			sample();
+		} else if (ev.type === 'winInfo') {
+			for (const w of (ev as WinInfoEvent).wins) winSymbols.add(w.symbol);
+		} else if (ev.type === 'tumbleBoard') {
+			const tb = ev as TumbleBoardEvent;
+			for (let r = 0; r < cols.length; r++) {
+				const dead = new Set(tb.explodingSymbols.filter((p) => p.reel === r).map((p) => p.row - 1));
+				if (!dead.size) continue;
+				const kept = cols[r].filter((_, idx) => !dead.has(idx));
+				const incoming = (tb.newSymbols[r] ?? []).map((cell) => cell.name);
+				cols[r] = [...incoming, ...kept].slice(0, rows);
+			}
+			sample();
+		}
+	}
+	const covered = held.covered;
+	if (
+		covered &&
+		covered !== 'S' &&
+		covered !== 'T' &&
+		!winSymbols.has(covered) &&
+		!(hasFireball && LOW_SET.has(covered)) &&
+		covered !== transmuteFrom &&
+		covered !== transmuteTo &&
+		(peak[covered] ?? 0) < 7
+	) {
+		return covered;
+	}
+	const candidates = PREMIUMS.filter((sym) => !winSymbols.has(sym) && sym !== transmuteTo);
+	const pool = candidates.length ? candidates : [...PREMIUMS];
+	return [...pool].sort((a, b) => (peak[a] ?? 0) - (peak[b] ?? 0))[0];
+}
+
 async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	s.clearMatch();
@@ -468,18 +566,16 @@ async function reveal(e: RevealEvent, ctx: PresenterContext) {
 	const heldCrown = next?.type === 'crownToad' && (next as CrownToadEvent).phase === 'held'
 		? (next as CrownToadEvent)
 		: undefined;
-	if (!heldCrown || ctx.instant) toadsOf(ctx)?.clear();
+	toadsOf(ctx)?.clear();
 	resetTints(ctx);
 	const column = e.board[0];
 	if (column) await growPresentationBoard(ctx, column.length - 2);
 	if (ctx.presentationSignal?.aborted) return;
-	if (heldCrown && !ctx.instant) {
-		s.crownPlate = heldCrown.plate;
-		toadsOf(ctx)?.retainCrown({ ...heldCrown.position, plate: heldCrown.plate }, t(ctx, 'crownBadge'));
-	}
-	const board = heldCrown
+	if (heldCrown) s.crownPlate = heldCrown.plate;
+	const replacement = heldCrown ? chooseUncoveredSymbol(e.board, heldCrown, ctx.upcoming?.()) : undefined;
+	const board = heldCrown && replacement
 		? e.board.map((col, r) => (r === heldCrown.position.reel
-			? col.map((sym, row) => (row === heldCrown.position.row ? { name: 'T' } : sym))
+			? col.map((sym, row) => (row === heldCrown.position.row ? { name: replacement } : sym))
 			: col))
 		: e.board;
 	const reduced = reducedMotion();
@@ -489,7 +585,7 @@ async function reveal(e: RevealEvent, ctx: PresenterContext) {
 		ctx.reels.setBoard(board);
 		return;
 	}
-	await stamp(ctx, { ...e, board }, previous, heldCrown?.position);
+	await stamp(ctx, { ...e, board }, previous);
 	if (ctx.presentationSignal?.aborted) return;
 	if (inBonus(ctx)) playStageMusic(ctx, court(ctx).stage);
 	if (reduced || reducedMotion()) return;
@@ -845,20 +941,21 @@ async function freeSpinEnd(e: FreeSpinEndEvent, ctx: PresenterContext) {
 
 // ---------------------------------------------------------------------------------------- Royal Treasury
 /**
- * The crowned toad already has a sign from toadDrop. A new reveal clears that layer, so the held event
- * restores the same toad and its book-provided plate without replaying its landing.
+ * On Spin 1 (`crowned`), crown the highest toad from the opening Toad Storm and bank its multiplier on the
+ * Royal Hoard panel. On subsequent spins (`held`), the board clears freely with no toad stuck on the grid
+ * while the banked Crown Toad multiplier keeps applying from the HUD rail on every winning spin.
  */
 export async function crownToad(e: CrownToadEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	s.crownPlate = e.plate;
+	if (e.phase === 'held') return;
 	const label = t(ctx, 'crownBadge');
 	replaceCell(ctx, e.position, 'T');
-	if (e.phase === 'held') toadsOf(ctx)?.hold({ ...e.position, plate: e.plate });
-	else if (!interrupted(ctx)) {
+	if (!interrupted(ctx)) {
 		ctx.sound.play('spell_good');
 		void say(ctx, t(ctx, 'crownToadCallout', { plate: e.plate }), 'gold', 1550);
 	}
-	await toadsOf(ctx)?.crown(e.position, e.phase === 'crowned', label);
+	await toadsOf(ctx)?.crown(e.position, true, label);
 }
 
 /** One seal, one book amount. The next setTotalWin alone can move the running total. */

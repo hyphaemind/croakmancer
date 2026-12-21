@@ -468,7 +468,6 @@ export interface ToadEntry {
 	sign: Text | null;
 	crown?: Container;
 	landing: boolean;
-	pinned?: boolean;
 }
 
 /** The pin fits the gutter left of the widest multiplier, outside the text's bounds. */
@@ -574,7 +573,7 @@ export class ToadLayer {
 
 	private place(toad: Position & { plate: number }, landing: boolean) {
 		const { body, sign } = this.make(toad.plate);
-		const entry = { reel: toad.reel, order: toad.row, plate: toad.plate, body, sign, landing, pinned: false };
+		const entry = { reel: toad.reel, order: toad.row, plate: toad.plate, body, sign, landing };
 		const to = cellCenter(this.ctx, toad);
 		body.position.set(to.x, to.y);
 		this.toads.push(entry);
@@ -582,41 +581,9 @@ export class ToadLayer {
 		return { entry, to };
 	}
 
-	/** Keep the sticky Crown Toad pinned above the moving strip during a new reveal while clearing other toads. */
-	retainCrown(toad: Position & { plate: number }, label = 'CROWN') {
-		let kept: ToadEntry | null = null;
-		for (const t of this.toads) {
-			if (!kept && t.crown && t.body && !t.body.destroyed) kept = t;
-			else t.body?.destroy({ children: true });
-		}
-		this.toads = [];
-		for (const reel of this.ctx.reels.reels) for (const v of reel.views) v.art.visible = true;
-		if (kept?.body) {
-			kept.reel = toad.reel;
-			kept.order = toad.row;
-			kept.plate = toad.plate;
-			kept.landing = false;
-			kept.pinned = true;
-			const to = cellCenter(this.ctx, toad);
-			kept.body.position.set(to.x, to.y);
-			this.toads.push(kept);
-		} else {
-			const { entry } = this.place(toad, false);
-			entry.pinned = true;
-			void this.crown(toad, false, label);
-		}
-	}
-
-	/** A held Crown Toad is reattached (or unpinned if retained across reveal) with its existing plate. */
-	hold(toad: Position & { plate: number }) {
-		const existing = this.at(toad);
-		if (existing) {
-			existing.pinned = false;
-			this.follow();
-			return;
-		}
-		this.place(toad, false);
-		this.follow();
+	/** The Spin-1 crowned toad currently standing on the board, if any. */
+	crowned() {
+		return this.toads.find((t) => Boolean(t.crown) && Boolean(t.body)) ?? null;
 	}
 
 	async crown(position: Position, animate: boolean, label = 'CROWN') {
@@ -733,19 +700,6 @@ export class ToadLayer {
 		const rows = visibleRows(this.ctx);
 		reels.reels.forEach((reel, r) => {
 			const list = this.toads.filter((t) => t.reel === r).sort((a, b) => a.order - b.order);
-			if (list.some((t) => t.pinned)) {
-				for (const v of reel.views) {
-					const row = Math.round((v.y + reel.mover.y) / h) + 1;
-					v.art.visible = !(v.id === 'T' && list.some((t) => t.order === row));
-				}
-				for (const t of list) {
-					if (t.body && t.pinned && t.body.parent === this.layer) {
-						const to = cellCenter(this.ctx, { reel: t.reel, row: t.order });
-						t.body.position.set(to.x, to.y);
-					}
-				}
-				return;
-			}
 			const tViews = reel.views
 				.filter((v) => v.id === 'T' && v.y + reel.mover.y > -h * 0.6 && v.y + reel.mover.y < h * (rows - 0.4))
 				.sort((a, b) => a.y - b.y);
