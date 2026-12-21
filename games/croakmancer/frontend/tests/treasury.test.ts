@@ -151,3 +151,38 @@ it('flushes a transfer on clock skip without a late sound or a pending credit', 
 	expect(clock.pending).toBe(0);
 	expect(sounds).toEqual(['vault_key']);
 });
+
+it('announces and tracks the sticky Crown Toad once on crowning without repeating on held spins', async () => {
+	const { ctx, state, clock, sounds } = setup();
+	const replaced: { reel: number; row: number; name: string }[] = [];
+	Object.assign(ctx, {
+		i18n: { t: (key: string, v?: Record<string, string | number>) => (v?.plate ? `${key}:${v.plate}` : key) },
+		reels: {
+			visibleSymbols: () => Array.from({ length: 6 }, () => Array.from({ length: 7 }, () => 'L1')),
+			replace: (pos: { reel: number; row: number }, name: string) => { replaced.push({ ...pos, name }); },
+		},
+	});
+	await handlers.crownToad!({
+		type: 'crownToad', index: 8, phase: 'crowned', position: { reel: 2, row: 4 }, plate: 25, covered: null,
+	}, ctx);
+	expect(state.crownPlate).toBe(25);
+	expect(sounds).toEqual(['spell_good']);
+	expect(state.callout?.text).toBe('crownToadCallout:25');
+	expect(state.callout?.tone).toBe('gold');
+	expect(replaced).toEqual([{ reel: 2, row: 4, name: 'T' }]);
+	clock.advance(1600);
+	await Promise.resolve();
+	expect(state.callout).toBeNull();
+
+	await handlers.crownToad!({
+		type: 'crownToad', index: 20, phase: 'held', position: { reel: 2, row: 7 }, plate: 25, covered: 'L4',
+	}, ctx);
+	expect(state.crownPlate).toBe(25);
+	expect(sounds).toEqual(['spell_good']);
+	expect(state.callout).toBeNull();
+	expect(replaced).toHaveLength(2);
+
+	state.resetBonus();
+	expect(state.crownPlate).toBeNull();
+	expect(clock.pending).toBe(0);
+});

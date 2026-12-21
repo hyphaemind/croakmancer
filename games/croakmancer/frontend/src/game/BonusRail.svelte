@@ -47,7 +47,7 @@
 				</span>
 				<h2>{t('royalHoard')}</h2>
 				<div class="hoard-value">{#key court.hoardPulse}<strong class="bump">+{court.hoard}</strong>{/key}</div>
-				<small class="state">{court.hoardActive ? t('hoardActive') : t('hoardInactive', { stage: M.backfire.hoardActiveFrom })}</small>
+				<small class="state" class:crowned={court.crownPlate !== null}>{court.crownPlate !== null ? t('crownStickyState', { plate: court.crownPlate }) : court.hoardActive ? t('hoardActive') : t('hoardInactive', { stage: M.backfire.hoardActiveFrom })}</small>
 			</section>
 			<section class="candles panel" aria-live="polite">
 				<h2>{t('backfireCandles')}</h2>
@@ -116,6 +116,7 @@
 	.hoard-value { position: relative; grid-column: 3; grid-row: 1 / 3; }
 	.hoard-value strong { display: inline-block; font: 750 clamp(21px, 2.65vw, 48px)/1 var(--ui-font-body); color: var(--court-hoard); font-variant-numeric: tabular-nums; }
 	.hoard .state { justify-self: start; font: 600 clamp(10px, .85vw, 13px)/1.2 var(--ui-font-body); color: var(--court-label); }
+	.hoard .state.crowned { color: #ffe18c; }
 	.hoard.inactive .hoard-value strong { color: #d0c6bc; }
 	.hoard.inactive .state { color: #e4d5ba; }
 	.groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, .6vw, 10px); margin-top: 7px; }
@@ -251,6 +252,7 @@
 			font-size: clamp(12px,4.3cqi,16px);
 			color: #e2d6cb;
 		}
+		.bonus:not(.portrait) .bonus-rail .hoard .state.crowned { color: #ffe18c; }
 		.bonus:not(.portrait) .bonus-rail .hoard .vault { width: 15cqi; }
 		.bonus:not(.portrait) .bonus-rail .hoard:not(.inactive) {
 			border-color: #cba269;

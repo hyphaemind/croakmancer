@@ -55,6 +55,7 @@ export class CourtState {
 	chargeLimit = $state(9);
 	hoard = $state(0);
 	hoardActive = $state(false);
+	crownPlate = $state<number | null>(null);
 	rows = $state(0);
 	matchRead = $state(0);
 	matchRelease = $state(0);
@@ -110,7 +111,7 @@ export class CourtState {
 
 	resetBonus() {
 		this.act('rest');
-		Object.assign(this, { stage: 0, maxStage: 0, charge: 0, chargeLimit: 9, hoard: 0, hoardActive: false, spinWin: 0, bonusTotal: 0, litPip: -1 });
+		Object.assign(this, { stage: 0, maxStage: 0, charge: 0, chargeLimit: 9, hoard: 0, hoardActive: false, crownPlate: null, spinWin: 0, bonusTotal: 0, litPip: -1 });
 		this.transfer = null;
 		this.creditAt = null;
 		this.includesBase = false;
