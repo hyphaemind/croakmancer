@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'svelte/server';
 import { createManualClock } from 'studio-slot-animation';
-import { createI18n, formatMoney, parseLaunchParams, type BaseBookEvent } from 'studio-slot-core';
+import { createI18n, formatMoney, parseLaunchParams, type BaseBookEvent, type FinalWinEvent } from 'studio-slot-core';
 import { buildInfo, SlotController, type PresenterContext } from 'studio-slot-game';
 import authoredSpin from '../../assets/runtime/assets/ui/W1/spin.json';
 import { config } from '../src/game/config';
@@ -186,11 +186,11 @@ describe('lazy audio pre-warming bank', () => {
 	});
 
 	it('warms Big Win beds on >=10x rounds and every stageUp music layer in Hex Hour', () => {
-		const lowBase: BaseBookEvent[] = [{ index: 0, type: 'finalWin', amount: 200 }];
+		const lowBase: FinalWinEvent[] = [{ index: 0, type: 'finalWin', amount: 200 }];
 		const lowCues = roundAudio(lowBase);
 		for (const bed of BIGWIN_BEDS) expect(lowCues).not.toContain(bed);
 
-		const bigBase: BaseBookEvent[] = [{ index: 0, type: 'finalWin', amount: 1500 }];
+		const bigBase: FinalWinEvent[] = [{ index: 0, type: 'finalWin', amount: 1500 }];
 		const bigCues = roundAudio(bigBase);
 		for (const bed of BIGWIN_BEDS) expect(bigCues).toContain(bed);
 
