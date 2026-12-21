@@ -107,7 +107,7 @@ export const config: SlotGameConfig = {
 		win_medium: sfx('sting_win_resolve', .65), win_nice: sfx('sting_win_resolve', .72), summary: sfx('sting_win_resolve', .6),
 		freespins_intro: sfx('sting_hexhour_arrival', .73),
 		hexhour_intro: sting('sting_seal_arrival', .82), hexhour_outro: sting('sting_win_resolve', .62),
-		hexbook_drop_3: sfx('sfx_hexbook_drop', .53),
+		hexbook_drop_1: sfx('sfx_hexbook_drop', .48), hexbook_drop_2: sfx('sfx_hexbook_drop', .50), hexbook_drop_3: sfx('sfx_hexbook_drop', .53),
 		music_base: music('mus_base_loop', .42), music_free: music('mus_bonus_l0', .44),
 		music_stage1: music('mus_bonus_stage1', .44), music_stage2: music('mus_bonus_stage2', .44), music_stage3: music('mus_bonus_stage3', .44),
 		// Win tier stingers stack on the build-up bed; each one tops the last.

@@ -13,6 +13,7 @@ export function buildInfo(
 	const game = config.game;
 	const perWay = game.winType === 'ways';
 	const rtp = `${(game.rtp * 100).toFixed(2)}%`;
+	const lead = (key: string) => Number.parseInt(key, 10) || 0;
 	return {
 		title: t('infoTitle'),
 		closeLabel: t('close'),
@@ -22,9 +23,12 @@ export function buildInfo(
 			name: t(`symbol_${s.id}`) === `symbol_${s.id}` ? s.name : t(`symbol_${s.id}`),
 			image: config.assets.symbols[s.id] ? `${base}${config.assets.symbols[s.id].replace(/^\.?\//, '')}` : undefined,
 			pays: Object.entries(s.pays)
-				.sort((a, b) => Number(b[0]) - Number(a[0]))
-				.map(([count, mult]) => {
+				.sort((a, b) => (lead(b[0]) - lead(a[0])) || (b[1] - a[1]))
+				.map(([rawCount, mult], index, list) => {
 					const amount = money(Math.round(bet * mult));
+					const count = index === 0 && list.length > 1 && /^\d+-\d+$/.test(rawCount)
+						? `${lead(rawCount)}+`
+						: rawCount.replace('-', '–');
 					return { count: t('paysCount', { count }), amount: perWay ? t('perWay', { amount }) : amount };
 				}),
 			note: t(`symbolNote_${s.id}`) === `symbolNote_${s.id}` ? undefined : t(`symbolNote_${s.id}`),
@@ -35,12 +39,20 @@ export function buildInfo(
 		],
 		modes: Object.entries(game.betModes).map(([name, m]) => {
 			const cost = modeCost(name);
+			const customDesc = t(`modeDescription_${name}`, { multiplier: cost });
+			const description = customDesc !== `modeDescription_${name}`
+				? customDesc
+				: m.isBuyBonus
+					? t('modeFeatureDescription', { multiplier: cost })
+					: cost > 1
+						? t('modeAnteDescription', { multiplier: cost })
+						: t('modeBaseDescription');
 			return {
 				name: t(`mode_${name}`) === `mode_${name}` ? m.label : t(`mode_${name}`),
 				cost: `${cost}x (${money(Math.round(bet * cost))})`,
 				rtp,
 				maxWin: `${m.maxWin.toLocaleString('en-US')}x`,
-				description: cost > 1 ? t('modeFeatureDescription', { multiplier: cost }) : t('modeBaseDescription'),
+				description,
 			};
 		}),
 		modesHeadings: { name: t('modeName'), cost: t('modeCost'), rtp: t('modeRtp'), maxWin: t('modeMaxWin') },

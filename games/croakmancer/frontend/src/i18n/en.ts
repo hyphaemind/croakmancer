@@ -37,6 +37,7 @@ export const en: Record<string, string> = {
 	anteActive: 'Petition on',
 	anteEnable: 'Enable Royal Petition',
 	anteDisable: 'Disable Royal Petition',
+	anteAutoDisabled: 'Royal Petition disabled at this amount.',
 
 	anteCastCost: 'Cast cost',
 	anteCost: '{cost} per manual cast · {multiplier}× base amount',
@@ -90,7 +91,11 @@ export const en: Record<string, string> = {
 	spellEffect_toadStorm: '{min} to {max} Hex Toads land, each with a multiplier sign (x{low} to x{high}).',
 	spellEffect_dud: 'No spell this spin. If you don\'t win, a candle still lights.',
 	spellGood: 'Good spell',
+	spellGuaranteed: 'Guaranteed',
 	spellNone: 'No spell',
+	doubleHexShort: '2× Hex',
+	doubleHexBadge: 'Double Hex · {step}/2',
+	doubleHexCallout: 'Double Hex · {step}/2 {spell}',
 	transmuteLine: 'Every {from} becomes {to}',
 	royalSneeze: 'Royal Sneeze! {spell}',
 
@@ -198,6 +203,13 @@ export const en: Record<string, string> = {
 	introRetrigger: '{books}+ Hexbooks during Hex Hour add {spins} spins.',
 
 	introDev: 'Development build — not approved for release',
+
+	// Paytable & modes (info panel)
+	paysCount: '{count} anywhere',
+	symbolNote_S: '4+ anywhere trigger Hex Hour. 3+ in Hex Hour add +5 spins.',
+	symbolNote_T: 'Lands in Hex Hour via Toad Storm with a ×2 to ×100 multiplier sign.',
+	mode_base: 'Regular Cast',
+	modeDescription_ante: 'Makes Hex Hour more likely on each manual cast ({multiplier}× base amount).',
 
 	// Rules (info panel)
 	ruleWinsHeading: 'Winning symbols',

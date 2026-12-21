@@ -106,6 +106,13 @@
 		else if (session.status === 'betting' || session.round) result = undefined;
 	});
 	$effect(() => {
+		if (!ante || busy || session?.status !== 'ready' || c.ui.autoplayRemaining > 0 || c.betAmount <= 0) return;
+		if (!offered('ante') || !c.isModeAvailable('ante')) {
+			ante = false;
+			c.toast(t('anteAutoDisabled'));
+		}
+	});
+	$effect(() => {
 		if (!focusAfterBonus || busy || court.takeover) return;
 		focusAfterBonus = false;
 		controls?.querySelector<HTMLElement>('.spin')?.focus({ preventScroll: true });
@@ -145,7 +152,8 @@
 			return;
 		}
 		if (ante && c.canBet && !canSelect('ante')) {
-			c.toast(t('bonusUnavailable'));
+			ante = false;
+			c.toast(t('anteAutoDisabled'));
 			return;
 		}
 		const mode = ante ? 'ante' : 'base';

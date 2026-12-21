@@ -116,6 +116,14 @@ const spinTiming = () => (timing ??= fetch(asset('ui/W1/spin.json'))
 async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	const s = court(ctx);
 	const segment = SEGMENT[e.spell];
+	const comboStep: 1 | 2 | undefined = e.combo ? (e.comboIndex === 1 ? 2 : 1) : undefined;
+	const recordSpell = () => {
+		s.lastSpell = e.spell;
+		s.lastGuaranteed = e.guaranteed;
+		s.comboSpells = e.combo
+			? (e.comboIndex === 1 && s.comboSpells.length ? [s.comboSpells[0], e.spell] : [e.spell])
+			: [];
+	};
 	const signal = ctx.presentationSignal;
 	const skip = () => ctx.instant || ctx.clock.instant || signal?.aborted;
 	const data = skip() ? null : await spinTiming();
@@ -126,7 +134,7 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 	const delta = ((target - start) % 360 + 360) % 360;
 	const result = { angle: target, pointer: 0, segment, lit: true };
 	if (skip() || !data?.poses.length) {
-		s.lastSpell = e.spell;
+		recordSpell();
 		s.wheel = { ...result, mode: 'slot' };
 		return;
 	}
@@ -173,14 +181,15 @@ async function castWheel(ctx: PresenterContext, e: SpellCastEvent) {
 				s.wheel.pointer = -14 * Math.exp(-age / 48) * Math.cos(age / 22);
 			} });
 		}
-		s.lastSpell = e.spell;
+		recordSpell();
 		s.wheel = { ...result, mode };
 		if (skip()) return;
 		if (large) ctx.sound.play('wheel_stop');
 		const { spell_good, spell_transmute } = ctx.config.sounds;
 		if (large && e.spell === 'toadStorm') ctx.sound.play('storm_reed');
 		else if (prelude(e.spell, spell_good?.src[0], spell_transmute?.src[0])) ctx.sound.play('spell_good');
-		if (large) s.card = { spell: e.spell, good, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
+		if (large) s.card = { spell: e.spell, good, guaranteed: e.guaranteed, combo: comboStep, from: e.transmute?.from, to: e.transmute?.to, key: s.key() };
+		else if (comboStep) void say(ctx, t(ctx, 'doubleHexCallout', { step: comboStep, spell: t(ctx, `spell_${e.spell}`) }), 'gold', 1100);
 		await wait(ctx.clock, large ? 620 : 160, signal);
 	} finally {
 		s.threadMs = 0;
@@ -594,6 +603,8 @@ function updateFreeSpin(e: UpdateFreeSpinEvent, ctx: PresenterContext) {
 	const s = court(ctx);
 	s.spinWin = 0;
 	s.equation = null;
+	s.comboSpells = [];
+	s.lastGuaranteed = false;
 }
 
 // ------------------------------------------------------------------------------------------- Base win tiers

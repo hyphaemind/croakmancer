@@ -81,10 +81,12 @@ export class CourtState {
 	// Spell presentation.
 	wheel = $state<WheelState>({ mode: 'hidden', angle: 0, pointer: 0, segment: null, lit: false });
 	lastSpell = $state<Spell | null>(null);
+	comboSpells = $state.raw<Spell[]>([]);
+	lastGuaranteed = $state(false);
 	breath = $state<{ fire: boolean; phase: number } | null>(null);
 	wheelStage: number | null = null;
 	threadMs = $state(0);
-	card = $state<{ spell: Spell; good: boolean; from?: string; to?: string; key: number } | null>(null);
+	card = $state<{ spell: Spell; good: boolean; guaranteed?: boolean; combo?: 1 | 2; from?: string; to?: string; key: number } | null>(null);
 	// Explanations.
 	callout = $state<{ text: string; tone: 'gold' | 'grey' | 'green'; key: number } | null>(null);
 	equation = $state.raw<{ base: string; terms: string[]; multiplier: number; hoard: boolean; result: string; shown: number } | null>(null);
@@ -126,6 +128,8 @@ export class CourtState {
 		this.flights = [];
 		this.scoredHexHourStart = undefined;
 		this.lastSpell = null;
+		this.comboSpells = [];
+		this.lastGuaranteed = false;
 		this.wheelStage = null;
 		this.threadMs = 0;
 		this.opening = 0;
