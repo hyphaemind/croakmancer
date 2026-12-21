@@ -574,7 +574,7 @@ export class ToadLayer {
 
 	private place(toad: Position & { plate: number }, landing: boolean) {
 		const { body, sign } = this.make(toad.plate);
-		const entry = { reel: toad.reel, order: toad.row, plate: toad.plate, body, sign, landing };
+		const entry = { reel: toad.reel, order: toad.row, plate: toad.plate, body, sign, landing, pinned: false };
 		const to = cellCenter(this.ctx, toad);
 		body.position.set(to.x, to.y);
 		this.toads.push(entry);
